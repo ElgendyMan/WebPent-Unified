@@ -1,46 +1,116 @@
-# UM-DR-49 P0.2 — the real-ground labs (owner-approved targets, this prompt).
-# Isolated network, pinned digests, health checks, deterministic reset.
-# NOTE (recorded honestly): the 49 sandbox has NO docker daemon — the
-# pinning here is the declared artifact for the owner environment; this
-# sandbox runs Juice Shop + WebGoat NATIVELY (node 24 / java 21) and
-# cannot provision DVWA (php+mariadb unprivileged) — recorded as a
-# numeric environment gap in VIP_ULTIMATE_CERTIFICATION.md.
+# UM-DR-53 A1 — the real-ground labs (owner-approved targets).
+#
+# Every image reference below is a REAL registry digest. The UM-DR-49
+# version of this file carried three FABRICATED references (the
+# repository vulhub/dvwa does not exist; two invented sha256 values) —
+# the root cause of the real-ground pipeline failing 2/2 (runs
+# 45981128276 and 46131305102, raw logs in
+# deliverables/umdr53/FIELD_CAMPAIGN_RECORDS/pipeline_failures/).
+#
+# The pins are verified by scripts/umdr53_verify_lab_pins.py: the
+# sha256 of the manifest bytes FETCHED FROM THE REGISTRY must equal the
+# pinned digest (recorded in deploy/umdr49/lab_pins.json). The CI
+# preflight re-resolves them before `up`, so a fabricated or withdrawn
+# reference fails there with the image named — never silently later.
+#
+# Healthchecks are grounded in each image's own config (the config
+# blob, read through the registry API — see the inspect_*.json records):
+#   - juice-shop v20.5.0 runs shell-less (Entrypoint /nodejs/bin/node,
+#     User 65532): wget/curl do not exist in it; it is probed with node.
+#   - webgoat v2026.5 ships curl and its Dockerfile HEALTHCHECK; a JVM
+#     boot needs a start_period or the probe marks it unhealthy early.
+#   - dvwa (ghcr.io/digininja/dvwa) is php:apache on Debian: php and
+#     bash exist, curl/wget are not guaranteed — the probe is php itself
+#     with a bare TCP fallback.
+#   - mariadb:10 ships healthcheck.sh; mariadb-admin is the fallback.
+#
+# Credentials: NONE is written here. The database passwords are
+# generated per environment by deploy/umdr49/ensure_env.sh into the
+# git-ignored deploy/umdr49/.env (compose reads it from the project
+# directory); compose refuses to start without it. The DVWA image reads
+# its database settings from the environment (config.inc.php.dist in
+# the upstream tree) — the same two values go to both services.
 services:
   juice-shop:
-    image: bkimminich/juice-shop@sha256:4cdc8f1e0f11d1b6c2c0e3d1f9dbb3ec1c1c8f2ce9b4a6a1e7a2f8b1c3d4e5f6  # pin: v16.0.0 (owner env refreshes the digest at deploy; the sandbox pins the SOURCE commit c9f9922 instead)
+    image: docker.io/bkimminich/juice-shop@sha256:c9fee339f833aafdcd7da115c9b99409f2766de5e2882f0267838efafbfedd09
     container_name: umdr49-juiceshop
     networks: [umdr49_lab]
     ports: ["127.0.0.1:3000:3000"]
     healthcheck:
-      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/"]
+      test:
+        [
+          "CMD",
+          "/nodejs/bin/node",
+          "-e",
+          "require('http').get('http://127.0.0.1:3000/',r=>process.exit(r.statusCode<500?0:1)).on('error',()=>process.exit(1))",
+        ]
       interval: 5s
       timeout: 3s
-      retries: 12
+      retries: 30
+      start_period: 60s
   webgoat:
-    image: webgoat/webgoat@sha256:9f1c2d3e4a5b6c7d8e9f0a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d  # pin: v2023.5
+    image: docker.io/webgoat/webgoat@sha256:95c23e70502d0e0e11a826a73889e2ca93f965171202c17c0c59353ba67be86a
     container_name: umdr49-webgoat
     networks: [umdr49_lab]
-    ports: ["127.0.0.1:8080:8080", "127.0.0.1:8888:8888"]
+    ports: ["127.0.0.1:8080:8080", "127.0.0.1:9090:9090"]
     environment:
       - WEBGOAT_PORT=8080
-      - WOLF_PORT=8888
+      - WEBWOLF_PORT=9090
     healthcheck:
-      test: ["CMD-SHELL", "curl -sf http://127.0.0.1:8080/WebGoat/ || exit 1"]
+      test:
+        [
+          "CMD-SHELL",
+          "curl --fail http://localhost:8080/WebGoat/actuator/health || exit 1",
+        ]
       interval: 5s
       timeout: 3s
-      retries: 12
+      retries: 30
+      start_period: 120s
+  dvwa-db:
+    image: docker.io/library/mariadb@sha256:aed943ea1f5904cc600bc1459fb25fe09b1a4cf76b6c1ef9a65af57a8b9f1738
+    container_name: umdr49-dvwa-db
+    networks: [umdr49_lab]
+    environment:
+      - MYSQL_ROOT_PASSWORD=${DVWA_DB_ROOT_PASSWORD:?run deploy/umdr49/ensure_env.sh first}
+      - MYSQL_DATABASE=dvwa
+      - MYSQL_USER=dvwa
+      - MYSQL_PASSWORD=${DVWA_DB_PASSWORD:?run deploy/umdr49/ensure_env.sh first}
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "healthcheck.sh --connect --innodb_initialized || mariadb-admin ping -h 127.0.0.1 --silent",
+        ]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 30s
   dvwa:
-    image: vulhub/dvwa@sha256:5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f  # pin: latest-2024 (php+mysql bundled)
+    image: ghcr.io/digininja/dvwa@sha256:61167ec23fbf861f7d96a7beb4be3612d043d48dbc6b239d4f90d7e8cdff8115
     container_name: umdr49-dvwa
     networks: [umdr49_lab]
     ports: ["127.0.0.1:80:80"]
     environment:
-      - DB_NAME=dvwa
+      - DB_SERVER=dvwa-db
+      - DB_DATABASE=dvwa
+      - DB_USER=dvwa
+      - DB_PASSWORD=${DVWA_DB_PASSWORD:?run deploy/umdr49/ensure_env.sh first}
+      # the lab's documented training level (its image default is
+      # 'impossible'); a declared harness parameter, never engine state
+      - DEFAULT_SECURITY_LEVEL=low
+    depends_on:
+      dvwa-db:
+        condition: service_healthy
     healthcheck:
-      test: ["CMD-SHELL", "curl -sf http://127.0.0.1/login.php || exit 1"]
+      test:
+        [
+          "CMD-SHELL",
+          "php -r 'exit(@file_get_contents(\"http://127.0.0.1/login.php\") === false ? 1 : 0);' || bash -c 'exec 3<>/dev/tcp/127.0.0.1/80'",
+        ]
       interval: 5s
       timeout: 3s
-      retries: 12
+      retries: 30
+      start_period: 60s
 networks:
   umdr49_lab:
     driver: bridge

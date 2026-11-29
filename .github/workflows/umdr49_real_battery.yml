@@ -4,6 +4,26 @@
 # root with working-directory: WebPent_UNIFIED (the canonical layout —
 # the historical nested copy never ran and is forbidden by the 38.1
 # structure gate).
+#
+# UM-DR-53 A1 — fixed at source after the pipeline failed 2/2 on three
+# FABRICATED image references in deploy/umdr49/docker-compose.yml (runs
+# 45981128276 and 46131305102: "pull access denied for vulhub/dvwa",
+# "failed to resolve reference bkimminich/juice-shop@sha256:4cdc…"). The
+# job died 11-19 s after start, inside `up`. Changes, none of which
+# disables or loosens an existing step:
+#   - every action pinned to a byte-verified SHA (deliverables/umdr53/
+#     FIELD_CAMPAIGN_RECORDS/pipeline_fix/action_pins.json)
+#   - a preflight BEFORE `up`: docker/compose/disk are recorded and every
+#     pinned digest is re-verified against its registry, then pulled,
+#     each by name — a fabricated or withdrawn reference fails HERE
+#   - `--wait` gets an explicit timeout; the health of every service is
+#     asserted after it
+#   - the DVWA database is provisioned through the lab's own setup.php
+#     (its CSRF token included) and the seed users are counted INSIDE
+#     the database container — no credential literal anywhere
+#   - the raw evidence (preflight, bring-up, smoke, provisioning, the
+#     campaign records) is uploaded ALWAYS, with the upload path
+#     prefixed WebPent_UNIFIED/ and "no files" treated as an error
 name: umdr49-real-ground-battery
 on:
   schedule:
@@ -17,32 +37,95 @@ jobs:
       run:
         working-directory: WebPent_UNIFIED
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v5
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86 # v5
         with: { python-version: "3.12" }
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with: { node-version: "22" }
+
+      - name: Preflight — docker, compose, disk and every pinned digest (by name)
+        run: |
+          mkdir -p deliverables/umdr53/pipeline
+          {
+            date -u
+            docker version --format 'docker server {{.Server.Version}}'
+            docker compose version
+            df -h / | tail -n 1
+          } | tee deliverables/umdr53/pipeline/preflight.txt
+          # 1. the pins file and the compose agree (offline guard)
+          python3 scripts/umdr53_verify_lab_pins.py --offline | tee -a deliverables/umdr53/pipeline/preflight.txt
+          # 2. every reference resolves in its registry and the fetched
+          #    bytes hash to the pin (network, no docker needed)
+          python3 scripts/umdr53_verify_lab_pins.py | tee -a deliverables/umdr53/pipeline/preflight.txt
+          # 3. the runner can actually pull each one — named on failure
+          failed=0
+          for ref in $(grep -oE 'image: \S+' deploy/umdr49/docker-compose.yml | awk '{print $2}'); do
+            if docker pull -q "$ref" >> deliverables/umdr53/pipeline/preflight.txt 2>&1; then
+              echo "pull OK: $ref" | tee -a deliverables/umdr53/pipeline/preflight.txt
+            else
+              echo "pull FAILED: $ref" | tee -a deliverables/umdr53/pipeline/preflight.txt
+              failed=1
+            fi
+          done
+          test "$failed" -eq 0
+
       - name: Bring up the labs (pinned digests)
         run: |
-          docker compose -f deploy/umdr49/docker-compose.yml up -d --wait
-          docker compose -f deploy/umdr49/docker-compose.yml ps
+          deploy/umdr49/ensure_env.sh
+          docker compose -f deploy/umdr49/docker-compose.yml up -d --wait --wait-timeout 300 \
+            2>&1 | tee deliverables/umdr53/pipeline/bringup.txt
+          docker compose -f deploy/umdr49/docker-compose.yml ps --format '{{.Service}} {{.Status}}' \
+            | tee deliverables/umdr53/pipeline/bringup_ps.txt
+          not_healthy=$(grep -vc '(healthy)' deliverables/umdr53/pipeline/bringup_ps.txt || true)
+          test "$not_healthy" -eq 0
+
       - name: Smoke — the two-minute bring-up proof
         run: |
-          curl -sf http://127.0.0.1:3000/ > /dev/null && echo "juiceshop OK"
-          curl -sf http://127.0.0.1:8080/WebGoat/ > /dev/null && echo "webgoat OK"
-          curl -sf http://127.0.0.1:80/login.php > /dev/null && echo "dvwa OK"
+          {
+            curl -sf http://127.0.0.1:3000/ > /dev/null && echo "juiceshop OK"
+            curl -sf http://127.0.0.1:8080/WebGoat/ > /dev/null && echo "webgoat OK"
+            curl -sf http://127.0.0.1/login.php > /dev/null && echo "dvwa OK"
+          } | tee deliverables/umdr53/pipeline/smoke.txt
+
+      - name: Provision the DVWA database (the lab's own setup.php)
+        run: |
+          jar=$(mktemp); body=$(mktemp); trap 'rm -f "$jar" "$body"' EXIT
+          page=$(curl -s -c "$jar" http://127.0.0.1/setup.php)
+          token=$(printf '%s' "$page" | grep -oE "name='user_token' value='[a-f0-9]+'" | grep -oE "[a-f0-9]+")
+          test -n "$token" || { echo "setup.php: no CSRF token found"; exit 1; }
+          code=$(curl -s -b "$jar" -o "$body" -w '%{http_code}' \
+            --data-urlencode "create_db=Create / Reset Database" \
+            --data-urlencode "user_token=$token" \
+            http://127.0.0.1/setup.php)
+          sleep 5
+          # the proof is the seed data itself, counted inside the
+          # database container from ITS environment (no literal here)
+          users=$(docker exec umdr49-dvwa-db sh -c \
+            'mariadb -u"$MYSQL_USER" -p"$MYSQL_PASSWORD" -N -e "SELECT COUNT(*) FROM dvwa.users" 2>/dev/null')
+          tables=$(docker exec umdr49-dvwa-db sh -c \
+            'mariadb -u"$MYSQL_USER" -p"$MYSQL_PASSWORD" -N -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=\"dvwa\"" 2>/dev/null')
+          printf 'create_db POST -> HTTP %s\ndvwa.users rows: %s\ndvwa tables: %s\n' "$code" "$users" "$tables" \
+            | tee deliverables/umdr53/pipeline/dvwa_provision.txt
+          test "${users:-0}" -ge 5
+
       - name: Blind campaigns (zero prior knowledge)
         env:
           LLM_ENABLED: "false"
         run: |
           uv sync --frozen --extra dev
-          uv run --no-sync --extra dev python scripts/umdr49_real_campaign.py --app juiceshop --url http://127.0.0.1:3000 --run 1
-          uv run --no-sync --extra dev python scripts/umdr49_real_campaign.py --app webgoat --url http://127.0.0.1:8080 --run 1
-          uv run --no-sync --extra dev python scripts/umdr49_real_campaign.py --app dvwa --url http://127.0.0.1:80 --run 1
+          {
+            uv run --no-sync --extra dev python scripts/umdr49_real_campaign.py --app juiceshop --url http://127.0.0.1:3000 --run 1 --out deliverables/umdr53/run_files
+            uv run --no-sync --extra dev python scripts/umdr49_real_campaign.py --app webgoat --url http://127.0.0.1:8080 --run 1 --out deliverables/umdr53/run_files
+            uv run --no-sync --extra dev python scripts/umdr49_real_campaign.py --app dvwa --url http://127.0.0.1 --run 1 --out deliverables/umdr53/run_files
+          } 2>&1 | tee deliverables/umdr53/pipeline/campaigns.txt
+
       - name: Zero-knowledge gate (no app literals in engine code)
-        run: uv run --no-sync --extra dev python scripts/umdr49_zero_knowledge_gate.py
-      - name: Upload the raw evidence
-        uses: actions/upload-artifact@v4
+        run: uv run --no-sync --extra dev python scripts/umdr49_zero_knowledge_gate.py | tee deliverables/umdr53/pipeline/zero_knowledge_gate.txt
+
+      - name: Upload the raw evidence (always — a failure is evidence too)
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: umdr49-real-ground-evidence
-          path: WebPent_UNIFIED/deliverables/umdr49/
+          name: umdr53-real-ground-evidence
+          path: WebPent_UNIFIED/deliverables/umdr53/
+          if-no-files-found: error

@@ -5,9 +5,12 @@
 set -euo pipefail
 MODE="${1:---native}"
 if [[ "$MODE" == "--docker" ]]; then
+  # UM-DR-53 A1: the database passwords live in the git-ignored .env
+  deploy/umdr49/ensure_env.sh
   docker compose -f deploy/umdr49/docker-compose.yml down -v
-  docker compose -f deploy/umdr49/docker-compose.yml up -d --wait
-  echo "labs reset (docker): juiceshop:3000 webgoat:8080/8888 dvwa:80"
+  docker compose -f deploy/umdr49/docker-compose.yml up -d --wait --wait-timeout 300
+  docker compose -f deploy/umdr49/docker-compose.yml ps
+  echo "labs reset (docker): juiceshop:3000 webgoat:8080 webwolf:9090 dvwa:80 (setup.php still needs its create_db step)"
 else
   # native: kill + fresh state dirs + relaunch (fresh containers are the
   # docker path's determinism; natively we drop the state dirs the apps

@@ -1,0 +1,32 @@
+{
+  "ref": "bkimminich/juice-shop:v20.5.0",
+  "digest": "sha256:c9fee339f833aafdcd7da115c9b99409f2766de5e2882f0267838efafbfedd09",
+  "media_type": "application/vnd.oci.image.index.v1+json",
+  "platforms": [
+    "linux/amd64",
+    "linux/arm64",
+    "unknown/unknown",
+    "unknown/unknown"
+  ],
+  "amd64": "sha256:9a34691e6ea8fb401ec380cefa3fa1e56b492095a14fcda5ec319378768f1da0",
+  "config": {
+    "Cmd": [
+      "/juice-shop/build/app.js"
+    ],
+    "Entrypoint": [
+      "/nodejs/bin/node"
+    ],
+    "User": "65532",
+    "WorkingDir": "/juice-shop",
+    "ExposedPorts": [
+      "3000/tcp"
+    ],
+    "Healthcheck": null,
+    "Env": [
+      "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+      "SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt"
+    ]
+  },
+  "layers": 24,
+  "compressed_bytes": 118915961
+}

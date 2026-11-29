@@ -1,0 +1,50 @@
+{
+  "schema": "webpent.action-pins.v1",
+  "verified_at_utc": "2026-11-29T00:24:05.574938+00:00",
+  "method": "GET /repos/{repo}/git/ref/tags/{tag}, annotated tags peeled to the commit object",
+  "pins": [
+    {
+      "repo": "actions/checkout",
+      "tag": "v4",
+      "commit": "11d5960a326750d5838078e36cf38b85af677262",
+      "hops": [
+        "commit:11d5960a326750d5838078e36cf38b85af677262"
+      ]
+    },
+    {
+      "repo": "astral-sh/setup-uv",
+      "tag": "v5",
+      "commit": "d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86",
+      "hops": [
+        "tag:e58605a9b6da7c637471fab8847a5e5a6b8df081",
+        "commit:d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86"
+      ]
+    },
+    {
+      "repo": "actions/setup-node",
+      "tag": "v4",
+      "commit": "49933ea5288caeca8642d1e84afbd3f7d6820020",
+      "hops": [
+        "commit:49933ea5288caeca8642d1e84afbd3f7d6820020"
+      ]
+    },
+    {
+      "repo": "actions/upload-artifact",
+      "tag": "v4",
+      "commit": "ea165f8d65b6e75b540449e92b4886f43607fa02",
+      "hops": [
+        "commit:ea165f8d65b6e75b540449e92b4886f43607fa02"
+      ]
+    },
+    {
+      "repo": "astral-sh/setup-uv",
+      "tag": "v5 (annotated-tag object pinned by ci.yml)",
+      "commit": "d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86",
+      "hops": [
+        "tag:e58605a9b6da7c637471fab8847a5e5a6b8df081",
+        "commit:d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86"
+      ]
+    }
+  ],
+  "note": "ci.yml pins the annotated TAG OBJECT of setup-uv v5 (e58605a9...); GitHub resolves it to the commit below. The floating v5 tag today is a different, newer tag object (d4b2f3b6...). Both are immutable git objects verified through the API."
+}
