@@ -130,6 +130,7 @@ import ipaddress
 import logging
 import re
 import socket
+import threading
 from typing import Any
 from urllib.parse import urlsplit, urlunsplit
 
@@ -681,6 +682,33 @@ async def _attach_untrusted_content_async(response: httpx.Response) -> None:
 # ===========================================================================
 # Custom transports — DNS-pinning to defeat TOCTOU / DNS rebinding
 # ===========================================================================
+#: UM-DR-53 §5 C1 (field economics): a process-wide count of outbound
+#: requests the pinned transports actually handled. Pure counter — a
+#: deterministic function of the request sequence, never a clock — so
+#: determinism batteries that re-run identical campaigns still see
+#: identical records.
+_OUTBOUND_REQUEST_LOCK = threading.Lock()
+_OUTBOUND_REQUEST_COUNT = 0
+
+
+def _count_outbound_request() -> None:
+    """Record one handled outbound request (thread-safe)."""
+    global _OUTBOUND_REQUEST_COUNT
+    with _OUTBOUND_REQUEST_LOCK:
+        _OUTBOUND_REQUEST_COUNT += 1
+
+
+def outbound_request_count() -> int:
+    """The number of outbound requests this process has handled.
+
+    A campaign script reads the delta around its run (a fresh process
+    per run makes the delta exact); the counter itself is measurement
+    only — it never gates, never blocks, never influences a request.
+    """
+    with _OUTBOUND_REQUEST_LOCK:
+        return _OUTBOUND_REQUEST_COUNT
+
+
 class SSRFPinningTransport(httpx.BaseTransport):
     """Sync transport that pins the validated IP for every connection.
 
@@ -719,6 +747,7 @@ class SSRFPinningTransport(httpx.BaseTransport):
         legacy ``rate_limit_enabled`` switch governs (default off for
         plain library use).
         """
+        _count_outbound_request()
         if not _engagement_rate_ceiling_active():
             return self._handle_request_pinned(request)
 
@@ -981,6 +1010,7 @@ class AsyncSSRFPinningTransport(httpx.AsyncBaseTransport):
         loopback-trusted exemption as the sync transport — no reduced
         async policy (UM-DR-34 §4.2).
         """
+        _count_outbound_request()
         if _engagement_rate_ceiling_active():
             granted, lease = _transport_rate_gate(request)
             if not granted:

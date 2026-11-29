@@ -27,6 +27,15 @@ sys.path.insert(0, str(REPO / "src"))
 os.environ.setdefault("WEBPENT_ENTRYPOINT", "cli")
 
 
+def _confirmed_by_class(confirmed: list) -> dict:
+    """Confirmed findings grouped by vuln_class (the family axis)."""
+    out: dict[str, int] = {}
+    for f in confirmed:
+        key = str(f.get("vuln_class") or "unknown")
+        out[key] = out.get(key, 0) + 1
+    return out
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--app", required=True)
@@ -49,6 +58,8 @@ def main() -> int:
     started_mono = time.monotonic()
 
     from webpent.cli.unified_hunt import run_unified_hunt
+    from webpent.shared.http import outbound_request_count
+    requests_before = outbound_request_count()
     summary = run_unified_hunt(
         url=args.url, mode="standard",
         authorization="umdr49-owner-approved-local-lab",
@@ -57,6 +68,10 @@ def main() -> int:
         run_graph=True,
         enable_umdr48_lanes=not args.lanes_off,
     )
+    # UM-DR-53 §5 C1: the actual outbound request count this campaign
+    # cost (the transport-level counter — a deterministic function of
+    # the request sequence), the denominator of the field economics
+    requests_outbound = outbound_request_count() - requests_before
 
     findings = summary.get("findings_detail") or []
     confirmed = [f for f in findings
@@ -74,6 +89,23 @@ def main() -> int:
         "elapsed_s": round(time.monotonic() - started_mono, 3),
         "findings_total": len(findings),
         "findings_confirmed": len(confirmed),
+        "requests_outbound": requests_outbound,
+        "field_economics": {
+            # UM-DR-53 §5 C1: requests-per-confirmed-finding, per family,
+            # from the REAL campaign (the transport-level counter —
+            # honest denominators; an unconfirmed campaign records
+            # null, never a fabricated ratio)
+            "requests_outbound": requests_outbound,
+            "confirmed_total": len(confirmed),
+            "requests_per_confirmed": (
+                round(requests_outbound / len(confirmed), 2)
+                if confirmed else None),
+            "per_family": [
+                {"vuln_class": str(vc), "confirmed": n,
+                 "requests_per_confirmed": round(requests_outbound / n, 2)}
+                for vc, n in sorted(_confirmed_by_class(confirmed).items())
+            ],
+        },
         "confirmed_detail": [
             {"vuln_class": f.get("vuln_class"),
              "url": f.get("url"),
