@@ -60,7 +60,10 @@ class FakeLab:
     def post_form(self, url: str, fields: dict[str, str],
                   cookies: dict[str, str] | None = None) -> ProbeResult:
         if url.endswith("/register.mvc"):
-            if not self.register_ok:
+            # the lab's validator contract: agree is REQUIRED (the
+            # pinned image's own form) and the username/password
+            # shapes are validated — a rejection re-renders the form
+            if not self.register_ok or fields.get("agree") != "agree":
                 return ProbeResult(200, url,
                                    body="user already exists")
             return ProbeResult(302, f"{BASE}/WebGoat/login", body="")

@@ -136,9 +136,14 @@ def register_account(
     re-rendering the form happens with HTTP 200 too.
     """
     url = f"{base}/WebGoat/register.mvc"
+    # the lab's own form contract (extracted from the pinned image's
+    # registration.html): username/password/matchingPassword AND the
+    # required "agree" checkbox (name=agree value=agree) — the battery
+    # measured a rejection without it (the validator re-renders the
+    # form, HTTP 200, landing back on register.mvc)
     result = http.post_form(
         url, {"username": username, "password": password,
-              "matchingPassword": password},
+              "matchingPassword": password, "agree": "agree"},
     )
     monitor.note("register", "POST", url, result, ())
     if re.search(r"register\.mvc\b", result.final_url):
