@@ -1,0 +1,59 @@
+== Q5 history (Dockerfile steps) ==
+     /bin/sh -c #(nop)  ARG RELEASE
+     /bin/sh -c #(nop)  ARG LAUNCHPAD_BUILD_ARCH
+     /bin/sh -c #(nop)  LABEL org.opencontainers.image.version=22.04
+  L  /bin/sh -c #(nop) ADD file:577abcbf057cdd5d520b6dbfa56d772c9fb1fa3dd63cb6db8942d63dfc9d902b in / 
+     /bin/sh -c #(nop)  CMD ["/bin/bash"]
+  L  RUN /bin/sh -c groupadd -r mysql && useradd -r -g mysql mysql --home-dir /var/lib/mysql # buildkit
+     ENV GOSU_VERSION=1.20
+     ARG GPG_KEYS=177F4010FE56CA3336300305F1656F24C74CD1D8
+  L  RUN |1 GPG_KEYS=177F4010FE56CA3336300305F1656F24C74CD1D8 /bin/sh -c set -eux; 	apt-get update; 	DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends 		ca-certificates 		gpg 		gpgv
+  L  RUN |1 GPG_KEYS=177F4010FE56CA3336300305F1656F24C74CD1D8 /bin/sh -c mkdir /docker-entrypoint-initdb.d # buildkit
+     ENV LANG=C.UTF-8
+     LABEL org.opencontainers.image.authors=MariaDB Community org.opencontainers.image.title=MariaDB Database org.opencontainers.image.description=MariaDB Database for relational SQL org.opencontainers.ima
+     ARG MARIADB_VERSION=1:10.11.20+maria~ubu2204
+     ENV MARIADB_VERSION=1:10.11.20+maria~ubu2204
+     ARG REPOSITORY=https://archive.mariadb.org/mariadb-10.11.20/repo/ubuntu/ jammy main main/debug
+  L  RUN |3 GPG_KEYS=177F4010FE56CA3336300305F1656F24C74CD1D8 MARIADB_VERSION=1:10.11.20+maria~ubu2204 REPOSITORY=https://archive.mariadb.org/mariadb-10.11.20/repo/ubuntu/ jammy main main/debug /bin/sh -c 
+  L  RUN |3 GPG_KEYS=177F4010FE56CA3336300305F1656F24C74CD1D8 MARIADB_VERSION=1:10.11.20+maria~ubu2204 REPOSITORY=https://archive.mariadb.org/mariadb-10.11.20/repo/ubuntu/ jammy main main/debug /bin/sh -c 
+     VOLUME [/var/lib/mysql]
+  L  COPY healthcheck.sh /usr/local/bin/healthcheck.sh # buildkit
+  L  COPY docker-entrypoint.sh /usr/local/bin/ # buildkit
+     ENTRYPOINT ["docker-entrypoint.sh"]
+     EXPOSE map[3306/tcp:{}]
+     CMD ["mariadbd"]
+layer 0: usr/bin/bash type=0 size=1396520 uid=0/ gid=0/
+layer 0: usr/bin/sh type=2 size=0 uid=0/ gid=0/
+layer 0: 30069815 bytes, 3517 members, digest_verified=True, 1.1s
+layer 1: 1722 bytes, 13 members, digest_verified=True, 0.7s
+layer 2: 5563887 bytes, 2498 members, digest_verified=True, 0.8s
+layer 3: 116 bytes (skipped)
+layer 4: 335 bytes (skipped)
+layer 5: usr/bin/mariadb type=0 size=5268424 uid=0/ gid=0/
+layer 5: usr/bin/mariadb-admin type=0 size=720888 uid=0/ gid=0/
+layer 5: 69085372 bytes, 2856 members, digest_verified=True, 1.6s
+layer 6: usr/local/bin/healthcheck.sh type=0 size=10852 uid=0/ gid=0/
+layer 6: 4200 bytes, 4 members, digest_verified=True, 0.6s
+layer 7: 8459 bytes, 4 members, digest_verified=True, 0.6s
+RESULT: [
+ {
+  "layer": 0,
+  "entry": "usr/bin/bash type=0 size=1396520 uid=0/ gid=0/"
+ },
+ {
+  "layer": 0,
+  "entry": "usr/bin/sh type=2 size=0 uid=0/ gid=0/"
+ },
+ {
+  "layer": 5,
+  "entry": "usr/bin/mariadb type=0 size=5268424 uid=0/ gid=0/"
+ },
+ {
+  "layer": 5,
+  "entry": "usr/bin/mariadb-admin type=0 size=720888 uid=0/ gid=0/"
+ },
+ {
+  "layer": 6,
+  "entry": "usr/local/bin/healthcheck.sh type=0 size=10852 uid=0/ gid=0/"
+ }
+]

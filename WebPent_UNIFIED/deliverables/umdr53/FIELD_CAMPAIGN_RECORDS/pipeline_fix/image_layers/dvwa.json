@@ -1,0 +1,371 @@
+{
+  "ref": "ghcr.io/digininja/dvwa@sha256:61167ec23fbf861f7d96a7beb4be3612d043d48dbc6b239d4f90d7e8cdff8115",
+  "index_digest": "sha256:61167ec23fbf861f7d96a7beb4be3612d043d48dbc6b239d4f90d7e8cdff8115",
+  "amd64_manifest_digest": "sha256:dac25485c8e1e4b730109398140671991417b7a4ea56d443e113aba6412586a1",
+  "config_digest": "sha256:3ee612cf78bbccc98397775a2bb44ef5493914c7779112ab86f6f5c0961b9354",
+  "history": [
+    {
+      "empty_layer": false,
+      "created_by": "# debian.sh --arch 'amd64' out/ 'trixie' '@1793827419'"
+    },
+    {
+      "empty_layer": false,
+      "created_by": "RUN /bin/sh -c set -eux; \t{ \t\techo 'Package: php*'; \t\techo 'Pin: release *'; \t\techo 'Pin-Priority: -1'; \t} > /etc/apt/preferences.d/no-debian-php # buildkit"
+    },
+    {
+      "empty_layer": true,
+      "created_by": "ENV PHPIZE_DEPS=autoconf \t\tdpkg-dev \t\tfile \t\tg++ \t\tgcc \t\tlibc-dev \t\tmake \t\tpkg-config \t\tre2c"
+    },
+    {
+      "empty_layer": false,
+      "created_by": "RUN /bin/sh -c set -eux; \tapt-get update; \tapt-get install -y --no-install-recommends \t\t$PHPIZE_DEPS \t\tca-certificates \t\tcurl \t\txz-utils \t; \tapt-get dist-clean # buildkit"
+    },
+    {
+      "empty_layer": true,
+      "created_by": "ENV PHP_INI_DIR=/usr/local/etc/php"
+    },
+    {
+      "empty_layer": false,
+      "created_by": "RUN /bin/sh -c set -eux; \tmkdir -p \"$PHP_INI_DIR/conf.d\"; \t[ ! -d /var/www/html ]; \tmkdir -p /var/www/html; \tchown www-data:www-data /var/www/html; \tchmod 1777 /var/www/html # buildkit"
+    },
+    {
+      "empty_layer": true,
+      "created_by": "ENV APACHE_CONFDIR=/etc/apache2"
+    },
+    {
+      "empty_layer": true,
+      "created_by": "ENV APACHE_ENVVARS=/etc/apache2/envvars"
+    },
+    {
+      "empty_layer": false,
+      "created_by": "RUN /bin/sh -c set -eux; \tapt-get update; \tapt-get install -y --no-install-recommends apache2; \tapt-get dist-clean; \t\tsed -ri 's/^export ([^=]+)=(.*)$/: ${\\1:=\\2}\\nexport \\1/' \"$APACHE_ENVVARS\"; \t\t. \"$APACHE_ENVVARS\"; \tfor dir in \t\t\"$APACHE_LOCK_DIR\" \t\t\"$APACHE_RUN_DIR\" \t\t\"$APACHE_LOG_DIR\" \t\t\"$APACHE_RUN_DIR/socks\" \t; do \t\trm -rvf \"$dir\"; \t\tmkdir -p \"$dir\"; \t\tchown \"$APACHE_RUN_USER:$APACHE_RUN_GROUP\" \"$dir\"; \t\tchmod 1777 \"$dir\"; \tdone; \t\trm -rvf /var/www/html/*; \t\tln -sfT /dev/stderr \"$APACHE_LOG_DIR/error.log\"; \tln -sfT /dev/stdout \"$APACHE_LOG_DIR/access.log\"; \tln -sfT /dev/stdout \"$APACHE_LOG_DIR/other_vhosts_access.log\"; \tchown -R --no-dereference \"$APACHE_RUN_USER:$APACHE_RUN_GROUP\" \"$APACHE_LOG_DIR\" # buildkit"
+    },
+    {
+      "empty_layer": false,
+      "created_by": "RUN /bin/sh -c a2dismod mpm_event && a2enmod mpm_prefork # buildkit"
+    },
+    {
+      "empty_layer": false,
+      "created_by": "RUN /bin/sh -c { \t\techo '<FilesMatch \\.php$>'; \t\techo '\\tSetHandler application/x-httpd-php'; \t\techo '</FilesMatch>'; \t\techo; \t\techo 'DirectoryIndex disabled'; \t\techo 'DirectoryIndex index.php index.html'; \t\techo; \t\techo '<Directory /var/www/>'; \t\techo '\\tOptions -Indexes'; \t\techo '\\tAllowOverride All'; \t\techo '</Directory>'; \t} | tee \"$APACHE_CONFDIR/conf-available/docker-php.conf\" \t&& a2enconf docker-php # buildkit"
+    },
+    {
+      "empty_layer": true,
+      "created_by": "ENV PHP_CFLAGS=-fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64"
+    },
+    {
+      "empty_layer": true,
+      "created_by": "ENV PHP_CPPFLAGS=-fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64"
+    },
+    {
+      "empty_layer": true,
+      "created_by": "ENV PHP_LDFLAGS=-Wl,-O1 -pie"
+    },
+    {
+      "empty_layer": true,
+      "created_by": "ENV GPG_KEYS=1198C0117593497A5EC5C199286AF1F9897469DC 49D9AF6BC72A80D6691719C8AA23F5BE9C7097D4 D95C03BC702BE9515344AE3374E44BC9067701A5"
+    },
+    {
+      "empty_layer": true,
+      "created_by": "ENV PHP_VERSION=8.5.12"
+    },
+    {
+      "empty_layer": true,
+      "created_by": "ENV PHP_URL=https://www.php.net/distributions/php-8.5.12.tar.xz PHP_ASC_URL=https://www.php.net/distributions/php-8.5.12.tar.xz.asc"
+    },
+    {
+      "empty_layer": true,
+      "created_by": "ENV PHP_SHA256=08bc2eba2a588654ade1357174aa646b761556c862dda0678345ee29ed481209"
+    },
+    {
+      "empty_layer": false,
+      "created_by": "RUN /bin/sh -c set -eux; \t\tsavedAptMark=\"$(apt-mark showmanual)\"; \tapt-get update; \tapt-get install -y --no-install-recommends gnupg; \tapt-get dist-clean; \t\tmkdir -p /usr/src; \tcd /usr/src; \t\tcurl -fsSL -o php.tar.xz \"$PHP_URL\"; \t\tif [ -n \"$PHP_SHA256\" ]; then \t\techo \"$PHP_SHA256 *php.tar.xz\" | sha256sum -c -; \tfi; \t\tcurl -fsSL -o php.tar.xz.asc \"$PHP_ASC_URL\"; \texport GNUPGHOME=\"$(mktemp -d)\"; \tfor key in $GPG_KEYS; do \t\tgpg --batch --keyserver keyserver.ubuntu.com --recv-keys \"$key\"; \tdone; \tgpg --batch --verify php.tar.xz.asc php.tar.xz; \tgpgconf --kill all; \trm -rf \"$GNUPGHOME\"; \t\tapt-mark auto '.*' > /dev/null; \tapt-mark manual $savedAptMark > /dev/null; \tapt-get purge -y --auto-remove -o APT::AutoRemove::RecommendsImportant=false # buildkit"
+    },
+    {
+      "empty_layer": false,
+      "created_by": "COPY docker-php-source /usr/local/bin/ # buildkit"
+    },
+    {
+      "empty_layer": false,
+      "created_by": "RUN /bin/sh -c set -eux; \t\tsavedAptMark=\"$(apt-mark showmanual)\"; \tapt-get update; \tapt-get install -y --no-install-recommends \t\tapache2-dev \t\tlibargon2-dev \t\tlibcurl4-openssl-dev \t\tlibonig-dev \t\tlibreadline-dev \t\tlibsodium-dev \t\tlibsqlite3-dev \t\tlibssl-dev \t\tlibxml2-dev \t\tzlib1g-dev \t; \t\texport \t\tCFLAGS=\"$PHP_CFLAGS\" \t\tCPPFLAGS=\"$PHP_CPPFLAGS\" \t\tLDFLAGS=\"$PHP_LDFLAGS\" \t\tPHP_BUILD_PROVIDER='https://github.com/docker-library/php' \t\tPHP_UNAME='Linux - Docker' \t; \tdocker-php-source extract; \tcd /usr/src/php; \tgnuArch=\"$(dpkg-architecture --query DEB_BUILD_GNU_TYPE)\"; \tdebMultiarch=\"$(dpkg-architecture --query DEB_BUILD_MULTIARCH)\"; \tif [ ! -d /usr/include/curl ]; then \t\tln -sT \"/usr/include/$debMultiarch/curl\" /usr/local/include/curl; \tfi; \tcase \"$gnuArch\" in \t\t'i686-linux-'*) \t\t\texport \t\t\t\tCFLAGS=\"$CFLAGS -msse2 -mfpmath=sse\" \t\t\t\tCPPFLAGS=\"$CPPFLAGS -msse2 -mfpmath=sse\" \t\t\t; \t\t\t;; \tesac; \ttest \"$PHP_INI_DIR\" != \"${PHP_INI_DIR%/php}\"; \t./configure \t\t--build=\"$gnuArch\" \t\t--sysconfdir=\"${PHP_INI_DIR%/php}\" \t\t--with-config-file-path=\"$PHP_INI_DIR\" \t\t--with-config-file-scan-dir=\"$PHP_INI_DIR/conf.d\" \t\t\t\t--enable-option-checking=fatal \t\t\t\t--with-mhash \t\t\t\t--with-pic \t\t\t\t--enable-mbstring \t\t--enable-mysqlnd \t\t--with-password-argon2 \t\t--with-sodium=shared \t\t--with-pdo-sqlite=/usr \t\t--with-sqlite3=/usr \t\t\t\t--with-curl \t\t--with-iconv \t\t--with-openssl \t\t--with-readline \t\t--with-zlib \t\t\t\t--disable-phpdbg \t\t\t\t--with-pear \t\t\t\t--with-libdir=\"lib/$debMultiarch\" \t\t\t\t--disable-cgi \t\t\t\t--with-apxs2 \t; \tmake -j \"$(nproc)\"; \tfind -type f -name '*.a' -delete; \tmake install; \tfind \t\t/usr/local \t\t-type f \t\t-perm '/0111' \t\t-exec sh -euxc ' \t\t\tstrip --strip-all \"$@\" || : \t\t' -- '{}' + \t; \tmake clean; \t\tcp -v php.ini-* \"$PHP_INI_DIR/\"; \t\tcd /; \tdocker-php-source delete; \t\tapt-mark auto '.*' > /dev/null; \t[ -z \"$savedAptMark\" ] || apt-mark manual $savedAptMark; \tfind /usr/local -type f -executable -exec ldd '{}' ';' \t\t| awk '/=>/ { so = $(NF-1); if (index(so, \"/usr/local/\") == 1) { next }; gsub(\"^/(usr/)?\", \"\", so); printf \"*%s\\n\", so }' \t\t| sort -u \t\t| xargs -rt dpkg-query --search \t\t| awk 'sub(\":$\", \"\", $1) { print $1 }' \t\t| sort -u \t\t| xargs -r apt-mark manual \t; \tapt-get purge -y --auto-remove -o APT::AutoRemove::RecommendsImportant=false; \tapt-get dist-clean; \t\tpecl update-channels; \trm -rf /tmp/pear ~/.pearrc; \t\tphp --version # buildkit"
+    },
+    {
+      "empty_layer": false,
+      "created_by": "COPY docker-php-ext-* docker-php-entrypoint /usr/local/bin/ # buildkit"
+    },
+    {
+      "empty_layer": false,
+      "created_by": "RUN /bin/sh -c docker-php-ext-enable sodium # buildkit"
+    },
+    {
+      "empty_layer": true,
+      "created_by": "ENTRYPOINT [\"docker-php-entrypoint\"]"
+    },
+    {
+      "empty_layer": true,
+      "created_by": "STOPSIGNAL SIGWINCH"
+    },
+    {
+      "empty_layer": false,
+      "created_by": "COPY apache2-foreground /usr/local/bin/ # buildkit"
+    },
+    {
+      "empty_layer": false,
+      "created_by": "WORKDIR /var/www/html"
+    },
+    {
+      "empty_layer": true,
+      "created_by": "EXPOSE map[80/tcp:{}]"
+    },
+    {
+      "empty_layer": true,
+      "created_by": "CMD [\"apache2-foreground\"]"
+    },
+    {
+      "empty_layer": true,
+      "created_by": "LABEL org.opencontainers.image.source=https://github.com/digininja/DVWA"
+    },
+    {
+      "empty_layer": true,
+      "created_by": "LABEL org.opencontainers.image.description=DVWA pre-built image."
+    },
+    {
+      "empty_layer": true,
+      "created_by": "LABEL org.opencontainers.image.licenses=gpl-3.0"
+    },
+    {
+      "empty_layer": false,
+      "created_by": "WORKDIR /var/www/html"
+    },
+    {
+      "empty_layer": false,
+      "created_by": "RUN /bin/sh -c apt-get update  && export DEBIAN_FRONTEND=noninteractive  && apt-get install -y zlib1g-dev libpng-dev libjpeg-dev libfreetype6-dev iputils-ping git zip unzip 7zip   && apt-get clean -y && rm -rf /var/lib/apt/lists/*  && docker-php-ext-configure gd --with-jpeg --with-freetype  && a2enmod rewrite  && docker-php-ext-install gd mysqli pdo pdo_mysql # buildkit"
+    },
+    {
+      "empty_layer": false,
+      "created_by": "COPY /usr/bin/composer /usr/local/bin/composer # buildkit"
+    },
+    {
+      "empty_layer": false,
+      "created_by": "COPY --chown=www-data:www-data . . # buildkit"
+    },
+    {
+      "empty_layer": false,
+      "created_by": "COPY --chown=www-data:www-data config/config.inc.php.dist config/config.inc.php # buildkit"
+    },
+    {
+      "empty_layer": false,
+      "created_by": "RUN /bin/sh -c cd /var/www/html/vulnerabilities/api  && composer install # buildkit"
+    }
+  ],
+  "layers": [
+    {
+      "n": 0,
+      "digest": "sha256:37fb86c2a767b88d500c6872195f88078f64765fe0d2f9cc375cc2efbd4c0a41",
+      "size": 29856132,
+      "media_type": "application/vnd.oci.image.layer.v1.tar+gzip",
+      "matches": [
+        "usr/bin/bash type=0 size=1298416 uid=0/ gid=0/",
+        "usr/bin/sh type=2 size=0 uid=0/ gid=0/"
+      ],
+      "bytes_read": 29856132,
+      "digest_verified": true,
+      "members": 3271,
+      "seconds": 0.9
+    },
+    {
+      "n": 1,
+      "digest": "sha256:e1af7931d3492b55f556b35ef4e3dc325cfc2e3328b8846b7b71d44729cd02dd",
+      "size": 226,
+      "media_type": "application/vnd.oci.image.layer.v1.tar+gzip",
+      "matches": []
+    },
+    {
+      "n": 2,
+      "digest": "sha256:069aa4a0e623a0f96e99e29a0b4605c47c0b024fbd5af813f1ecdec4ada9418e",
+      "size": 117837990,
+      "media_type": "application/vnd.oci.image.layer.v1.tar+gzip",
+      "matches": [
+        "usr/bin/curl type=0 size=321880 uid=0/ gid=0/"
+      ],
+      "bytes_read": 117837990,
+      "digest_verified": true,
+      "members": 8292,
+      "seconds": 2.1
+    },
+    {
+      "n": 3,
+      "digest": "sha256:c2df53f4c16864fa5d2ea17916c72bff74001acc532fab9db78c5478f854963a",
+      "size": 224,
+      "media_type": "application/vnd.oci.image.layer.v1.tar+gzip",
+      "matches": []
+    },
+    {
+      "n": 4,
+      "digest": "sha256:16e21cd5a0d77be7895b645c1c0e7edde36f2a301e800b499b03c810d5ea33d2",
+      "size": 4244037,
+      "media_type": "application/vnd.oci.image.layer.v1.tar+gzip",
+      "matches": [],
+      "bytes_read": 4244037,
+      "digest_verified": true,
+      "members": 923,
+      "seconds": 0.5
+    },
+    {
+      "n": 5,
+      "digest": "sha256:8f2131b95a45b846663184e6b81dc4c9b932ab9570c8ef2b59d74e0ab76cbefa",
+      "size": 433,
+      "media_type": "application/vnd.oci.image.layer.v1.tar+gzip",
+      "matches": []
+    },
+    {
+      "n": 6,
+      "digest": "sha256:b8483d994bf7b90f7b8ceb2d53ed999d2f192d2c1e770c5df1173237f1238796",
+      "size": 485,
+      "media_type": "application/vnd.oci.image.layer.v1.tar+gzip",
+      "matches": []
+    },
+    {
+      "n": 7,
+      "digest": "sha256:0c62cbaa6d4c92bbcd0c7d24e012938230e77f655e58933310b2fc5dd6867d73",
+      "size": 14721555,
+      "media_type": "application/vnd.oci.image.layer.v1.tar+gzip",
+      "matches": [],
+      "bytes_read": 14721555,
+      "digest_verified": true,
+      "members": 55,
+      "seconds": 0.6
+    },
+    {
+      "n": 8,
+      "digest": "sha256:dc3e0450a75398007131de3cc8e0f3b43875d4ca3dc0d3fef96cb32e44a1143f",
+      "size": 489,
+      "media_type": "application/vnd.oci.image.layer.v1.tar+gzip",
+      "matches": []
+    },
+    {
+      "n": 9,
+      "digest": "sha256:7ee36668eb990f0031ce8dade9a5cbac0e273123518d4e20b3f772a9d99e7e55",
+      "size": 15245817,
+      "media_type": "application/vnd.oci.image.layer.v1.tar+gzip",
+      "matches": [
+        "usr/local/bin/php type=0 size=30176552 uid=0/ gid=0/"
+      ],
+      "bytes_read": 15245817,
+      "digest_verified": true,
+      "members": 713,
+      "seconds": 0.7
+    },
+    {
+      "n": 10,
+      "digest": "sha256:bf0c10efe273d5b06e735a0b1d934358d8c0398af113af4debe5dbcff28da02a",
+      "size": 2460,
+      "media_type": "application/vnd.oci.image.layer.v1.tar+gzip",
+      "matches": [],
+      "bytes_read": 2460,
+      "digest_verified": true,
+      "members": 7,
+      "seconds": 0.4
+    },
+    {
+      "n": 11,
+      "digest": "sha256:b5483f93036aeb12b20c423dc9935b1787eb397c434c6b2bfd5e9bf879a5b4aa",
+      "size": 245,
+      "media_type": "application/vnd.oci.image.layer.v1.tar+gzip",
+      "matches": []
+    },
+    {
+      "n": 12,
+      "digest": "sha256:c6f1d2d868e60bb0ebd0dcf4958cd8cbe4aa77c7630f64e20e639076dce8dd73",
+      "size": 890,
+      "media_type": "application/vnd.oci.image.layer.v1.tar+gzip",
+      "matches": []
+    },
+    {
+      "n": 13,
+      "digest": "sha256:4f4fb700ef54461cfa02571ae0db9a0dc1e0cdb5577484a6d75e68dc38e8acc1",
+      "size": 32,
+      "media_type": "application/vnd.oci.image.layer.v1.tar+gzip",
+      "matches": []
+    },
+    {
+      "n": 14,
+      "digest": "sha256:4f4fb700ef54461cfa02571ae0db9a0dc1e0cdb5577484a6d75e68dc38e8acc1",
+      "size": 32,
+      "media_type": "application/vnd.oci.image.layer.v1.tar+gzip",
+      "matches": []
+    },
+    {
+      "n": 15,
+      "digest": "sha256:7b3059e2b27e48ae9a575e79261344b2415d94a63ad13b6188d692b98bf166a6",
+      "size": 28517568,
+      "media_type": "application/vnd.oci.image.layer.v1.tar+gzip",
+      "matches": [],
+      "bytes_read": 28517568,
+      "digest_verified": true,
+      "members": 1080,
+      "seconds": 0.8
+    },
+    {
+      "n": 16,
+      "digest": "sha256:e795388cc91f5c53e7f30836950c90f7e74f41d47877775b4cc7e1a18dca3273",
+      "size": 879800,
+      "media_type": "application/vnd.oci.image.layer.v1.tar+gzip",
+      "matches": [],
+      "bytes_read": 879800,
+      "digest_verified": true,
+      "members": 4,
+      "seconds": 0.4
+    },
+    {
+      "n": 17,
+      "digest": "sha256:4f2b9fa4e61180d3874f528f7468b178502a011012eeed990d22a03534a1de72",
+      "size": 932762,
+      "media_type": "application/vnd.oci.image.layer.v1.tar+gzip",
+      "matches": [],
+      "bytes_read": 932762,
+      "digest_verified": true,
+      "members": 320,
+      "seconds": 0.4
+    },
+    {
+      "n": 18,
+      "digest": "sha256:6a89689e6abd58b84a1bce2617049180e3f6eaa2b52d3926204d0302382e9af7",
+      "size": 1366,
+      "media_type": "application/vnd.oci.image.layer.v1.tar+gzip",
+      "matches": [],
+      "bytes_read": 1366,
+      "digest_verified": true,
+      "members": 5,
+      "seconds": 0.4
+    },
+    {
+      "n": 19,
+      "digest": "sha256:e231064dc63ca6426aa88b41fa20d47f9430455febd417a5595419272dff2b33",
+      "size": 351828,
+      "media_type": "application/vnd.oci.image.layer.v1.tar+gzip",
+      "matches": [],
+      "bytes_read": 351828,
+      "digest_verified": true,
+      "members": 277,
+      "seconds": 0.4
+    }
+  ],
+  "found": [
+    {
+      "layer": 0,
+      "entry": "usr/bin/bash type=0 size=1298416 uid=0/ gid=0/"
+    },
+    {
+      "layer": 0,
+      "entry": "usr/bin/sh type=2 size=0 uid=0/ gid=0/"
+    },
+    {
+      "layer": 2,
+      "entry": "usr/bin/curl type=0 size=321880 uid=0/ gid=0/"
+    },
+    {
+      "layer": 9,
+      "entry": "usr/local/bin/php type=0 size=30176552 uid=0/ gid=0/"
+    }
+  ]
+}

@@ -14,11 +14,24 @@
 # reference fails there with the image named — never silently later.
 #
 # Healthchecks are grounded in each image's own config (the config
-# blob, read through the registry API — see the inspect_*.json records):
+# blob, read through the registry API — see the inspect_*.json records)
+# AND in the tools the image actually ships:
 #   - juice-shop v20.5.0 runs shell-less (Entrypoint /nodejs/bin/node,
 #     User 65532): wget/curl do not exist in it; it is probed with node.
-#   - webgoat v2026.5 ships curl and its Dockerfile HEALTHCHECK; a JVM
-#     boot needs a start_period or the probe marks it unhealthy early.
+#   - webgoat v2026.5 declares `curl --fail http://localhost:8080/WebGoat/
+#     actuator/health` as its HEALTHCHECK but ships NO curl and NO wget
+#     (every layer of the pinned image listed from the registry, each
+#     layer's digest verified — deliverables/umdr53/FIELD_CAMPAIGN_
+#     RECORDS/pipeline_fix/webgoat_image_layers.json). The image's own
+#     probe can therefore never succeed inside it, and a compose that
+#     copies it inherits a container that is "Up (unhealthy)" for as long
+#     as it lives (runs 46207433465 and 46208004336: instant probe
+#     failures for 120 s start_period + 30 x 5 s). It ships bash: the
+#     probe speaks HTTP/1.0 to the SAME URL through bash's /dev/tcp and
+#     requires a 200 status line (curl --fail also accepts 3xx), using
+#     bash builtins only. deploy/umdr49/lab_pins.json records, per image,
+#     the tools its probe needs and how each was proven; the verifier
+#     rejects a probe that needs a tool not proven present.
 #   - dvwa (ghcr.io/digininja/dvwa) is php:apache on Debian: php and
 #     bash exist, curl/wget are not guaranteed — the probe is php itself
 #     with a bare TCP fallback.
@@ -58,10 +71,13 @@ services:
     # part of this pinned lab; nothing listens on 9090 here)
     ports: ["127.0.0.1:8080:8080"]
     healthcheck:
+      # the image's own probe (curl --fail …/actuator/health) cannot run
+      # here: curl is not in the image. Same URL, HTTP/1.0 through bash's
+      # /dev/tcp, success = a 200 status line (bash builtins only).
       test:
         [
           "CMD-SHELL",
-          "curl --fail http://localhost:8080/WebGoat/actuator/health || exit 1",
+          "bash -c 'exec 3<>/dev/tcp/127.0.0.1/8080 && printf \"GET /WebGoat/actuator/health HTTP/1.0\\r\\nHost: localhost\\r\\n\\r\\n\" >&3 && IFS= read -r status <&3 && printf \"%s\\n\" \"$status\" && [[ $status =~ ^HTTP/[0-9.]+[[:space:]]200([[:space:]]|$) ]]'",
         ]
       interval: 5s
       timeout: 3s

@@ -17,7 +17,21 @@
       "config_digest": "sha256:811d13b2fdcab2bea1726601376663ea7e5897091767ca79d5a8ac5c469c4859",
       "verified_by": "sha256 of the fetched manifest bytes == digest",
       "verified_at_utc": "2026-11-29T00:18:22.611490+00:00",
-      "first_verified_at_utc": "2026-11-29T00:18:22.611490+00:00"
+      "first_verified_at_utc": "2026-11-29T00:18:22.611490+00:00",
+      "probe_tools": {
+        "node": true
+      },
+      "probe_absent": [
+        "sh",
+        "bash",
+        "php",
+        "curl",
+        "wget",
+        "healthcheck.sh",
+        "mariadb-admin"
+      ],
+      "probe_tools_record": "deliverables/umdr53/FIELD_CAMPAIGN_RECORDS/pipeline_fix/image_layers/juice-shop.json",
+      "probe_tools_note": "every non-empty layer of this digest streamed from the registry and listed member by member (16 layers, each digest verified); probe_tools are the probe tools that appear, probe_absent the ones that appear in no layer"
     },
     {
       "image": "docker.io/webgoat/webgoat",
@@ -33,7 +47,21 @@
       "config_digest": "sha256:14015b0df3ca324d1bea36b6bc288c22f56d9363f51f6cd3d5028466c229ccc3",
       "verified_by": "sha256 of the fetched manifest bytes == digest",
       "verified_at_utc": "2026-11-29T00:18:24.956649+00:00",
-      "first_verified_at_utc": "2026-11-29T00:18:24.956649+00:00"
+      "first_verified_at_utc": "2026-11-29T00:18:24.956649+00:00",
+      "probe_tools": {
+        "bash": true,
+        "sh": true
+      },
+      "probe_absent": [
+        "node",
+        "php",
+        "curl",
+        "wget",
+        "healthcheck.sh",
+        "mariadb-admin"
+      ],
+      "probe_tools_record": "deliverables/umdr53/FIELD_CAMPAIGN_RECORDS/pipeline_fix/image_layers/webgoat.json",
+      "probe_tools_note": "every non-empty layer of this digest streamed from the registry and listed member by member (6 layers, each digest verified); probe_tools are the probe tools that appear, probe_absent the ones that appear in no layer"
     },
     {
       "image": "docker.io/library/mariadb",
@@ -53,7 +81,21 @@
       "config_digest": "sha256:84b16fe50d9455eab13964083614339e1a2a2bbc2633dc2c9c795a6b6edef31d",
       "verified_by": "sha256 of the fetched manifest bytes == digest",
       "verified_at_utc": "2026-11-29T00:18:27.191776+00:00",
-      "first_verified_at_utc": "2026-11-29T00:18:27.191776+00:00"
+      "first_verified_at_utc": "2026-11-29T00:18:27.191776+00:00",
+      "probe_tools": {
+        "bash": true,
+        "healthcheck.sh": true,
+        "mariadb-admin": true,
+        "sh": true
+      },
+      "probe_absent": [
+        "node",
+        "php",
+        "curl",
+        "wget"
+      ],
+      "probe_tools_record": "deliverables/umdr53/FIELD_CAMPAIGN_RECORDS/pipeline_fix/image_layers/mariadb.json",
+      "probe_tools_note": "every non-empty layer of this digest streamed from the registry and listed member by member (6 layers, each digest verified); probe_tools are the probe tools that appear, probe_absent the ones that appear in no layer"
     },
     {
       "image": "ghcr.io/digininja/dvwa",
@@ -69,7 +111,21 @@
       "config_digest": "sha256:3ee612cf78bbccc98397775a2bb44ef5493914c7779112ab86f6f5c0961b9354",
       "verified_by": "sha256 of the fetched manifest bytes == digest",
       "verified_at_utc": "2026-11-29T00:18:29.240061+00:00",
-      "first_verified_at_utc": "2026-11-29T00:18:29.240061+00:00"
+      "first_verified_at_utc": "2026-11-29T00:18:29.240061+00:00",
+      "probe_tools": {
+        "bash": true,
+        "curl": true,
+        "php": true,
+        "sh": true
+      },
+      "probe_absent": [
+        "node",
+        "wget",
+        "healthcheck.sh",
+        "mariadb-admin"
+      ],
+      "probe_tools_record": "deliverables/umdr53/FIELD_CAMPAIGN_RECORDS/pipeline_fix/image_layers/dvwa.json",
+      "probe_tools_note": "every non-empty layer of this digest streamed from the registry and listed member by member (11 layers, each digest verified); probe_tools are the probe tools that appear, probe_absent the ones that appear in no layer"
     }
   ]
 }

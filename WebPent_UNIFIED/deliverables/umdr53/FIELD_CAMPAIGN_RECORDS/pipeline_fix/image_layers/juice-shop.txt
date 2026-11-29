@@ -1,0 +1,62 @@
+== Q5 history (Dockerfile steps) ==
+  L  bazel build @trixie//base-files/amd64:data_statusd
+  L  bazel build @trixie//netbase/amd64:data_statusd
+  L  bazel build @trixie//tzdata/amd64:data_statusd
+  L  bazel build @trixie//tzdata-legacy/amd64:data_statusd
+  L  bazel build @trixie//media-types/amd64:data_statusd
+  L  bazel build //common:rootfs
+  L  bazel build //common:passwd
+  L  bazel build //common:home
+  L  bazel build //common:group
+  L  bazel build //common:tmp
+  L  bazel build //static:nsswitch
+  L  bazel build //common:os_release_debian13
+  L  bazel build //common:cacerts_debian13_amd64_tar
+  L  bazel build @trixie//libc6/amd64:data_statusd
+  L  bazel build @trixie//libssl3t64/amd64:data_statusd
+  L  bazel build @trixie//libzstd1/amd64:data_statusd
+  L  bazel build @trixie//zlib1g/amd64:data_statusd
+  L  bazel build @trixie//libgomp1/amd64:data_statusd
+  L  bazel build @trixie//libstdc++6/amd64:data_statusd
+  L  bazel build @trixie//libgcc-s1/amd64:data_statusd
+  L  bazel build @trixie//gcc-14-base/amd64:data_statusd
+  L  bazel build @nodejs24_amd64//:data
+     ARG BUILD_DATE=”2026-11-28T22:26:09Z”
+     ARG VCS_REF=ab1f993
+     LABEL maintainer=Bjoern Kimminich <bjoern.kimminich@owasp.org> org.opencontainers.image.title=OWASP Juice Shop org.opencontainers.image.description=Probably the most modern and sophisticated insecure 
+  L  WORKDIR /juice-shop
+  L  COPY --chown=65532:0 /juice-shop . # buildkit
+     USER 65532
+     EXPOSE 3000/tcp
+     CMD ["/juice-shop/build/app.js"]
+layer 0: 124560 bytes, 102 members, digest_verified=True, 0.6s
+layer 1: 12675 bytes, 17 members, digest_verified=True, 0.7s
+layer 2: 290159 bytes, 528 members, digest_verified=True, 0.7s
+layer 3: 257706 bytes, 761 members, digest_verified=True, 0.6s
+layer 4: 32093 bytes, 17 members, digest_verified=True, 0.6s
+layer 5: 67 bytes (skipped)
+layer 6: 188 bytes (skipped)
+layer 7: 123 bytes (skipped)
+layer 8: 162 bytes (skipped)
+layer 9: 80 bytes (skipped)
+layer 10: 351 bytes (skipped)
+layer 11: 312 bytes (skipped)
+layer 12: 142002 bytes, 15 members, digest_verified=True, 0.7s
+layer 13: 5078959 bytes, 305 members, digest_verified=True, 0.7s
+layer 14: 3087287 bytes, 25 members, digest_verified=True, 0.7s
+layer 15: 373053 bytes, 17 members, digest_verified=True, 0.7s
+layer 16: 95974 bytes, 17 members, digest_verified=True, 0.7s
+layer 17: 158447 bytes, 14 members, digest_verified=True, 0.7s
+layer 18: 901291 bytes, 28 members, digest_verified=True, 0.7s
+layer 19: 84214 bytes, 16 members, digest_verified=True, 0.6s
+layer 20: 51535 bytes, 14 members, digest_verified=True, 0.7s
+layer 21: nodejs/bin/node type=0 size=126891984 uid=0/ gid=0/
+layer 21: 44804094 bytes, 4 members, digest_verified=True, 1.2s
+layer 22: 100 bytes (skipped)
+layer 23: 63420529 bytes, 20721 members, digest_verified=True, 2.0s
+RESULT: [
+ {
+  "layer": 21,
+  "entry": "nodejs/bin/node type=0 size=126891984 uid=0/ gid=0/"
+ }
+]

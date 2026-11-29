@@ -24,6 +24,23 @@
 #   - the raw evidence (preflight, bring-up, smoke, provisioning, the
 #     campaign records) is uploaded ALWAYS, with the upload path
 #     prefixed WebPent_UNIFIED/ and "no files" treated as an error
+#
+# UM-DR-53 A1 (second defect, runs 46207433465 and 46208004336) — the
+# labs came up but WebGoat stayed "Up (unhealthy)" for as long as it
+# lived, so `up --wait` failed ~276 s in (120 s start_period + 30 x 5 s
+# of instant probe failures). Cause, proven from the registry: the
+# webgoat image declares `curl --fail …/actuator/health` as its own
+# HEALTHCHECK and ships NO curl and NO wget (every layer listed, each
+# digest verified — FIELD_CAMPAIGN_RECORDS/pipeline_fix/image_layers/);
+# the compose had copied that probe. Fixed at source:
+#   - the compose probe speaks HTTP to the same URL through bash, which
+#     the image does ship, and requires a 200 status line
+#   - lab_pins.json records, per image, the probe tools PROVEN present
+#     and PROVEN absent from its layers; the preflight verifier rejects
+#     any healthcheck that needs an unproven tool (tests keep it)
+#   - a lab that is not healthy is diagnosed BEFORE the job fails: its
+#     health log, its probe re-run as the runtime runs it, the tools the
+#     image ships, the sockets listening inside, its log tail (masked)
 name: umdr49-real-ground-battery
 on:
   schedule:
@@ -79,18 +96,67 @@ jobs:
           not_healthy=$(grep -vc '(healthy)' deliverables/umdr53/pipeline/bringup_ps.txt || true)
           test "$not_healthy" -eq 0
 
+      # A diagnosis step never fails itself: its record IS the evidence.
+      # (Run 46208004336 lost the WebGoat diagnosis because `{{.Name}}`
+      # returns "/umdr49-dvwa" — the leading slash turned the output path
+      # into a directory that does not exist, tee failed and the loop
+      # stopped at the first container.) For every container: its state,
+      # the health log, its own healthcheck command re-run VERBATIM so the
+      # probe's error text is on record, the tools the image ships, the
+      # sockets listening INSIDE, the port from the host, the log tail
+      # (credentials masked — the container environment is never printed).
       - name: Diagnose a lab that did not come up healthy (health log + container log tail)
         if: failure()
         run: |
-          mkdir -p deliverables/umdr53/pipeline
+          mkdir -p deliverables/umdr53/pipeline/diagnose
+          mask() { sed -E 's/(password|passwd|secret|token)=[^ ]*/\1=***/Ig; s/(Bearer )[A-Za-z0-9._~+\/=-]+/\1***/g'; }
           for c in $(docker compose -f deploy/umdr49/docker-compose.yml ps -a -q); do
-            name=$(docker inspect --format '{{.Name}}' "$c")
+            svc=$(docker inspect --format '{{index .Config.Labels "com.docker.compose.service"}}' "$c" 2>/dev/null || true)
+            svc=${svc:-unknown}
+            out="deliverables/umdr53/pipeline/diagnose/${svc}.txt"
+            tj=$(docker inspect --format '{{json .Config.Healthcheck.Test}}' "$c" 2>/dev/null || echo '[]')
             {
-              docker inspect --format '{{.Name}} status={{.State.Status}} health={{if .State.Health}}{{.State.Health.Status}}{{else}}none{{end}} exit={{.State.ExitCode}}' "$c"
-              docker inspect --format '{{range .State.Health.Log}}{{.Start}} exit={{.ExitCode}} {{printf "%q" .Output}}{{"\n"}}{{end}}' "$c" | tail -n 5
-              docker logs --tail 60 "$c" 2>&1 | sed -E 's/(password|passwd|secret|token)=[^ ]*/\1=***/Ig'
-            } | tee -a "deliverables/umdr53/pipeline/diagnose${name}.txt"
+              echo "== $svc  container $c"
+              docker inspect --format 'status={{.State.Status}} health={{if .State.Health}}{{.State.Health.Status}}{{else}}none{{end}} exit={{.State.ExitCode}} oom={{.State.OOMKilled}} restarts={{.RestartCount}} started={{.State.StartedAt}}' "$c" 2>&1 || true
+              echo "-- health log (first 3 and last 5 probes)"
+              docker inspect --format '{{range .State.Health.Log}}{{.Start}} exit={{.ExitCode}} {{printf "%q" .Output}}{{"\n"}}{{end}}' "$c" 2>&1 | head -n 3 || true
+              docker inspect --format '{{range .State.Health.Log}}{{.Start}} exit={{.ExitCode}} {{printf "%q" .Output}}{{"\n"}}{{end}}' "$c" 2>&1 | tail -n 5 || true
+              echo "-- the healthcheck re-run exactly as the runtime runs it"
+              python3 - "$c" "$tj" <<'PY' 2>&1 | mask || true
+          import json, subprocess, sys
+          c, test = sys.argv[1], json.loads(sys.argv[2])
+          if not test:
+              print("probe: (none — this container has no healthcheck)")
+          elif test[0] == "CMD-SHELL":
+              print("probe:", test[1]); cmd = ["docker", "exec", c, "sh", "-c", test[1]]
+          else:
+              print("probe:", test[1:]); cmd = ["docker", "exec", c, *test[1:]]
+          if test:
+              try:
+                  p = subprocess.run(cmd, capture_output=True, text=True, timeout=60)
+                  print((p.stdout + p.stderr).strip()[-2000:]); print("probe exit =", p.returncode)
+              except subprocess.TimeoutExpired:
+                  print("probe did not finish in 60 s")
+              except OSError as exc:
+                  print("probe could not be run:", exc)
+          PY
+              echo "-- tools the image ships"
+              docker exec "$c" sh -c 'for t in curl wget bash sh; do printf "%s: " "$t"; command -v "$t" || echo "not found"; done' 2>&1 | mask || true
+              echo "-- sockets listening inside the container (hex port, 1F90 = 8080)"
+              docker exec "$c" sh -c 'cat /proc/net/tcp /proc/net/tcp6 2>/dev/null | awk "NR>1 && \$4==\"0A\" {print \$2}"' 2>&1 | mask || true
+              echo "-- the mapped port(s) from the host"
+              docker port "$c" 2>&1 | while read -r line; do
+                port=${line##*:}
+                code=$(curl -s -m 5 -o /dev/null -w '%{http_code}' "http://127.0.0.1:${port}/" || true)
+                echo "$line -> GET / HTTP ${code:-000}"
+              done
+              echo "-- container log (last 80 lines, credentials masked)"
+              docker logs --tail 80 "$c" 2>&1 | mask || true
+              echo "-- resources"
+              docker stats --no-stream --format 'cpu={{.CPUPerc}} mem={{.MemUsage}} pids={{.PIDs}}' "$c" 2>&1 || true
+            } | tee "$out"
           done
+          true
 
       - name: Smoke — the two-minute bring-up proof
         run: |

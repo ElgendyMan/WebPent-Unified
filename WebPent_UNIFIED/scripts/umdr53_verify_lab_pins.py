@@ -16,12 +16,17 @@ must equal the pinned digest.
               regression guard — used by tests/test_umdr53_lab_pins.py
               and runnable without credentials)
   (default)   network: resolve every reference and byte-verify it
+  both modes also check every healthcheck against the image's PROVEN
+  tools: the webgoat image declares a curl probe but ships no curl (the
+  cause of runs 46207433465 / 46208004336 failing "unhealthy") — a probe
+  needing an unproven or absent tool is a GATE FAILURE naming it
 """
 from __future__ import annotations
 
 import argparse
 import hashlib
 import json
+import posixpath
 import re
 import urllib.request
 from datetime import datetime, timezone
@@ -33,6 +38,20 @@ PINS = REPO / "deploy" / "umdr49" / "lab_pins.json"
 
 IMAGE_RE = re.compile(r"^\s*image:\s*(\S+)", re.MULTILINE)
 PINNED_RE = re.compile(r"^[a-z0-9.\-]+(?:/[a-z0-9._\-]+)+@sha256:([0-9a-f]{64})$")
+ASSIGN_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*=")
+REDIRECT_RE = re.compile(r"^\d*[<>]")
+BUILTINS = frozenset((
+    "exec", "printf", "exit", "read", "echo", "test", "true", "false",
+    "set", "eval", "command", "shift", "return", "break", "continue",
+    "local", "export", "unset", "trap", "wait", "cd", "pwd", ":", ".",
+    "source", "if", "then", "else", "elif", "fi", "for", "while", "until",
+    "do", "done", "case", "esac", "function", "in", "select", "time",
+    "!", "[", "[[", "]]", ")", "(", "{", "}",
+))
+OPERATORS = ("&&", "||", "|", ";")
+# per-image facts about a digest that --write must carry over untouched
+PROBE_KEYS = ("probe_tools", "probe_absent", "probe_tools_note",
+              "probe_tools_record")
 ACCEPT = ", ".join([
     "application/vnd.oci.image.index.v1+json",
     "application/vnd.docker.distribution.manifest.list.v2+json",
@@ -111,6 +130,148 @@ def resolve(ref: str) -> dict:
     return out
 
 
+def _tokens(cmd: str) -> list[str]:
+    """Shell-ish tokens of a healthcheck command: words (quotes removed)
+    and the operators && || | ; as separate items."""
+    out: list[str] = []
+    buf: list[str] = []
+    q: str | None = None
+    i, n = 0, len(cmd)
+    while i < n:
+        ch = cmd[i]
+        if q == "'":
+            if ch == "'":
+                q = None
+            else:
+                buf.append(ch)
+        elif q == '"':
+            if ch == '"' and cmd[i - 1] != "\\":
+                q = None
+            else:
+                buf.append(ch)
+        elif ch in "'\"":
+            q = ch
+        elif cmd.startswith("&&", i) or cmd.startswith("||", i):
+            if buf:
+                out.append("".join(buf))
+                buf = []
+            out.append(cmd[i:i + 2])
+            i += 2
+            continue
+        elif ch in "|;\n":
+            if buf:
+                out.append("".join(buf))
+                buf = []
+            out.append(ch)
+        elif ch.isspace():
+            if buf:
+                out.append("".join(buf))
+                buf = []
+        else:
+            buf.append(ch)
+        i += 1
+    if buf:
+        out.append("".join(buf))
+    return out
+
+
+def _words(tokens: list[str]) -> list[str]:
+    """The external commands: the word at the start and after every
+    operator, skipping env assignments and redirections, builtins out."""
+    words: list[str] = []
+    expect = True
+    for tok in tokens:
+        if tok in OPERATORS:
+            expect = True
+            continue
+        if not expect:
+            continue
+        if ASSIGN_RE.match(tok) or REDIRECT_RE.match(tok):
+            continue
+        expect = False
+        if tok not in BUILTINS:
+            words.append(tok)
+    return words
+
+
+def healthcheck_tools(
+    compose_text: str,
+) -> list[tuple[str, list[str]]]:
+    """-> [(image ref, [tool, ...])]: every EXTERNAL command the probe
+    may run, in order of appearance, plus "sh" for a CMD-SHELL probe
+    (it is run by the image's /bin/sh); a CMD probe is exec'd directly.
+
+    Every arm of a fallback chain is required, not "one of them": a
+    `curl ... || exit 1` probe still needs curl, and an arm the image
+    cannot run is a dead arm the author must remove, not a pass. A probe
+    whose form is not understood yields ["?"] (fail-closed)."""
+    out: list[tuple[str, list[str]]] = []
+    image: str | None = None
+    block: list[str] = []
+    block_indent = -1
+
+    def flush(text: str) -> None:
+        body = "\n".join(ln for ln in text.splitlines()
+                         if not ln.strip().startswith("#"))
+        cmd_m = re.search(r'"CMD",\s*"([^"]+)"', body)
+        sh_m = re.search(r'"CMD-SHELL",\s*"((?:[^"\\]|\\.)*)"', body)
+        if cmd_m:
+            out.append((image or "?",
+                        [posixpath.basename(cmd_m.group(1))]))
+        elif sh_m:
+            cmd = sh_m.group(1).replace('\\"', '"').replace("\\\\", "\\")
+            words = list(dict.fromkeys(_words(_tokens(cmd))))
+            out.append((image or "?", ["sh"] + words))
+        else:
+            out.append((image or "?", ["?"]))
+
+    for line in compose_text.splitlines():
+        m_img = re.match(r"^\s+image:\s*(\S+)", line)
+        if m_img:
+            image = m_img.group(1)
+        indent = len(line) - len(line.lstrip())
+        if block and line.strip() and indent <= block_indent:
+            flush("\n".join(block))
+            block = []
+        if re.match(r"^\s+healthcheck:\s*$", line):
+            block_indent = indent
+        if block or re.match(r"^\s+healthcheck:\s*$", line):
+            block.append(line)
+    if block:
+        flush("\n".join(block))
+    return out
+
+
+def probe_tool_failures(compose_text: str, pins: dict) -> list[str]:
+    """Every healthcheck must run on tools its image PROVES it ships
+    (lab_pins.json: probe_tools = proven present, probe_absent = proven
+    absent). Any tool the probe may run that is not proven present is a
+    failure naming it; no record at all is a failure, not a pass."""
+    recorded = {p["image"] + "@" + p["digest"]: p for p in pins.get("images", [])}
+    bad: list[str] = []
+    for ref, needed in healthcheck_tools(compose_text):
+        pin = recorded.get(ref)
+        if pin is None:
+            continue  # the pin itself is reported by the pin checks
+        proven = pin.get("probe_tools")
+        if proven is None:
+            bad.append(f"{ref}: no probe_tools record — a healthcheck may "
+                       "only use tools proven present in its image")
+            continue
+        missing = [t for t in needed if proven.get(t) is not True]
+        if not missing:
+            continue
+        absent = list(pin.get("probe_absent") or [])
+        for t in missing:
+            if t in absent:
+                bad.append(f"{ref}: probe needs {t!r}, recorded ABSENT from "
+                           f"the image ({pin.get('probe_tools_record', '')})")
+        bad.append(f"{ref}: healthcheck needs tools the image does not prove "
+                   f"it ships: {missing} (proven: {sorted(proven)}; "
+                   f"{pin.get('probe_tools_note', '')})")
+    return bad
+
+
 def main() -> int:
     global COMPOSE, PINS
     ap = argparse.ArgumentParser()
@@ -150,14 +311,27 @@ def main() -> int:
         for b in bad:
             print("  -", b)
         return 1
+    if not args.compose:
+        # the pins are right; can each probe actually run inside its image?
+        text = COMPOSE.read_text()
+        bad = probe_tool_failures(text, pins)
+        probes = len(healthcheck_tools(text))
+        if bad:
+            print(f"lab pins: GATE FAILURE — {len(bad)} healthcheck probe(s) "
+                  "need a tool the image does not prove it ships")
+            for b in bad:
+                print("  -", b)
+            return 1
     if args.write:
-        # keep the first-verified timestamps of already-recorded pins
+        # keep the first-verified timestamps and the probe-tool facts of
+        # already-recorded pins (facts about this digest, not about today)
         merged = []
         for r in resolved:
-            old = recorded.get(r["image"] + "@" + r["digest"])
-            merged.append({**r, "first_verified_at_utc": (
-                old or r).get("first_verified_at_utc")
-                or r["verified_at_utc"]})
+            old = recorded.get(r["image"] + "@" + r["digest"]) or {}
+            kept = {k: old[k] for k in PROBE_KEYS if k in old}
+            merged.append({**r, **kept, "first_verified_at_utc":
+                           old.get("first_verified_at_utc")
+                           or r["verified_at_utc"]})
         pins = {
             "schema": "webpent.lab-pins.v1",
             "compose": "deploy/umdr49/docker-compose.yml",
@@ -165,7 +339,10 @@ def main() -> int:
                 "Every image below was resolved in its registry and the "
                 "sha256 of the FETCHED manifest bytes equals the pin "
                 "(scripts/umdr53_verify_lab_pins.py --write). A value "
-                "that was never resolved is not a pin."),
+                "that was never resolved is not a pin. probe_tools names "
+                "the tools a healthcheck may use — each PROVEN present in "
+                "this digest (probe_tools_note says how); probe_absent "
+                "names tools PROVEN absent."),
             "images": merged,
         }
         PINS.write_text(json.dumps(pins, indent=2) + "\n")
@@ -173,7 +350,8 @@ def main() -> int:
         return 0
     print(f"lab pins: PASS ({len(refs)} references "
           f"{'match the recorded pins' if args.offline else 'byte-verified'}"
-          ")")
+          f"; {probes} healthcheck probes run on tools proven in their images)"
+          )
     return 0
 
 
