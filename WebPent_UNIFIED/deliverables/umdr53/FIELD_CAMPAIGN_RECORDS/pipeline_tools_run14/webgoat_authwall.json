@@ -1,0 +1,78 @@
+{
+ "schema": "umdr53-authwall/1.0.0",
+ "measured_at_utc": "2026-11-29T08:46:51.801661+00:00",
+ "base_url": "http://127.0.0.1:8080",
+ "authorization": "legal workflow only — the lab's own registration + login features; no wall bypass",
+ "login_workflow": "blocked (register: re-landed on register.mvc (HTTP 200) — the lab's validator rejected the account; login: not attempted (registration failed))",
+ "wall_enforced": true,
+ "coverage": {
+  "anonymous": {
+   "probed": 4,
+   "denied": 4,
+   "served": 0
+  },
+  "authenticated": {
+   "probed": 0,
+   "served": 0,
+   "denied": 0,
+   "lesson_paths_enumerated": 0
+  }
+ },
+ "b2_1_verdict": "BLOCKED (legal login workflow did not yield a session — documented attempt, nothing claimed)",
+ "requests": [
+  {
+   "phase": "anonymous_probe",
+   "method": "GET",
+   "url": "http://127.0.0.1:8080/WebGoat/start.mvc",
+   "status": 200,
+   "final_url": "http://127.0.0.1:8080/WebGoat/login",
+   "body_length": 1929,
+   "cookies_used": [],
+   "set_cookie_names": []
+  },
+  {
+   "phase": "anonymous_probe",
+   "method": "GET",
+   "url": "http://127.0.0.1:8080/WebGoat/welcome.mvc",
+   "status": 200,
+   "final_url": "http://127.0.0.1:8080/WebGoat/login",
+   "body_length": 1929,
+   "cookies_used": [],
+   "set_cookie_names": []
+  },
+  {
+   "phase": "anonymous_probe",
+   "method": "GET",
+   "url": "http://127.0.0.1:8080/WebGoat/service/lessonmenu.mvc",
+   "status": 200,
+   "final_url": "http://127.0.0.1:8080/WebGoat/login",
+   "body_length": 1929,
+   "cookies_used": [],
+   "set_cookie_names": []
+  },
+  {
+   "phase": "anonymous_probe",
+   "method": "GET",
+   "url": "http://127.0.0.1:8080/WebGoat/service/lessonoverview.mvc/",
+   "status": 200,
+   "final_url": "http://127.0.0.1:8080/WebGoat/login",
+   "body_length": 1929,
+   "cookies_used": [],
+   "set_cookie_names": []
+  },
+  {
+   "phase": "register",
+   "method": "POST",
+   "url": "http://127.0.0.1:8080/WebGoat/register.mvc",
+   "status": 200,
+   "final_url": "http://127.0.0.1:8080/WebGoat/register.mvc",
+   "body_length": 4401,
+   "cookies_used": [],
+   "set_cookie_names": []
+  }
+ ],
+ "lesson_paths_sample": [],
+ "measured_by": "scripts/umdr53_w2_webgoat_authwall.py",
+ "elapsed_s": 0.513,
+ "username_shape": "umdr53-scout-<hex>"
+}
