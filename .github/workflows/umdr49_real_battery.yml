@@ -203,16 +203,27 @@ jobs:
             --data-urlencode "user_token=$token" \
             http://127.0.0.1/setup.php)
           sleep 5
+          # the POST answers 302 (dvwaPageReload); the real result —
+          # "Database has been created." or the MariaDB error — is a
+          # session message rendered on the NEXT page. Read it with the
+          # same session, or the step fails blind again (run 46212435382:
+          # HTTP 302, 0 tables, no message at all).
+          after=$(curl -s -b "$jar" http://127.0.0.1/setup.php)
+          printf 'setup page after create_db (first 700 chars, tags stripped):\n%s\n' \
+            "$(printf '%s' "$after" | sed -E 's/<[^>]+>/ /g' | tr -s ' \n' ' ' | head -c 700)"
           # the proof is the seed data itself, counted inside the
-          # database container from ITS environment (no literal here)
+          # database container from ITS environment (no literal here);
+          # a raw error is evidence, not noise
           users=$(docker exec umdr49-dvwa-db sh -c \
-            'mariadb -u"$MYSQL_USER" -p"$MYSQL_PASSWORD" -N -e "SELECT COUNT(*) FROM dvwa.users" 2>/dev/null' || true)
+            'mariadb -u"$MYSQL_USER" -p"$MYSQL_PASSWORD" -N -e "SELECT COUNT(*) FROM dvwa.users"' 2>&1 | tail -n1 || true)
           tables=$(docker exec umdr49-dvwa-db sh -c \
-            'mariadb -u"$MYSQL_USER" -p"$MYSQL_PASSWORD" -N -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=\"dvwa\"" 2>/dev/null' || true)
-          printf 'create_db POST -> HTTP %s\ndvwa.users rows: %s\ndvwa tables: %s\nPOST body head: %s\n' \
-            "$code" "${users:-none}" "${tables:-none}" "$(head -c 300 "$body" | tr '\n' ' ')" \
+            'mariadb -u"$MYSQL_USER" -p"$MYSQL_PASSWORD" -N -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=\"dvwa\""' 2>&1 | tail -n1 || true)
+          printf 'create_db POST -> HTTP %s\ndvwa.users rows: %s\ndvwa tables: %s\n' "$code" "$users" "$tables" \
             | tee deliverables/umdr53/pipeline/dvwa_provision.txt
-          test "${users:-0}" -ge 5
+          case "$users" in
+            ''|*[!0-9]*) echo "provisioning did not produce seed rows: $users"; exit 1;;
+          esac
+          test "$users" -ge 5
 
       - name: Blind campaigns (zero prior knowledge)
         env:
