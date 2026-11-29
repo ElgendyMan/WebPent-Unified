@@ -210,11 +210,13 @@ jobs:
           }
           page=$(curl -s -c "$jar" -w '\nGET_setup_code=%{http_code}' http://127.0.0.1/setup.php)
           get_code=${page##*GET_setup_code=}; page=${page%%$'\n'GET_setup_code=*}
-          # run 46211256007: under bash -e a `token=$(... | grep ...)` whose
-          # grep finds nothing exits the WHOLE step silently before the
-          # guard below — no output at all, just exit 1. The grep may fail;
-          # the guard decides, and says what it saw.
-          token=$(printf '%s' "$page" | grep -oE "name='user_token' value='[a-f0-9]+'" | grep -oE "[a-f0-9]+" || true)
+          # run 46212435382..46214078313: the second `grep -oE "[a-f0-9]+"`
+          # emitted EVERY hex run in the matched string — 'a'/'e' from
+          # "name", 'a'/'e' from "value" — so the POST carried a 7-line
+          # token and checkToken answered "CSRF token is incorrect"
+          # (a 302, exactly like success). Extract the value in ONE
+          # anchored expression; one line, or nothing.
+          token=$(printf '%s' "$page" | sed -nE "s/.*name='user_token' value='([a-f0-9]+)'.*/\1/p" | head -n1)
           test -n "$token" || {
             echo "setup.php: no CSRF token found (GET code ${get_code:-?}, page $(printf '%s' "$page" | wc -c) bytes)"
             printf '%s\n' "$page" | head -c 800
@@ -232,7 +234,7 @@ jobs:
           # HTTP 302, 0 tables, no message at all).
           after=$(curl -s -b "$jar" http://127.0.0.1/setup.php)
           printf 'messages after create_db:\n%s\n' \
-            "$(printf '%s' "$after" | grep -oE "(Could not [^<]{0,160}|Database has been [^<]{0,80}|table was created[^<]{0,60}|Database Error #[^<]{0,160}|Data (could not be )?inserted[^<]{0,80})" | head -8)"
+            "$(printf '%s' "$after" | grep -oE "(Could not [^<]{0,160}|Database has been [^<]{0,80}|table was created[^<]{0,60}|Database Error #[^<]{0,160}|CSRF token[^<]{0,80}|Data (could not be )?inserted[^<]{0,80})" | head -8)"
           printf 'dvwa-db log tail (masked):\n%s\n' \
             "$(docker logs --tail 25 umdr49-dvwa-db 2>&1 | sed -E 's/(password|passwd|secret|token|cookie|jsessionid|session[_a-z]*)([a-z ]*)([:=])[[:space:]]*[^ ]*/\1\2\3 ***/Ig' || true)"
           # the proof is the seed data itself, counted inside the
