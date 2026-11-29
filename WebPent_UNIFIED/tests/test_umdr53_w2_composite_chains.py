@@ -168,6 +168,19 @@ class TestHonestCompositeVerdicts:
         assert verdict.first_failure is None
         assert ledger.confirmed_chains() == [spec.chain_id]
 
+    def test_verdict_for_looks_up_the_recorded_verdict(self) -> None:
+        ledger = CompositeChainLedger()
+        spec = self._spec()
+        recorded = ledger.adjudicate(spec, [
+            _confirmed(spec, 0),
+            StepOutcome(step_index=1, status="failed",
+                        failure_cause="foreign write rejected 403"),
+        ])
+        looked_up = ledger.verdict_for(spec.chain_id)
+        assert looked_up is recorded
+        assert looked_up.composite_status == "failed_at_step_2"
+        assert ledger.verdict_for("chain:unknown") is None
+
     def test_failed_step_names_itself_and_stops_the_chain(self) -> None:
         ledger = CompositeChainLedger()
         spec = self._spec()

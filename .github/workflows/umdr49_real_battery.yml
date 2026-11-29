@@ -270,8 +270,13 @@ jobs:
           curl -fsSL -o "/tmp/${DALFOX_ASSET}" "https://github.com/hahwul/dalfox/releases/download/v${DALFOX_VERSION}/${DALFOX_ASSET}"
           curl -fsSL -o "/tmp/${DALFOX_ASSET}.sha256" "https://github.com/hahwul/dalfox/releases/download/v${DALFOX_VERSION}/${DALFOX_ASSET}.sha256"
           (cd /tmp && sha256sum -c "${DALFOX_ASSET}.sha256")
-          tar -xzf "/tmp/${DALFOX_ASSET}" -C /tmp
-          sudo install -m 0755 /tmp/dalfox /usr/local/bin/dalfox
+          # the release tarball is not flat — locate the binary wherever
+          # the archive laid it out (fail-closed if it is not there)
+          mkdir -p /tmp/dalfox-extract
+          tar -xzf "/tmp/${DALFOX_ASSET}" -C /tmp/dalfox-extract
+          DALFOX_BIN="$(find /tmp/dalfox-extract -type f -name dalfox -perm -u+x | head -n1)"
+          test -n "${DALFOX_BIN}"
+          sudo install -m 0755 "${DALFOX_BIN}" /usr/local/bin/dalfox
           dalfox version
           mkdir -p deliverables/umdr53/pipeline
           { echo "sqlmap: $(sqlmap --version 2>&1 | head -n1)"
