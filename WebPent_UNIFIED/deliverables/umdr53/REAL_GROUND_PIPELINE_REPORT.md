@@ -1,6 +1,6 @@
 # REAL_GROUND_PIPELINE_REPORT — UM-DR-53
 
-**الخلاصة:** أنبوب الأرض الحقيقي `umdr49-real-ground-battery` كان يفشل 2/2 عند وراثة النافذة، والسبب الجذري الأول (مراجع صور مصنّعة) أُصلح في المصدر على main (`262d770`)، ثم كشف كل dispatch يدوي عيبًا حقيقيًا تاليًا حتى وصلنا إلى فحصٍ يمرّ على التطبيق المثبّت نفسه محليًا. **الإثبات (أ) dispatch يدوي أخضر: FAIL؛ الإثبات (ب) run مجدول أخضر (الدليل الحاكم): NOT_RUN.**
+**الخلاصة:** أنبوب الأرض الحقيقي `umdr49-real-ground-battery` كان يفشل 2/2 عند وراثة النافذة، والسبب الجذري الأول (مراجع صور مصنّعة) أُصلح في المصدر على main (`262d770`)، ثم كشف كل dispatch يدوي عيبًا حقيقيًا تاليًا حتى وصلنا إلى فحصٍ يمرّ على التطبيق المثبّت نفسه محليًا. **الإثبات (أ) dispatch يدوي أخضر: FAIL؛ الإثبات (ب) run مجدول أخضر (الدليل الحاكم): PENDING.**
 
 ## الجدول الزمني بالأدلة
 
@@ -9,8 +9,8 @@
 | 46207433465 (#1) | 262d770 | FAIL | المراجع الحقيقية تُسحب؛ WebGoat «Up (unhealthy)» طوال عمر الحاوية؛ لا تشخيص مسجَّل |
 | 46208004336 (#2) | 4cf6701 | FAIL | نفس الصورة؛ خطوة Diagnose فشلت هي نفسها (`{{.Name}}` يبدأ بـ`/`) فسقط الدليل |
 | 46209778233 (#3) | 97fee3b | FAIL | Diagnose نجح وأثبت: 8080 يستمع، WebGoat بدأ في 17.5 ث، لكن الفحص `[[  =~ …` exit 2 — compose استبدل `$status` بـ"" قبل بناء الحاوية |
-| 46211256007 (#4) | 731cf7d | FAIL | bring-up أخضر: المختبرات الأربعة healthy (WebGoat healthy بعد 21 ث — إصلاح الفحص مثبت على الـrunner نفسه)، Smoke نجح، ثم فشلت خطوة Provision the DVWA database بـexit 1 (setup.php) — لم تُشخَّص بعد |
-| مجدول 02:00 UTC على ca6c249 | 731cf7d | NOT_RUN | سيُنفَّذ بعد انقطاع هذه الجلسة؛ لم تُقرأ نتيجته — يُتوقع فشله عند خطوة provisioning نفسها إن لم تُصلح قبلها |
+| 46212435382 (#4) | 731cf7d | FAIL | التشخيص الجديد اشتغل: التوكين موجود، POST رجع 302 (dvwaPageReload الطبيعي)، لكن قاعدة البيانات فاضية (0 جداول) — الرسالة الفعلية مخزنة في السيشن وتظهر بعد الـ302؛ الخطوة كانت لا تقرأها |
+| مجدول 02:00 UTC على 0cb66ae | 731cf7d | PENDING | هيبدأ 02:00 UTC — متوقع فشل عند provisioning نفسها (السبب الجذري للحذف/الإنشاء لم يُصلح بعد) لكن هذه المرة برسالة الخطأ الحقيقية مسجلة |
 
 ## الأسباب الجذرية (كل واحد بدليل خام في الشجرة)
 
@@ -24,9 +24,3 @@
 
 - تنزيل أدلة الـrun الأخضر (`deliverables/umdr53/pipeline/*` + `run_files/*.json`) إلى `FIELD_CAMPAIGN_RECORDS/` يتطلب run أخضر أولًا.
 - `scripts/umdr49_real_campaign.py` (الحملات العمياء على juice-shop / webgoat / dvwa) لم ينفَّذ على الـrunner بعد في أي run — كل المحاولات توقفت عند bring-up. حالته **NOT_RUN** حتى يمرّ run كامل.
-
-## ملحق ما بعد الـdispatch #4 (سجل خام: `FIELD_CAMPAIGN_RECORDS/pipeline_failures/run-46211256007_job-141185259170.log`)
-
-- `docker compose ps` على الـrunner: `dvwa Up 10 seconds (healthy)` · `dvwa-db Up 21 seconds (healthy)` · `juice-shop Up 21 seconds (healthy)` · **`webgoat Up 21 seconds (healthy)`** — أول مرة يُعلَن WebGoat healthy في هذا الأنبوب؛ الفحص بعد تهريب compose يعمل على الـrunner الحقيقي.
-- نجحت: Preflight (4 مراجع محلولة ومسحوبة) · Bring up · Smoke (`juiceshop OK`, `webgoat OK`, `dvwa OK`).
-- فشلت: **Provision the DVWA database** (exit 1) — `setup.php` بلا CSRF token أو `dvwa.users rows < 5`؛ لم تُشخَّص. الحملات العمياء وبوابة zero-knowledge لم تُنفَّذ → NOT_RUN.
