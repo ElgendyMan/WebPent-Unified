@@ -24,6 +24,7 @@ import json
 import re
 import subprocess
 import sys
+from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -182,11 +183,28 @@ for py in SRC.rglob("*.py"):
                 pass
 
 dead: list[tuple[Path, int, str, str]] = []
+# UM-DR-54: the reference count is now a SINGLE-PASS identifier-token
+# census instead of one full-corpus regex scan per def name. The two
+# are exactly equivalent — every def name is a valid Python identifier
+# ([A-Za-z_][A-Za-z_0-9]*), and for such names `\bNAME\b` matches
+# precisely the identifier tokens equal to NAME (word boundaries align
+# with identifier boundaries both sides), so Counter(tokens)[name] ==
+# len(re.findall(r"\bNAME\b", corpus)) for every name the loop can
+# ask. Equivalence verified 50/50 on this corpus (2026-11-29, recorded
+# in deliverables/umdr54/). Why: the per-name scan is O(names x corpus
+# bytes) and measured >9.5 CPU-minutes on this corpus (22.9 MB / 2295
+# files) — longer than any local pre-push window, which made this CI
+# gate impossible to run BEFORE a push (the exact failure mode the
+# UM-DR-54 push-ritual law exists to prevent: "CI is never the first
+# place the law is learned"). The census is 0.7 s. Same verdicts, same
+# ratchet, same baseline — only the counting is faster.
+_token_counts = Counter(
+    re.findall(r"\b[A-Za-z_][A-Za-z_0-9]*\b", corpus))
 for name, sites in defs.items():
     if name.startswith("_") or name in ALLOW or name in all_exports:
         continue
     # count references OUTSIDE its own def line
-    occurrences = len(re.findall(r"\b" + re.escape(name) + r"\b", corpus))
+    occurrences = _token_counts[name]
     def_count = len(sites)
     # a name referenced at most as many times as it is defined
     # (i.e., no usage beyond its own def) is a dead candidate
