@@ -16,9 +16,12 @@ from typing import Any
 
 from webpent.appmodel.skg import build_security_knowledge_graph
 from webpent.researcher.attack_chains import (
-    chain_hypotheses,
     compose_attack_chains,
     summarize_chains,
+)
+from webpent.researcher.composite_chain_engine import (
+    ENGINE,
+    composite_chain_hypotheses,
 )
 
 logger = logging.getLogger(__name__)
@@ -49,10 +52,16 @@ def attack_chain_node(state: Any) -> dict[str, Any]:
         }
 
     chains = compose_attack_chains(model)
-    hypotheses = chain_hypotheses(model, str(_get(state, "target_url") or ""))
+    # UM-DR-53 §4 B1: the pool emission is now the EXECUTABLE composite
+    # form (same deterministic ids as Phase D, so re-emission dedupes);
+    # the evidence contract carries the per-step preconditions,
+    # principals, discriminating experiments and the composite criterion
+    hypotheses = composite_chain_hypotheses(
+        model, str(_get(state, "target_url") or ""))
     summary = summarize_chains(model)
     summary.update({
         "built": True,
+        "composite_engine": ENGINE,
         "influence_contract": (
             "advisory for research prioritization only — never authorizes, "
             "never confirms, never bypasses CausalGuard/ProofBundle/Replay"
