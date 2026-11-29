@@ -13,6 +13,7 @@ Writes: deliverables/umdr53/run_files/webgoat_authwall.json
 from __future__ import annotations
 
 import argparse
+import contextlib
 import http.cookiejar
 import json
 import re
@@ -28,25 +29,100 @@ REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "src"))
 
 
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    """urllib's classic gotcha: a Set-Cookie arriving on a 302 hop is
+    DROPPED — the redirect handler follows internally without passing
+    the intermediate response through the cookie processor. The
+    session flow below follows hops MANUALLY and captures every
+    Set-Cookie on the way."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+_NO_REDIRECT = urllib.request.build_opener(_NoRedirect)
+
+
+class _HeadersView:
+    """email.message view for http.cookiejar cookie extraction."""
+
+    def __init__(self, headers) -> None:
+        self._headers = headers
+
+    def get_all(self, name, failobj=None):
+        return self._headers.get_all(name, failobj)
+
+    def items(self):
+        return list(self._headers.items())
+
+
 class UrllibHttp:
     """The urllib transport. ONE persistent jar carries the lab's own
     session (register → login → authenticated probes); anonymous probes
     are stateless (no jar). Session VALUES never leave this class —
     the record carries cookie NAMES only."""
 
+    _MAX_HOPS = 6
+
     def __init__(self, timeout: float = 10.0) -> None:
         self.timeout = timeout
         self._jar = http.cookiejar.CookieJar()
 
+    def _capture_set_cookies(self, resp) -> None:
+        for raw in resp.headers.get_all("Set-Cookie") or []:
+            # feed each Set-Cookie line to the jar via a minimal
+            # response-like object (the standard cookiejar protocol)
+            msg = __import__("email.message", fromlist=["Message"]).Message()
+            msg["Set-Cookie"] = raw
+            resp_like = _HeadersView(msg)
+            request = urllib.request.Request(resp.geturl() or "")
+            with contextlib.suppress(Exception):  # one bad cookie never kills the flow
+                self._jar.extract_cookies(resp_like, request)
+
+    def _cookie_header(self) -> str:
+        return "; ".join(f"{c.name}={c.value}" for c in self._jar)
+
+    def _open_manual(
+        self, req: urllib.request.Request,
+    ) -> tuple[int, str, str, tuple[str, ...]]:
+        """Follow hops MANUALLY, capturing every Set-Cookie (the
+        urllib auto-redirect drops cookies set on 302 hops)."""
+        before = {(c.domain, c.name) for c in self._jar}
+        url = req.full_url
+        body, status, final_url = "", 0, url
+        for _ in range(self._MAX_HOPS):
+            if self._jar:
+                req.add_header("Cookie", self._cookie_header())
+            try:
+                resp = _NO_REDIRECT.open(req, timeout=self.timeout)
+            except urllib.error.HTTPError as exc:  # 4xx/5xx are outcomes
+                resp = exc
+            with resp:
+                self._capture_set_cookies(resp)
+                status = resp.status if hasattr(resp, "status") else resp.code
+                final_url = resp.geturl() or url
+                if 300 <= status < 400:
+                    location = resp.headers.get("Location")
+                    if not location:
+                        break
+                    url = urllib.parse.urljoin(url, location)
+                    req = urllib.request.Request(url, method="GET")
+                    continue
+                body = resp.read(1_000_000).decode("utf-8", "replace")
+                break
+        new_names = tuple(sorted(
+            c.name for d, c in {(c.domain, c) for c in self._jar}
+            if (d, c.name) not in before))
+        return status, final_url, body, new_names
+
     def _open(
         self, req: urllib.request.Request, use_session: bool,
     ) -> tuple[int, str, str, tuple[str, ...]]:
-        before = {(c.domain, c.name) for c in self._jar}
         if use_session:
-            opener = urllib.request.build_opener(
-                urllib.request.HTTPCookieProcessor(self._jar))
-        else:
-            opener = urllib.request.build_opener()
+            # the session flow needs manual hop-following (see _NoRedirect)
+            return self._open_manual(req)
+        before = {(c.domain, c.name) for c in self._jar}
+        opener = urllib.request.build_opener()
         try:
             with opener.open(req, timeout=self.timeout) as resp:
                 body = resp.read(1_000_000).decode("utf-8", "replace")
