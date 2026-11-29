@@ -98,11 +98,13 @@ def main() -> int:
 
     started = time.monotonic()
     username = args.username
-    # the lab's own validator contract (extracted from the pinned
-    # image's UserForm annotations): username ~ ^[a-z0-9-]*$ in 6..45,
-    # password only needs @Size 6..45 — the generated account stays
-    # inside both (lowercase, no pattern risk)
-    password = f"sc{uuid.uuid4().hex}"
+    # the lab's validator contract (the pinned image's UserForm source,
+    # verified field-by-field): username ^[a-z0-9-]*$ in 6..45; the
+    # password is capped at @Size(min=6, max=10) — the battery
+    # measured a rejection with a 34-char password (the validator
+    # re-renders the form, HTTP 200, landing back on register.mvc);
+    # agree is @NotNull (the form's checkbox value "agree")
+    password = f"sc{uuid.uuid4().hex[:8]}"  # exactly 10 chars: within 6..10
     try:
         record = measure_auth_wall(UrllibHttp(), args.url, username,
                                    password)
