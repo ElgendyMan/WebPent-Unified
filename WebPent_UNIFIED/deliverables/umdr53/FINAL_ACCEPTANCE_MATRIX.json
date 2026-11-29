@@ -15,8 +15,8 @@
      "basis": "البطارية 14: الأدوات مثبتة ومدققة (sqlmap 1.10.11 من PyPI + dalfox v3.3.0 بـsha256 من sidecar الإصدار) لكن الستة مرشحين كلهم api_issue والمحوّلات الحتمية تغطي sqli/xss فقط — فجوة صنف معلنة بالاسم؛ 0 confirmed يبقى محقًا معلنًا بسببه"
     },
     "webgoat_behind_auth_wall": {
-     "verdict": "MEASURED — the wall + the legal workflow work",
-     "basis": "الجدار مفروض 4/4 (بطاريتان)؛ التسجيل القانوني نجح بعد عقد كلمة المرور @Size(6,10) (fcf44d5) والدخول هبط على start.mvc المؤصَّلة (بطارية 16)؛ التقاط كوكي الجلسة عبر gotcha الـ302 أُصلح (6e4e8a8) — القياس النهائي في البطارية 17"
+     "verdict": "BLOCKED (root-cause chain measured across batteries 14-17)",
+     "basis": "الجدار مفروض 4/4 (مقاس في 3 بطاريات)؛ التسجيل القانوني نجح بعد عقد كلمة المرور @Size(6,10) (fcf44d5)؛ دخول النموذج يهبط على start.mvc المؤصَّلة (بطارية 16) لكن لا كوكي جلسة يصدر لعميل غير متصفح — لا مع المتابعة التلقائية ولا اليدوية مع التقاط كل Set-Cookie (بطارية 17، 6e4e8a8): WebSecurityConfig يضبط oauth2Login — الجلسة تُدار عبر تدفق OAuth2 (WebWolf) لا كوكي خادم مباشر. المحاولة موثقة بالسجل الخام عبر 4 بطاريات؛ لا تغطية مُدَّعاة"
     },
     "redirect_scope_bypass_2of2": {
      "verdict": "VERIFIED",
