@@ -79,6 +79,19 @@ jobs:
           not_healthy=$(grep -vc '(healthy)' deliverables/umdr53/pipeline/bringup_ps.txt || true)
           test "$not_healthy" -eq 0
 
+      - name: Diagnose a lab that did not come up healthy (health log + container log tail)
+        if: failure()
+        run: |
+          mkdir -p deliverables/umdr53/pipeline
+          for c in $(docker compose -f deploy/umdr49/docker-compose.yml ps -a -q); do
+            name=$(docker inspect --format '{{.Name}}' "$c")
+            {
+              docker inspect --format '{{.Name}} status={{.State.Status}} health={{if .State.Health}}{{.State.Health.Status}}{{else}}none{{end}} exit={{.State.ExitCode}}' "$c"
+              docker inspect --format '{{range .State.Health.Log}}{{.Start}} exit={{.ExitCode}} {{printf "%q" .Output}}{{"\n"}}{{end}}' "$c" | tail -n 5
+              docker logs --tail 60 "$c" 2>&1 | sed -E 's/(password|passwd|secret|token)=[^ ]*/\1=***/Ig'
+            } | tee -a "deliverables/umdr53/pipeline/diagnose${name}.txt"
+          done
+
       - name: Smoke — the two-minute bring-up proof
         run: |
           {

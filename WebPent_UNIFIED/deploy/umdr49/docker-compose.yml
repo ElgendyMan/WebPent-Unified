@@ -52,10 +52,11 @@ services:
     image: docker.io/webgoat/webgoat@sha256:95c23e70502d0e0e11a826a73889e2ca93f965171202c17c0c59353ba67be86a
     container_name: umdr49-webgoat
     networks: [umdr49_lab]
-    ports: ["127.0.0.1:8080:8080", "127.0.0.1:9090:9090"]
-    environment:
-      - WEBGOAT_PORT=8080
-      - WEBWOLF_PORT=9090
+    # the image is the 2026.5 one-JVM build: WebGoat alone on 8080 (its
+    # entrypoint is `java -jar webgoat.jar --server.address=0.0.0.0` and
+    # reads NO port environment — WebWolf is a separate image and is not
+    # part of this pinned lab; nothing listens on 9090 here)
+    ports: ["127.0.0.1:8080:8080"]
     healthcheck:
       test:
         [
