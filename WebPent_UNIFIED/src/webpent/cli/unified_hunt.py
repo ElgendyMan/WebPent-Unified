@@ -294,7 +294,7 @@ def run_unified_hunt(
         from webpent.shared import phase_meter as _phase_meter
 
         _meter_before = _phase_meter.requests_used()
-    except Exception:  # pragma: no cover — meter must never break a hunt
+    except (ImportError, AttributeError):  # pragma: no cover — meter must never break a hunt
         _meter_before = None
 
     renderer = (
@@ -382,7 +382,7 @@ def run_unified_hunt(
             if _meter_before is not None else _meter_after
         )
         summary["phase_costs"] = _phase_meter.snapshot()
-    except Exception:  # pragma: no cover — measurement must never break a hunt
+    except (ImportError, AttributeError):  # pragma: no cover — measurement must never break a hunt
         summary["requests_used"] = None
         summary["phase_costs"] = None
     try:

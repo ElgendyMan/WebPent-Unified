@@ -338,7 +338,7 @@ def _trace_wrap(node_name: str, fn):
             )
 
             _phase_ctx = phase_context(phase_for_node(node_name))
-        except Exception:  # pragma: no cover — meter must never break a node
+        except (ImportError, AttributeError):  # pragma: no cover — meter must never break a node
             from contextlib import nullcontext
 
             _phase_ctx = nullcontext()

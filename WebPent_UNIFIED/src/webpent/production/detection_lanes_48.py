@@ -338,7 +338,7 @@ def confirm_lane_finding(
         from webpent.shared.phase_meter import PHASE_REPLAY, phase_context
 
         _replay_scope = phase_context(PHASE_REPLAY)
-    except Exception:  # pragma: no cover — meter must never break a lane
+    except (ImportError, AttributeError):  # pragma: no cover — meter must never break a lane
         from contextlib import nullcontext
 
         _replay_scope = nullcontext()

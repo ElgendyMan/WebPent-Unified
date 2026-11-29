@@ -706,7 +706,7 @@ def _count_outbound_request() -> None:
         from webpent.shared.phase_meter import note_outbound_request
 
         note_outbound_request()
-    except Exception:  # pragma: no cover — measurement must never break
+    except (ImportError, AttributeError):  # pragma: no cover — measurement must never break
         pass
 
 
