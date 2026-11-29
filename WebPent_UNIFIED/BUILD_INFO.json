@@ -1,6 +1,6 @@
 {
   "build_name": "WebPent v15.2 (unified)",
-  "build_date": "2026-11-28T04:34:50.100115+00:00",
+  "build_date": "2026-11-29T00:46:43.779435+00:00",
   "version_identity_contract": {
     "note": "UM-DR-32 \u00a73.4 \u2014 every identity field below is UNAMBIGUOUS. The single-source-of-truth for the package version is pyproject.toml + CHANGELOG.md. build_name is the legacy v-lineage delivery label, kept for lineage only.",
     "historical_merge_baseline": "0.34.0 (the UNIFIED merge line, 2026-11-02 \u2014 historical record, NOT the current version)",
@@ -47,7 +47,7 @@
       }
     ]
   },
-  "git_head": "adf9056e77d2440fc679740441d4e6278db9ae7c",
+  "git_head": "4cf670109ca11e05bdcb78e6a4a11cc1a7422b37",
   "units_closed": [
     "C1a",
     "C1b",
@@ -142,14 +142,16 @@
     "recovery_baseline": "1968f63c2076b1b804537f91cd5cfa01c3eee0bb",
     "package_version": "0.50.0",
     "manifest_digest": "b54aebf17472a34dc8edd50c11e21aa241b4652416a6cbdcb2b2f4f818eb4c20",
-    "build_date": "2026-11-28T04:34:50.100115+00:00",
+    "build_date": "2026-11-29T00:46:43.779435+00:00",
     "publication": {
       "published": true,
       "release_tag": "v0.50.0",
-      "release_url": "https://github.com/ElgendyMan/WebPent-Unified/releases/tag/v0.49.0",
+      "release_url": "https://github.com/ElgendyMan/WebPent-Unified/releases/tag/v0.50.0",
       "ci_run_id": 46116246889,
       "note": "v0.50.0 published from main on the UM-DR-52 window: CI green on the exact published head afa686198486 -> tag v0.50.0 -> Release 461400266 -> PUBLICATION.json (this record)",
-      "release_id": 461400266
+      "release_id": 461400266,
+      "package_version": "0.50.0",
+      "published_head": "afa68619848673ea0a3b0ba48f59b03d3ac65854"
     },
     "test_accounting": {
       "passed": 9969,
@@ -167,15 +169,20 @@
     "evidence": {
       "runner": "scripts/run_tests_with_evidence.py",
       "current_run_record": ".webpent-evidence/FULL_SUITE_EVIDENCE.json",
-      "durable_release_record": "deliverables/umdr38/test_evidence/FULL_SUITE_EVIDENCE.json",
+      "durable_release_record": "deliverables/umdr52_closure/FULL_SUITE_EVIDENCE.json",
       "schema": "full-suite-evidence/v3",
       "tree_clean_at_test_start": true,
-      "lockfile_sha256": "6d714ff5ed5212b8e751d19fc50917aa52fec042583f4d69d9d6b2a75c4ef650",
-      "coverage_percent": 77.1
+      "lockfile_sha256": "f7a7d3c60819175c44d942812e5d196ed22662813acc177d947181c7ddc89cb5",
+      "coverage_percent": 77.69
     },
     "note": "UMDR42 correction (2026-11-19): source/tested/evidence revisions previously pointed at upstream-only shas (fe92f178..., then 9802cd22 at UMDR38-1 FINAL) that never existed in this branch's history \u2014 test_umdr38_1_acceptance has been red since UMDR38-1 because of it. Repointed at 277b1a5 (UMDR41 final code state, verified by this branch). recovery_baseline 1968f63 unchanged (resolves).",
     "manifest_digest_note": "UM-DR-50 W1+W2 window re-freeze ritual (the UM-DR-46 precedent): scripts/refreeze_manifest_umdr50.py re-pinned the 4 trust-chain files edited by W1/W2, absorbed the 13 UM-DR-48/49 declared-thaw files whose re-freeze their closes shipped without (the CI-failure tail this window inherited), and joined the new contract node shared/raw_transport.py as a fresh trust-chain pin. Zero manifest drift after the refreeze (verified entry-by-entry).",
-    "source_revision_note": "UM-DR-50 W3 re-bind: the definitive battery re-ran on a CLEAN tree at 8d2032d (tree_clean=TRUE, run_tests_with_evidence) after the law-4 history correction; the binding now lives on the branch ancestry (3daf15d remains declared in DRIFT_REGISTER as the superseded-tip lineage, not an orphan-hidden commit)."
+    "source_revision_note": "UM-DR-50 W3 re-bind: the definitive battery re-ran on a CLEAN tree at 8d2032d (tree_clean=TRUE, run_tests_with_evidence) after the law-4 history correction; the binding now lives on the branch ancestry (3daf15d remains declared in DRIFT_REGISTER as the superseded-tip lineage, not an orphan-hidden commit).",
+    "accounting_semantics": {
+      "accounting_consistent": "1 iff collected == executed + deselected (the legacy v2 terminal equation of scripts/run_tests_with_evidence.py::parse_accounting). 0 is NOT a failed run: 'executed' counts the pytest summary's outcome kinds, which include collection-phase reports besides the item outcomes.",
+      "why_0_here": "explained by 1 collection-phase report(s) in the durable record (deliverables/umdr52_closure/FULL_SUITE_EVIDENCE.json); the hook-level v3 accounting is authoritative: started_items=9990, invariants_all_true=True, cross-check all_agree=True (scripts/run_tests_with_evidence.py::evidence_gate_ok, scripts/check_test_evidence.py)",
+      "well_formed_executed": "suite_count reports accounting_v3.started_items when the v2 equation is v3-explained (check_build_info_honesty item 4)"
+    }
   },
   "fixes_applied": [
     "umdr38-2-evidence-domain-separation (durable release vs current CI run)",
@@ -196,7 +203,8 @@
     "umdr38-soupsieve-security-upgrade (4 CVEs, 2.9.2->4.1.1)",
     "umdr38-coverage-ratchet-env-fix (uv run make)",
     "umdr38-durable-evidence-publication (\u00a77.1)",
-    "UMDR42-closure (2026-11-20): P1 scope revocation integrity (clear-all tombstones, latest-then-revoked ordering, API 503 mapping, worker store attach, compose env), ruff ratchet 8175->8000 (163 I001 cleared in test files), G-02 inventory regen (0 identity delta), frozen-manifest re-pin (2 files), BUILD_INFO provenance re-baseline on current-run evidence"
+    "UMDR42-closure (2026-11-20): P1 scope revocation integrity (clear-all tombstones, latest-then-revoked ordering, API 503 mapping, worker store attach, compose env), ruff ratchet 8175->8000 (163 I001 cleared in test files), G-02 inventory regen (0 identity delta), frozen-manifest re-pin (2 files), BUILD_INFO provenance re-baseline on current-run evidence",
+    "umdr53-A2-publication-coherence: BUILD_INFO publication block, git_head, evidence block and accounting semantics made coherent from their owning records (gate item 7)"
   ],
   "fixes_applied_notes": [
     "UMDR52 (2026-11-28): the UMDR42-closure line duplicated 4 times \u2014 deduplicated to one occurrence at this re-bind (declared, content unchanged)"

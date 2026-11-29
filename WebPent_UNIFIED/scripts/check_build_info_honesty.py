@@ -46,6 +46,17 @@ manifest — WITHOUT weakening any check:
      later touch must be a qualifying re-freeze (subject prefix
      "BUILD_INFO re-freeze", touching ONLY BUILD_INFO.json, changing
      only the honest-drift fields). Anything else fails.
+  7. UM-DR-53 A2 coherence (the four v0.50.0 bookkeeping defects — a
+     release_url pointing at the previous tag, an orphan git_head, an
+     evidence block describing an older battery than the durable record,
+     an undocumented accounting_consistent=0): a published block must
+     agree with itself (tag/id/url), with the repository (the tag's
+     commit = published_head, an ancestor of HEAD) and with
+     PUBLICATION.json field by field; git_head and every other 40-hex
+     sha the record documents must be resolvable commits of this
+     lineage; the evidence block must equal the durable record's
+     coverage/lockfile values and name an existing record; an
+     accounting_consistent=0 must carry provenance.accounting_semantics.
 
 Historical narrative fields (umdr32/umdr34 window blocks, prose
 lineage notes) are preserved as history and explicitly reported as
@@ -152,6 +163,88 @@ def _commit_resolvable(sha: str) -> bool:
     return _git(["cat-file", "-e", f"{sha}^{{commit}}"]).returncode == 0
 
 
+REPO_SLUG = "ElgendyMan/WebPent-Unified"
+PUBLICATION_RECORD = ROOT / "PUBLICATION.json"
+
+
+def _repo_slug() -> str:
+    r = _git(["remote", "get-url", "origin"])
+    m = re.search(r"github\.com[/:]([\w.-]+/[\w.-]+?)(?:\.git)?\s*$",
+                  r.stdout or "")
+    return m.group(1) if m else REPO_SLUG
+
+
+def _is_ancestor(sha: str, ref: str = "HEAD") -> bool:
+    return _git(["merge-base", "--is-ancestor", sha, ref]).returncode == 0
+
+
+def _documented_shas(node: object, where: str = "BUILD_INFO"):
+    """Every full 40-hex token in every string value, with its location."""
+    if isinstance(node, str):
+        for m in re.finditer(r"\b[0-9a-f]{40}\b", node):
+            yield where, m.group(0)
+    elif isinstance(node, dict):
+        for key, value in node.items():
+            yield from _documented_shas(value, f"{where}.{key}")
+    elif isinstance(node, list):
+        for i, value in enumerate(node):
+            yield from _documented_shas(value, f"{where}[{i}]")
+
+
+def _publication_coherence(publication: dict, tag: str) -> list[str]:
+    """UM-DR-53 A2 — the published record must agree with itself, with the
+    repository and with PUBLICATION.json.
+
+    The v0.50.0 record carried release_url -> v0.49.0 beside
+    release_tag/release_id v0.50.0, and no gate looked: the tag check
+    below only asked whether SOME tag with that name existed.
+    """
+    failures: list[str] = []
+    for key in ("release_id", "ci_run_id"):
+        value = publication.get(key)
+        if isinstance(value, bool) or not isinstance(value, int) or value <= 0:
+            failures.append(f"publication.{key} must be a positive int, "
+                            f"got {value!r}")
+    url = str(publication.get("release_url") or "")
+    expected = f"https://github.com/{_repo_slug()}/releases/tag/{tag}"
+    if url != expected:
+        failures.append(f"publication.release_url {url!r} does not agree "
+                        f"with release_tag {tag!r} (expected {expected})")
+    commit = _git(["rev-parse", "--verify", f"refs/tags/{tag}^{{commit}}"])
+    commit_sha = commit.stdout.strip() if commit.returncode == 0 else ""
+    if commit_sha:
+        head = str(publication.get("published_head") or "")
+        if head != commit_sha:
+            failures.append(f"publication.published_head {head[:12]!r} != "
+                            f"the commit tag {tag} points at "
+                            f"{commit_sha[:12]}")
+        if not _is_ancestor(commit_sha):
+            failures.append(f"published tag {tag} points at "
+                            f"{commit_sha[:12]}, which is not an ancestor of "
+                            "HEAD — the record describes a head outside "
+                            "this lineage")
+    if not PUBLICATION_RECORD.is_file():
+        failures.append("publication claims published=true but "
+                        f"{PUBLICATION_RECORD.name} is missing")
+        return failures
+    try:
+        record = json.loads(PUBLICATION_RECORD.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        failures.append(f"{PUBLICATION_RECORD.name} unreadable: {exc}")
+        return failures
+    for key in ("package_version", "release_tag", "release_id", "release_url",
+                "ci_run_id"):
+        if record.get(key) != publication.get(key):
+            failures.append(f"{PUBLICATION_RECORD.name}.{key} "
+                            f"{record.get(key)!r} != provenance.publication."
+                            f"{key} {publication.get(key)!r}")
+    if commit_sha and str(record.get("main_head") or "") != commit_sha:
+        failures.append(f"{PUBLICATION_RECORD.name}.main_head "
+                        f"{str(record.get('main_head'))[:12]!r} != the commit "
+                        f"tag {tag} points at {commit_sha[:12]}")
+    return failures
+
+
 def _pyproject_version(root: Path | None = None) -> str:
     path = (root or ROOT) / "pyproject.toml"
     if not path.is_file():
@@ -203,6 +296,47 @@ def evaluate(info: dict, *, root: Path | None = None,
     for key in REQUIRED_TOP_LEVEL:
         if key not in info or info[key] in (None, "", [], {}):
             failures.append(f"required field missing/empty: {key}")
+
+    # UM-DR-53 A2 (R2): the top-level git_head was an orphan sha that
+    # matched no documented commit, and no gate looked. When present it
+    # must be a resolvable commit of this lineage (an ancestor of HEAD —
+    # a BUILD_INFO commit cannot contain its own sha).
+    git_head = str(info.get("git_head") or "")
+    if git_head:
+        if not _commit_resolvable(git_head):
+            failures.append(f"git_head {git_head!r} is not a resolvable "
+                            "commit in this repository")
+        elif not _is_ancestor(git_head):
+            failures.append(f"git_head {git_head[:12]} is not an ancestor "
+                            "of HEAD — the record describes a head outside "
+                            "this lineage")
+    # ...and so must every other object sha this record documents. The
+    # CURRENT binding fields (git_head and the three provenance
+    # revisions) must additionally belong to this lineage; historical
+    # entries (release_history, the window narratives) may legitimately
+    # name commits of the branches they were built on — existence only.
+    binding = {"BUILD_INFO.git_head",
+               "BUILD_INFO.provenance.source_revision",
+               "BUILD_INFO.provenance.tested_revision",
+               "BUILD_INFO.provenance.evidence_revision"}
+    for where, sha in _documented_shas(info):
+        kind = _git(["cat-file", "-t", sha]).stdout.strip()
+        if not kind:
+            failures.append(f"{where} documents {sha}, which is not a "
+                            "resolvable object in this repository")
+        elif kind == "commit" and where in binding \
+                and not _is_ancestor(sha):
+            failures.append(f"{where} documents commit {sha[:12]}, which "
+                            "is not an ancestor of HEAD")
+    # the record's own head cannot predate the revision it was built from
+    source_rev = str((info.get("provenance") or {}).get("source_revision")
+                     or "")
+    if git_head and _commit_resolvable(git_head) \
+            and _commit_resolvable(source_rev) \
+            and not _is_ancestor(source_rev, git_head):
+        failures.append(f"git_head {git_head[:12]} predates provenance."
+                        f"source_revision {source_rev[:12]} — the record "
+                        "describes a head older than its own source")
 
     # --- 2. version identity -------------------------------------------
     py_version = _pyproject_version(root)
@@ -285,6 +419,56 @@ def evaluate(info: dict, *, root: Path | None = None,
             elif _git(["rev-parse", f"refs/tags/{tag}"]).returncode != 0:
                 failures.append(f"publication release tag {tag!r} does not "
                                 "exist")
+            else:
+                # UM-DR-53 A2 (R1): the block must agree with itself, with
+                # the repository and with PUBLICATION.json
+                failures.extend(_publication_coherence(publication, tag))
+
+        # UM-DR-53 A2 (R3): the evidence block described an OLDER battery
+        # than the durable record it sits beside (coverage 77.1 vs the
+        # record's 77.69; a lockfile sha from before the re-lock; a
+        # durable_release_record path that does not exist). The block is
+        # a view of the durable record and must equal it.
+        evidence = prov.get("evidence")
+        if isinstance(evidence, dict) and isinstance(evidence_record, dict) \
+                and evidence_record:
+            durable_cov = (evidence_record.get("coverage") or {}).get(
+                "percent_covered")
+            declared_cov = evidence.get("coverage_percent")
+            if isinstance(durable_cov, (int, float)) and (
+                    not isinstance(declared_cov, (int, float))
+                    or abs(float(declared_cov) - float(durable_cov)) > 0.005):
+                failures.append(
+                    f"provenance.evidence.coverage_percent "
+                    f"{declared_cov!r} != the durable record's "
+                    f"percent_covered {durable_cov!r}")
+            durable_lock = str(evidence_record.get("lockfile_sha256") or "")
+            if durable_lock and str(evidence.get("lockfile_sha256") or "") \
+                    != durable_lock:
+                failures.append(
+                    "provenance.evidence.lockfile_sha256 != the durable "
+                    "record's lockfile_sha256")
+            declared_path = str(evidence.get("durable_release_record") or "")
+            if declared_path and not any(
+                    (base / declared_path).is_file()
+                    for base in (root, root.parent)):
+                failures.append(
+                    f"provenance.evidence.durable_release_record "
+                    f"{declared_path!r} does not exist in the tree")
+            if evidence.get("tree_clean_at_test_start") is not True:
+                failures.append(
+                    "provenance.evidence.tree_clean_at_test_start must be "
+                    "true — the release battery runs on a clean tree")
+        # UM-DR-53 A2 (R4): accounting_consistent=0 is only honest when
+        # its meaning is written down next to it (the legacy v2 equation,
+        # explained by the v3 collection-phase report).
+        if isinstance(prov.get("test_accounting"), dict) and prov[
+                "test_accounting"].get("accounting_consistent") == 0 \
+                and not isinstance(prov.get("accounting_semantics"), dict):
+            failures.append(
+                "provenance.test_accounting.accounting_consistent is 0 "
+                "without a provenance.accounting_semantics explanation "
+                "(an unexplained inconsistency)")
 
     # --- 4. test accounting --------------------------------------------
     suite_count = info.get("suite_count")
