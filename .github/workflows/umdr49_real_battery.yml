@@ -186,6 +186,28 @@ jobs:
       - name: Provision the DVWA database (the lab's own setup.php)
         run: |
           jar=$(mktemp); body=$(mktemp); trap 'rm -f "$jar" "$body"' EXIT
+          # dispatch #7's db log tail: the real MariaDB server started at
+          # 01:58:42 — the same second the POST ran. The mariadb image's
+          # own healthcheck (--connect) is answered by the TEMP server of
+          # its init phase, so `up --wait` calls a container "healthy"
+          # before the real server exists. Provisioning waits for the
+          # entrypoint's own "Ready for start up" marker AND a query that
+          # the granted user can run on the real server.
+          ready=0
+          for i in $(seq 1 60); do
+            if docker logs umdr49-dvwa-db 2>&1 | grep -q "init process done. Ready for start up." \
+               && docker exec umdr49-dvwa-db sh -c \
+                  'mariadb -u"$MYSQL_USER" -p"$MYSQL_PASSWORD" -N -e "SELECT 1"' >/dev/null 2>&1; then
+              ready=1; break
+            fi
+            sleep 2
+          done
+          test "$ready" -eq 1 || {
+            echo "dvwa-db: the real server never answered (init still running, or failed)"
+            docker logs --tail 15 umdr49-dvwa-db 2>&1 \
+              | sed -E 's/(password|passwd|secret|token)([a-z ]*)([:=])[[:space:]]*[^ ]*/\1\2\3 ***/Ig'
+            exit 1
+          }
           page=$(curl -s -c "$jar" -w '\nGET_setup_code=%{http_code}' http://127.0.0.1/setup.php)
           get_code=${page##*GET_setup_code=}; page=${page%%$'\n'GET_setup_code=*}
           # run 46211256007: under bash -e a `token=$(... | grep ...)` whose
