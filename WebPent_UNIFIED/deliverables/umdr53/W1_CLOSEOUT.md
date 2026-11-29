@@ -9,3 +9,5 @@
 | A2 الدفاتر R1–R4 + بوابة صدق مقوّاة + 11 اختبار | **PASS** (الكود) | `b70d52e` على main؛ `scripts/umdr53_buildinfo_coherence.py`؛ بوابة الصدق بند 7؛ CI الدفع: أُصلح السبب في 2eae6ee (سجل dispatch #5 بدون allowlist + اختبار order-dependent؛ كلاهما أعيد إنتاجه محليًا قبل الدفع)؛ runs 129-131 على رؤوس أقدم فشلت كما هو متوقع وموثق؛ run 132 على 2eae6ee كان in_progress عند القطع (03:10 UTC) — تُقرأ نتيجته في الرسالة التالية |
 | A3 بيئة DVWA عبر الأنبوب + حملة عمياء | **PASS** | خطوة provisioning داخل workflow (setup.php بلا أي literal) — لم تُنفَّذ بعد لأن كل run توقف قبلها |
 | W1 ككل | **PARTIALLY_COMPLETE** | ضمن الحدود المقاسة أعلاه |
+
+- **CI الدفع (A2):** ✅ **GREEN متأكد** — runs 132 (`2eae6ee`) و133 (`08cc44a`) push/completed/success بعد إصلاحي allowlist + اختبار الجرد؛ runs 129–131 على رؤوس أقدم فشلت كما هو متوقع وموثق. بوابة الدفع سليمة.
