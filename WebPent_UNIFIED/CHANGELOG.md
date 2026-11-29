@@ -1,3 +1,34 @@
+## [0.51.0] — UM-DR-53 (2026-11-29)
+
+The ground-truth window on the green v0.50.0 base: the real-ground
+pipeline fixed from the source, cross-feature attack reasoning, and
+every verdict measured or declared-BLOCKED with its named root cause.
+
+- W1: three fabricated image references re-pinned byte-verified; the
+  real-ground battery green end-to-end through the labs (runs 11,
+  14-17); CI push green confirmed (runs 132/133); the 02:00 cron never
+  fired — proof (b) open for 2026-11-30 02:00 UTC.
+- W2: the composite chain engine — executable SKG chain hypotheses
+  (per-step principal, permissions, preconditions, discriminating
+  experiment; identity matrix; composite criterion), honest composite
+  verdicts by construction (partial success is never a confirmation),
+  the repeat-guard QC extended to chains. The five G6 items measured:
+  redirect_scope_bypass 2/2 CLOSED through the reused 48/49 replay
+  structure; dvwa CLOSED by evidence; juice_shop 0-confirmed stays
+  declared-true with its measured class-gap reason; webgoat's wall
+  measured across four batteries (BLOCKED on session capture —
+  oauth2Login governs the session); multi_step NOT_VERIFIED on the same
+  measured gap.
+- W3: the deterministic transport counter + first real field economics
+  (222/91/115 requests); compute isolation BLOCKED with its named gap;
+  the seven QC questions armed + advisory above CausalGuard; GraphQL
+  measured on the lab; WebSocket honestly not claimed. G8 NOT GRANTED
+  by the letter of §6.
+- Gates honored the hard way: the frozen-module manifest re-frozen via
+  the declared convention (both window-touched files); the direct-I/O
+  inventory regenerated twice via DR-009 (1272→1272, pin unchanged);
+  three ratchet failures root-caused and fixed, never re-baselined.
+
 ## [0.50.0] — UM-DR-52 (2026-11-28)
 
 The behavioral & adaptive window on the green v0.49.0 base: a brain

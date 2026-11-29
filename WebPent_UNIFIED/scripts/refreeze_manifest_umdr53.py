@@ -31,6 +31,11 @@ UMDR53_REPINNED_FILES = (
     # by tests/test_umdr53_w3_request_counter.py (3) + the transport
     # rate-ceiling suite.
     "src/webpent/shared/http.py",
+    # the v0.51.0 release-line bump: __version__ is a version SSOT that
+    # changes every release (pyproject + CHANGELOG + BUILD_INFO with it,
+    # all verified by the version gates); closes the stale UM-DR-48 thaw
+    # this file was still riding.
+    "src/webpent/__init__.py",
 )
 
 

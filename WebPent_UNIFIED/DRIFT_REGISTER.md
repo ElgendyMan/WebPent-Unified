@@ -1988,3 +1988,22 @@ The window's declared drift and re-binds, the window-51 pattern:
   FINAL_ACCEPTANCE_MATRIX (G8 stays NOT GRANTED — G6 items open by
   name). BUILD_INFO suite_count = the battery's accounting per the
   §6 contract, re-frozen onto the v0.50.0 tip.
+
+
+---
+
+## UM-DR-53 — the ground-truth window (2026-11-29, v0.51.0)
+
+The window's determinism + drift decisions are registered in
+`WebPent_UNIFIED/deliverables/umdr53/DRIFT_REGISTER.md`:
+D-01 the deterministic outbound-request counter (a function of the
+request sequence, never a clock; the first shared-iterator design was
+caught and rewritten before commit); D-02 pre-counter records answer
+no_data honestly; D-03 the direct-I/O inventory line drift absorbed
+via the DR-009 regen (1272→1272, identities unchanged); D-04 the
+composite verdict never declares partial success a confirmation;
+D-05 the QC self-halt is an advisory recommendation with a named safe
+point; D-06 the honestly unmeasured (compute isolation, WebSocket).
+The frozen-module manifest re-frozen per the declared convention
+(scripts/refreeze_manifest_umdr53.py: attack_chains_node.py,
+http.py, __init__.py).
