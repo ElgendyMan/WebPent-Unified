@@ -2007,3 +2007,28 @@ point; D-06 the honestly unmeasured (compute isolation, WebSocket).
 The frozen-module manifest re-frozen per the declared convention
 (scripts/refreeze_manifest_umdr53.py: attack_chains_node.py,
 http.py, __init__.py).
+
+
+---
+
+## UM-DR-54 — the named-gaps closure window (2026-11-29, over v0.51.0)
+
+The window's determinism + drift decisions are registered BEFORE
+implementation in `WebPent_UNIFIED/deliverables/umdr54/DRIFT_REGISTER.md`:
+E1 the api_issue class gap closed by DECLARED PATH (A) — the deterministic
+api-class transformer (recorded injection point → a derived sqli candidate
+per parameter, uuid5-deterministic, adjudication stays sqlmap's alone; no
+xss candidates without recorded reflection evidence — no crowding); E2
+compute_isolation closed at the source — phase-attributed request metering
+on the single transport increment point (network/validator/replay/compute),
+requests_used moves into the campaign path from the shared source, the
+ON/OFF delta is the flagged count and stays a function of the request
+sequence (L8); E3 the unified fail-closed push ritual (frozen files vs
+manifest, the three L7 gates verbatim, version SSOT incl. the Dockerfile
+ARG, BUILD_INFO commit-topic lint — the gate never exempts itself).
+Declared thaws (protocol 53, all re-pinned at the window's close
+refreeze): agents/validator/agent.py, shared/http.py, graph/builder.py,
+cli/unified_hunt.py; new pins: agents/validator/api_class_transformer.py,
+shared/phase_meter.py. Window law: nothing is pushed to main before the
+2026-11-30 02:00 UTC cron fires (except an urgent red fix); proof (b) is
+a schedule-event run of umdr49-real-ground-battery ONLY.
