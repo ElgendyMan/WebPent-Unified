@@ -284,6 +284,18 @@ def run_unified_hunt(
 
     target = Target(url=url)
     run_started = time.monotonic()
+    # UM-DR-54 E2 (compute isolation, G7): the campaign path's own request
+    # accounting now exists — requests_used read from the shared
+    # transport-level phase meter at the source (the dojo path keeps its
+    # own loop untouched; the campaign record stops depending on it).
+    # Captured BEFORE the graph so the summary reports this campaign's
+    # delta, exactly like the field-economics counter discipline.
+    try:
+        from webpent.shared import phase_meter as _phase_meter
+
+        _meter_before = _phase_meter.requests_used()
+    except Exception:  # pragma: no cover — meter must never break a hunt
+        _meter_before = None
 
     renderer = (
         HuntProgressRenderer(
@@ -354,6 +366,25 @@ def run_unified_hunt(
     # the LLM token tally for this run (cost stays honestly "unpriced" —
     # the runtime never invents a USD figure; see shared/llm.py).
     summary["elapsed_s"] = round(time.monotonic() - run_started, 1)
+    # UM-DR-54 E2: the campaign's requests_used (the transport-level
+    # phase meter delta — a function of the request sequence, L8) and
+    # the phase-cost record (network vs validator/replay/compute; the
+    # compute-phase request count is the isolation signal, flagged
+    # never blocked). The snapshot is process-cumulative — a campaign
+    # script runs one fresh process per campaign (the D-01 discipline),
+    # so here cumulative IS this campaign's record.
+    try:
+        from webpent.shared import phase_meter as _phase_meter
+
+        _meter_after = _phase_meter.requests_used()
+        summary["requests_used"] = (
+            _meter_after - _meter_before
+            if _meter_before is not None else _meter_after
+        )
+        summary["phase_costs"] = _phase_meter.snapshot()
+    except Exception:  # pragma: no cover — measurement must never break a hunt
+        summary["requests_used"] = None
+        summary["phase_costs"] = None
     try:
         from webpent.shared.llm import get_llm_usage_trace
 

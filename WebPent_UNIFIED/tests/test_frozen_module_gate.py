@@ -1737,6 +1737,16 @@ def test_baseline_disagrees_only_on_documented_unfreeze_paths() -> None:
         # broad-handler src file carries its frozen pin). Regression
         # proof: tests/test_umdr52_w1_behavioral.py (19/19).
         | {"src/webpent/researcher/behavioral_layer.py"}
+        # UM-DR-54 (2026-11-29): two NEW trust-chain files pinned by
+        # scripts/refreeze_manifest_umdr54.py — the deterministic
+        # api-class transformer (E1, declared path A; pin + sha256 per
+        # the window's convention) and the phase-attributed request
+        # meter (E2). Scope completions, NOT thaws (neither was frozen
+        # before). Regression proofs: tests/test_umdr54_w1_api_class_
+        # transformer.py (16/16) + tests/test_umdr54_w1_phase_meter.py
+        # (17/17).
+        | {"src/webpent/agents/validator/api_class_transformer.py",
+           "src/webpent/shared/phase_meter.py"}
     )
     assert not undocumented_current, (
         f"undocumented paths only in current manifest: {sorted(undocumented_current)}"

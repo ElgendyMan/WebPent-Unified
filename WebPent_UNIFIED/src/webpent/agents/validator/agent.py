@@ -4051,6 +4051,51 @@ def validator_node(state: PentestState) -> dict:
     session cookies (avoids SPA false positives).
     """
     findings: list[Finding] = list(state.get("findings") or [])
+    # UM-DR-54 E1 (declared path A — deliverables/umdr54/DRIFT_REGISTER.md):
+    # deterministic derivation of sqli candidates from api_issue findings
+    # that carry a recorded injection point (URL query param, recorded
+    # body field, or declared target_param observable in either channel).
+    # ADDITIVE only: the original finding is never mutated or re-labelled
+    # and keeps its own honest validation path; the derived candidates
+    # enter the SAME loop as native sqli findings so sqlmap's fail-closed
+    # confirmation law adjudicates them unchanged. Candidate ids are
+    # uuid5-deterministic (re-derivation is idempotent), and only
+    # Pending api_issue findings derive — a terminal one (Needs Human
+    # Review after the first pass) never re-derives, matching the
+    # idempotency discipline of the loop below.
+    try:
+        from webpent.agents.validator.api_class_transformer import (
+            derive_sqli_candidates,
+        )
+
+        _existing_ids = {str(f.id) for f in findings}
+        _derived: list[Finding] = []
+        for _src in findings:
+            if str(getattr(_src, "vuln_class", "") or "") != "api_issue":
+                continue
+            if str(getattr(_src, "confidence_level", "") or "") != "Pending":
+                continue
+            _res = derive_sqli_candidates(_src)
+            for _cand in _res.sqli_candidates:
+                if str(_cand.id) not in _existing_ids:
+                    _derived.append(_cand)
+                    _existing_ids.add(str(_cand.id))
+        if _derived:
+            findings = [*findings, *_derived]
+            logger.info(
+                "api_class_transformer: %d derived sqli candidate(s) from "
+                "api_issue findings (path A, UM-DR-54)",
+                len(_derived),
+            )
+    except (AttributeError, ImportError, ValueError) as _transformer_exc:
+        # Measurement-free fail-soft: the derivation layer must never
+        # break validation — without it the pre-window behavior stands
+        # (api_issue stays the honest Needs Human Review reduction).
+        logger.warning(
+            "api_class_transformer unavailable (non-fatal, pre-window "
+            "behavior stands): %s",
+            _transformer_exc,
+        )
     # V5 Sprint 6: read stealth flag set by the CLI's --stealth option.
     stealth_mode: bool = bool(state.get("stealth_mode", False))
     # V5 Sprint 8: read playwright flag + auth_state for CSRF SPA check.

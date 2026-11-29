@@ -627,8 +627,8 @@
   "not_applicable": 1077,
   "unapproved_raw_transport": 27,
   "total_records": 1226,
-  "files_scanned": 289,
-  "records": 1272
+  "files_scanned": 290,
+  "records": 1282
  },
  "dynamic_import_allowlist": [
   {
@@ -681,8 +681,8 @@
    ]
   }
  ],
- "generated_at": "2026-11-29T08:51:00Z",
- "generated_from": "canonical AST scan of src — regenerated UM-DR-49 W2.1 (2026-11-25, real-ground window) (DR-009 protocol) — regenerated UM-DR-49 W2.1 (2026-11-25, real-ground window) (DR-009 protocol) — regenerated UM-DR-50 W1 (2026-11-26) (DR-009 protocol) — regenerated UM-DR-51 v0.49.0-window (2026-11-26) — regenerated UM-DR-52 v0.50.0-window (2026-11-28) — regenerated UM-DR-53 W2 2026-11-29 (§4 B1 composite chain engine + B2.1 auth-wall measurement) (DR-009 protocol) — regenerated UM-DR-53 W2 2026-11-29 (§4 B1 composite chain engine + B2.1 auth-wall measurement) (DR-009 protocol)",
+ "generated_at": "2026-11-29T14:32:26Z",
+ "generated_from": "canonical AST scan of src — regenerated UM-DR-49 W2.1 (2026-11-25, real-ground window) (DR-009 protocol) — regenerated UM-DR-49 W2.1 (2026-11-25, real-ground window) (DR-009 protocol) — regenerated UM-DR-50 W1 (2026-11-26) (DR-009 protocol) — regenerated UM-DR-51 v0.49.0-window (2026-11-26) — regenerated UM-DR-52 v0.50.0-window (2026-11-28) — regenerated UM-DR-53 W2 2026-11-29 (§4 B1 composite chain engine + B2.1 auth-wall measurement) (DR-009 protocol) — regenerated UM-DR-53 W2 2026-11-29 (§4 B1 composite chain engine + B2.1 auth-wall measurement) (DR-009 protocol) — regenerated UM-DR-54 2026-11-29 (E1 the api-class transformer + E2 the phase meter) (DR-009 protocol)",
  "logical_transports": {
   "api": {
    "authority": "API testing action family and target-origin scope",
@@ -740,7 +740,7 @@
    "proof": "bounded handshake/response observation plus strict verifier"
   }
  },
- "record_count": 1272,
+ "record_count": 1282,
  "regen_history": [
   {
    "added": [
@@ -1238,6 +1238,15 @@
    "records_before": 1272,
    "records_after": 1272,
    "added_unique": 0,
+   "removed_unique": 0
+  },
+  {
+   "at": "2026-11-29T14:32:26Z",
+   "window": "UM-DR-54 2026-11-29 (E1 the api-class transformer + E2 the phase meter)",
+   "reason": "deliberate regen for UM-DR-54: the four declared thaws are import/call insertions with zero new transport (line drift only); the window's two new pure-logic files (api_class_transformer.py, phase_meter.py) add no transport identities; the three new dynamic_resolution identities are the defensive getattr reads in the transformer (2) and its validator wiring (1). Zero raw-transport sites added, zero removed, unapproved pin unchanged.",
+   "records_before": 1272,
+   "records_after": 1282,
+   "added_unique": 3,
    "removed_unique": 0
   }
  ],
@@ -5240,7 +5249,33 @@
   },
   {
    "file": "src/webpent/agents/validator/agent.py",
-   "line": 4077,
+   "line": 4074,
+   "column": 20,
+   "kind": "dynamic_resolution",
+   "symbol": "getattr",
+   "normalized_symbol": "getattr(_src, ... )",
+   "transport": "dynamic_resolution",
+   "transport_family": "non_transport",
+   "classification": "dynamic_resolution",
+   "approval_status": "not_applicable",
+   "reason": "dynamic attribute access observed without a transport signal"
+  },
+  {
+   "file": "src/webpent/agents/validator/agent.py",
+   "line": 4076,
+   "column": 20,
+   "kind": "dynamic_resolution",
+   "symbol": "getattr",
+   "normalized_symbol": "getattr(_src, ... )",
+   "transport": "dynamic_resolution",
+   "transport_family": "non_transport",
+   "classification": "dynamic_resolution",
+   "approval_status": "not_applicable",
+   "reason": "dynamic attribute access observed without a transport signal"
+  },
+  {
+   "file": "src/webpent/agents/validator/agent.py",
+   "line": 4122,
    "column": 30,
    "kind": "dynamic_resolution",
    "symbol": "getattr",
@@ -5253,7 +5288,7 @@
   },
   {
    "file": "src/webpent/agents/validator/agent.py",
-   "line": 4406,
+   "line": 4451,
    "column": 13,
    "kind": "dynamic_resolution",
    "symbol": "getattr",
@@ -5266,7 +5301,7 @@
   },
   {
    "file": "src/webpent/agents/validator/agent.py",
-   "line": 4591,
+   "line": 4636,
    "column": 26,
    "kind": "dynamic_resolution",
    "symbol": "getattr",
@@ -5279,7 +5314,7 @@
   },
   {
    "file": "src/webpent/agents/validator/agent.py",
-   "line": 4631,
+   "line": 4676,
    "column": 14,
    "kind": "safe_boundary_call",
    "symbol": "make_safe_httpx_client",
@@ -5292,7 +5327,7 @@
   },
   {
    "file": "src/webpent/agents/validator/agent.py",
-   "line": 4793,
+   "line": 4838,
    "column": 14,
    "kind": "safe_boundary_call",
    "symbol": "make_safe_httpx_client",
@@ -5302,6 +5337,110 @@
    "classification": "http_sync",
    "approval_status": "approved",
    "reason": "central hardened wrapper call"
+  },
+  {
+   "file": "src/webpent/agents/validator/api_class_transformer.py",
+   "line": 112,
+   "column": 18,
+   "kind": "dynamic_resolution",
+   "symbol": "getattr",
+   "normalized_symbol": "getattr(finding, ... )",
+   "transport": "dynamic_resolution",
+   "transport_family": "non_transport",
+   "classification": "dynamic_resolution",
+   "approval_status": "not_applicable",
+   "reason": "dynamic attribute access observed without a transport signal"
+  },
+  {
+   "file": "src/webpent/agents/validator/api_class_transformer.py",
+   "line": 113,
+   "column": 17,
+   "kind": "dynamic_resolution",
+   "symbol": "getattr",
+   "normalized_symbol": "getattr(finding, ... )",
+   "transport": "dynamic_resolution",
+   "transport_family": "non_transport",
+   "classification": "dynamic_resolution",
+   "approval_status": "not_applicable",
+   "reason": "dynamic attribute access observed without a transport signal"
+  },
+  {
+   "file": "src/webpent/agents/validator/api_class_transformer.py",
+   "line": 127,
+   "column": 20,
+   "kind": "dynamic_resolution",
+   "symbol": "getattr",
+   "normalized_symbol": "getattr(finding, ... )",
+   "transport": "dynamic_resolution",
+   "transport_family": "non_transport",
+   "classification": "dynamic_resolution",
+   "approval_status": "not_applicable",
+   "reason": "dynamic attribute access observed without a transport signal"
+  },
+  {
+   "file": "src/webpent/agents/validator/api_class_transformer.py",
+   "line": 166,
+   "column": 23,
+   "kind": "dynamic_resolution",
+   "symbol": "getattr",
+   "normalized_symbol": "getattr(source, ... )",
+   "transport": "dynamic_resolution",
+   "transport_family": "non_transport",
+   "classification": "dynamic_resolution",
+   "approval_status": "not_applicable",
+   "reason": "dynamic attribute access observed without a transport signal"
+  },
+  {
+   "file": "src/webpent/agents/validator/api_class_transformer.py",
+   "line": 167,
+   "column": 21,
+   "kind": "dynamic_resolution",
+   "symbol": "getattr",
+   "normalized_symbol": "getattr(source, ... )",
+   "transport": "dynamic_resolution",
+   "transport_family": "non_transport",
+   "classification": "dynamic_resolution",
+   "approval_status": "not_applicable",
+   "reason": "dynamic attribute access observed without a transport signal"
+  },
+  {
+   "file": "src/webpent/agents/validator/api_class_transformer.py",
+   "line": 168,
+   "column": 15,
+   "kind": "dynamic_resolution",
+   "symbol": "getattr",
+   "normalized_symbol": "getattr(source, ... )",
+   "transport": "dynamic_resolution",
+   "transport_family": "non_transport",
+   "classification": "dynamic_resolution",
+   "approval_status": "not_applicable",
+   "reason": "dynamic attribute access observed without a transport signal"
+  },
+  {
+   "file": "src/webpent/agents/validator/api_class_transformer.py",
+   "line": 172,
+   "column": 44,
+   "kind": "dynamic_resolution",
+   "symbol": "getattr",
+   "normalized_symbol": "getattr(source, ... )",
+   "transport": "dynamic_resolution",
+   "transport_family": "non_transport",
+   "classification": "dynamic_resolution",
+   "approval_status": "not_applicable",
+   "reason": "dynamic attribute access observed without a transport signal"
+  },
+  {
+   "file": "src/webpent/agents/validator/api_class_transformer.py",
+   "line": 193,
+   "column": 12,
+   "kind": "dynamic_resolution",
+   "symbol": "getattr",
+   "normalized_symbol": "getattr(finding, ... )",
+   "transport": "dynamic_resolution",
+   "transport_family": "non_transport",
+   "classification": "dynamic_resolution",
+   "approval_status": "not_applicable",
+   "reason": "dynamic attribute access observed without a transport signal"
   },
   {
    "file": "src/webpent/agents/validator/family_checks.py",
@@ -6631,7 +6770,7 @@
   },
   {
    "file": "src/webpent/cli/unified_hunt.py",
-   "line": 394,
+   "line": 425,
    "column": 16,
    "kind": "dynamic_resolution",
    "symbol": "getattr",
@@ -6644,7 +6783,7 @@
   },
   {
    "file": "src/webpent/cli/unified_hunt.py",
-   "line": 415,
+   "line": 446,
    "column": 18,
    "kind": "dynamic_resolution",
    "symbol": "getattr",
@@ -6657,7 +6796,7 @@
   },
   {
    "file": "src/webpent/cli/unified_hunt.py",
-   "line": 450,
+   "line": 481,
    "column": 27,
    "kind": "dynamic_resolution",
    "symbol": "getattr",
@@ -6670,7 +6809,7 @@
   },
   {
    "file": "src/webpent/cli/unified_hunt.py",
-   "line": 455,
+   "line": 486,
    "column": 31,
    "kind": "dynamic_resolution",
    "symbol": "getattr",
@@ -6683,7 +6822,7 @@
   },
   {
    "file": "src/webpent/cli/unified_hunt.py",
-   "line": 561,
+   "line": 592,
    "column": 9,
    "kind": "dynamic_resolution",
    "symbol": "getattr",
@@ -6696,7 +6835,7 @@
   },
   {
    "file": "src/webpent/cli/unified_hunt.py",
-   "line": 580,
+   "line": 611,
    "column": 27,
    "kind": "dynamic_resolution",
    "symbol": "getattr",
@@ -6709,7 +6848,7 @@
   },
   {
    "file": "src/webpent/cli/unified_hunt.py",
-   "line": 655,
+   "line": 686,
    "column": 38,
    "kind": "dynamic_resolution",
    "symbol": "getattr",
@@ -7333,7 +7472,7 @@
   },
   {
    "file": "src/webpent/graph/builder.py",
-   "line": 345,
+   "line": 364,
    "column": 24,
    "kind": "dynamic_resolution",
    "symbol": "getattr",
@@ -7346,7 +7485,7 @@
   },
   {
    "file": "src/webpent/graph/builder.py",
-   "line": 346,
+   "line": 365,
    "column": 23,
    "kind": "dynamic_resolution",
    "symbol": "getattr",
@@ -7359,7 +7498,7 @@
   },
   {
    "file": "src/webpent/graph/builder.py",
-   "line": 365,
+   "line": 384,
    "column": 9,
    "kind": "dynamic_resolution",
    "symbol": "getattr",
@@ -7372,7 +7511,7 @@
   },
   {
    "file": "src/webpent/graph/builder.py",
-   "line": 366,
+   "line": 385,
    "column": 19,
    "kind": "dynamic_resolution",
    "symbol": "getattr",
@@ -7385,7 +7524,7 @@
   },
   {
    "file": "src/webpent/graph/builder.py",
-   "line": 1463,
+   "line": 1482,
    "column": 17,
    "kind": "dynamic_resolution",
    "symbol": "getattr",
@@ -7398,7 +7537,7 @@
   },
   {
    "file": "src/webpent/graph/builder.py",
-   "line": 1739,
+   "line": 1758,
    "column": 16,
    "kind": "dynamic_resolution",
    "symbol": "getattr",
@@ -7411,7 +7550,7 @@
   },
   {
    "file": "src/webpent/graph/builder.py",
-   "line": 1750,
+   "line": 1769,
    "column": 39,
    "kind": "dynamic_resolution",
    "symbol": "getattr",
@@ -7424,7 +7563,7 @@
   },
   {
    "file": "src/webpent/graph/builder.py",
-   "line": 1757,
+   "line": 1776,
    "column": 26,
    "kind": "dynamic_resolution",
    "symbol": "getattr",
@@ -7437,7 +7576,7 @@
   },
   {
    "file": "src/webpent/graph/builder.py",
-   "line": 2000,
+   "line": 2019,
    "column": 59,
    "kind": "dynamic_resolution",
    "symbol": "getattr",
@@ -7450,7 +7589,7 @@
   },
   {
    "file": "src/webpent/graph/builder.py",
-   "line": 2203,
+   "line": 2222,
    "column": 12,
    "kind": "dynamic_resolution",
    "symbol": "getattr",
@@ -7463,7 +7602,7 @@
   },
   {
    "file": "src/webpent/graph/builder.py",
-   "line": 2210,
+   "line": 2229,
    "column": 8,
    "kind": "dynamic_resolution",
    "symbol": "getattr",
@@ -7476,7 +7615,7 @@
   },
   {
    "file": "src/webpent/graph/builder.py",
-   "line": 2733,
+   "line": 2752,
    "column": 8,
    "kind": "dynamic_resolution",
    "symbol": "getattr",
@@ -14886,7 +15025,7 @@
   },
   {
    "file": "src/webpent/shared/http.py",
-   "line": 1287,
+   "line": 1299,
    "column": 12,
    "kind": "call",
    "symbol": "httpx.Client",
@@ -14899,7 +15038,7 @@
   },
   {
    "file": "src/webpent/shared/http.py",
-   "line": 1352,
+   "line": 1364,
    "column": 12,
    "kind": "call",
    "symbol": "httpx.AsyncClient",
@@ -14912,7 +15051,7 @@
   },
   {
    "file": "src/webpent/shared/http.py",
-   "line": 1659,
+   "line": 1671,
    "column": 42,
    "kind": "dynamic_resolution",
    "symbol": "getattr",
@@ -14925,7 +15064,7 @@
   },
   {
    "file": "src/webpent/shared/http.py",
-   "line": 1709,
+   "line": 1721,
    "column": 17,
    "kind": "dynamic_resolution",
    "symbol": "getattr",
@@ -14938,7 +15077,7 @@
   },
   {
    "file": "src/webpent/shared/http.py",
-   "line": 1721,
+   "line": 1733,
    "column": 21,
    "kind": "dynamic_resolution",
    "symbol": "getattr",
@@ -14951,7 +15090,7 @@
   },
   {
    "file": "src/webpent/shared/http.py",
-   "line": 1786,
+   "line": 1798,
    "column": 17,
    "kind": "dynamic_resolution",
    "symbol": "getattr",

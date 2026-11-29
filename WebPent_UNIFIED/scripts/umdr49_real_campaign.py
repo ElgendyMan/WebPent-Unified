@@ -76,8 +76,16 @@ def main() -> int:
     findings = summary.get("findings_detail") or []
     confirmed = [f for f in findings
                  if f.get("confidence_level") == "Tool-Confirmed"]
+    # UM-DR-54 E2 (compute isolation, G7): the campaign path's OWN
+    # request accounting + phase costs, read from the summary the hunt
+    # produced (the transport-level phase meter — requests_used moved
+    # out of the dojo-only path into the campaign path, at the source).
+    # Request counts are a function of the request sequence (L8); the
+    # compute-phase request count is the isolation signal.
+    requests_used = summary.get("requests_used")
+    phase_costs = summary.get("phase_costs")
     record = {
-        "schema": "umdr49-real-campaign/1.0.0",
+        "schema": "umdr49-real-campaign/1.1.0",
         "app": args.app,
         "target_url": args.url,
         "run": args.run,
@@ -90,6 +98,8 @@ def main() -> int:
         "findings_total": len(findings),
         "findings_confirmed": len(confirmed),
         "requests_outbound": requests_outbound,
+        "requests_used": requests_used,
+        "phase_costs": phase_costs,
         "field_economics": {
             # UM-DR-53 §5 C1: requests-per-confirmed-finding, per family,
             # from the REAL campaign (the transport-level counter —

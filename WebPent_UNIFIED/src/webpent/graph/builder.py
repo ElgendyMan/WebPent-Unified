@@ -321,10 +321,29 @@ def _trace_wrap(node_name: str, fn):
     ``merge_lists``).  It never alters the node's decisions, findings,
     or authority.  Nodes returning ``None`` are treated as empty
     updates; any other return type is passed through untouched.
+
+    UM-DR-54 E2: the wrapper also enters the node's DECLARED campaign
+    phase (``shared/phase_meter.py`` — network/validator/compute; the
+    map is declared in deliverables/umdr54/DRIFT_REGISTER.md) so every
+    outbound request the pinned transports handle while this node runs
+    is attributed to that phase. Measurement only — if the meter is
+    unavailable the node runs exactly as before.
     """
 
     def _traced(state: PentestState, *args, **kwargs):
-        result = fn(state, *args, **kwargs)
+        try:
+            from webpent.shared.phase_meter import (
+                phase_context,
+                phase_for_node,
+            )
+
+            _phase_ctx = phase_context(phase_for_node(node_name))
+        except Exception:  # pragma: no cover — meter must never break a node
+            from contextlib import nullcontext
+
+            _phase_ctx = nullcontext()
+        with _phase_ctx:
+            result = fn(state, *args, **kwargs)
         try:
             entry = budget_governor.trace_entry(state, node_name)
         except (AttributeError, ImportError, KeyError, OSError, RuntimeError, TypeError, ValueError):  # tracing must never break a node

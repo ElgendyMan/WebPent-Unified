@@ -327,30 +327,46 @@ def confirm_lane_finding(
         request_method=candidate.method,
     )
     overrides = observation_overrides or {}
-    verification = verify_replay_evidence(
-        provisional,
-        baseline={**baseline.as_guard_observation(),
-                  **overrides.get("baseline", {})},
-        candidate={**candidate.as_guard_observation(),
-                   **overrides.get("candidate", {})},
-        negative_control={**negative_control.as_guard_observation(),
-                          **overrides.get("control", {})},
-        causal_signal=True,
-        negative_control_complete=True,
-        validator_id=validator_id,
-        validator_version=_LANE_VERSION,
-        causal_basis=causal_basis,
-        engagement_id=engagement_id,
-        hypothesis_id=provisional.id,
-        scope_context=scope_context,
-        identity_context=identity_context,
-        replay_metadata={
-            "method": candidate.method,
-            "baseline_status": baseline.status_code,
-            "candidate_status": candidate.status_code,
-            "control_status": negative_control.status_code,
-        },
-    )
+    # UM-DR-54 E2 (compute isolation, G7): the lane's strict replay
+    # confirmation runs inside the REPLAY phase context so the campaign's
+    # phase costs attribute replay-verification work to its own phase
+    # (declared in deliverables/umdr54/DRIFT_REGISTER.md E2 — the frozen
+    # browser/semantic proof runners keep their host-node attribution
+    # this window, a named boundary, not a claim). Measurement only:
+    # the context never changes the adjudication.
+    try:
+        from webpent.shared.phase_meter import PHASE_REPLAY, phase_context
+
+        _replay_scope = phase_context(PHASE_REPLAY)
+    except Exception:  # pragma: no cover — meter must never break a lane
+        from contextlib import nullcontext
+
+        _replay_scope = nullcontext()
+    with _replay_scope:
+        verification = verify_replay_evidence(
+            provisional,
+            baseline={**baseline.as_guard_observation(),
+                      **overrides.get("baseline", {})},
+            candidate={**candidate.as_guard_observation(),
+                       **overrides.get("candidate", {})},
+            negative_control={**negative_control.as_guard_observation(),
+                              **overrides.get("control", {})},
+            causal_signal=True,
+            negative_control_complete=True,
+            validator_id=validator_id,
+            validator_version=_LANE_VERSION,
+            causal_basis=causal_basis,
+            engagement_id=engagement_id,
+            hypothesis_id=provisional.id,
+            scope_context=scope_context,
+            identity_context=identity_context,
+            replay_metadata={
+                "method": candidate.method,
+                "baseline_status": baseline.status_code,
+                "candidate_status": candidate.status_code,
+                "control_status": negative_control.status_code,
+            },
+        )
     return {
         "passed": bool(verification.passed),
         "reason": verification.reason,

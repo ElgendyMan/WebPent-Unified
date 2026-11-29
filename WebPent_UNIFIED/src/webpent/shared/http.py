@@ -696,6 +696,18 @@ def _count_outbound_request() -> None:
     global _OUTBOUND_REQUEST_COUNT
     with _OUTBOUND_REQUEST_LOCK:
         _OUTBOUND_REQUEST_COUNT += 1
+    # UM-DR-54 E2 (compute isolation, G7): phase attribution at the
+    # single source. Pure measurement — the meter never raises into the
+    # transport, never gates, never influences a request; it only
+    # attributes this request to the current campaign phase
+    # (network/validator/replay/compute) so the campaign path can
+    # record phase costs and flag compute-phase traffic.
+    try:
+        from webpent.shared.phase_meter import note_outbound_request
+
+        note_outbound_request()
+    except Exception:  # pragma: no cover — measurement must never break
+        pass
 
 
 def outbound_request_count() -> int:
