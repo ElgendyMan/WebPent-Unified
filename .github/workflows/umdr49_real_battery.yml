@@ -41,6 +41,21 @@
 #   - a lab that is not healthy is diagnosed BEFORE the job fails: its
 #     health log, its probe re-run as the runtime runs it, the tools the
 #     image ships, the sockets listening inside, its log tail (masked)
+#
+# UM-DR-53 A1 (third defect, run 46209778233) — the bash probe reached
+# the container without its variable: compose interpolates the file
+# before any container exists, so `$status` became "" (compose had
+# warned `The "status" variable is not set. Defaulting to a blank
+# string.`) and every probe exited 2 on `[[  =~ …`. The local proof had
+# passed because a YAML parse does not interpolate. Fixed at source:
+#   - `$$status` in the compose (compose's escape for a literal `$`)
+#   - the verifier rejects any `$` in a healthcheck that is not `$$`,
+#     in every mode, and analyzes the command AFTER interpolation
+#   - a regression test runs the interpolated probe against a local
+#     HTTP server (200 -> 0, 404 -> 1, refused -> 1)
+#   - the diagnosis masks a credential printed in a log line (WebGoat
+#     prints its generated admin password at boot: `Password for Admin:
+#     …`) and records the health URL's status code from the host
 name: umdr49-real-ground-battery
 on:
   schedule:
@@ -109,7 +124,7 @@ jobs:
         if: failure()
         run: |
           mkdir -p deliverables/umdr53/pipeline/diagnose
-          mask() { sed -E 's/(password|passwd|secret|token)=[^ ]*/\1=***/Ig; s/(Bearer )[A-Za-z0-9._~+\/=-]+/\1***/g'; }
+          mask() { sed -E 's/(password|passwd|secret|token|cookie|jsessionid|session[_a-z]*)([a-z ]*)([:=])[[:space:]]*[^ ]*/\1\2\3 ***/Ig; s/(Bearer )[A-Za-z0-9._~+\/=-]+/\1***/g'; }
           for c in $(docker compose -f deploy/umdr49/docker-compose.yml ps -a -q); do
             svc=$(docker inspect --format '{{index .Config.Labels "com.docker.compose.service"}}' "$c" 2>/dev/null || true)
             svc=${svc:-unknown}
@@ -147,8 +162,10 @@ jobs:
               echo "-- the mapped port(s) from the host"
               docker port "$c" 2>&1 | while read -r line; do
                 port=${line##*:}
-                code=$(curl -s -m 5 -o /dev/null -w '%{http_code}' "http://127.0.0.1:${port}/" || true)
-                echo "$line -> GET / HTTP ${code:-000}"
+                for path in / /WebGoat/ /WebGoat/actuator/health; do
+                  code=$(curl -s -m 5 -o /dev/null -w '%{http_code}' "http://127.0.0.1:${port}${path}" || true)
+                  echo "$line -> GET ${path} HTTP ${code:-000}"
+                done
               done
               echo "-- container log (last 80 lines, credentials masked)"
               docker logs --tail 80 "$c" 2>&1 | mask || true

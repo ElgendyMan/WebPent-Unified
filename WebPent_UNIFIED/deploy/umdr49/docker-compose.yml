@@ -22,16 +22,19 @@
 #     actuator/health` as its HEALTHCHECK but ships NO curl and NO wget
 #     (every layer of the pinned image listed from the registry, each
 #     layer's digest verified — deliverables/umdr53/FIELD_CAMPAIGN_
-#     RECORDS/pipeline_fix/webgoat_image_layers.json). The image's own
+#     RECORDS/pipeline_fix/image_layers/webgoat.json). The image's own
 #     probe can therefore never succeed inside it, and a compose that
 #     copies it inherits a container that is "Up (unhealthy)" for as long
 #     as it lives (runs 46207433465 and 46208004336: instant probe
 #     failures for 120 s start_period + 30 x 5 s). It ships bash: the
 #     probe speaks HTTP/1.0 to the SAME URL through bash's /dev/tcp and
 #     requires a 200 status line (curl --fail also accepts 3xx), using
-#     bash builtins only. deploy/umdr49/lab_pins.json records, per image,
-#     the tools its probe needs and how each was proven; the verifier
-#     rejects a probe that needs a tool not proven present.
+#     bash builtins only — written with `$$` because compose interpolates
+#     this file before any container exists (run 46209778233: `$status`
+#     reached bash as "" and every probe exited 2). deploy/umdr49/
+#     lab_pins.json records, per image, the tools its probe needs and how
+#     each was proven; the verifier rejects a probe that needs a tool not
+#     proven present, or a `$` that is not `$$`.
 #   - dvwa (ghcr.io/digininja/dvwa) is php:apache on Debian: php and
 #     bash exist, curl/wget are not guaranteed — the probe is php itself
 #     with a bare TCP fallback.
@@ -65,19 +68,28 @@ services:
     image: docker.io/webgoat/webgoat@sha256:95c23e70502d0e0e11a826a73889e2ca93f965171202c17c0c59353ba67be86a
     container_name: umdr49-webgoat
     networks: [umdr49_lab]
-    # the image is the 2026.5 one-JVM build: WebGoat alone on 8080 (its
+    # the image is the 2026.5 one-JVM build: WebGoat on 8080 (its
     # entrypoint is `java -jar webgoat.jar --server.address=0.0.0.0` and
-    # reads NO port environment — WebWolf is a separate image and is not
-    # part of this pinned lab; nothing listens on 9090 here)
+    # reads NO port environment). The same JVM also starts WebWolf on
+    # 9090 inside the container (run 46209778233, container log: "Tomcat
+    # started on port 9090 … context path '/WebWolf'", socket 0x2382
+    # listening) — it is NOT mapped and is not a target of this lab; a
+    # separate webwolf image is not part of the pinned lab either.
     ports: ["127.0.0.1:8080:8080"]
     healthcheck:
       # the image's own probe (curl --fail …/actuator/health) cannot run
       # here: curl is not in the image. Same URL, HTTP/1.0 through bash's
       # /dev/tcp, success = a 200 status line (bash builtins only).
+      # `$$` is compose's escape for a literal `$`: compose interpolates
+      # this file BEFORE any container exists, so an unescaped `$status`
+      # reached bash as "" (run 46209778233: every probe exit 2 on
+      # `[[  =~ …`, "The \"status\" variable is not set. Defaulting to a
+      # blank string"). The verifier rejects a `$` in a healthcheck that
+      # is not `$$`.
       test:
         [
           "CMD-SHELL",
-          "bash -c 'exec 3<>/dev/tcp/127.0.0.1/8080 && printf \"GET /WebGoat/actuator/health HTTP/1.0\\r\\nHost: localhost\\r\\n\\r\\n\" >&3 && IFS= read -r status <&3 && printf \"%s\\n\" \"$status\" && [[ $status =~ ^HTTP/[0-9.]+[[:space:]]200([[:space:]]|$) ]]'",
+          "bash -c 'exec 3<>/dev/tcp/127.0.0.1/8080 && printf \"GET /WebGoat/actuator/health HTTP/1.0\\r\\nHost: localhost\\r\\n\\r\\n\" >&3 && IFS= read -r status <&3 && printf \"%s\\n\" \"$$status\" && [[ $$status =~ ^HTTP/[0-9.]+[[:space:]]200([[:space:]]|$$) ]]'",
         ]
       interval: 5s
       timeout: 3s

@@ -166,6 +166,111 @@ def test_probe_tool_facts_equal_the_registry_layer_records():
     assert "sh" in juice["probe_absent"] and "curl" in juice["probe_absent"]
 
 
+def _webgoat_probe_compose(dollars: str) -> str:
+    """The webgoat service with the given escape in front of `status`."""
+    pins = json.loads(PINS.read_text())
+    ref = _ref(next(p for p in pins["images"] if p["image"].endswith("/webgoat")))
+    return (
+        "services:\n  webgoat:\n    image: " + ref + "\n    healthcheck:\n"
+        "      test:\n        [\n          \"CMD-SHELL\",\n"
+        "          \"bash -c 'exec 3<>/dev/tcp/127.0.0.1/8080 && IFS= read -r "
+        "status <&3 && printf \\\"%s\\\\n\\\" \\\"" + dollars + "status\\\" && "
+        "[[ " + dollars + "status =~ ^HTTP/[0-9.]+[[:space:]]200"
+        "([[:space:]]|" + dollars + ") ]]'\",\n        ]\n      interval: 5s\n")
+
+
+def test_a_healthcheck_may_not_depend_on_compose_interpolation():
+    """Run 46209778233: compose interpolates the file before any container
+    exists — the probe's `$status` reached bash as "" (`[[  =~ …`, exit 2
+    on every probe; compose had warned `The "status" variable is not set.
+    Defaulting to a blank string`). The local proof had passed because a
+    YAML parse does not interpolate."""
+    verifier = _verifier()
+    bad = verifier.interpolation_failures(_webgoat_probe_compose("$"))
+    assert len(bad) == 3 and all(b.startswith("webgoat: ") for b in bad)
+    assert bad[0] == (
+        "webgoat: healthcheck references the compose variable 'status', "
+        'which is replaced before the container exists ("" when unset — '
+        "run 46209778233); write `$$` for a literal `$`")
+    assert "carries a lone `$`" in bad[2]
+    assert verifier.interpolation_failures(_webgoat_probe_compose("$$")) == []
+    # the real compose: nothing for compose to replace inside a probe
+    assert verifier.interpolation_failures(COMPOSE.read_text()) == []
+    lone = ("services:\n  a:\n    image: x.io/y/z@sha256:" + "a" * 64 + "\n"
+            "    healthcheck:\n      test: [\"CMD-SHELL\", \"echo $ \"]\n")
+    assert verifier.interpolation_failures(lone) == [
+        "a: healthcheck carries a lone `$`, which compose versions treat "
+        "differently; write `$$` for a literal `$`"]
+
+
+def test_a_probe_variable_is_a_gate_failure_without_a_pins_file(tmp_path):
+    bad = tmp_path / "docker-compose.yml"
+    bad.write_text(_webgoat_probe_compose("$"))
+    r = _run("umdr53_verify_lab_pins.py", "--offline", "--compose", str(bad))
+    assert r.returncode == 1
+    # the pin itself is unrecorded here; the three `$` are reported with it
+    assert "GATE FAILURE (4)" in r.stdout
+    assert r.stdout.count("webgoat: healthcheck ") == 3
+    assert "webgoat: healthcheck references the compose variable 'status'" \
+        in r.stdout
+
+
+def test_the_webgoat_probe_reaches_the_shell_as_written_and_judges_the_status():
+    """The command AFTER compose interpolation is the one docker runs
+    (`sh -c` for CMD-SHELL): it must still name the shell variable, be
+    valid bash, return 0 for a 200 status line and 1 for anything else."""
+    import http.server
+    import threading
+
+    verifier = _verifier()
+    pins = json.loads(PINS.read_text())
+    ref = _ref(next(p for p in pins["images"] if p["image"].endswith("/webgoat")))
+    form, cmd = next((f, c) for i, f, c in
+                     verifier.healthcheck_commands(COMPOSE.read_text())
+                     if i == ref)
+    assert form == "CMD-SHELL" and "$$" not in cmd
+    assert '"$status"' in cmd and "[[ $status =~ " in cmd
+    assert subprocess.run(["bash", "-n", "-c", cmd], capture_output=True
+                          ).returncode == 0
+
+    class Handler(http.server.BaseHTTPRequestHandler):
+        protocol_version = "HTTP/1.0"
+
+        def do_GET(self):
+            code = 200 if self.path.startswith("/WebGoat/actuator/health") \
+                else 404
+            body = b'{"status":"UP"}\n' if code == 200 else b"not found\n"
+            self.send_response(code)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+        def log_message(self, *args):
+            pass
+
+    def probe(path: str, port: int) -> subprocess.CompletedProcess:
+        run = cmd.replace("/WebGoat/actuator/health", path).replace(
+            "/dev/tcp/127.0.0.1/8080", f"/dev/tcp/127.0.0.1/{port}")
+        return subprocess.run(["sh", "-c", run], capture_output=True,
+                              text=True, timeout=20)
+
+    server = http.server.HTTPServer(("127.0.0.1", 0), Handler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    port = server.server_address[1]
+    try:
+        ok = probe("/WebGoat/actuator/health", port)
+        assert ok.returncode == 0, ok.stdout + ok.stderr
+        status_line = ok.stdout.splitlines()[0]
+        assert status_line.startswith("HTTP/1.") and " 200" in status_line
+        assert probe("/WebGoat/login.mvc", port).returncode == 1   # 404
+    finally:
+        server.shutdown()
+        server.server_close()
+    # nothing listens on that port any more: a refused connect is a failure
+    assert probe("/WebGoat/actuator/health", port).returncode == 1
+
+
 def test_compose_carries_no_credential_literal():
     for m in re.finditer(r"^(\s*-\s*\w*PASSWORD)=(\S+)", COMPOSE.read_text(),
                          re.MULTILINE):

@@ -20,6 +20,12 @@ must equal the pinned digest.
   tools: the webgoat image declares a curl probe but ships no curl (the
   cause of runs 46207433465 / 46208004336 failing "unhealthy") — a probe
   needing an unproven or absent tool is a GATE FAILURE naming it
+  and against compose interpolation (every mode): compose replaces `$NAME`
+  in the file before any container exists, so the bash probe written
+  with `$status` reached bash with it blank and failed every time (run
+  46209778233) — a `$` in a healthcheck that is not `$$` is a GATE
+  FAILURE naming the service. The commands are analyzed AFTER the
+  interpolation, i.e. as the runtime receives them.
 """
 from __future__ import annotations
 
@@ -49,6 +55,15 @@ BUILTINS = frozenset((
     "!", "[", "[[", "]]", ")", "(", "{", "}",
 ))
 OPERATORS = ("&&", "||", "|", ";")
+# compose interpolates the file BEFORE any container exists: `$$` is the
+# only way to hand a literal `$` to the shell, `$NAME` / `${NAME}` are
+# replaced from the environment — unset means "" (run 46209778233: the
+# probe's `$status` reached bash as "" and every probe exited 2)
+VARIABLE_RE = re.compile(r"\$([_a-zA-Z][_a-zA-Z0-9]*|\{[^}]*\})")
+HEALTHCHECK_RE = re.compile(r"^\s+healthcheck:\s*$")
+SERVICE_RE = re.compile(r"^ {2}([A-Za-z0-9][A-Za-z0-9_.-]*):\s*$")
+CMD_RE = re.compile(r'"CMD",\s*"([^"]+)"')
+CMD_SHELL_RE = re.compile(r'"CMD-SHELL",\s*"((?:[^"\\]|\\.)*)"')
 # per-image facts about a digest that --write must carry over untouched
 PROBE_KEYS = ("probe_tools", "probe_absent", "probe_tools_note",
               "probe_tools_record")
@@ -194,6 +209,115 @@ def _words(tokens: list[str]) -> list[str]:
     return words
 
 
+def healthcheck_blocks(compose_text: str) -> list[tuple[str, str, str]]:
+    """-> [(service, image, block text)]: every healthcheck block with the
+    service it belongs to and that service's image ref (comments kept out)."""
+    out: list[tuple[str, str, str]] = []
+    service = "?"
+    image: str | None = None
+    in_services = False
+    block: list[str] = []
+    block_indent = -1
+
+    def flush() -> None:
+        if block:
+            out.append((service, image or "?",
+                        "\n".join(ln for ln in block
+                                  if not ln.strip().startswith("#"))))
+
+    for line in compose_text.splitlines():
+        if line and not line[0].isspace():          # a top-level key
+            in_services = line.startswith("services:")
+        m_svc = SERVICE_RE.match(line)
+        if m_svc and in_services:
+            service = m_svc.group(1)
+        m_img = re.match(r"^\s+image:\s*(\S+)", line)
+        if m_img:
+            image = m_img.group(1)
+        indent = len(line) - len(line.lstrip())
+        if block and line.strip() and indent <= block_indent:
+            flush()
+            block = []
+        if HEALTHCHECK_RE.match(line):
+            block_indent = indent
+        if block or HEALTHCHECK_RE.match(line):
+            block.append(line)
+    flush()
+    return out
+
+
+def interpolation_failures(compose_text: str) -> list[str]:
+    """A healthcheck must not depend on compose interpolation: every `$`
+    in its block has to be `$$`. An unescaped `$NAME` is replaced before
+    the container exists ("" when unset — the probe silently changes); a
+    lone `$` is passed through or rejected depending on the compose
+    version. Either is a failure naming the service."""
+    bad: list[str] = []
+    for service, _image, text in healthcheck_blocks(compose_text):
+        i = 0
+        while (i := text.find("$", i)) >= 0:
+            if text.startswith("$$", i):
+                i += 2
+                continue
+            m = VARIABLE_RE.match(text, i)
+            what = (f"references the compose variable {m.group(1)!r}, which "
+                    "is replaced before the container exists (\"\" when "
+                    "unset — run 46209778233)" if m else
+                    "carries a lone `$`, which compose versions treat "
+                    "differently")
+            bad.append(f"{service}: healthcheck {what}; write `$$` for a "
+                       "literal `$`")
+            i += 1
+    return bad
+
+
+def _compose_interpolate(text: str) -> str:
+    """What compose hands to the runtime for an interpolation-clean block:
+    `$$` becomes `$`. (A `$NAME` that got here is reported as a failure
+    and is substituted the way compose does when unset: "".) Scanned
+    left to right, as compose does — `$$status` is a literal `$status`."""
+    out: list[str] = []
+    i, n = 0, len(text)
+    while i < n:
+        ch = text[i]
+        if ch != "$":
+            out.append(ch)
+            i += 1
+            continue
+        if text.startswith("$$", i):
+            out.append("$")
+            i += 2
+            continue
+        m = VARIABLE_RE.match(text, i)
+        if m:
+            i = m.end()
+        else:
+            out.append("$")
+            i += 1
+    return "".join(out)
+
+
+def healthcheck_commands(
+    compose_text: str,
+) -> list[tuple[str, str, str]]:
+    """-> [(image ref, form, command)]: the probe as the runtime receives
+    it — after compose interpolation and the YAML unescaping of the
+    double-quoted string. form is CMD (exec'd directly), CMD-SHELL (run
+    through the image's /bin/sh) or ? (not understood: fail-closed)."""
+    out: list[tuple[str, str, str]] = []
+    for _service, image, text in healthcheck_blocks(compose_text):
+        text = _compose_interpolate(text)
+        cmd_m, sh_m = CMD_RE.search(text), CMD_SHELL_RE.search(text)
+        if cmd_m:
+            out.append((image, "CMD", cmd_m.group(1)))
+        elif sh_m:
+            cmd = sh_m.group(1).replace('\\"', '"').replace("\\\\", "\\")
+            out.append((image, "CMD-SHELL", cmd))
+        else:
+            out.append((image, "?", ""))
+    return out
+
+
 def healthcheck_tools(
     compose_text: str,
 ) -> list[tuple[str, list[str]]]:
@@ -206,39 +330,14 @@ def healthcheck_tools(
     cannot run is a dead arm the author must remove, not a pass. A probe
     whose form is not understood yields ["?"] (fail-closed)."""
     out: list[tuple[str, list[str]]] = []
-    image: str | None = None
-    block: list[str] = []
-    block_indent = -1
-
-    def flush(text: str) -> None:
-        body = "\n".join(ln for ln in text.splitlines()
-                         if not ln.strip().startswith("#"))
-        cmd_m = re.search(r'"CMD",\s*"([^"]+)"', body)
-        sh_m = re.search(r'"CMD-SHELL",\s*"((?:[^"\\]|\\.)*)"', body)
-        if cmd_m:
-            out.append((image or "?",
-                        [posixpath.basename(cmd_m.group(1))]))
-        elif sh_m:
-            cmd = sh_m.group(1).replace('\\"', '"').replace("\\\\", "\\")
+    for image, form, cmd in healthcheck_commands(compose_text):
+        if form == "CMD":
+            out.append((image, [posixpath.basename(cmd)]))
+        elif form == "CMD-SHELL":
             words = list(dict.fromkeys(_words(_tokens(cmd))))
-            out.append((image or "?", ["sh"] + words))
+            out.append((image, ["sh"] + words))
         else:
-            out.append((image or "?", ["?"]))
-
-    for line in compose_text.splitlines():
-        m_img = re.match(r"^\s+image:\s*(\S+)", line)
-        if m_img:
-            image = m_img.group(1)
-        indent = len(line) - len(line.lstrip())
-        if block and line.strip() and indent <= block_indent:
-            flush("\n".join(block))
-            block = []
-        if re.match(r"^\s+healthcheck:\s*$", line):
-            block_indent = indent
-        if block or re.match(r"^\s+healthcheck:\s*$", line):
-            block.append(line)
-    if block:
-        flush("\n".join(block))
+            out.append((image, ["?"]))
     return out
 
 
@@ -306,6 +405,10 @@ def main() -> int:
             resolved.append(resolve(ref))
         except Exception as exc:  # network/registry: the pin is unproven
             bad.append(f"{ref}: {exc}")
+    # a text check, so it runs in every mode: a probe that depends on
+    # compose interpolation is not the probe that was written
+    probes = 0
+    bad.extend(interpolation_failures(COMPOSE.read_text()))
     if bad:
         print(f"lab pins: GATE FAILURE ({len(bad)})")
         for b in bad:
@@ -350,8 +453,8 @@ def main() -> int:
         return 0
     print(f"lab pins: PASS ({len(refs)} references "
           f"{'match the recorded pins' if args.offline else 'byte-verified'}"
-          f"; {probes} healthcheck probes run on tools proven in their images)"
-          )
+          f"; {probes} healthcheck probes run on tools proven in their images "
+          "and reach the shell as written (no compose variable)")
     return 0
 
 
