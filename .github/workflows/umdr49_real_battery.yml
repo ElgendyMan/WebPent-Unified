@@ -251,6 +251,33 @@ jobs:
           esac
           test "$users" -ge 5
 
+      - name: Install the field validation tools (sqlmap + dalfox, version-pinned)
+        # UM-DR-53 §4 B2.2: the validator lane honestly marks a missing
+        # tool as tool_infra_failure and downgrades the candidate — the
+        # inherited 0 Tool-Confirmed was the honest result of a toolless
+        # runner. This step installs the two tools the validator can
+        # confirm by (sqlmap for SQLi, dalfox for XSS) so the campaigns
+        # below can be confirmed BY MEASUREMENT. Version-pinned installs
+        # (PyPI sqlmap==1.10.11; dalfox v3.3.0 verified against the
+        # release's own .sha256 sidecar from the same pinned origin).
+        run: |
+          uv venv /tmp/validation-tools
+          uv pip install --python /tmp/validation-tools/bin/python --no-cache sqlmap==1.10.11
+          sudo ln -sf /tmp/validation-tools/bin/sqlmap /usr/local/bin/sqlmap
+          sqlmap --version
+          DALFOX_VERSION="3.3.0"
+          DALFOX_ASSET="dalfox-v${DALFOX_VERSION}-linux-x86_64.tar.gz"
+          curl -fsSL -o "/tmp/${DALFOX_ASSET}" "https://github.com/hahwul/dalfox/releases/download/v${DALFOX_VERSION}/${DALFOX_ASSET}"
+          curl -fsSL -o "/tmp/${DALFOX_ASSET}.sha256" "https://github.com/hahwul/dalfox/releases/download/v${DALFOX_VERSION}/${DALFOX_ASSET}.sha256"
+          (cd /tmp && sha256sum -c "${DALFOX_ASSET}.sha256")
+          tar -xzf "/tmp/${DALFOX_ASSET}" -C /tmp
+          sudo install -m 0755 /tmp/dalfox /usr/local/bin/dalfox
+          dalfox version
+          mkdir -p deliverables/umdr53/pipeline
+          { echo "sqlmap: $(sqlmap --version 2>&1 | head -n1)"
+            echo "dalfox: $(dalfox version 2>&1 | tail -n1)"
+          } | tee deliverables/umdr53/pipeline/validation_tools.txt
+
       - name: Blind campaigns (zero prior knowledge)
         env:
           LLM_ENABLED: "false"
@@ -261,6 +288,21 @@ jobs:
             uv run --no-sync --extra dev python scripts/umdr49_real_campaign.py --app webgoat --url http://127.0.0.1:8080 --run 1 --out deliverables/umdr53/run_files
             uv run --no-sync --extra dev python scripts/umdr49_real_campaign.py --app dvwa --url http://127.0.0.1 --run 1 --out deliverables/umdr53/run_files
           } 2>&1 | tee deliverables/umdr53/pipeline/campaigns.txt
+
+      - name: B2.1 — behind-the-wall coverage (WebGoat, the lab's own legal login)
+        # UM-DR-53 §4 B2.1 (webgoat_behind_auth_wall): the legal path
+        # ONLY — the lab's own registration feature creates a fresh
+        # account, the lab's own login workflow issues its own session,
+        # and through that session alone the behind-wall surface is
+        # probed and counted. Every request is monitored; a wall bypass
+        # is forbidden and the module enforces it by construction.
+        env:
+          LLM_ENABLED: "false"
+        run: |
+          uv run --no-sync --extra dev python scripts/umdr53_w2_webgoat_authwall.py \
+            --url http://127.0.0.1:8080 \
+            --out deliverables/umdr53/run_files 2>&1 \
+            | tee deliverables/umdr53/pipeline/webgoat_authwall.txt
 
       - name: Zero-knowledge gate (no app literals in engine code)
         run: uv run --no-sync --extra dev python scripts/umdr49_zero_knowledge_gate.py | tee deliverables/umdr53/pipeline/zero_knowledge_gate.txt
