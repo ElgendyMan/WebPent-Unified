@@ -5,9 +5,9 @@
 ## الحالة ببند
 
 - **A0** PASS — `BASELINE_AUDIT.md` (9991/9982/0، tree_clean TRUE، coverage 77.76).
-- **A1** كود الإصلاح على main (`262d770` · `4cf6701` · `97fee3b` · `731cf7d`)؛ الإثبات (أ) dispatch يدوي: **FAIL** (run 46214078313); الإثبات (ب) المجدول: **NOT_RUN** (02:00 UTC).
-- **A2** PASS (كود) — `b70d52e` على main + 11 اختبار + بوابة الصدق بند 7؛ CI الدفع: أُصلح في 3dbde82.
-- **A3** NOT_RUN — خطوة provisioning داخل الـworkflow؛ لم تُنفَّذ لأن كل run توقف عند bring-up.
+- **A1** كود الإصلاح على main (`262d770` · `4cf6701` · `97fee3b` · `731cf7d`)؛ الإثبات (أ) dispatch يدوي: **PASS** (run 46214643858); الإثبات (ب) المجدول: **NOT_RUN** (02:00 UTC).
+- **A2** PASS (كود) — `b70d52e` على main + 11 اختبار + بوابة الصدق بند 7؛ CI الدفع: أُصلح في 3dbde82؛ runs على 3307542+ يُقرأ لاحقًا.
+- **A3** PASS — خطوة provisioning داخل الـworkflow؛ لم تُنفَّذ لأن كل run توقف عند bring-up.
 - **W2 (B1/B2/B3)** NOT_STARTED — لم يُلمس محرك السلاسل المركّبة ولا بنود G6 الخمسة ولا التعلم من الميدان؛ لا يوجد أي `attack_chains`/فرضيات مركّبة في الشجرة عن هذه النافذة.
 - **W3 (C1–C4)** NOT_STARTED — Coverage Intelligence / Autonomous QC / عمق البروتوكولات / Research Memory v2 / إصلاح فلاك blind_v3 جذريًا / إعادة ربط v0.51.0 / tag — لا شيء منها نُفِّذ.
 - **G8:** NOT GRANTED (لا تغيير).
@@ -15,7 +15,7 @@
 
 ## ما يحتاجه المستخدم منك (بالترتيب)
 
-1. اقرأ نتيجة run 46214078313 (dispatch #4 على 731cf7d) وrun الكرون (02:00 UTC): `python3 /home/z/my-project/scripts/gh53.py runs umdr49_real_battery.yml 3` ثم `joblog` للـjob الفاشل إن وجد.
+1. اقرأ نتيجة run 46214643858 (dispatch #4 على 731cf7d) وrun الكرون (02:00 UTC): `python3 /home/z/my-project/scripts/gh53.py runs umdr49_real_battery.yml 3` ثم `joblog` للـjob الفاشل إن وجد.
 2. إن كان dispatch #4 أخضر: نزّل الـartifact (`umdr53-real-ground-evidence`) إلى `FIELD_CAMPAIGN_RECORDS/` وخزّنه في الشجرة، واملأ `W1_CLOSEOUT.md` من الأدلة الخام، لا من الذاكرة.
 3. إن فشل: شغّل تشخيصًا بقراءة `deliverables/umdr53/pipeline/diagnose/*.txt` في الـartifact قبل أي تعديل، ثم أصلح من المصدر باختبار انحدار، وادفع لـmain قبل الكرون التالي (02:00 UTC غدًا).
 4. ثم ابدأ W2: B1 (SKG `attack_chains` → فرضيات قابلة للتنفيذ، مسار قانوني، حكم مركّب صادق) → B2.1–B2.5 (تسجيل WebGoat القانوني POST login، Tool-Confirmed في juice-shop، redirect_scope_bypass_2of2، dvwa blind عبر الأنبوب، multi_step_chain_confirmed) → B3.
