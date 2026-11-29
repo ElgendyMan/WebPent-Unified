@@ -164,7 +164,7 @@ def login(
         {"username": username, "password": password},
     )
     monitor.note("login", "POST", f"{base}/WebGoat/login", result, ())
-    session = {name: "" for name in result.set_cookie_names}
+    session = dict.fromkeys(result.set_cookie_names, "")
     landed_on_login_form = bool(
         re.search(r"/WebGoat/login\b", result.final_url))
     if not session or landed_on_login_form or result.status >= 400:

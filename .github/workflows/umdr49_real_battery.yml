@@ -277,10 +277,10 @@ jobs:
           DALFOX_BIN="$(find /tmp/dalfox-extract -type f -name dalfox -perm -u+x | head -n1)"
           test -n "${DALFOX_BIN}"
           sudo install -m 0755 "${DALFOX_BIN}" /usr/local/bin/dalfox
-          dalfox version
+          dalfox --version
           mkdir -p deliverables/umdr53/pipeline
           { echo "sqlmap: $(sqlmap --version 2>&1 | head -n1)"
-            echo "dalfox: $(dalfox version 2>&1 | tail -n1)"
+            echo "dalfox: $(dalfox --version 2>&1 | tail -n1)"
           } | tee deliverables/umdr53/pipeline/validation_tools.txt
 
       - name: Blind campaigns (zero prior knowledge)
