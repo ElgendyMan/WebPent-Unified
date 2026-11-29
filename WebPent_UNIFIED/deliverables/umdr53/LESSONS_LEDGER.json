@@ -1,0 +1,64 @@
+{
+ "schema": "umdr53-lessons-ledger/2.0.0",
+ "measured_at_utc": "2026-11-29T09:20:00Z",
+ "separation_law": "public knowledge only; target data, credentials and session material never cross campaigns (\u00a75 C2)",
+ "derived_from": "the window's raw records only: FIELD_CAMPAIGN_RECORDS/pipeline_tools_run14/ + battery 15's run_files + the CI job logs (runs 135\u2013142) + the local battery logs (worklogs/umdr53_w2_battery_*.log)",
+ "lessons": [
+  {
+   "id": "L1",
+   "family": "test-infrastructure",
+   "lesson": "two concurrent pytest sessions in ONE tree corrupt shared state silently — the first parallel battery recorded 6239 setup errors + an INTERNALERROR in the coverage report (both .coverage writers), while every affected test passes alone; one battery per tree, and no other command in that tree while it runs",
+   "evidence": "worklogs/umdr53_w2_battery_b1.log (corrupted run) vs umdr53_w2_battery_try3.log; CI runs 132/133 green on the same code",
+   "scope": "general"
+  },
+  {
+   "id": "L2",
+   "family": "host-capacity",
+   "lesson": "a 9.9G disk cannot host the 6.1G locked venv (ML wheels, hardlinked with the uv cache) plus the full suite's tmp needs — the ENOSPC arrived at the evidence-file write; the battery's home is CI's runner (14G free), not the local disk",
+   "evidence": "worklogs/umdr53_w2_battery_b1_clean.log (OSError Errno 28); df 97% at battery start; uv cache clean freed 7.8MiB only (inodes live in the venv)",
+   "scope": "general"
+  },
+  {
+   "id": "L3",
+   "family": "environment-recycling",
+   "lesson": "the sandbox recycles between operator messages and dropped the uncommitted worktree twice (wt53 vanished; committed work survived on the remote) — commit immediately after green, never park uncommitted work in a worktree across turns",
+   "evidence": "git log: the B1 files were rewritten twice from context (f29207b, then the identical content re-committed after the recycle); origin/main unharmed throughout",
+   "scope": "general"
+  },
+  {
+   "id": "L4",
+   "family": "tooling-contracts",
+   "lesson": "dalfox v3.3.0 parses 'dalfox version' as a SCAN TARGET (UNREACHABLE http://version/, exit 2) — the flag is '--version' (measured locally against the sha256-verified binary: prints 'dalfox 3.3.0', exit 0); and the release tarball is NOT flat (dalfox-v3.3.0-linux-x86_64/dalfox) — locate the binary after extraction",
+   "evidence": "battery run 12 job log (exit 2, 'UNREACHABLE http://version/'); battery run 13 job log (binary located via find, banner printed, then exit 2 on 'version'); local /tmp/dalfox probe (--version exit 0)",
+   "scope": "general"
+  },
+  {
+   "id": "L5",
+   "family": "lab-contracts",
+   "lesson": "the WebGoat registration validator's real contract: username ^[a-z0-9-]*$ 6..45, password AND matchingPassword @Size(min=6, max=10), agree @NotNull (checkbox value 'agree') — a 34-char generated password was the measured rejection cause across two batteries; the contract is verified field-by-field from the pinned image's UserForm source, not guessed",
+   "evidence": "battery 14+15 pipeline/webgoat_authwall.txt ('re-landed on register.mvc (HTTP 200)'); the pinned image's UserForm.java + bytecode constants (username pattern/size match); fix fcf44d5",
+   "scope": "general"
+  },
+  {
+   "id": "L6",
+   "family": "confirmation-authority",
+   "lesson": "the standard-mode campaign's candidates on juice-shop are ALL 'api_issue' class and the deterministic validator registry covers sqli/xss only — the tools being installed changes nothing: 0 Tool-Confirmed is the honest coverage-gap downgrade, and the gap is named (a class gap, not a tool absence)",
+   "evidence": "pipeline_tools_run14/run_files/juiceshop_run1.json (6 candidates, all api_issue, zero sqlmap/dalfox invocations in campaigns.txt)",
+   "scope": "general"
+  },
+  {
+   "id": "L7",
+   "family": "ratchet-gates",
+   "lesson": "three gates bit this window, each with its own law: an import-list edit shifts a recorded direct-I/O site's LINE (regenerate via DR-009, never hand-edit); a defined-but-unreferenced public def trips the dead-code ratchet (wire it or delete it — not re-baseline); C408-style findings trip the ruff ratchet before CI does — run the three local gates (regen script, dead-code scan, check_ruff_ratchet) BEFORE the push, every time",
+   "evidence": "CI runs 135/136/137/138 job logs; b081ca1 + d8e9818 fix commits with root causes in their messages",
+   "scope": "general"
+  },
+  {
+   "id": "L8",
+   "family": "measurement-design",
+   "lesson": "a transport-level request counter must be a deterministic function of the request sequence (a lock-guarded int, never a clock and never a shared iterator that reading advances) — determinism batteries re-run identical campaigns and must see identical deltas",
+   "evidence": "src/webpent/shared/http.py (outbound_request_count) + tests/test_umdr53_w3_request_counter.py; the first design (itertools.count shared iterator) was caught and rewritten before commit",
+   "scope": "general"
+  }
+ ]
+}
