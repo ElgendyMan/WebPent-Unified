@@ -5,7 +5,7 @@
 ## الحالة ببند
 
 - **A0** PASS — `BASELINE_AUDIT.md` (9991/9982/0، tree_clean TRUE، coverage 77.76).
-- **A1** كود الإصلاح على main (`262d770` · `4cf6701` · `97fee3b` · `731cf7d`)؛ الإثبات (أ) dispatch يدوي: **FAIL** (run 46211256007); الإثبات (ب) المجدول: **NOT_RUN** (02:00 UTC على a78ddfc).
+- **A1** كود الإصلاح على main (`262d770` · `4cf6701` · `97fee3b` · `731cf7d`)؛ الإثبات (أ) dispatch يدوي: **FAIL** (run 46211256007); الإثبات (ب) المجدول: **NOT_RUN** (02:00 UTC على ca6c249).
 - **A2** PASS (كود) — `b70d52e` على main + 11 اختبار + بوابة الصدق بند 7؛ CI الدفع: runs 46207429042 (262d770) و46208004132 (4cf6701) = failure في job tests (السبب لم يُحقَّق — سجل job 141173230022)؛ 118/119/120 كانت in_progress عند القطع.
 - **A3** NOT_RUN — خطوة provisioning داخل الـworkflow؛ لم تُنفَّذ لأن كل run توقف عند bring-up.
 - **W2 (B1/B2/B3)** NOT_STARTED — لم يُلمس محرك السلاسل المركّبة ولا بنود G6 الخمسة ولا التعلم من الميدان؛ لا يوجد أي `attack_chains`/فرضيات مركّبة في الشجرة عن هذه النافذة.
@@ -15,7 +15,7 @@
 
 ## ما يحتاجه المستخدم منك (بالترتيب)
 
-1. اقرأ نتيجة run 46211256007 (dispatch #4 على 731cf7d) وrun الكرون (02:00 UTC على a78ddfc): `python3 /home/z/my-project/scripts/gh53.py runs umdr49_real_battery.yml 3` ثم `joblog` للـjob الفاشل إن وجد.
+1. اقرأ نتيجة run 46211256007 (dispatch #4 على 731cf7d) وrun الكرون (02:00 UTC على ca6c249): `python3 /home/z/my-project/scripts/gh53.py runs umdr49_real_battery.yml 3` ثم `joblog` للـjob الفاشل إن وجد.
 2. إن كان dispatch #4 أخضر: نزّل الـartifact (`umdr53-real-ground-evidence`) إلى `FIELD_CAMPAIGN_RECORDS/` وخزّنه في الشجرة، واملأ `W1_CLOSEOUT.md` من الأدلة الخام، لا من الذاكرة.
 3. إن فشل: شغّل تشخيصًا بقراءة `deliverables/umdr53/pipeline/diagnose/*.txt` في الـartifact قبل أي تعديل، ثم أصلح من المصدر باختبار انحدار، وادفع لـmain قبل الكرون التالي (02:00 UTC غدًا).
 4. ثم ابدأ W2: B1 (SKG `attack_chains` → فرضيات قابلة للتنفيذ، مسار قانوني، حكم مركّب صادق) → B2.1–B2.5 (تسجيل WebGoat القانوني POST login، Tool-Confirmed في juice-shop، redirect_scope_bypass_2of2، dvwa blind عبر الأنبوب، multi_step_chain_confirmed) → B3.

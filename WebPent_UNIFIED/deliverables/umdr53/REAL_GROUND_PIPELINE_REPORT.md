@@ -10,7 +10,7 @@
 | 46208004336 (#2) | 4cf6701 | FAIL | نفس الصورة؛ خطوة Diagnose فشلت هي نفسها (`{{.Name}}` يبدأ بـ`/`) فسقط الدليل |
 | 46209778233 (#3) | 97fee3b | FAIL | Diagnose نجح وأثبت: 8080 يستمع، WebGoat بدأ في 17.5 ث، لكن الفحص `[[  =~ …` exit 2 — compose استبدل `$status` بـ"" قبل بناء الحاوية |
 | 46211256007 (#4) | 731cf7d | FAIL | bring-up أخضر: المختبرات الأربعة healthy (WebGoat healthy بعد 21 ث — إصلاح الفحص مثبت على الـrunner نفسه)، Smoke نجح، ثم فشلت خطوة Provision the DVWA database بـexit 1 (setup.php) — لم تُشخَّص بعد |
-| مجدول 02:00 UTC على a78ddfc | 731cf7d | NOT_RUN | سيُنفَّذ بعد انقطاع هذه الجلسة؛ لم تُقرأ نتيجته — يُتوقع فشله عند خطوة provisioning نفسها إن لم تُصلح قبلها |
+| مجدول 02:00 UTC على ca6c249 | 731cf7d | NOT_RUN | سيُنفَّذ بعد انقطاع هذه الجلسة؛ لم تُقرأ نتيجته — يُتوقع فشله عند خطوة provisioning نفسها إن لم تُصلح قبلها |
 
 ## الأسباب الجذرية (كل واحد بدليل خام في الشجرة)
 
@@ -27,7 +27,6 @@
 
 ## ملحق ما بعد الـdispatch #4 (سجل خام: `FIELD_CAMPAIGN_RECORDS/pipeline_failures/run-46211256007_job-141185259170.log`)
 
-- `docker compose ps` على الـrunner: `dvwa Up 10 seconds (healthy)` · `dvwa-db Up 21 seconds (healthy)` · `juice-shop Up 21 seconds (healthy)` · **`webgoat Up 21 seconds (healthy)`** — أول مرة في تاريخ هذا الأنبوب يُعلَن WebGoat healthy. الفحص بعد تهريب compose يعمل على الـrunner الحقيقي.
-- الخطوات التي نجحت: Preflight (4 مراجع محلولة ومسلوبة) · Bring up · Smoke (`juiceshop OK`, `webgoat OK`, `dvwa OK`).
-- الخطوة التي فشلت: **Provision the DVWA database** (exit 1) — `setup.php` بلا CSRF token أو `dvwa.users rows < 5`؛ لم يُشخَّص. الحملات العمياء وبوابة zero-knowledge لم تُنفَّذ → NOT_RUN.
-- خطوة Diagnose تُشغَّل عند أي فشل، لكنها تعمل على صحة الحاويات فقط؛ خطوة provisioning تحتاج سجلًا خاصًا (كود HTTP لـPOST، الجداول) — مكتوب في output الـstep نفسه (`create_db POST -> HTTP …`)، اقرأه من السجل الخام قبل أي تعديل.
+- `docker compose ps` على الـrunner: `dvwa Up 10 seconds (healthy)` · `dvwa-db Up 21 seconds (healthy)` · `juice-shop Up 21 seconds (healthy)` · **`webgoat Up 21 seconds (healthy)`** — أول مرة يُعلَن WebGoat healthy في هذا الأنبوب؛ الفحص بعد تهريب compose يعمل على الـrunner الحقيقي.
+- نجحت: Preflight (4 مراجع محلولة ومسحوبة) · Bring up · Smoke (`juiceshop OK`, `webgoat OK`, `dvwa OK`).
+- فشلت: **Provision the DVWA database** (exit 1) — `setup.php` بلا CSRF token أو `dvwa.users rows < 5`؛ لم تُشخَّص. الحملات العمياء وبوابة zero-knowledge لم تُنفَّذ → NOT_RUN.
