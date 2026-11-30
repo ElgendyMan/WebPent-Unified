@@ -2032,3 +2032,22 @@ cli/unified_hunt.py; new pins: agents/validator/api_class_transformer.py,
 shared/phase_meter.py. Window law: nothing is pushed to main before the
 2026-11-30 02:00 UTC cron fires (except an urgent red fix); proof (b) is
 a schedule-event run of umdr49-real-ground-battery ONLY.
+
+**The window's durable verdict (the v0.52.0 re-bind):** every named
+gap closed by measurement or kept open with a sharper measured reason.
+Proof (b): run 46403489651 (schedule, success, the accounting head
+096e8a5) — W1 COMPLETE. E1 the api-class transformer FIRED ON THE
+GROUND (battery 20: 1/6 candidates carried a recorded injection point;
+sqlmap ran on the field for the first time, 53s, and adjudicated the
+parameter not injectable — confirmed=0 stays honest; the class LINK is
+closed, the candidate SUPPLY gap is named next). E2 compute_isolation
+CLOSED at the source (phase costs from the single transport increment
+point; compute_isolation_violations=0 in all three campaigns;
+requests_used a first-class campaign field, schema 1.1.0). E3 the push
+ritual ran its first real pushes (its catches: two stale
+authority-manifest entries from 5a7e511 + one stale generated record).
+G7 VERIFIED by measurement; G6 PARTIAL on the named supply gap; G8 NOT
+GRANTED by the letter of §6. The durable record:
+deliverables/umdr54/ — WINDOW_CLOSEOUT, FINAL_ACCEPTANCE_MATRIX,
+FIELD_CAMPAIGN_RECORDS/battery_run20, DRIFT_REGISTER (E1–E6); L9/L10/
+L11 appended to the lessons ledger.

@@ -1,3 +1,49 @@
+## [0.52.0] — UM-DR-54 (2026-11-30)
+
+The named-gaps closure window on the green v0.51.0 base: every open
+item named by window 53's own reports either closed by measurement or
+kept open with a sharper measured reason — and the push ritual makes
+CI never the first place a law is learned.
+
+- Proof (b) CLOSED BY MEASUREMENT: scheduled run 46403489651 (#19,
+  event=schedule, success) green on the accounting head 096e8a5,
+  created 2026-11-30T10:48:55Z (delay 8h48m55s past the cron) — W1
+  COMPLETE; L9 records the measured four-day scheduled-delay
+  distribution (the wave lands 09:37-10:49 UTC; future monitors wait
+  until 12:00 UTC — ceilings derive from measurement, never from the
+  cron expression).
+- E1 the api-class transformer (path A, declared pre-implementation):
+  a recorded injection point derives a uuid5-deterministic Pending
+  sqli candidate per parameter (bounded, original never mutated, xss
+  requires recorded reflection); fired on the ground in battery 20 —
+  sqlmap ran on the field for the first time (53s, full raw output)
+  and adjudicated the one recorded parameter not injectable:
+  confirmed=0 stays the honest verdict, the class LINK is closed, the
+  candidate SUPPLY gap is the named next item.
+- E2 compute isolation CLOSED at the source (was BLOCKED): phase
+  costs attributed at the single transport increment point
+  (network/validator/replay/compute; 71-node declared map, unmapped
+  nodes fall on compute and are flagged); requests_used is now a
+  first-class campaign-path field (schema 1.1.0); battery 20 measured
+  216/6/0/0 (juice-shop) with compute_isolation_violations=0 in all
+  three campaigns; the validator-phase duration (55.7s) matches
+  sqlmap's actual run — attribution verified at the source.
+- E3 the unified fail-closed push ritual: one command before every
+  push — frozen files vs BOTH manifests, the three L7 gates exactly
+  as CI runs them, version SSOT incl. the Dockerfile ARG, BUILD_INFO
+  commit-topic lint, and the self-check (the gate never exempts
+  itself). Its first catches: two stale authority-manifest entries
+  that survived eight green releases, and a stale generated audit
+  record.
+- Gates honored: the declared four thaws re-frozen + the two new
+  trust-chain pins (transformer + phase meter, 660→662); the DR-009
+  inventory regenerated (1272→1282, zero removed, zero raw-transport);
+  the branch's single CI red (BUILD_INFO manifest_digest) closed at
+  the source by the mid-window re-freeze precedent; the mandatory
+  battery (campaign path touched) green on the engineering head
+  (run 46415114315). G7 VERIFIED by measurement; G6 PARTIAL on the
+  named supply gap; G8 NOT GRANTED by the letter of §6.
+
 ## [0.51.0] — UM-DR-53 (2026-11-29)
 
 The ground-truth window on the green v0.50.0 base: the real-ground

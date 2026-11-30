@@ -41,6 +41,10 @@ UMDR54_REPINNED_FILES = (
     "src/webpent/shared/http.py",
     "src/webpent/graph/builder.py",
     "src/webpent/cli/unified_hunt.py",
+    # the v0.52.0 version re-bind (the a860b19 convention: the __init__
+    # version SSOT bump is a declared thaw re-pinned in the SAME
+    # version-declaring commit that moves every other SSOT)
+    "src/webpent/__init__.py",
 )
 
 UMDR54_NEW_PINS = (

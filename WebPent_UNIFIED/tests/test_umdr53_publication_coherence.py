@@ -78,19 +78,19 @@ def _published_info() -> dict:
     info = _valid_info()
     info["git_head"] = TAG_COMMIT
     info["provenance"]["publication"] = {
-        "published": True, "release_tag": "v0.51.0",
+        "published": True, "release_tag": "v0.52.0",
         "release_url": "https://github.com/ElgendyMan/WebPent-Unified/"
-                       "releases/tag/v0.51.0",
+                       "releases/tag/v0.52.0",
         "release_id": RELEASE_ID, "ci_run_id": CI_RUN,
-        "package_version": "0.51.0", "published_head": TAG_COMMIT,
+        "package_version": "0.52.0", "published_head": TAG_COMMIT,
     }
     return info
 
 
 def _record(tmp_path, **overrides) -> Path:
-    record = {"package_version": "0.51.0", "release_tag": "v0.51.0",
+    record = {"package_version": "0.52.0", "release_tag": "v0.52.0",
               "release_url": "https://github.com/ElgendyMan/WebPent-Unified/"
-                             "releases/tag/v0.51.0",
+                             "releases/tag/v0.52.0",
               "release_id": RELEASE_ID, "ci_run_id": CI_RUN,
               "main_head": TAG_COMMIT}
     record.update(overrides)
