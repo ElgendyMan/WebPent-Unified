@@ -137,7 +137,7 @@
     "evidence_revision": "3e3ff17452cde5f39a1de4d6d67417113fae679f",
     "recovery_baseline": "1968f63c2076b1b804537f91cd5cfa01c3eee0bb",
     "package_version": "0.51.0",
-    "manifest_digest": "e2871f6e92e1e8dc866e9bf604b97b3bdd63a220c3ae9055481afeca33ce6318",
+    "manifest_digest": "41b08057c560245b1021e1e014de24fa819814d718f62530bbd3bbb3dd36d076",
     "build_date": "2026-11-29T10:47:34.853968+00:00",
     "publication": {
       "published": true,
@@ -172,7 +172,7 @@
       "coverage_percent": 77.69
     },
     "note": "UMDR42 correction (2026-11-19): source/tested/evidence revisions previously pointed at upstream-only shas (fe92f178..., then 9802cd22 at UMDR38-1 FINAL) that never existed in this branch's history — test_umdr38_1_acceptance has been red since UMDR38-1 because of it. Repointed at 277b1a5 (UMDR41 final code state, verified by this branch). recovery_baseline 1968f63 unchanged (resolves).",
-    "manifest_digest_note": "UM-DR-50 W1+W2 window re-freeze ritual (the UM-DR-46 precedent): scripts/refreeze_manifest_umdr50.py re-pinned the 4 trust-chain files edited by W1/W2, absorbed the 13 UM-DR-48/49 declared-thaw files whose re-freeze their closes shipped without (the CI-failure tail this window inherited), and joined the new contract node shared/raw_transport.py as a fresh trust-chain pin. Zero manifest drift after the refreeze (verified entry-by-entry).",
+    "manifest_digest_note": "UM-DR-54 window re-freeze ritual (the 52/53 precedent): scripts/refreeze_manifest_umdr54.py re-pinned the four declared-thaw files (shared/http.py — the network-seconds accumulator; agents/validator/agent.py — the phase hooks + the api-class transformer wiring; agents/validator/structural_checks.py — the observed-injection-point recording; graph/builder.py + cli/unified_hunt.py — the phase node map wiring) and joined the two new trust-chain pins (api_class_transformer.py, phase_meter.py), 660->662 entries, verify OK. This BUILD_INFO re-freeze re-binds provenance.manifest_digest onto that manifest (e2871f6e92e1... -> 41b08057c560...) — the exact field the branch battery's single CI red measured (run 46277000645: 10111/10124, then runs 46280864565/46283617612: 10113 passed / 1 failed, test_umdr53_publication_coherence test_the_real_record_passes_the_coherence_gate). The version fields stay 0.51.0 — the full version re-bind is the v0.52.0 release ritual, not this re-freeze.",
     "source_revision_note": "UM-DR-50 W3 re-bind: the definitive battery re-ran on a CLEAN tree at 8d2032d (tree_clean=TRUE, run_tests_with_evidence) after the law-4 history correction; the binding now lives on the branch ancestry (3daf15d remains declared in DRIFT_REGISTER as the superseded-tip lineage, not an orphan-hidden commit).",
     "accounting_semantics": {
       "accounting_consistent": "1 iff collected == executed + deselected (the legacy v2 terminal equation of scripts/run_tests_with_evidence.py::parse_accounting). 0 is NOT a failed run: 'executed' counts the pytest summary's outcome kinds, which include collection-phase reports besides the item outcomes.",
