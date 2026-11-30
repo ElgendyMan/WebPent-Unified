@@ -59,6 +59,13 @@
    "lesson": "a transport-level request counter must be a deterministic function of the request sequence (a lock-guarded int, never a clock and never a shared iterator that reading advances) — determinism batteries re-run identical campaigns and must see identical deltas",
    "evidence": "src/webpent/shared/http.py (outbound_request_count) + tests/test_umdr53_w3_request_counter.py; the first design (itertools.count shared iterator) was caught and rewritten before commit",
    "scope": "general"
+  },
+  {
+   "id": "L9",
+   "family": "scheduled-run-calibration",
+   "lesson": "GitHub's scheduled-workflow launch delay is a MEASURED daily distribution, not an assumption: across four consecutive days the umdr49-real-ground-battery scheduled run fired 8h19m31s (11-27, run 45981128276), 7h37m01s (11-28, run 46131305102), 7h39m07s (11-29, run 46248452839), and 8h48m55s (11-30, run 46403489651) after the 02:00 UTC cron — the actual wave lands 09:37-10:49 UTC. Any wait ceiling for a scheduled run must be derived from the measured distribution, never from the cron expression: the window's 04:00 UTC ceiling was a calibration error (the honest monitors 3/4 and 4/4 correctly refused to claim, and the ruling evidence arrived later the same day at 10:48:55Z). Future scheduled-proof monitors wait until 12:00 UTC. Corollary: a green scheduled run on a head that was RED at its own launch (run #18 on ae136ab) is not letter-proof — the head must be the accounting head that carries the fixes",
+   "evidence": "gh53.py runs umdr49_real_battery.yml (scheduled-only: 45981128276/46131305102/46248452839/46403489651 created 10:19:31Z/09:37:01Z/09:39:07Z/10:48:55Z); nightly canary scheduled #20 (46403140150) 10:46:36Z green on 096e8a5; W1_CLOSEOUT A1(b) closure record",
+   "scope": "general"
   }
  ]
 }
