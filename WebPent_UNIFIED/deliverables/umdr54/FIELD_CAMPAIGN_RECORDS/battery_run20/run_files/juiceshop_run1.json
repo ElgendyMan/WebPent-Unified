@@ -1,0 +1,108 @@
+{
+ "schema": "umdr49-real-campaign/1.1.0",
+ "app": "juiceshop",
+ "target_url": "http://127.0.0.1:3000",
+ "run": 1,
+ "campaign_id": "umdr49-juiceshop-run1-88f34f",
+ "lanes": "ON",
+ "llm": "OFF",
+ "zero_prior_knowledge": true,
+ "measured_at_utc": "2026-11-30T12:07:06.568856+00:00",
+ "elapsed_s": 71.988,
+ "findings_total": 7,
+ "findings_confirmed": 0,
+ "requests_outbound": 222,
+ "requests_used": 222,
+ "phase_costs": {
+  "schema": "umdr54-phase-costs/1.0.0",
+  "armed": true,
+  "phases": {
+   "network": {
+    "requests": 216,
+    "duration_s": 4.366
+   },
+   "validator": {
+    "requests": 6,
+    "duration_s": 55.686
+   },
+   "replay": {
+    "requests": 0,
+    "duration_s": 0.0
+   },
+   "compute": {
+    "requests": 0,
+    "duration_s": 0.792
+   }
+  },
+  "requests_used": 222,
+  "compute_isolation_violations": 0,
+  "determinism": "requests are a function of the request sequence (L8); durations are auxiliary and may overlap"
+ },
+ "field_economics": {
+  "requests_outbound": 222,
+  "confirmed_total": 0,
+  "requests_per_confirmed": null,
+  "per_family": []
+ },
+ "confirmed_detail": [],
+ "findings_detail": [
+  {
+   "vuln_class": "api_issue",
+   "url": "http://127.0.0.1:3000/api/Feedbacks",
+   "confidence_level": "Needs Human Review"
+  },
+  {
+   "vuln_class": "api_issue",
+   "url": "http://127.0.0.1:3000/api/Challenges/?key=nftMintChallenge",
+   "confidence_level": "Needs Human Review"
+  },
+  {
+   "vuln_class": "api_issue",
+   "url": "http://127.0.0.1:3000/api/Challenges",
+   "confidence_level": "Needs Human Review"
+  },
+  {
+   "vuln_class": "api_issue",
+   "url": "http://127.0.0.1:3000/api/Users",
+   "confidence_level": "Not Scanned"
+  },
+  {
+   "vuln_class": "api_issue",
+   "url": "http://127.0.0.1:3000/api/Addresss",
+   "confidence_level": "Not Scanned"
+  },
+  {
+   "vuln_class": "api_issue",
+   "url": "http://127.0.0.1:3000/api/Recycles",
+   "confidence_level": "Needs Human Review"
+  },
+  {
+   "vuln_class": "sqli",
+   "url": "http://127.0.0.1:3000/api/Challenges/?key=nftMintChallenge",
+   "confidence_level": "Pending"
+  }
+ ],
+ "summary_keys": {
+  "url": "http://127.0.0.1:3000",
+  "mode": "standard",
+  "authorization": "umdr49-owner-approved-local-lab",
+  "time_budget_s": 3600,
+  "request_budget": 1000,
+  "llm_budget_usd": 5.0,
+  "max_hypotheses": 12,
+  "recursion_limit": 260,
+  "engine": "unified_hunt",
+  "graph_invoked": true,
+  "elapsed_s": 68.6,
+  "requests_used": 222,
+  "llm_calls": 0,
+  "llm_tokens_used": 0,
+  "thread_id": "051a1e8e-f4b2-4456-9ba4-753b097aa72b",
+  "engagement_id": "umdr49-juiceshop-run1-88f34f",
+  "findings_total": 7,
+  "findings_confirmed": 0,
+  "dynamic_step_budget": 100,
+  "consulted_lessons": true,
+  "detector_results": 0
+ }
+}

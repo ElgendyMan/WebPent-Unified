@@ -1,0 +1,80 @@
+{
+ "schema": "umdr54-final-acceptance-matrix/1.0.0",
+ "measured_at_utc": "2026-11-30T12:10:00Z",
+ "law": "كل حكم بالقياس حرفًا؛ ما أُغلق يوثق بدليله وما بقي مفتوحًا يسمّى بسببه — مصفوفة نافذة 53 تبقى كما قُيست في لحظتها؛ هذه المصفوفة توثق إغلاقات نافذة 54 فوقها",
+ "baseline": {
+  "inherited": "v0.51.0 on a860b19, the accounting head 096e8a5, push-CI green (run 46261004510)",
+  "proof_b_closed": "run 46403489651 (#19, event=schedule, success, head 096e8a5, created 2026-11-30T10:48:55Z, delay 8h48m55s) — W1 COMPLETE (docs(umdr53) 571067a)"
+ },
+ "window_engineering_head": "3fb7bf5 (pushed to main through the push ritual; branch CI green run 46410881302; the manual battery run 46415114315 green on the same head)",
+ "gates": {
+  "G6_field": {
+   "verdict": "PARTIAL — the named class gap CLOSED as a LINK; the candidate SUPPLY gap remains, named",
+   "items": {
+    "juice_shop_tool_confirmed": {
+     "verdict": "NOT_VERIFIED (the class link closed by measurement; the supply gap named)",
+     "basis": "البطارية 20 (run 46415114315، dispatch يدوي على 3fb7bf5): المحوّل الحتمي اشتغل ميدانيًا أول مرة — مرشح api_issue السادس ذو المعامل (/api/Challenges/?key=nftMintChallenge) أنتج مرشح sqli مشتقًا واحدًا (id dd0d12e5-0bd6-547b-8f49-2a316fbcc4a6، uuid5 حتمي) دخل مسار sqli القائم؛ sqlmap 1.10.11 استُدعي فعليًا على الميدان (أول استدعاء أداة في تاريخ الحملات — 53s اختبار كامل، 11441 حرفًا خرجًا خامًا في campaigns.txt) وحكم: heuristic shows GET parameter 'key' might not be SQL injectable → all tested parameters do not appear to be injectable — لا علامة تأكيد → المرشح المشتق يبقى Pending بأمانة. confirmed=0 هو الحكم الصادق: نقطة الحقن المسجلة الوحيدة في مجموعة مرشحي الوضع القياسي ليست قابلة للحقن؛ فجوة الإمداد (نقاط حقن أكثر / معاملات JSON-body / دليل انعكاس) هي البند المسمّى التالي — الأدوات صارت تُستدعى، والوصلة مقيسة مغلقة",
+     "evidence": "FIELD_CAMPAIGN_RECORDS/battery_run20/run_files/juiceshop_run1.json (findings=7: 6 api_issue + 1 sqli Pending) + pipeline/campaigns.txt (sqlmap FULL OUTPUT, Stage 0 SKIPPED note, derived id) + phase validator=6 requests/55.686s"
+    },
+    "multi_step_chain_confirmed": {
+     "verdict": "NOT_VERIFIED (follows the supply gap, measured)",
+     "basis": "لا سيقان Tool-Confirmed في الميدان (الحكم أعلاه) → لا تأليف سلاسل مثبتة؛ المحرك جاهز ومختبر (20 اختبار عقد من نافذة 53 بلا تغيير)؛ السبب الآن أدق بالقياس: الوصلة مغلقة لكن المعمل لم ينتج كبدًا مؤكدًا بعد"
+    },
+    "webgoat_behind_auth_wall": {
+     "verdict": "BLOCKED (re-measured, unchanged)",
+     "basis": "البطارية 20 أعادت القياس: wall_enforced=true (مجهول 4/4 مرفوض)، التسجيل القانوني يهبط على login.mvc بلا كوكي جلسة لعميل غير متصفح (cookies issued: []) — نفس سلسلة السبب الجذري المقاسة عبر بطاريات 14-17 في نافذة 53؛ الجدار مفروض ولا تغطية مُدَّعاة"
+    },
+    "dvwa": {
+     "verdict": "VERIFIED (by evidence)",
+     "basis": "حملة عمياء كاملة عبر الأنبوب مجددًا (provisioning عبر setup.php زرع 5 صفوف و4 جداول؛ الحملة 115 طلبًا)؛ صفر النتائج معلن السبب: الثغرات خلف جدار دخول DVWA والحملة عمياء بلا اعتمادات"
+    },
+    "redirect_scope_bypass_2of2": {
+     "verdict": "VERIFIED (preserved from 53)",
+     "basis": "اختبار 2/2 من نافذة 53 بلا أي تغيير في هذه النافذة — يبقى مقيسًا كما كان"
+    }
+   }
+  },
+  "G7_measurement": {
+   "verdict": "VERIFIED",
+   "items": {
+    "field_economics": {
+     "verdict": "VERIFIED (preserved + extended)",
+     "basis": "العدّاد الحتمي مسلح كما في 53 (222/91/115 طلبًا للحملات الثلاث)؛ وrequests_used صار الآن حقلًا من الدرجة الأولى في مسار الحملة نفسه (schema umdr49-real-campaign/1.1.0) من المصدر المشترك — لا استعارة من مسار dojo بعد اليوم"
+    },
+    "compute_isolation": {
+     "verdict": "VERIFIED (closed by measurement — was BLOCKED in 53)",
+     "basis": "البطارية 20: سجل كل حملة يحمل phase_costs (umdr54-phase-costs/1.0.0) من نقطة العد الوحيدة في النقل: juiceshop network=216 (4.366s) / validator=6 (55.686s) / replay=0 / compute=0 (0.792s)، webgoat 91/0/0/0، dvwa 115/0/0/0 — **compute_isolation_violations=0 في الحملات الثلاث** (إشارة العزل المقيسة: صفر طلب من مرحلة الحساب)؛ مدة مرحلة validator (55.7s) تطابق تشغيل sqlmap الفعلي (53s) — النسب صحيحة من المصدر؛ حتمية L8: أرقام المراحل دوالّ من تسلسل الطلبات (اختبارات العقد 17/17 + دلتا ON/OFF = العدد المعلَم)"
+    }
+   }
+  },
+  "G8_ultimate": {
+   "verdict": "NOT GRANTED",
+   "basis": "بالقانون (§6): يمنح فقط إذا G6+G7 VERIFIED بالكامل — G7 VERIFIED بالقياس الآن، لكن G6 PARTIAL (juice_shop_tool_confirmed + multi_step_chain_confirmed تبقيان NOT_VERIFIED بسبب إمداد المرشحين المسمّى) — لا نجاح جزئي يُقرأ تأكيدًا"
+  }
+ },
+ "window_named_items": {
+  "E1_api_class_transformer": {
+   "verdict": "VERIFIED (fired on the ground, honest adjudication)",
+   "basis": "1/6 مرشحapi_issue أنتج مشتقًا (بقية الـ5 بلا نقطة حقن مسجلة — السبب مسجل no_injection_point_recorded)؛ uuid5 حتمي؛ الأصل لم يُمس؛ sqlmap حكم وحده؛ zero-knowledge CLEAN بعد الإضافة (24 حرفية محظورة عبر 1159 ملفًا)"
+  },
+  "E2_phase_meter": {
+   "verdict": "VERIFIED",
+   "basis": "خريطة 71 عقدة معلنة (29 شبكة / 2 مدقق / 40 حساب)؛ اختبار عقد يرفض أي عقدة بلا خريطة؛ القياس الميداني أعلاه"
+  },
+  "E3_push_ritual": {
+   "verdict": "VERIFIED (first real pushes through it)",
+   "basis": "أول دفعة كاملة عبر الطقس (571067a..3fb7bf5 إلى main): 662 مدخلًا مجمدًا بايت-ببايت + مانيفست السلطة + L7×3 + SSOT 0.51.0 + lint الموضوعات + 23 اختبار ذاتي — كلها PASS قبل الدفع؛ اصطياداته المقاسة: دخلتا مانيفست السلطة المبيتتان (E4) والسجل المولّد المبيت (audit findings)"
+  },
+  "E4_authority_manifest_repin": "VERIFIED (the ritual's first catch — two stale entries that survived eight green releases)",
+  "E5_dead_code_local_runnability": "VERIFIED (21.7s end-to-end, equivalence 50/50, judgment unchanged 149<=149)",
+  "E6_pins_recorded": "VERIFIED (api_class_transformer 11411f30…, phase_meter 571cfd61…, both frozen entries verify OK)"
+ },
+ "ci_push_gate": {
+  "verdict": "GREEN — branch run 46410881302 (befcba5) success; main-head runs on 3fb7bf5 measured at close",
+  "basis": "الأحمر الوحيد المقاس على الفرع (manifest_digest) أُغلق من المصدر بـBUILD_INFO re-freeze (سابقة afa6861/b70d52e) قبل الدفع"
+ },
+ "battery": {
+  "verdict": "GREEN — run 46415114315 (workflow_dispatch, head 3fb7bf5, 2m47s) — الإلزامي لأن مسار الحملة لُمس",
+  "basis": "labs 4/4 healthy byte-pinned؛ الأدوات 1.10.11 + 3.3.0؛ الحملات الثلاث + authwall + zero-knowledge CLEAN"
+ }
+}
