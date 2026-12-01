@@ -1,0 +1,351 @@
+{
+ "schema": "umdr49-real-campaign/1.2.0",
+ "app": "juiceshop",
+ "target_url": "http://127.0.0.1:3000",
+ "run": 1,
+ "campaign_id": "umdr49-juiceshop-run1-032db1",
+ "lanes": "ON",
+ "llm": "OFF",
+ "zero_prior_knowledge": true,
+ "measured_at_utc": "2026-12-01T17:38:37.907625+00:00",
+ "elapsed_s": 60.629,
+ "findings_total": 11,
+ "findings_confirmed": 0,
+ "requests_outbound": 225,
+ "requests_used": 225,
+ "phase_costs": {
+  "schema": "umdr54-phase-costs/1.0.0",
+  "armed": true,
+  "phases": {
+   "network": {
+    "requests": 216,
+    "duration_s": 2.573
+   },
+   "validator": {
+    "requests": 9,
+    "duration_s": 44.85
+   },
+   "replay": {
+    "requests": 0,
+    "duration_s": 0.0
+   },
+   "compute": {
+    "requests": 0,
+    "duration_s": 0.532
+   }
+  },
+  "requests_used": 225,
+  "compute_isolation_violations": 0,
+  "determinism": "requests are a function of the request sequence (L8); durations are auxiliary and may overlap"
+ },
+ "supply": {
+  "schema": "umdr55-candidate-supply/1.0.0",
+  "exchanges_observed": 225,
+  "exchanges_outside_target": 0,
+  "injection_points_recorded": 54,
+  "observations_recorded": 209,
+  "by_location": {
+   "query": 41,
+   "body": 165,
+   "cookie": 0,
+   "header": 1,
+   "path": 2
+  },
+  "by_source": {
+   "exposed_by_app": 43,
+   "json_response_schema": 4,
+   "reflected_value": 1,
+   "request_body": 6
+  },
+  "reflections_recorded": 1,
+  "unacknowledged_observations": 0,
+  "excluded_fields_recorded": 152,
+  "candidates": {
+   "seen": 6,
+   "with_injection_points": 4,
+   "without_injection_point": 2
+  },
+  "tool_invocations": {
+   "sqlmap": 4,
+   "dalfox": 1
+  },
+  "tool_verdicts": [
+   {
+    "vuln_class": "sqli",
+    "tool": "sqlmap",
+    "deterministic_marker": false,
+    "confidence_level": "Pending",
+    "promotion_guard_reason": "",
+    "validation_failure_reason": "tool_no_marker",
+    "auth_cause": null,
+    "url": "http://127.0.0.1:3000/api/Challenges/?key=nftMintChallenge",
+    "request_method": "GET",
+    "target_param": "key",
+    "derived": true,
+    "derivation_rule": "recorded_injection_point",
+    "supply_location": null,
+    "supply_source": null,
+    "body_content_type": null,
+    "finding_id": "69b4dd80-6a89-53b0-8abf-878229ddbf52"
+   },
+   {
+    "vuln_class": "sqli",
+    "tool": "sqlmap",
+    "deterministic_marker": false,
+    "confidence_level": "Pending",
+    "promotion_guard_reason": "",
+    "validation_failure_reason": "auth_required",
+    "auth_cause": "no_observed_session",
+    "url": "http://127.0.0.1:3000/api/Challenges/?key=nftMintChallenge",
+    "request_method": "POST",
+    "target_param": "status",
+    "derived": true,
+    "derivation_rule": "supply_ledger_point",
+    "supply_location": "body",
+    "supply_source": "json_response_schema",
+    "body_content_type": "application/json",
+    "finding_id": "7b6a4f0f-aa9c-5420-b6e0-e9ff75b319b2"
+   },
+   {
+    "vuln_class": "sqli",
+    "tool": "sqlmap",
+    "deterministic_marker": false,
+    "confidence_level": "Pending",
+    "promotion_guard_reason": "",
+    "validation_failure_reason": "auth_required",
+    "auth_cause": "no_observed_session",
+    "url": "http://127.0.0.1:3000/api/Recycles",
+    "request_method": "POST",
+    "target_param": "status",
+    "derived": true,
+    "derivation_rule": "supply_ledger_point",
+    "supply_location": "body",
+    "supply_source": "json_response_schema",
+    "body_content_type": "application/json",
+    "finding_id": "99eb29f4-7ace-5c46-806b-56fffdbb723a"
+   },
+   {
+    "vuln_class": "sqli",
+    "tool": "sqlmap",
+    "deterministic_marker": false,
+    "confidence_level": "Pending",
+    "promotion_guard_reason": "",
+    "validation_failure_reason": "tool_no_marker",
+    "auth_cause": null,
+    "url": "http://127.0.0.1:3000/api/Feedbacks",
+    "request_method": "POST",
+    "target_param": "status",
+    "derived": true,
+    "derivation_rule": "supply_ledger_point",
+    "supply_location": "body",
+    "supply_source": "json_response_schema",
+    "body_content_type": "application/json",
+    "finding_id": "add42b69-5c88-59a4-864e-c92c372f1694"
+   },
+   {
+    "vuln_class": "xss",
+    "tool": "dalfox",
+    "deterministic_marker": false,
+    "confidence_level": "Pending",
+    "promotion_guard_reason": "",
+    "validation_failure_reason": "tool_no_marker",
+    "auth_cause": null,
+    "url": "http://127.0.0.1:3000/api/Challenges/?key=nftMintChallenge",
+    "request_method": "GET",
+    "target_param": "key",
+    "derived": true,
+    "derivation_rule": "ledger_reflection",
+    "supply_location": null,
+    "supply_source": null,
+    "body_content_type": null,
+    "finding_id": "de45f189-ed16-5b82-9154-c6767e8d9079"
+   }
+  ],
+  "determinism": "every count is a function of the request sequence and the recorded evidence (L8) \u2014 never of a clock"
+ },
+ "candidates_with_injection_points": 4,
+ "injection_points_recorded": 54,
+ "tool_invocations": {
+  "sqlmap": 4,
+  "dalfox": 1
+ },
+ "tool_verdicts": [
+  {
+   "vuln_class": "sqli",
+   "tool": "sqlmap",
+   "deterministic_marker": false,
+   "confidence_level": "Pending",
+   "promotion_guard_reason": "",
+   "validation_failure_reason": "tool_no_marker",
+   "auth_cause": null,
+   "url": "http://127.0.0.1:3000/api/Challenges/?key=nftMintChallenge",
+   "request_method": "GET",
+   "target_param": "key",
+   "derived": true,
+   "derivation_rule": "recorded_injection_point",
+   "supply_location": null,
+   "supply_source": null,
+   "body_content_type": null,
+   "finding_id": "69b4dd80-6a89-53b0-8abf-878229ddbf52"
+  },
+  {
+   "vuln_class": "sqli",
+   "tool": "sqlmap",
+   "deterministic_marker": false,
+   "confidence_level": "Pending",
+   "promotion_guard_reason": "",
+   "validation_failure_reason": "auth_required",
+   "auth_cause": "no_observed_session",
+   "url": "http://127.0.0.1:3000/api/Challenges/?key=nftMintChallenge",
+   "request_method": "POST",
+   "target_param": "status",
+   "derived": true,
+   "derivation_rule": "supply_ledger_point",
+   "supply_location": "body",
+   "supply_source": "json_response_schema",
+   "body_content_type": "application/json",
+   "finding_id": "7b6a4f0f-aa9c-5420-b6e0-e9ff75b319b2"
+  },
+  {
+   "vuln_class": "sqli",
+   "tool": "sqlmap",
+   "deterministic_marker": false,
+   "confidence_level": "Pending",
+   "promotion_guard_reason": "",
+   "validation_failure_reason": "auth_required",
+   "auth_cause": "no_observed_session",
+   "url": "http://127.0.0.1:3000/api/Recycles",
+   "request_method": "POST",
+   "target_param": "status",
+   "derived": true,
+   "derivation_rule": "supply_ledger_point",
+   "supply_location": "body",
+   "supply_source": "json_response_schema",
+   "body_content_type": "application/json",
+   "finding_id": "99eb29f4-7ace-5c46-806b-56fffdbb723a"
+  },
+  {
+   "vuln_class": "sqli",
+   "tool": "sqlmap",
+   "deterministic_marker": false,
+   "confidence_level": "Pending",
+   "promotion_guard_reason": "",
+   "validation_failure_reason": "tool_no_marker",
+   "auth_cause": null,
+   "url": "http://127.0.0.1:3000/api/Feedbacks",
+   "request_method": "POST",
+   "target_param": "status",
+   "derived": true,
+   "derivation_rule": "supply_ledger_point",
+   "supply_location": "body",
+   "supply_source": "json_response_schema",
+   "body_content_type": "application/json",
+   "finding_id": "add42b69-5c88-59a4-864e-c92c372f1694"
+  },
+  {
+   "vuln_class": "xss",
+   "tool": "dalfox",
+   "deterministic_marker": false,
+   "confidence_level": "Pending",
+   "promotion_guard_reason": "",
+   "validation_failure_reason": "tool_no_marker",
+   "auth_cause": null,
+   "url": "http://127.0.0.1:3000/api/Challenges/?key=nftMintChallenge",
+   "request_method": "GET",
+   "target_param": "key",
+   "derived": true,
+   "derivation_rule": "ledger_reflection",
+   "supply_location": null,
+   "supply_source": null,
+   "body_content_type": null,
+   "finding_id": "de45f189-ed16-5b82-9154-c6767e8d9079"
+  }
+ ],
+ "field_economics": {
+  "requests_outbound": 225,
+  "confirmed_total": 0,
+  "requests_per_confirmed": null,
+  "per_family": []
+ },
+ "confirmed_detail": [],
+ "findings_detail": [
+  {
+   "vuln_class": "api_issue",
+   "url": "http://127.0.0.1:3000/api/Feedbacks",
+   "confidence_level": "Needs Human Review"
+  },
+  {
+   "vuln_class": "api_issue",
+   "url": "http://127.0.0.1:3000/api/Challenges/?key=nftMintChallenge",
+   "confidence_level": "Needs Human Review"
+  },
+  {
+   "vuln_class": "api_issue",
+   "url": "http://127.0.0.1:3000/api/Challenges",
+   "confidence_level": "Needs Human Review"
+  },
+  {
+   "vuln_class": "api_issue",
+   "url": "http://127.0.0.1:3000/api/Users",
+   "confidence_level": "Not Scanned"
+  },
+  {
+   "vuln_class": "api_issue",
+   "url": "http://127.0.0.1:3000/api/Addresss",
+   "confidence_level": "Not Scanned"
+  },
+  {
+   "vuln_class": "api_issue",
+   "url": "http://127.0.0.1:3000/api/Recycles",
+   "confidence_level": "Needs Human Review"
+  },
+  {
+   "vuln_class": "sqli",
+   "url": "http://127.0.0.1:3000/api/Feedbacks",
+   "confidence_level": "Pending"
+  },
+  {
+   "vuln_class": "sqli",
+   "url": "http://127.0.0.1:3000/api/Challenges/?key=nftMintChallenge",
+   "confidence_level": "Pending"
+  },
+  {
+   "vuln_class": "sqli",
+   "url": "http://127.0.0.1:3000/api/Challenges/?key=nftMintChallenge",
+   "confidence_level": "Pending"
+  },
+  {
+   "vuln_class": "xss",
+   "url": "http://127.0.0.1:3000/api/Challenges/?key=nftMintChallenge",
+   "confidence_level": "Pending"
+  },
+  {
+   "vuln_class": "sqli",
+   "url": "http://127.0.0.1:3000/api/Recycles",
+   "confidence_level": "Pending"
+  }
+ ],
+ "summary_keys": {
+  "url": "http://127.0.0.1:3000",
+  "mode": "standard",
+  "authorization": "umdr49-owner-approved-local-lab",
+  "time_budget_s": 3600,
+  "request_budget": 1000,
+  "llm_budget_usd": 5.0,
+  "max_hypotheses": 12,
+  "recursion_limit": 260,
+  "engine": "unified_hunt",
+  "graph_invoked": true,
+  "elapsed_s": 58.1,
+  "requests_used": 225,
+  "llm_calls": 0,
+  "llm_tokens_used": 0,
+  "thread_id": "25c7a50b-499a-4d3f-a129-077011eabc78",
+  "engagement_id": "umdr49-juiceshop-run1-032db1",
+  "findings_total": 11,
+  "findings_confirmed": 0,
+  "dynamic_step_budget": 100,
+  "consulted_lessons": true,
+  "detector_results": 0
+ }
+}
