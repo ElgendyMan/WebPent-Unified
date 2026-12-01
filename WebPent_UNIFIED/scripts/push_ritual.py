@@ -251,6 +251,29 @@ def check_l7_gates() -> CheckResult:
     return result
 
 
+# UM-DR-55 (L10's promise from window 54): the two broad-exception gates
+# that broke red on the branch while the targeted wings stayed green are
+# now a fail-closed check of their own before every push to main.
+EXCEPTION_GATE_TESTS = (
+    "tests/test_editable_broad_exceptions_gate.py",
+    "tests/test_p1_exception_hygiene.py",
+)
+
+
+def check_exception_gates() -> CheckResult:
+    result = CheckResult("exception-gates", False)
+    proc = _run([sys.executable, "-m", "pytest", "-q", *EXCEPTION_GATE_TESTS])
+    result.measured["exit"] = proc.returncode
+    result.ok = proc.returncode == 0
+    if not result.ok:
+        tail = (proc.stdout + proc.stderr).strip().splitlines()
+        result.detail.append(f"exception gates FAILED (exit {proc.returncode}):")
+        result.detail.extend(tail[-12:])
+    else:
+        result.detail.append("exception gates: green")
+    return result
+
+
 # ---------------------------------------------------------------------------
 # 5. version SSOT (including the Dockerfile ARG)
 # ---------------------------------------------------------------------------
@@ -420,6 +443,7 @@ def run_ritual(*, base: str = "origin/main", do_push: bool = False,
         return 1
     checks.append(check_frozen_files())
     checks.append(check_l7_gates())
+    checks.append(check_exception_gates())
     checks.append(check_version_ssot())
     checks.append(check_buildinfo_topics(base))
     checks.append(check_self(_self_check=_self_check))

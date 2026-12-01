@@ -368,6 +368,13 @@ def test_run_ritual_passes_when_everything_is_green(
         ritual, "check_l7_gates",
         lambda: CheckResult("l7-gates", True, ["(stubbed green)"]),
     )
+    # UM-DR-55: the seventh check (broad-exception gates) is stubbed
+    # green here exactly like its siblings — the real gate files run in
+    # the suite itself and inside check_self's own pytest invocation.
+    monkeypatch.setattr(
+        ritual, "check_exception_gates",
+        lambda: CheckResult("exception-gates", True, ["(stubbed green)"]),
+    )
     monkeypatch.setattr(
         ritual, "check_self",
         lambda **kw: CheckResult("self-check", True, ["(stubbed green)"]),

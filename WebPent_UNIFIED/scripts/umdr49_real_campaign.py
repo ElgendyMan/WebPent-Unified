@@ -58,7 +58,11 @@ def main() -> int:
     started_mono = time.monotonic()
 
     from webpent.cli.unified_hunt import run_unified_hunt
+    from webpent.shared import candidate_supply
     from webpent.shared.http import outbound_request_count
+    # UM-DR-55: the single counting point starts empty — one campaign's
+    # supply, measured from this campaign's own traffic.
+    candidate_supply.reset()
     requests_before = outbound_request_count()
     summary = run_unified_hunt(
         url=args.url, mode="standard",
@@ -72,6 +76,12 @@ def main() -> int:
     # cost (the transport-level counter — a deterministic function of
     # the request sequence), the denominator of the field economics
     requests_outbound = outbound_request_count() - requests_before
+    # UM-DR-55 E4: the supply snapshot in the same process (L8 — every
+    # count is a function of the request sequence and the recorded
+    # evidence, never of a clock).
+    supply = candidate_supply.snapshot()
+    tool_verdicts = list(supply.get("tool_verdicts") or [])
+    candidates = dict(supply.get("candidates") or {})
 
     findings = summary.get("findings_detail") or []
     confirmed = [f for f in findings
@@ -85,7 +95,7 @@ def main() -> int:
     requests_used = summary.get("requests_used")
     phase_costs = summary.get("phase_costs")
     record = {
-        "schema": "umdr49-real-campaign/1.1.0",
+        "schema": "umdr49-real-campaign/1.2.0",
         "app": args.app,
         "target_url": args.url,
         "run": args.run,
@@ -100,6 +110,15 @@ def main() -> int:
         "requests_outbound": requests_outbound,
         "requests_used": requests_used,
         "phase_costs": phase_costs,
+        # UM-DR-55 E4: the before/after supply measurement — the ledger's
+        # own snapshot (injection points by location and source, the
+        # candidates counted with/without a derivable injection point,
+        # the real tool invocations) and the tools' verdicts per finding.
+        "supply": supply,
+        "candidates_with_injection_points": candidates.get("with_injection_points", 0),
+        "injection_points_recorded": supply.get("injection_points_recorded", 0),
+        "tool_invocations": dict(supply.get("tool_invocations") or {}),
+        "tool_verdicts": tool_verdicts,
         "field_economics": {
             # UM-DR-53 §5 C1: requests-per-confirmed-finding, per family,
             # from the REAL campaign (the transport-level counter —
@@ -138,6 +157,12 @@ def main() -> int:
           f"findings={record['findings_total']} "
           f"confirmed={record['findings_confirmed']} "
           f"elapsed={record['elapsed_s']}s -> {path.name}")
+    print(f"[real] supply (UM-DR-55): "
+          f"candidates={candidates.get('seen', 0)} "
+          f"with_injection_points={candidates.get('with_injection_points', 0)} "
+          f"injection_points={record['injection_points_recorded']} "
+          f"tool_invocations={record['tool_invocations']} "
+          f"verdicts={len(tool_verdicts)}")
     return 0
 
 

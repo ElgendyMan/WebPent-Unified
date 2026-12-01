@@ -3293,6 +3293,12 @@ def _validate_with_tool(
         request_data = getattr(finding, "request_data", {}) or {}
         target_param = getattr(finding, "target_param", None)
         if request_method == "POST" and request_data:
+            # UM-DR-55 E4: a derived JSON body reaches the wrapper as raw
+            # JSON with its content type (the wrappers default to form).
+            body_is_json = (
+                str((getattr(finding, "evidence", None) or {}).get("body_content_type", ""))
+                == "application/json"
+            )
             try:
                 tool_output = run_fn(
                     finding.url,
@@ -3300,6 +3306,7 @@ def _validate_with_tool(
                     session_cookies=session_cookies,
                     request_data=request_data,
                     target_param=target_param,
+                    body_is_json=body_is_json,
                 )
             except TypeError as exc:
                 # Backward compatibility for third-party/custom wrappers
@@ -4034,6 +4041,48 @@ def _campaign_extension_for_finding(
     return extension_id, extension
 
 
+def _note_supply_verdict(finding: Finding) -> None:
+    """UM-DR-55: record the pinned tool's verdict as an independent field.
+
+    A pure function of the updated finding (no clock): the tool's own
+    judgement (``deterministic_marker``) beside the promotion outcome
+    (``confidence_level``, ``promotion_guard``), keyed by finding id at
+    the ledger's single counting point. Measurement only.
+    """
+    evidence = getattr(finding, "evidence", None) or {}
+    tool = str(evidence.get("validator_tool") or "")
+    if not tool:
+        return
+    provenance = evidence.get("api_class_transformer") or {}
+    supply = provenance.get("supply") or {}
+    guard = evidence.get("promotion_guard") or {}
+    vuln_class = getattr(finding, "vuln_class", "")
+    try:
+        from webpent.shared.candidate_supply import note_tool_verdict
+
+        note_tool_verdict({
+            "finding_id": str(finding.id),
+            "vuln_class": str(getattr(vuln_class, "value", vuln_class) or ""),
+            "tool": tool,
+            "deterministic_marker": bool(evidence.get("deterministic_marker")),
+            "confidence_level": str(getattr(finding, "confidence_level", "") or ""),
+            "promotion_guard_reason": str(guard.get("reason") or ""),
+            "validation_failure_reason": str(evidence.get("validation_failure_reason") or ""),
+            "url": str(getattr(finding, "url", "") or ""),
+            "request_method": str(
+                getattr(finding, "request_method", "GET") or "GET"
+            ).upper(),
+            "target_param": str(getattr(finding, "target_param", "") or "") or None,
+            "derived": bool(provenance),
+            "derivation_rule": str(provenance.get("rule") or "") or None,
+            "supply_location": str(supply.get("location") or "") or None,
+            "supply_source": str(supply.get("source") or "") or None,
+            "body_content_type": str(evidence.get("body_content_type") or "") or None,
+        })
+    except (ImportError, AttributeError):  # pragma: no cover — measurement must never break
+        pass
+
+
 def validator_node(state: PentestState) -> dict:
     """LangGraph node implementing the hybrid tool + LLM-supervisor validation.
 
@@ -4063,29 +4112,60 @@ def validator_node(state: PentestState) -> dict:
     # Pending api_issue findings derive — a terminal one (Needs Human
     # Review after the first pass) never re-derives, matching the
     # idempotency discipline of the loop below.
+    #
+    # UM-DR-55 (candidate supply — deliverables/umdr55/DRIFT_REGISTER.md):
+    # the derivation now also reads the campaign's own traffic. The crawl
+    # evidence the validator already holds (exposed endpoints, forms,
+    # OpenAPI routes, probe discoveries) and every target exchange the
+    # safe transport saw feed the candidate-supply ledger; the transformer
+    # merges that supply into the same two rules (Rule S gains ledger
+    # query/JSON-body points; Rule X gains recorded reflection). The xss
+    # candidates it derives enter the SAME loop as native xss findings
+    # (Stage 0 differential with the canonical canary, then dalfox). Two
+    # derived candidates that would fire the same bullet (class, method,
+    # path, param, body) are derived once — one bullet, one shot.
     try:
         from webpent.agents.validator.api_class_transformer import (
+            bullet_identity,
             derive_sqli_candidates,
         )
+        from webpent.shared import candidate_supply
+
+        _fed = candidate_supply.feed_from_crawled_data(state.get("crawled_data"))
+        if any(_fed.values()):
+            logger.info(
+                "candidate_supply: crawl evidence fed (%s)",
+                ", ".join(f"{key}={count}" for key, count in _fed.items()),
+            )
 
         _existing_ids = {str(f.id) for f in findings}
+        _existing_bullets = {bullet_identity(f) for f in findings}
         _derived: list[Finding] = []
+        _derived_xss = 0
         for _src in findings:
             if str(getattr(_src, "vuln_class", "") or "") != "api_issue":
                 continue
             if str(getattr(_src, "confidence_level", "") or "") != "Pending":
                 continue
             _res = derive_sqli_candidates(_src)
-            for _cand in _res.sqli_candidates:
-                if str(_cand.id) not in _existing_ids:
-                    _derived.append(_cand)
-                    _existing_ids.add(str(_cand.id))
+            for _cand in [*_res.sqli_candidates, *_res.xss_candidates]:
+                if str(_cand.id) in _existing_ids:
+                    continue
+                if bullet_identity(_cand) in _existing_bullets:
+                    continue
+                _derived.append(_cand)
+                _existing_ids.add(str(_cand.id))
+                _existing_bullets.add(bullet_identity(_cand))
+                if str(getattr(_cand.vuln_class, "value", _cand.vuln_class) or "") == "xss":
+                    _derived_xss += 1
         if _derived:
             findings = [*findings, *_derived]
             logger.info(
-                "api_class_transformer: %d derived sqli candidate(s) from "
-                "api_issue findings (path A, UM-DR-54)",
+                "api_class_transformer: %d derived candidate(s) (%d sqli, %d xss) "
+                "from api_issue findings (path A, UM-DR-54/55)",
                 len(_derived),
+                len(_derived) - _derived_xss,
+                _derived_xss,
             )
     except (AttributeError, ImportError, ValueError) as _transformer_exc:
         # Measurement-free fail-soft: the derivation layer must never
@@ -4401,6 +4481,9 @@ def validator_node(state: PentestState) -> dict:
                 )
         findings_by_id[finding.id] = updated
         ledger_entries.append(_ledger_entry_for_finding(updated))
+        # UM-DR-55: the pinned tool's own verdict, recorded as an
+        # independent field at the ledger's single counting point.
+        _note_supply_verdict(updated)
         # V8 P0 D3: failure-to-hypothesis learning loop.
         # When the
         # validator recorded a specific failure reason on the finding

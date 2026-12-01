@@ -666,6 +666,16 @@ def _redirect_guard_decision(response: httpx.Response) -> None:
 def _attach_untrusted_content(response: httpx.Response) -> None:
     """Attach a masked target-content view without changing raw response data."""
     response.read()
+    # UM-DR-55 E1–E3 (candidate supply): passive capture at the single
+    # point where the body is already read. Measurement only — never
+    # gates, never raises into the transport (the ledger swallows its
+    # own narrow failures; only the import itself is guarded here).
+    try:
+        from webpent.shared.candidate_supply import observe_response
+
+        observe_response(response)
+    except (ImportError, AttributeError):  # pragma: no cover — measurement must never break
+        pass
     response.extensions["untrusted_content"] = wrap_httpx_response(
         response, source="response"
     )
@@ -674,6 +684,13 @@ def _attach_untrusted_content(response: httpx.Response) -> None:
 async def _attach_untrusted_content_async(response: httpx.Response) -> None:
     """Async response-hook twin for the safe AsyncClient factory."""
     await response.aread()
+    # UM-DR-55 E1–E3: the same passive capture as the sync twin.
+    try:
+        from webpent.shared.candidate_supply import observe_response
+
+        observe_response(response)
+    except (ImportError, AttributeError):  # pragma: no cover — measurement must never break
+        pass
     response.extensions["untrusted_content"] = wrap_httpx_response(
         response, source="response"
     )

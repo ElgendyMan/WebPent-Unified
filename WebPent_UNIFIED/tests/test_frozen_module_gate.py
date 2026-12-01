@@ -269,6 +269,17 @@ UMDR48_D_20261125_THAW_PATHS = frozenset({
     "src/webpent/state/state.py",
     "src/webpent/config/settings.py",
     "src/webpent/cli/unified_hunt.py",
+    # UM-DR-55 (2026-11-30, candidate supply): the one declared thaw of
+    # this window that no earlier set documents — the dalfox wrapper
+    # gained the raw JSON body + Content-Type path (E4, same three
+    # changes as its sqlmap twin), the invocation counting point and
+    # the raw output logged on completion. The window's other four
+    # re-pins (http.py, api_class_transformer.py, validator/agent.py,
+    # sqlmap.py) are already documented drift members of earlier sets
+    # (M1A/UMDR42/UMDR44/UMDR48-D and the 54 new-pin block). Regression
+    # proof: tests/test_umdr55_candidate_supply.py (the window's
+    # contract tests). Re-pin: scripts/refreeze_manifest_umdr55.py.
+    "src/webpent/tools/exploitation/dalfox.py",
     # the declared-links channel (JSON landings' links arrays are
     # surface declarations — the action paths the crawler itself does
     # not follow land here for the detection lanes; UM-DR-48 Phase D)
@@ -1747,6 +1758,13 @@ def test_baseline_disagrees_only_on_documented_unfreeze_paths() -> None:
         # (17/17).
         | {"src/webpent/agents/validator/api_class_transformer.py",
            "src/webpent/shared/phase_meter.py"}
+        # UM-DR-55 (2026-11-30): one NEW trust-chain file pinned by
+        # scripts/refreeze_manifest_umdr55.py — the candidate-supply
+        # ledger (passive, in-process measurement of the campaign's own
+        # traffic; locks and dicts, no I/O). Scope completion, NOT a
+        # thaw (never frozen before). Regression proof:
+        # tests/test_umdr55_candidate_supply.py.
+        | {"src/webpent/shared/candidate_supply.py"}
     )
     assert not undocumented_current, (
         f"undocumented paths only in current manifest: {sorted(undocumented_current)}"
