@@ -17,7 +17,8 @@ supply = after["supply"]
 # ---- the final acceptance matrix ------------------------------------------
 matrix = {
     "schema": "umdr55-final-matrix/1.0.0",
-    "window": "UM-DR-55 (candidate supply) on v0.52.0 base, closed 2026-12-01",
+    "window": "UM-DR-55 (candidate supply) on v0.52.0 base, closed"
+             " 2026-12-01",
     "head_engineering": "2ef47ef",
     "battery_run": {"id": 46543496081, "job": 142288032382,
                     "conclusion": "success", "head_sha": "2ef47ef8e849b8f151ed15058eb95303808d238c"},
@@ -45,9 +46,9 @@ matrix = {
             "derived_sqli_fired": 4,
             "derived_xss_derived": 1,
         },
-        "verdict": "VERIFIED — supply 1/6 -> 4/6 candidates with derivable injection points; "
-                   "54 injection points recorded where the field did not exist; sqlmap fired 4x "
-                   "(1x before); every number measured from the battery-21 artifact.",
+        "verdict": "VERIFIED — supply 1/6 -> 4/6 candidates with derivable injection "
+                   "points; 54 injection points recorded where the field did not exist; "
+                   "sqlmap fired 4x (1x before); measured from the battery-21 artifact.",
     },
     "G6_tool_verdicts_literal": {
         "sqlmap_1_feedbacks_json_status_POST": "NOT-INJECTABLE (heuristic + full BEUST sweep; "
@@ -79,13 +80,13 @@ matrix = {
         "verdict": "PRESERVED — 0 violations, transport counter 222 = requests_used 222 "
                    "(same request sequence as battery 20; supply capture added ZERO requests).",
     },
-    "G8_multi_step_chain": "NOT GRANTED (by law §6 — only after a first confirmation exists; "
-                           "no confirmation exists, so the gate stays closed).",
+    "G8_multi_step_chain": "NOT GRANTED (by law §6 — only after a first confirmation "
+                           "exists; none exists, so the gate stays closed).",
     "webgoat_behind_wall": "OUT OF SCOPE this window (re-measured as-is: BLOCKED)",
     "zero_knowledge": "CLEAN (24 forbidden literals across 1160 files, battery step 13 + local)",
     "battery_green": "conclusion=success read from the API on head 2ef47ef (run 46543496081)",
     "scheduled_status": "the next scheduled battery (cron 02:00 UTC) lands 2026-12-01 "
-                        "09:37-10:49 UTC; the manual battery 21 already measured this window's "
+                        "09:37-10:49 UTC; battery 21 already measured this window's "
                         "head, so the scheduled run is a re-measurement, not a gate.",
 }
 
@@ -133,7 +134,7 @@ for lesson in new_lessons:
 lessons_path.write_text(json.dumps(ledger, indent=1, ensure_ascii=False) + "\n")
 
 # ---- WINDOW_CLOSEOUT.md ------------------------------------------------------
-closeout = f"""# UM-DR-55 — WINDOW CLOSEOUT (candidate supply)
+closeout = """# UM-DR-55 — WINDOW CLOSEOUT (candidate supply)
 
 Closed: 2026-12-01. Base: v0.52.0 (`1ef5632`, tag `b473035a3494`, Release 463380568).
 Engineering head: `2ef47ef` on origin/main. Battery: run `46543496081`, job `142288032382`,
