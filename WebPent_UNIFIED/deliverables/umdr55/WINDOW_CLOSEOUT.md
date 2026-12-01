@@ -29,7 +29,7 @@ Engineering head: `2ef47ef` on origin/main. Battery: run `46543496081`, job `142
 | api_issue candidates | 6 | 6 (seen) |
 | with a derivable injection point | 1 | **4** |
 | injection points recorded | field did not exist | **54** |
-| exchanges observed (supply capture) | — | 222 (= the campaign's whole request sequence; 0 outside target) |
+| exchanges observed (supply capture) | — | 222 (the whole request sequence; 0 outside target) |
 | by location | — | query 41, body 165, path 2 |
 | by source | — | exposed_by_app 43, json_response_schema 4, request_body 6, reflected_value 1 |
 | excluded (server-managed/credential) | — | 152 |
@@ -56,10 +56,11 @@ The supply capture added ZERO outbound requests (222 = 222): the ledger is passi
 
 The goal was the supply, and the supply is measured and real (4/6 candidates with points,
 4 sqlmap firings, JSON bodies on the wire — the acceptance gate's "supply > 0 with
-before/after + tool invocations on actual candidates" is MET). But the field `juice_shop_tool_confirmed`
-stays **NOT_VERIFIED** with the cause named in the record: sqlmap returned no confirmation
-marker (2x NOT-INJECTABLE, 2x AUTH-401) and dalfox was never invoked (the xss dispatch
-gap). confirmed=0 stays honest. The sqli promotion guard (UM-DR-35) additionally keeps any
+before/after + tool invocations on actual candidates" is MET). But the field
+`juice_shop_tool_confirmed` stays **NOT_VERIFIED** with the cause named in
+the record: sqlmap returned no confirmation marker (2x NOT-INJECTABLE, 2x
+AUTH-401) and dalfox was never invoked (the xss dispatch gap). confirmed=0
+stays honest. The sqli promotion guard (UM-DR-35) additionally keeps any
 sqlmap-positive at Needs Human Review by construction — named in the register, not opened.
 
 ## The matrix (short form)
