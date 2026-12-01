@@ -355,7 +355,18 @@ def _xss_candidate(
     return sqli.model_copy(
         update={
             "id": _derived_id(source, method, param, XSS_ID_SUFFIX),
-            "vuln_class": VulnClass.XSS,
+            # UM-DR-56 (L15): model_copy(update=...) does NOT run pydantic
+            # validators — the raw VulnClass.XSS enum member stored here
+            # made str(finding.vuln_class) == "VulnClass.XSS", so the
+            # campaign loop's registry lookup failed and dalfox never
+            # fired (battery-21 campaigns.txt:323, the literal "No
+            # automated validation tool available for VulnClass.XSS").
+            # Store the plain string — exactly the representation
+            # constructor-built findings keep. Value-equality tests
+            # cannot catch this (a str-enum compares equal to its value);
+            # tests/test_umdr56_l14_l15_closure.py asserts the
+            # representation itself.
+            "vuln_class": VulnClass.XSS.value,
             "title": f"API reflection candidate: {param} on "
             + (urlsplit(str(url or source.url or "")).path or "/"),
             "evidence": evidence,

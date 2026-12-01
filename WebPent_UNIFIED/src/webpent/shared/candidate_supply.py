@@ -159,6 +159,14 @@ _UNCOUNTED_EXCHANGES = 0
 #: The pinned tools' verdicts per finding id (the validator's counting
 #: point) — the LAST verdict wins, so re-validation never double counts.
 _TOOL_VERDICTS: dict[str, dict[str, Any]] = {}
+#: UM-DR-56 (L14): the session cookies the safe transport ACTUALLY sent
+#: on the exchanges observed for each path — the exact session that
+#: reached the surface, so the validator can hand the tool the session
+#: that produced the candidate. Values live in-process ONLY: they are
+#: never exported in the snapshot and never written to any committed
+#: record (zero-knowledge law). Keyed by normalized path; the LAST
+#: observed exchange for a path wins (the freshest session truth).
+_OBSERVED_SESSIONS: dict[str, dict[str, str]] = {}
 
 
 # ---------------------------------------------------------------------------
@@ -291,6 +299,21 @@ def _header_value(items: list[tuple[str, str]], name: str) -> str:
     return ""
 
 
+def _parse_cookie_header(header: str) -> dict[str, str]:
+    """Name->value pairs of one literal Cookie header.
+
+    The same syntax ``observe_exchange`` already splits for cookie NAMES
+    (``name=value`` pairs joined by ``;``) — kept as a pure helper so the
+    session recording and the name recording can never disagree.
+    """
+    pairs: dict[str, str] = {}
+    for pair in str(header or "").split(";"):
+        name, sep, value = pair.partition("=")
+        if sep and name.strip():
+            pairs[name.strip()] = value.strip()
+    return pairs
+
+
 def _decode(body: bytes | None) -> str:
     """Best-effort body decode (measurement must never crash on bytes)."""
     if not body:
@@ -408,9 +431,27 @@ def reset() -> None:
         _PROBE_DIFFERENTIALS.clear()
         _TOOL_INVOCATIONS.clear()
         _TOOL_VERDICTS.clear()
+        _OBSERVED_SESSIONS.clear()
         _CANDIDATES.update(seen=0, with_injection_points=0, without_injection_point=0)
         _EXCHANGES = 0
         _UNCOUNTED_EXCHANGES = 0
+
+
+def observed_session_cookies(path: str) -> dict[str, str] | None:
+    """UM-DR-56 (L14): the session the safe transport itself used on the
+    exchanges observed for ``path`` — the exact cookies that reached the
+    surface that produced the candidates for it.
+
+    Returns ``None`` when no observed exchange for the path carried a
+    Cookie header (an anonymous campaign, or a token-based app): the
+    caller falls back to the campaign state's session and never invents
+    a third source. Values are a copy — the in-process map stays the
+    single holder; the snapshot never exports it (zero-knowledge law).
+    """
+    key = normalize_path(urlsplit(str(path or "")).path or "/")
+    with _LOCK:
+        session = _OBSERVED_SESSIONS.get(key)
+        return dict(session) if session else None
 
 
 def _record(
@@ -516,6 +557,16 @@ def observe_exchange(
         ]
         with _LOCK:
             _EXCHANGES += 1
+            # UM-DR-56 (L14): the session this very exchange carried —
+            # recorded per path (the last observed wins: the freshest
+            # session truth) so the validator can hand the pinned tools
+            # the session that reached the surface that produced the
+            # candidate. In-process ONLY: never in the snapshot, never
+            # in a committed record.
+            _session_pairs = _parse_cookie_header(
+                _header_value(req_items, "cookie"))
+            if _session_pairs:
+                _OBSERVED_SESSIONS[path] = _session_pairs
             for name, value in parse_qsl(parts.query, keep_blank_values=True):
                 if name:
                     reflected = reflection_context(text, value, json_response=json_response)
@@ -847,6 +898,13 @@ VERDICT_FIELDS: tuple[str, ...] = (
     "confidence_level",
     "promotion_guard_reason",
     "validation_failure_reason",
+    # UM-DR-56 (E1/E3): the named 401 sub-cause — "no_observed_session"
+    # (nothing to thread: the campaign itself is anonymous) or
+    # "session_threaded_server_rejected" (the observed session rode the
+    # tool's requests and the server still said no). None for every
+    # non-auth failure: the closed failure-reason vocabulary the
+    # optimizer consumes is untouched.
+    "auth_cause",
     "url",
     "request_method",
     "target_param",
@@ -955,6 +1013,7 @@ __all__ = [
     "note_tool_invocation",
     "note_tool_verdict",
     "normalize_path",
+    "observed_session_cookies",
     "observe_exchange",
     "observe_response",
     "parse_request_body",

@@ -3288,6 +3288,28 @@ def _validate_with_tool(
         except (AttributeError, ImportError, KeyError, OSError, RuntimeError, TypeError, ValueError, SSRFRedirectBlockedError, HTTPTransportError) as probe_exc:
             logger.debug("Session probe failed (non-fatal): %s", probe_exc)
 
+    # UM-DR-56 (L14): the session the safe transport itself used on the
+    # exchange that produced this candidate — the ledger's observed
+    # cookies for the finding's path first (the exact session that
+    # reached the surface), the campaign state's session cookies as the
+    # fallback. No third source, and nothing outside the engagement's
+    # declared target can ever appear here (the ledger only records
+    # target-host exchanges). Threading adds no outbound requests: the
+    # tools are subprocesses and never ride the safe transport, so the
+    # campaign's request counts stay a function of its own sequence.
+    threaded_cookies = session_cookies
+    try:
+        from webpent.shared.candidate_supply import observed_session_cookies
+
+        _observed = observed_session_cookies(finding.url)
+        if _observed:
+            threaded_cookies = _observed
+    except (ImportError, AttributeError):  # pragma: no cover — the ledger is optional
+        pass
+    # the named 401 cause (E1): whether a session rode the tool's
+    # requests decides what an auth_required failure MEANS.
+    _session_threaded = bool(threaded_cookies)
+
     try:
         request_method = str(getattr(finding, "request_method", "GET") or "GET").upper()
         request_data = getattr(finding, "request_data", {}) or {}
@@ -3303,7 +3325,7 @@ def _validate_with_tool(
                 tool_output = run_fn(
                     finding.url,
                     stealth_mode=stealth_mode,
-                    session_cookies=session_cookies,
+                    session_cookies=threaded_cookies,
                     request_data=request_data,
                     target_param=target_param,
                     body_is_json=body_is_json,
@@ -3328,7 +3350,7 @@ def _validate_with_tool(
                 tool_output = run_fn(
                     finding.url,
                     stealth_mode=stealth_mode,
-                    session_cookies=session_cookies,
+                    session_cookies=threaded_cookies,
                 )
         else:
             # E2E WAVE R-4 (runtime-discovered 2026-09-15): the GET branch
@@ -3342,7 +3364,7 @@ def _validate_with_tool(
                 tool_output = run_fn(
                     finding.url,
                     stealth_mode=stealth_mode,
-                    session_cookies=session_cookies,
+                    session_cookies=threaded_cookies,
                     target_param=getattr(finding, "target_param", None),
                 )
             except TypeError as exc:
@@ -3361,7 +3383,7 @@ def _validate_with_tool(
                 tool_output = run_fn(
                     finding.url,
                     stealth_mode=stealth_mode,
-                    session_cookies=session_cookies,
+                    session_cookies=threaded_cookies,
                 )
     except ToolNotFoundError as exc:
         logger.error(
@@ -3534,11 +3556,31 @@ def _validate_with_tool(
             finding.id,
             failure_reason,
         )
+        # UM-DR-56 (E3): the tool DID adjudicate — negatively. Record the
+        # verdict fields so the ledger keeps the tool's judgement as a
+        # field independent of the promotion decision (battery 21's
+        # record carried tool_invocations {sqlmap: 4, dalfox: 0} with
+        # tool_verdicts: [] precisely because this branch never set
+        # validator_tool). And an auth_required failure carries its
+        # named cause: no observed session (the campaign itself is
+        # anonymous — the 401 is the server's true answer, not a
+        # threading failure) or a session the server really rejected.
+        auth_401_cause = None
+        if failure_reason == "auth_required":
+            auth_401_cause = (
+                "session_threaded_server_rejected"
+                if _session_threaded
+                else "no_observed_session"
+            )
         return finding.model_copy(
             update={
                 "evidence": {
                     **(finding.evidence or {}),
+                    "validator_tool": tool_name,
+                    "deterministic_marker": False,
                     "validation_failure_reason": failure_reason,
+                    "auth_401_cause": auth_401_cause,
+                    "session_cookies_threaded": _session_threaded,
                 },
             }
         )
@@ -4068,6 +4110,9 @@ def _note_supply_verdict(finding: Finding) -> None:
             "confidence_level": str(getattr(finding, "confidence_level", "") or ""),
             "promotion_guard_reason": str(guard.get("reason") or ""),
             "validation_failure_reason": str(evidence.get("validation_failure_reason") or ""),
+            # UM-DR-56 (E1): the named 401 sub-cause, recorded beside the
+            # closed-vocabulary failure reason the optimizer consumes.
+            "auth_cause": str(evidence.get("auth_401_cause") or "") or None,
             "url": str(getattr(finding, "url", "") or ""),
             "request_method": str(
                 getattr(finding, "request_method", "GET") or "GET"
