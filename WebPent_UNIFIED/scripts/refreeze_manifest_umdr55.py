@@ -44,6 +44,10 @@ UMDR55_REPINNED_FILES = (
 
 UMDR55_NEW_PINS = (
     "src/webpent/shared/candidate_supply.py",
+    # v0.53.0 re-bind (the release SSOT bump): __init__.py carries
+    # __version__ and is pinned — re-pinned byte-verified in the same
+    # declared release commit (the 1ef5632 pattern).
+    "src/webpent/__init__.py",
 )
 
 

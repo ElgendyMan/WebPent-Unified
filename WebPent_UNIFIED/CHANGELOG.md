@@ -1,3 +1,51 @@
+## [0.53.0] — UM-DR-55 (2026-12-01)
+
+The candidate-supply window on the green v0.52.0 base: what the campaign
+SEES is now measured — and the measurement changed the field's verdict.
+
+- The candidate-supply ledger (src/webpent/shared/candidate_supply.py,
+  NEW, pinned 662→663): a passive, in-process record of the campaign's
+  own traffic — every target exchange the safe transport already read
+  (query, form and JSON request bodies, JSON resource schemas on
+  collection paths with server-managed/credential fields excluded,
+  verbatim reflection), plus the crawl evidence the validator already
+  held (exposed URLs, forms, OpenAPI routes, probe discoveries).
+  Fail-closed scope (no declared target host → nothing recorded), and
+  measurement only — the ledger never gates and its failure never
+  propagates.
+- The transformer widened, not replaced (same two rules, same uuid5
+  namespace, same declared bound): Rule S gains the ledger's query and
+  JSON-body points; Rule X gains recorded reflection (the ``:xss`` id
+  suffix keeps the classes distinct; the canonical canary payload rides
+  along so the EXISTING Stage 0 differential runs). The validator feeds
+  the ledger, dispatches xss candidates into the same loop, dedupes by
+  bullet identity (class, method, path, param, body) and records every
+  pinned-tool verdict at a single counting point.
+- The tools receive what the campaign actually sent: sqlmap/dalfox
+  wrappers take a raw JSON body with its content type
+  (``body_is_json``), count one tick per real invocation after the
+  scope preflight, and log their raw output in BOTH verdicts. The
+  campaign record is schema 1.2.0 (supply snapshot + tool_invocations
+  + tool_verdicts, L8-deterministic).
+- Measured on the ground (battery 21, run 46543496081, success on the
+  engineering head 2ef47ef): candidates with a derivable injection
+  point 1/6 → 4/6; 54 injection points recorded where the field did
+  not exist; sqlmap 1x → 4x; ZERO added requests (222 = 222 — the
+  ledger is passive; compute_isolation_violations = 0, G7 preserved).
+- The honest field verdict: juice_shop_tool_confirmed stays
+  NOT_VERIFIED with the cause named — sqlmap adjudicated 2x
+  NOT-INJECTABLE (literal) and 2x AUTH-401 (the JSON branch does not
+  thread session cookies — the named next gap), and dalfox was never
+  invoked (the xss lane's tool lookup failed in the campaign process —
+  the other named next gap). G8 stays NOT GRANTED by the letter of §6.
+- The ritual grew a seventh fail-closed check (the broad-exception
+  gates — L10's promise), and the hygiene allowlist carries the
+  battery-21 field evidence (the umdr53 class of red, closed at the
+  source this time before it could age).
+- Lessons L12-L16 appended (measurement beats debate; bullet identity
+  needs the class; JSON bodies need cookies; a firing lane or it is
+  theater; push within the turn — the sandbox recycles).
+
 ## [0.52.0] — UM-DR-54 (2026-11-30)
 
 The named-gaps closure window on the green v0.51.0 base: every open
