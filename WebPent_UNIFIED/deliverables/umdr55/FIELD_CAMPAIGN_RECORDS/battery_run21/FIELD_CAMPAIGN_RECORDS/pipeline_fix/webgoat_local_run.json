@@ -1,0 +1,34 @@
+{
+  "ref": "docker.io/webgoat/webgoat@sha256:95c23e70502d0e0e11a826a73889e2ca93f965171202c17c0c59353ba67be86a",
+  "form": "CMD-SHELL",
+  "cmd": "bash -c 'exec 3<>/dev/tcp/127.0.0.1/8080 && printf \"GET /WebGoat/actuator/health HTTP/1.0\\r\\nHost: localhost\\r\\n\\r\\n\" >&3 && IFS= read -r status <&3 && printf \"%s\\n\" \"$status\" && [[ $status =~ ^HTTP/[0-9.]+[[:space:]]200([[:space:]]|$) ]]'",
+  "probes": [
+    {
+      "n": 0,
+      "exit": 0,
+      "status": "HTTP/1.1 200",
+      "t": 20.2
+    }
+  ],
+  "started": "Started StartWebGoat in 8.035 seconds (process running for 17.218)",
+  "jar": {
+    "member": "home/webgoat/webgoat.jar",
+    "size": 174721270,
+    "sha256": "2460f3673f79fe3c52702edb93ea230659940f22373e5295a1c162549c69714d",
+    "layer": 6,
+    "layer_digest_verified": true,
+    "record": "deliverables/umdr53/FIELD_CAMPAIGN_RECORDS/pipeline_fix/image_layers/webgoat.json"
+  },
+  "runtime": {
+    "java": "openjdk 25.0.5.1 (the image's own major: class version 69)",
+    "where": "local sandbox, no docker",
+    "args": "--server.address=0.0.0.0"
+  },
+  "what_this_proves": "the healthcheck AFTER compose interpolation (verifier.healthcheck_commands) exits 0 on the pinned application; /WebGoat/actuator/health answers 200 to an unauthenticated HTTP/1.0 client",
+  "http_codes": {
+    "/WebGoat/actuator/health": "200",
+    "/WebGoat/": "200",
+    "/": "404",
+    "/actuator/health": "404"
+  }
+}

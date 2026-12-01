@@ -1,0 +1,370 @@
+{
+  "ref": "bkimminich/juice-shop@sha256:c9fee339f833aafdcd7da115c9b99409f2766de5e2882f0267838efafbfedd09",
+  "index_digest": "sha256:c9fee339f833aafdcd7da115c9b99409f2766de5e2882f0267838efafbfedd09",
+  "amd64_manifest_digest": "sha256:9a34691e6ea8fb401ec380cefa3fa1e56b492095a14fcda5ec319378768f1da0",
+  "config_digest": "sha256:811d13b2fdcab2bea1726601376663ea7e5897091767ca79d5a8ac5c469c4859",
+  "history": [
+    {
+      "empty_layer": false,
+      "created_by": "bazel build @trixie//base-files/amd64:data_statusd"
+    },
+    {
+      "empty_layer": false,
+      "created_by": "bazel build @trixie//netbase/amd64:data_statusd"
+    },
+    {
+      "empty_layer": false,
+      "created_by": "bazel build @trixie//tzdata/amd64:data_statusd"
+    },
+    {
+      "empty_layer": false,
+      "created_by": "bazel build @trixie//tzdata-legacy/amd64:data_statusd"
+    },
+    {
+      "empty_layer": false,
+      "created_by": "bazel build @trixie//media-types/amd64:data_statusd"
+    },
+    {
+      "empty_layer": false,
+      "created_by": "bazel build //common:rootfs"
+    },
+    {
+      "empty_layer": false,
+      "created_by": "bazel build //common:passwd"
+    },
+    {
+      "empty_layer": false,
+      "created_by": "bazel build //common:home"
+    },
+    {
+      "empty_layer": false,
+      "created_by": "bazel build //common:group"
+    },
+    {
+      "empty_layer": false,
+      "created_by": "bazel build //common:tmp"
+    },
+    {
+      "empty_layer": false,
+      "created_by": "bazel build //static:nsswitch"
+    },
+    {
+      "empty_layer": false,
+      "created_by": "bazel build //common:os_release_debian13"
+    },
+    {
+      "empty_layer": false,
+      "created_by": "bazel build //common:cacerts_debian13_amd64_tar"
+    },
+    {
+      "empty_layer": false,
+      "created_by": "bazel build @trixie//libc6/amd64:data_statusd"
+    },
+    {
+      "empty_layer": false,
+      "created_by": "bazel build @trixie//libssl3t64/amd64:data_statusd"
+    },
+    {
+      "empty_layer": false,
+      "created_by": "bazel build @trixie//libzstd1/amd64:data_statusd"
+    },
+    {
+      "empty_layer": false,
+      "created_by": "bazel build @trixie//zlib1g/amd64:data_statusd"
+    },
+    {
+      "empty_layer": false,
+      "created_by": "bazel build @trixie//libgomp1/amd64:data_statusd"
+    },
+    {
+      "empty_layer": false,
+      "created_by": "bazel build @trixie//libstdc++6/amd64:data_statusd"
+    },
+    {
+      "empty_layer": false,
+      "created_by": "bazel build @trixie//libgcc-s1/amd64:data_statusd"
+    },
+    {
+      "empty_layer": false,
+      "created_by": "bazel build @trixie//gcc-14-base/amd64:data_statusd"
+    },
+    {
+      "empty_layer": false,
+      "created_by": "bazel build @nodejs24_amd64//:data"
+    },
+    {
+      "empty_layer": true,
+      "created_by": "ARG BUILD_DATE=\u201d2026-11-28T22:26:09Z\u201d"
+    },
+    {
+      "empty_layer": true,
+      "created_by": "ARG VCS_REF=ab1f993"
+    },
+    {
+      "empty_layer": true,
+      "created_by": "LABEL maintainer=Bjoern Kimminich <bjoern.kimminich@owasp.org> org.opencontainers.image.title=OWASP Juice Shop org.opencontainers.image.description=Probably the most modern and sophisticated insecure web application org.opencontainers.image.authors=Bjoern Kimminich <bjoern.kimminich@owasp.org> org.opencontainers.image.vendor=Open Worldwide Application Security Project org.opencontainers.image.documentation=https://help.owasp-juice.shop org.opencontainers.image.licenses=MIT org.opencontainers.image.version=20.5.0 org.opencontainers.image.url=https://owasp-juice.shop org.opencontainers.image.source=https://github.com/juice-shop/juice-shop org.opencontainers.image.revision=ab1f993 org.opencontainers.image.created=\u201d2026-11-28T22:26:09Z\u201d"
+    },
+    {
+      "empty_layer": false,
+      "created_by": "WORKDIR /juice-shop"
+    },
+    {
+      "empty_layer": false,
+      "created_by": "COPY --chown=65532:0 /juice-shop . # buildkit"
+    },
+    {
+      "empty_layer": true,
+      "created_by": "USER 65532"
+    },
+    {
+      "empty_layer": true,
+      "created_by": "EXPOSE 3000/tcp"
+    },
+    {
+      "empty_layer": true,
+      "created_by": "CMD [\"/juice-shop/build/app.js\"]"
+    }
+  ],
+  "layers": [
+    {
+      "n": 0,
+      "digest": "sha256:47022ed985f76a5fc9035a24238b283fb1b3e1e27bee9de15b134cdbb39bcfea",
+      "size": 124560,
+      "media_type": "application/vnd.oci.image.layer.v1.tar+gzip",
+      "matches": [],
+      "bytes_read": 124560,
+      "digest_verified": true,
+      "members": 102,
+      "seconds": 0.6
+    },
+    {
+      "n": 1,
+      "digest": "sha256:c172f21841dff4c8cf45cde46589c1c2616cefe7e819965e92e6d3475c428aa0",
+      "size": 12675,
+      "media_type": "application/vnd.oci.image.layer.v1.tar+gzip",
+      "matches": [],
+      "bytes_read": 12675,
+      "digest_verified": true,
+      "members": 17,
+      "seconds": 0.7
+    },
+    {
+      "n": 2,
+      "digest": "sha256:fc4330146a1cc76e06ce6def693f5da42c16e2615be6f49e1ea5b6e249ff8262",
+      "size": 290159,
+      "media_type": "application/vnd.oci.image.layer.v1.tar+gzip",
+      "matches": [],
+      "bytes_read": 290159,
+      "digest_verified": true,
+      "members": 528,
+      "seconds": 0.7
+    },
+    {
+      "n": 3,
+      "digest": "sha256:777e9d0975e474519f4f14ff87e547cbb8f9fff4cfc4f1a147ac81906880e503",
+      "size": 257706,
+      "media_type": "application/vnd.oci.image.layer.v1.tar+gzip",
+      "matches": [],
+      "bytes_read": 257706,
+      "digest_verified": true,
+      "members": 761,
+      "seconds": 0.6
+    },
+    {
+      "n": 4,
+      "digest": "sha256:d6b1b89eccacc15c2420b2776d72c1dae334a00805ed9af54bf2f71e4d536f28",
+      "size": 32093,
+      "media_type": "application/vnd.oci.image.layer.v1.tar+gzip",
+      "matches": [],
+      "bytes_read": 32093,
+      "digest_verified": true,
+      "members": 17,
+      "seconds": 0.6
+    },
+    {
+      "n": 5,
+      "digest": "sha256:2780920e5dbfbe103d03a583ed75345306e572ec5a48cb10361f046767d9f29a",
+      "size": 67,
+      "media_type": "application/vnd.oci.image.layer.v1.tar+gzip",
+      "matches": []
+    },
+    {
+      "n": 6,
+      "digest": "sha256:7c12895b777bcaa8ccae0605b4de635b68fc32d60fa08f421dc3818bf55ee212",
+      "size": 188,
+      "media_type": "application/vnd.oci.image.layer.v1.tar+gzip",
+      "matches": []
+    },
+    {
+      "n": 7,
+      "digest": "sha256:3214acf345c0cc6bbdb56b698a41ccdefc624a09d6beb0d38b5de0b2303ecaf4",
+      "size": 123,
+      "media_type": "application/vnd.oci.image.layer.v1.tar+gzip",
+      "matches": []
+    },
+    {
+      "n": 8,
+      "digest": "sha256:52630fc75a18675c530ed9eba5f55eca09b03e91bd5bc15307918bbc1a7e7296",
+      "size": 162,
+      "media_type": "application/vnd.oci.image.layer.v1.tar+gzip",
+      "matches": []
+    },
+    {
+      "n": 9,
+      "digest": "sha256:dd64bf2dd177757451a98fcdc999a339c35dee5d9872d8f4dc69c8f3c4dd0112",
+      "size": 80,
+      "media_type": "application/vnd.oci.image.layer.v1.tar+gzip",
+      "matches": []
+    },
+    {
+      "n": 10,
+      "digest": "sha256:b839dfae01f66e15c6a8b63520557ed315bdfe036342fa7a0c537259f10d7a9a",
+      "size": 351,
+      "media_type": "application/vnd.oci.image.layer.v1.tar+gzip",
+      "matches": []
+    },
+    {
+      "n": 11,
+      "digest": "sha256:c3c9c2f21e6c3293a061cee538a81f4cb29ea224f43d075750ec702b923b77d7",
+      "size": 312,
+      "media_type": "application/vnd.oci.image.layer.v1.tar+gzip",
+      "matches": []
+    },
+    {
+      "n": 12,
+      "digest": "sha256:ec1b04bf2eb2122e86781f791b03ea0cf6588694e0f4a88245250224c186cdf0",
+      "size": 142002,
+      "media_type": "application/vnd.oci.image.layer.v1.tar+gzip",
+      "matches": [],
+      "bytes_read": 142002,
+      "digest_verified": true,
+      "members": 15,
+      "seconds": 0.7
+    },
+    {
+      "n": 13,
+      "digest": "sha256:2bbca3501723600c3ece1ece8f9cda2ba3247c78d36e247516a41915d07084c0",
+      "size": 5078959,
+      "media_type": "application/vnd.oci.image.layer.v1.tar+gzip",
+      "matches": [],
+      "bytes_read": 5078959,
+      "digest_verified": true,
+      "members": 305,
+      "seconds": 0.7
+    },
+    {
+      "n": 14,
+      "digest": "sha256:00918fc7517485eb1b11624634e4263b03fdb8468079f693d88a883e321eb631",
+      "size": 3087287,
+      "media_type": "application/vnd.oci.image.layer.v1.tar+gzip",
+      "matches": [],
+      "bytes_read": 3087287,
+      "digest_verified": true,
+      "members": 25,
+      "seconds": 0.7
+    },
+    {
+      "n": 15,
+      "digest": "sha256:7c99b5774dc0ec8700e207cadc616517b6e3b95913855c7a4d06ff36563bd5b3",
+      "size": 373053,
+      "media_type": "application/vnd.oci.image.layer.v1.tar+gzip",
+      "matches": [],
+      "bytes_read": 373053,
+      "digest_verified": true,
+      "members": 17,
+      "seconds": 0.7
+    },
+    {
+      "n": 16,
+      "digest": "sha256:208bf18bfcdc726b93ead2fc48fe5c02345604d3f4654a96b9d809618f0f5025",
+      "size": 95974,
+      "media_type": "application/vnd.oci.image.layer.v1.tar+gzip",
+      "matches": [],
+      "bytes_read": 95974,
+      "digest_verified": true,
+      "members": 17,
+      "seconds": 0.7
+    },
+    {
+      "n": 17,
+      "digest": "sha256:dd0d9bfd3bee080ad25a464362ec4f37ec5ca625695a4d7179fe69d207dc068d",
+      "size": 158447,
+      "media_type": "application/vnd.oci.image.layer.v1.tar+gzip",
+      "matches": [],
+      "bytes_read": 158447,
+      "digest_verified": true,
+      "members": 14,
+      "seconds": 0.7
+    },
+    {
+      "n": 18,
+      "digest": "sha256:7cc70dfd88cf2327bb827123c9156f7cb95de95b2f98f3a7a931296aacec5786",
+      "size": 901291,
+      "media_type": "application/vnd.oci.image.layer.v1.tar+gzip",
+      "matches": [],
+      "bytes_read": 901291,
+      "digest_verified": true,
+      "members": 28,
+      "seconds": 0.7
+    },
+    {
+      "n": 19,
+      "digest": "sha256:8224d91da70b7992430d3b04040ea38ecdef4a7b719bee38397c89aaa886e198",
+      "size": 84214,
+      "media_type": "application/vnd.oci.image.layer.v1.tar+gzip",
+      "matches": [],
+      "bytes_read": 84214,
+      "digest_verified": true,
+      "members": 16,
+      "seconds": 0.6
+    },
+    {
+      "n": 20,
+      "digest": "sha256:1a4be5562d92d659f95e0b44b245ea5208bf5317481b9a351b07fad7fe5265ec",
+      "size": 51535,
+      "media_type": "application/vnd.oci.image.layer.v1.tar+gzip",
+      "matches": [],
+      "bytes_read": 51535,
+      "digest_verified": true,
+      "members": 14,
+      "seconds": 0.7
+    },
+    {
+      "n": 21,
+      "digest": "sha256:1e78a1b517b451652a4d2cac51aa7072c86eef231c2f1a1a34be876e35438065",
+      "size": 44804094,
+      "media_type": "application/vnd.oci.image.layer.v1.tar+gzip",
+      "matches": [
+        "nodejs/bin/node type=0 size=126891984 uid=0/ gid=0/"
+      ],
+      "bytes_read": 44804094,
+      "digest_verified": true,
+      "members": 4,
+      "seconds": 1.2
+    },
+    {
+      "n": 22,
+      "digest": "sha256:6ef5f3b346edde2df9d02b3b6a3d0b451f434ef5843fc410ed0419a8515cc604",
+      "size": 100,
+      "media_type": "application/vnd.oci.image.layer.v1.tar+gzip",
+      "matches": []
+    },
+    {
+      "n": 23,
+      "digest": "sha256:2204812a2fab6b4c6c8734b7bf748ae8782d6158fc0772f52f9d3acbbe5fe03e",
+      "size": 63420529,
+      "media_type": "application/vnd.oci.image.layer.v1.tar+gzip",
+      "matches": [],
+      "bytes_read": 63420529,
+      "digest_verified": true,
+      "members": 20721,
+      "seconds": 2.0
+    }
+  ],
+  "found": [
+    {
+      "layer": 21,
+      "entry": "nodejs/bin/node type=0 size=126891984 uid=0/ gid=0/"
+    }
+  ]
+}

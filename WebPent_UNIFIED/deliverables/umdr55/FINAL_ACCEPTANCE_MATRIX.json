@@ -1,0 +1,77 @@
+{
+ "schema": "umdr55-final-matrix/1.0.0",
+ "window": "UM-DR-55 (candidate supply) on v0.52.0 base, closed 2026-12-01",
+ "head_engineering": "2ef47ef",
+ "battery_run": {
+  "id": 46543496081,
+  "job": 142288032382,
+  "conclusion": "success",
+  "head_sha": "2ef47ef8e849b8f151ed15058eb95303808d238c"
+ },
+ "G6_candidate_supply": {
+  "acceptance": "supply > 0 with before/after + tool invocations on actual candidates",
+  "before_battery20": {
+   "api_issue_candidates": 6,
+   "with_injection_point": 1,
+   "injection_points_recorded": "FIELD DID NOT EXIST (schema umdr49-real-campaign/1.1.0)",
+   "tool_invocations": {
+    "sqlmap": 1,
+    "dalfox": 0
+   },
+   "sqlmap_literal_verdict": "all tested parameters do not appear to be injectable"
+  },
+  "after_battery21": {
+   "schema": "umdr49-real-campaign/1.2.0",
+   "api_issue_candidates": 6,
+   "with_injection_points": 4,
+   "without_injection_point": 2,
+   "injection_points_recorded": 54,
+   "by_location": {
+    "query": 41,
+    "body": 165,
+    "cookie": 0,
+    "header": 0,
+    "path": 2
+   },
+   "by_source": {
+    "exposed_by_app": 43,
+    "json_response_schema": 4,
+    "reflected_value": 1,
+    "request_body": 6
+   },
+   "reflections_recorded": 1,
+   "excluded_fields": 152,
+   "exchanges_observed": 222,
+   "tool_invocations": {
+    "sqlmap": 4,
+    "dalfox": 0
+   },
+   "derived_sqli_fired": 4,
+   "derived_xss_derived": 1
+  },
+  "verdict": "VERIFIED — supply 1/6 -> 4/6 candidates with derivable injection points; 54 injection points recorded where the field did not exist; sqlmap fired 4x (1x before); every number measured from the battery-21 artifact."
+ },
+ "G6_tool_verdicts_literal": {
+  "sqlmap_1_feedbacks_json_status_POST": "NOT-INJECTABLE (heuristic + full BEUST sweep; server 500 on probes — log line 00:16:09)",
+  "sqlmap_2_challenges_key_GET": "NOT-INJECTABLE ('all tested parameters do not appear to be injectable' — literal, log 00:17:01)",
+  "sqlmap_3_json_POST_auth": "AUTH-401 — the derived JSON body reached an endpoint that requires authentication (session cookies not threaded into the sqlmap JSON branch)",
+  "sqlmap_4_json_POST_auth": "AUTH-401 — same class",
+  "dalfox": "NOT INVOKED (0) — the derived xss candidate reached the validator but the dispatch logged 'No automated validation tool available for VulnClass.XSS' (the get_tool lookup failed for the xss lane in this campaign)"
+ },
+ "juice_shop_tool_confirmed": {
+  "status": "NOT_VERIFIED",
+  "named_cause": "the TEST SURFACE delivered (4/6 candidates with points, 4 sqlmap invocations, JSON bodies on the wire) but no tool returned its confirmation marker: sqlmap's literal verdicts are 2x NOT-INJECTABLE and 2x AUTH-401, and dalfox was never invoked (xss dispatch gap, named for the next window). confirmed=0 stays honest; the sqli promotion guard (UM-DR-35) additionally keeps any sqlmap-positive at Needs Human Review by construction.",
+  "confirmed_count": 0
+ },
+ "G7_preserved": {
+  "compute_isolation_violations": 0,
+  "requests_used": 222,
+  "requests_outbound": 222,
+  "verdict": "PRESERVED — 0 violations, transport counter 222 = requests_used 222 (same request sequence as battery 20; supply capture added ZERO requests)."
+ },
+ "G8_multi_step_chain": "NOT GRANTED (by law §6 — only after a first confirmation exists; no confirmation exists, so the gate stays closed).",
+ "webgoat_behind_wall": "OUT OF SCOPE this window (re-measured as-is: BLOCKED)",
+ "zero_knowledge": "CLEAN (24 forbidden literals across 1160 files, battery step 13 + local)",
+ "battery_green": "conclusion=success read from the API on head 2ef47ef (run 46543496081)",
+ "scheduled_status": "the next scheduled battery (cron 02:00 UTC) lands 2026-12-01 09:37-10:49 UTC; the manual battery 21 already measured this window's head, so the scheduled run is a re-measurement, not a gate."
+}

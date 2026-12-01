@@ -1,0 +1,43 @@
+{
+  "ref": "ghcr.io/digininja/dvwa:latest",
+  "digest": "sha256:61167ec23fbf861f7d96a7beb4be3612d043d48dbc6b239d4f90d7e8cdff8115",
+  "media_type": "application/vnd.oci.image.index.v1+json",
+  "platforms": [
+    "linux/amd64",
+    "linux/arm64",
+    "unknown/unknown",
+    "unknown/unknown"
+  ],
+  "amd64": "sha256:dac25485c8e1e4b730109398140671991417b7a4ea56d443e113aba6412586a1",
+  "config": {
+    "Cmd": [
+      "apache2-foreground"
+    ],
+    "Entrypoint": [
+      "docker-php-entrypoint"
+    ],
+    "User": null,
+    "WorkingDir": "/var/www/html",
+    "ExposedPorts": [
+      "80/tcp"
+    ],
+    "Healthcheck": null,
+    "Env": [
+      "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+      "PHPIZE_DEPS=autoconf \t\tdpkg-dev \t\tfile \t\tg++ \t\tgcc \t\tlibc-dev \t\tmake \t\tpkg-config \t\tre2c",
+      "PHP_INI_DIR=/usr/local/etc/php",
+      "APACHE_CONFDIR=/etc/apache2",
+      "APACHE_ENVVARS=/etc/apache2/envvars",
+      "PHP_CFLAGS=-fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64",
+      "PHP_CPPFLAGS=-fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64",
+      "PHP_LDFLAGS=-Wl,-O1 -pie",
+      "GPG_KEYS=1198C0117593497A5EC5C199286AF1F9897469DC 49D9AF6BC72A80D6691719C8AA23F5BE9C7097D4 D95C03BC702BE9515344AE3374E44BC9067701A5",
+      "PHP_VERSION=8.5.12",
+      "PHP_URL=https://www.php.net/distributions/php-8.5.12.tar.xz",
+      "PHP_ASC_URL=https://www.php.net/distributions/php-8.5.12.tar.xz.asc",
+      "PHP_SHA256=08bc2eba2a588654ade1357174aa646b761556c862dda0678345ee29ed481209"
+    ]
+  },
+  "layers": 20,
+  "compressed_bytes": 212594371
+}

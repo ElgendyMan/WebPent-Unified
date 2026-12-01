@@ -1,0 +1,85 @@
+{
+ "schema": "umdr53-lessons-ledger/2.0.0",
+ "measured_at_utc": "2026-11-29T09:20:00Z",
+ "separation_law": "public knowledge only; target data, credentials and session material never cross campaigns (\u00a75 C2)",
+ "derived_from": "the window's raw records only: FIELD_CAMPAIGN_RECORDS/pipeline_tools_run14/ + battery 15's run_files + the CI job logs (runs 135\u2013142) + the local battery logs (worklogs/umdr53_w2_battery_*.log)",
+ "lessons": [
+  {
+   "id": "L1",
+   "family": "test-infrastructure",
+   "lesson": "two concurrent pytest sessions in ONE tree corrupt shared state silently — the first parallel battery recorded 6239 setup errors + an INTERNALERROR in the coverage report (both .coverage writers), while every affected test passes alone; one battery per tree, and no other command in that tree while it runs",
+   "evidence": "worklogs/umdr53_w2_battery_b1.log (corrupted run) vs umdr53_w2_battery_try3.log; CI runs 132/133 green on the same code",
+   "scope": "general"
+  },
+  {
+   "id": "L2",
+   "family": "host-capacity",
+   "lesson": "a 9.9G disk cannot host the 6.1G locked venv (ML wheels, hardlinked with the uv cache) plus the full suite's tmp needs — the ENOSPC arrived at the evidence-file write; the battery's home is CI's runner (14G free), not the local disk",
+   "evidence": "worklogs/umdr53_w2_battery_b1_clean.log (OSError Errno 28); df 97% at battery start; uv cache clean freed 7.8MiB only (inodes live in the venv)",
+   "scope": "general"
+  },
+  {
+   "id": "L3",
+   "family": "environment-recycling",
+   "lesson": "the sandbox recycles between operator messages and dropped the uncommitted worktree twice (wt53 vanished; committed work survived on the remote) — commit immediately after green, never park uncommitted work in a worktree across turns",
+   "evidence": "git log: the B1 files were rewritten twice from context (f29207b, then the identical content re-committed after the recycle); origin/main unharmed throughout",
+   "scope": "general"
+  },
+  {
+   "id": "L4",
+   "family": "tooling-contracts",
+   "lesson": "dalfox v3.3.0 parses 'dalfox version' as a SCAN TARGET (UNREACHABLE http://version/, exit 2) — the flag is '--version' (measured locally against the sha256-verified binary: prints 'dalfox 3.3.0', exit 0); and the release tarball is NOT flat (dalfox-v3.3.0-linux-x86_64/dalfox) — locate the binary after extraction",
+   "evidence": "battery run 12 job log (exit 2, 'UNREACHABLE http://version/'); battery run 13 job log (binary located via find, banner printed, then exit 2 on 'version'); local /tmp/dalfox probe (--version exit 0)",
+   "scope": "general"
+  },
+  {
+   "id": "L5",
+   "family": "lab-contracts",
+   "lesson": "the WebGoat registration validator's real contract: username ^[a-z0-9-]*$ 6..45, password AND matchingPassword @Size(min=6, max=10), agree @NotNull (checkbox value 'agree') — a 34-char generated password was the measured rejection cause across two batteries; the contract is verified field-by-field from the pinned image's UserForm source, not guessed",
+   "evidence": "battery 14+15 pipeline/webgoat_authwall.txt ('re-landed on register.mvc (HTTP 200)'); the pinned image's UserForm.java + bytecode constants (username pattern/size match); fix fcf44d5",
+   "scope": "general"
+  },
+  {
+   "id": "L6",
+   "family": "confirmation-authority",
+   "lesson": "the standard-mode campaign's candidates on juice-shop are ALL 'api_issue' class and the deterministic validator registry covers sqli/xss only — the tools being installed changes nothing: 0 Tool-Confirmed is the honest coverage-gap downgrade, and the gap is named (a class gap, not a tool absence)",
+   "evidence": "pipeline_tools_run14/run_files/juiceshop_run1.json (6 candidates, all api_issue, zero sqlmap/dalfox invocations in campaigns.txt)",
+   "scope": "general"
+  },
+  {
+   "id": "L7",
+   "family": "ratchet-gates",
+   "lesson": "three gates bit this window, each with its own law: an import-list edit shifts a recorded direct-I/O site's LINE (regenerate via DR-009, never hand-edit); a defined-but-unreferenced public def trips the dead-code ratchet (wire it or delete it — not re-baseline); C408-style findings trip the ruff ratchet before CI does — run the three local gates (regen script, dead-code scan, check_ruff_ratchet) BEFORE the push, every time",
+   "evidence": "CI runs 135/136/137/138 job logs; b081ca1 + d8e9818 fix commits with root causes in their messages",
+   "scope": "general"
+  },
+  {
+   "id": "L8",
+   "family": "measurement-design",
+   "lesson": "a transport-level request counter must be a deterministic function of the request sequence (a lock-guarded int, never a clock and never a shared iterator that reading advances) — determinism batteries re-run identical campaigns and must see identical deltas",
+   "evidence": "src/webpent/shared/http.py (outbound_request_count) + tests/test_umdr53_w3_request_counter.py; the first design (itertools.count shared iterator) was caught and rewritten before commit",
+   "scope": "general"
+  },
+  {
+   "id": "L9",
+   "family": "scheduled-run-calibration",
+   "lesson": "GitHub's scheduled-workflow launch delay is a MEASURED daily distribution, not an assumption: across four consecutive days the umdr49-real-ground-battery scheduled run fired 8h19m31s (11-27, run 45981128276), 7h37m01s (11-28, run 46131305102), 7h39m07s (11-29, run 46248452839), and 8h48m55s (11-30, run 46403489651) after the 02:00 UTC cron — the actual wave lands 09:37-10:49 UTC. Any wait ceiling for a scheduled run must be derived from the measured distribution, never from the cron expression: the window's 04:00 UTC ceiling was a calibration error (the honest monitors 3/4 and 4/4 correctly refused to claim, and the ruling evidence arrived later the same day at 10:48:55Z). Future scheduled-proof monitors wait until 12:00 UTC. Corollary: a green scheduled run on a head that was RED at its own launch (run #18 on ae136ab) is not letter-proof — the head must be the accounting head that carries the fixes",
+   "evidence": "gh53.py runs umdr49_real_battery.yml (scheduled-only: 45981128276/46131305102/46248452839/46403489651 created 10:19:31Z/09:37:01Z/09:39:07Z/10:48:55Z); nightly canary scheduled #20 (46403140150) 10:46:36Z green on 096e8a5; W1_CLOSEOUT A1(b) closure record",
+   "scope": "general"
+  },
+  {
+   "id": "L10",
+   "family": "verification-coverage",
+   "lesson": "targeted local suites do not substitute for the full battery: the branch battery (run 46277000645) caught two broad 'except Exception' guards in registered/critical modules (builder.py named-critical, detection_lanes_48.py a registered 7-handler file) that every locally-green targeted wing had missed — measurement guards need only ImportError/AttributeError; the next window adds the two exception gates to the pre-push manual checks (the E5 promise, kept)",
+   "evidence": "branch battery run 46277000645 (10111/10124) vs the locally-green targeted suites; fix commit e96b5f2 (all five guards narrowed, both gates green, three frozen files re-pinned)",
+   "scope": "general"
+  },
+  {
+   "id": "L11",
+   "family": "generated-artifacts",
+   "lesson": "a generated record must be committed in the SAME commit as the rewrite of its generator — the E5 census rewrite changed the audit findings' shape (108->107, tooling->lint category, alphabetical ordering) and the stale pre-rewrite record stayed committed until the ritual's clean-tree check surfaced it on the next run",
+   "evidence": "the ritual's dead-code gate regenerated deliverables/umdr42_audit/UMDR42_AUDIT_FINDINGS.{json,md} during the pre-push check; commit 3fb7bf5 recorded the regenerated state (the ratchet judgment unchanged: 149<=149, baseline byte-identical)",
+   "scope": "general"
+  }
+ ]
+}

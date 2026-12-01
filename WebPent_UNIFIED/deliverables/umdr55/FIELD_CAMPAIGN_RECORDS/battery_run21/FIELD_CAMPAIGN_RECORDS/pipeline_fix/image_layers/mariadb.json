@@ -1,0 +1,212 @@
+{
+  "ref": "library/mariadb@sha256:aed943ea1f5904cc600bc1459fb25fe09b1a4cf76b6c1ef9a65af57a8b9f1738",
+  "index_digest": "sha256:aed943ea1f5904cc600bc1459fb25fe09b1a4cf76b6c1ef9a65af57a8b9f1738",
+  "amd64_manifest_digest": "sha256:725f7c42fe4297b8000f64d24234a0cab701e65865eee61e46ed7a503b726811",
+  "config_digest": "sha256:84b16fe50d9455eab13964083614339e1a2a2bbc2633dc2c9c795a6b6edef31d",
+  "history": [
+    {
+      "empty_layer": true,
+      "created_by": "/bin/sh -c #(nop)  ARG RELEASE"
+    },
+    {
+      "empty_layer": true,
+      "created_by": "/bin/sh -c #(nop)  ARG LAUNCHPAD_BUILD_ARCH"
+    },
+    {
+      "empty_layer": true,
+      "created_by": "/bin/sh -c #(nop)  LABEL org.opencontainers.image.version=22.04"
+    },
+    {
+      "empty_layer": false,
+      "created_by": "/bin/sh -c #(nop) ADD file:577abcbf057cdd5d520b6dbfa56d772c9fb1fa3dd63cb6db8942d63dfc9d902b in / "
+    },
+    {
+      "empty_layer": true,
+      "created_by": "/bin/sh -c #(nop)  CMD [\"/bin/bash\"]"
+    },
+    {
+      "empty_layer": false,
+      "created_by": "RUN /bin/sh -c groupadd -r mysql && useradd -r -g mysql mysql --home-dir /var/lib/mysql # buildkit"
+    },
+    {
+      "empty_layer": true,
+      "created_by": "ENV GOSU_VERSION=1.20"
+    },
+    {
+      "empty_layer": true,
+      "created_by": "ARG GPG_KEYS=177F4010FE56CA3336300305F1656F24C74CD1D8"
+    },
+    {
+      "empty_layer": false,
+      "created_by": "RUN |1 GPG_KEYS=177F4010FE56CA3336300305F1656F24C74CD1D8 /bin/sh -c set -eux; \tapt-get update; \tDEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \t\tca-certificates \t\tgpg \t\tgpgv \t\tlibjemalloc2 \t\tlibtcmalloc-minimal4 \t\tpwgen \t\ttzdata \t\txz-utils \t\tzstd ; \tsavedAptMark=\"$(apt-mark showmanual)\"; \tapt-get install -y --no-install-recommends \t\tdirmngr \t\tgpg-agent \t\twget; \trm -rf /var/lib/apt/lists/*; \tdpkgArch=\"$(dpkg --print-architecture | awk -F- '{ print $NF }')\"; \twget -q -O /usr/local/bin/gosu \"https://github.com/tianon/gosu/releases/download/$GOSU_VERSION/gosu-$dpkgArch\"; \twget -q -O /usr/local/bin/gosu.asc \"https://github.com/tianon/gosu/releases/download/$GOSU_VERSION/gosu-$dpkgArch.asc\"; \tGNUPGHOME=\"$(mktemp -d)\"; \texport GNUPGHOME; \tgpg --batch --keyserver hkps://keys.openpgp.org --recv-keys B42F6819007F00F88E364FD4036A9C25BF357DD4; \tgpg --batch --keyserver keyserver.ubuntu.com --recv-keys \"$GPG_KEYS\"; \tgpg --batch --export \"$GPG_KEYS\" > /etc/apt/trusted.gpg.d/mariadb.gpg; \tif command -v gpgconf >/dev/null; then \t\tgpgconf --kill all; \tfi; \tgpg --batch --verify /usr/local/bin/gosu.asc /usr/local/bin/gosu; \tgpgconf --kill all; \trm -rf \"$GNUPGHOME\" /usr/local/bin/gosu.asc; \tapt-mark auto '.*' > /dev/null; \t[ -z \"$savedAptMark\" ] ||\tapt-mark manual $savedAptMark >/dev/null; \tapt-get purge -y --auto-remove -o APT::AutoRemove::RecommendsImportant=false; \tchmod +x /usr/local/bin/gosu; \tgosu --version; \tgosu nobody true # buildkit"
+    },
+    {
+      "empty_layer": false,
+      "created_by": "RUN |1 GPG_KEYS=177F4010FE56CA3336300305F1656F24C74CD1D8 /bin/sh -c mkdir /docker-entrypoint-initdb.d # buildkit"
+    },
+    {
+      "empty_layer": true,
+      "created_by": "ENV LANG=C.UTF-8"
+    },
+    {
+      "empty_layer": true,
+      "created_by": "LABEL org.opencontainers.image.authors=MariaDB Community org.opencontainers.image.title=MariaDB Database org.opencontainers.image.description=MariaDB Database for relational SQL org.opencontainers.image.documentation=https://hub.docker.com/_/mariadb/ org.opencontainers.image.base.name=docker.io/library/ubuntu:jammy org.opencontainers.image.licenses=GPL-2.0 org.opencontainers.image.source=https://github.com/MariaDB/mariadb-docker org.opencontainers.image.vendor=MariaDB Community org.opencontainers.image.version=10.11.20 org.opencontainers.image.url=https://github.com/MariaDB/mariadb-docker"
+    },
+    {
+      "empty_layer": true,
+      "created_by": "ARG MARIADB_VERSION=1:10.11.20+maria~ubu2204"
+    },
+    {
+      "empty_layer": true,
+      "created_by": "ENV MARIADB_VERSION=1:10.11.20+maria~ubu2204"
+    },
+    {
+      "empty_layer": true,
+      "created_by": "ARG REPOSITORY=https://archive.mariadb.org/mariadb-10.11.20/repo/ubuntu/ jammy main main/debug"
+    },
+    {
+      "empty_layer": false,
+      "created_by": "RUN |3 GPG_KEYS=177F4010FE56CA3336300305F1656F24C74CD1D8 MARIADB_VERSION=1:10.11.20+maria~ubu2204 REPOSITORY=https://archive.mariadb.org/mariadb-10.11.20/repo/ubuntu/ jammy main main/debug /bin/sh -c set -e;\techo \"deb ${REPOSITORY}\" > /etc/apt/sources.list.d/mariadb.list; \t{ \t\techo 'Package: *'; \t\techo 'Pin: release o=MariaDB'; \t\techo 'Pin-Priority: 999'; \t} > /etc/apt/preferences.d/mariadb # buildkit"
+    },
+    {
+      "empty_layer": false,
+      "created_by": "RUN |3 GPG_KEYS=177F4010FE56CA3336300305F1656F24C74CD1D8 MARIADB_VERSION=1:10.11.20+maria~ubu2204 REPOSITORY=https://archive.mariadb.org/mariadb-10.11.20/repo/ubuntu/ jammy main main/debug /bin/sh -c set -ex; \t{ \t\techo \"mariadb-server\" mysql-server/root_password password 'unused'; \t\techo \"mariadb-server\" mysql-server/root_password_again password 'unused'; \t} | debconf-set-selections; \tapt-get update; \tmkdir -p /var/lib/mysql/mysql ; touch /var/lib/mysql/mysql/user.frm ; \tapt-get install -y --no-install-recommends mariadb-server=\"$MARIADB_VERSION\" mariadb-backup socat \t; \trm -rf /var/lib/apt/lists/*; \trm -rf /var/lib/mysql /etc/mysql/mariadb.conf.d/50-mysqld_safe.cnf; \tmkdir -p /var/lib/mysql /run/mysqld; \tchown -R mysql:mysql /var/lib/mysql /run/mysqld; \tchmod 1777 /run/mysqld; \tfind /etc/mysql/ -name '*.cnf' -print0 \t\t| xargs -0 grep -lZE '^(bind-address|log|user\\s)' \t\t| xargs -rt -0 sed -Ei 's/^(bind-address|log|user\\s)/#&/'; \tprintf \"[mariadb]\\nhost-cache-size=0\\nskip-name-resolve\\n\" > /etc/mysql/mariadb.conf.d/05-skipcache.cnf; \tif [ -L /etc/mysql/my.cnf ]; then \t\tsed -i -e '/includedir/ {N;s/\\(.*\\)\\n\\(.*\\)/\\n\\2\\n\\1/}' /etc/mysql/mariadb.cnf; \tfi # buildkit"
+    },
+    {
+      "empty_layer": true,
+      "created_by": "VOLUME [/var/lib/mysql]"
+    },
+    {
+      "empty_layer": false,
+      "created_by": "COPY healthcheck.sh /usr/local/bin/healthcheck.sh # buildkit"
+    },
+    {
+      "empty_layer": false,
+      "created_by": "COPY docker-entrypoint.sh /usr/local/bin/ # buildkit"
+    },
+    {
+      "empty_layer": true,
+      "created_by": "ENTRYPOINT [\"docker-entrypoint.sh\"]"
+    },
+    {
+      "empty_layer": true,
+      "created_by": "EXPOSE map[3306/tcp:{}]"
+    },
+    {
+      "empty_layer": true,
+      "created_by": "CMD [\"mariadbd\"]"
+    }
+  ],
+  "layers": [
+    {
+      "n": 0,
+      "digest": "sha256:ba082564e6605eeb2e1abc91a762985d2e8afea393433de08e798c1eee36d028",
+      "size": 30069815,
+      "media_type": "application/vnd.oci.image.layer.v1.tar+gzip",
+      "matches": [
+        "usr/bin/bash type=0 size=1396520 uid=0/ gid=0/",
+        "usr/bin/sh type=2 size=0 uid=0/ gid=0/"
+      ],
+      "bytes_read": 30069815,
+      "digest_verified": true,
+      "members": 3517,
+      "seconds": 1.1
+    },
+    {
+      "n": 1,
+      "digest": "sha256:4d40ea52ebca049f58459c2c733174795ccda5d0db90b9b83fc864fab506c702",
+      "size": 1722,
+      "media_type": "application/vnd.oci.image.layer.v1.tar+gzip",
+      "matches": [],
+      "bytes_read": 1722,
+      "digest_verified": true,
+      "members": 13,
+      "seconds": 0.7
+    },
+    {
+      "n": 2,
+      "digest": "sha256:287ef6d65c3c16b6634bc6d02ea006c3651714e29903f516e18e3ba1526a6d51",
+      "size": 5563887,
+      "media_type": "application/vnd.oci.image.layer.v1.tar+gzip",
+      "matches": [],
+      "bytes_read": 5563887,
+      "digest_verified": true,
+      "members": 2498,
+      "seconds": 0.8
+    },
+    {
+      "n": 3,
+      "digest": "sha256:4cb7627880ac88c382184d691cd280a5aa1ba61d62c111e9ee0062889fb30477",
+      "size": 116,
+      "media_type": "application/vnd.oci.image.layer.v1.tar+gzip",
+      "matches": []
+    },
+    {
+      "n": 4,
+      "digest": "sha256:beaa8ce5cb6d09ba71ef09e126c79b28610575f9cec29789cccd61704be1c21f",
+      "size": 335,
+      "media_type": "application/vnd.oci.image.layer.v1.tar+gzip",
+      "matches": []
+    },
+    {
+      "n": 5,
+      "digest": "sha256:c6d084dab77a603a41271971b6e5e9cd979b79f1bf52026cec47571c2659ad1c",
+      "size": 69085372,
+      "media_type": "application/vnd.oci.image.layer.v1.tar+gzip",
+      "matches": [
+        "usr/bin/mariadb type=0 size=5268424 uid=0/ gid=0/",
+        "usr/bin/mariadb-admin type=0 size=720888 uid=0/ gid=0/"
+      ],
+      "bytes_read": 69085372,
+      "digest_verified": true,
+      "members": 2856,
+      "seconds": 1.6
+    },
+    {
+      "n": 6,
+      "digest": "sha256:1a32ca5e0e739c15574f06551f1566428f200afb55f635025f771b59e167f664",
+      "size": 4200,
+      "media_type": "application/vnd.oci.image.layer.v1.tar+gzip",
+      "matches": [
+        "usr/local/bin/healthcheck.sh type=0 size=10852 uid=0/ gid=0/"
+      ],
+      "bytes_read": 4200,
+      "digest_verified": true,
+      "members": 4,
+      "seconds": 0.6
+    },
+    {
+      "n": 7,
+      "digest": "sha256:4d5401dc17d8d9014d137fe9415d0b6d90fa168767b8a44a181ecab72471f4c7",
+      "size": 8459,
+      "media_type": "application/vnd.oci.image.layer.v1.tar+gzip",
+      "matches": [],
+      "bytes_read": 8459,
+      "digest_verified": true,
+      "members": 4,
+      "seconds": 0.6
+    }
+  ],
+  "found": [
+    {
+      "layer": 0,
+      "entry": "usr/bin/bash type=0 size=1396520 uid=0/ gid=0/"
+    },
+    {
+      "layer": 0,
+      "entry": "usr/bin/sh type=2 size=0 uid=0/ gid=0/"
+    },
+    {
+      "layer": 5,
+      "entry": "usr/bin/mariadb type=0 size=5268424 uid=0/ gid=0/"
+    },
+    {
+      "layer": 5,
+      "entry": "usr/bin/mariadb-admin type=0 size=720888 uid=0/ gid=0/"
+    },
+    {
+      "layer": 6,
+      "entry": "usr/local/bin/healthcheck.sh type=0 size=10852 uid=0/ gid=0/"
+    }
+  ]
+}

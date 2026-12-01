@@ -1,0 +1,71 @@
+{
+  "ref": "webgoat/webgoat:v2026.5",
+  "digest": "sha256:95c23e70502d0e0e11a826a73889e2ca93f965171202c17c0c59353ba67be86a",
+  "media_type": "application/vnd.oci.image.index.v1+json",
+  "platforms": [
+    "linux/amd64",
+    "linux/arm64",
+    "unknown/unknown",
+    "unknown/unknown"
+  ],
+  "amd64": "sha256:070c2c307ca0fa581ed93cff8ff0338a423fd285ee82c4894719971a55702198",
+  "config": {
+    "Cmd": null,
+    "Entrypoint": [
+      "java",
+      "-Duser.home=/home/webgoat",
+      "-Dfile.encoding=UTF-8",
+      "--add-opens",
+      "java.base/java.lang=ALL-UNNAMED",
+      "--add-opens",
+      "java.base/java.util=ALL-UNNAMED",
+      "--add-opens",
+      "java.base/java.lang.reflect=ALL-UNNAMED",
+      "--add-opens",
+      "java.base/java.text=ALL-UNNAMED",
+      "--add-opens",
+      "java.desktop/java.beans=ALL-UNNAMED",
+      "--add-opens",
+      "java.desktop/java.awt.font=ALL-UNNAMED",
+      "--add-opens",
+      "java.base/sun.nio.ch=ALL-UNNAMED",
+      "--add-opens",
+      "java.base/java.io=ALL-UNNAMED",
+      "--add-opens",
+      "java.base/java.util=ALL-UNNAMED",
+      "--add-opens",
+      "java.base/sun.nio.ch=ALL-UNNAMED",
+      "--add-opens",
+      "java.base/java.io=ALL-UNNAMED",
+      "-Drunning.in.docker=true",
+      "-jar",
+      "webgoat.jar",
+      "--server.address=0.0.0.0"
+    ],
+    "User": "webgoat",
+    "WorkingDir": "/home/webgoat",
+    "ExposedPorts": [
+      "8080/tcp",
+      "9090/tcp"
+    ],
+    "Healthcheck": {
+      "Test": [
+        "CMD-SHELL",
+        "curl --fail http://localhost:8080/WebGoat/actuator/health || exit 1"
+      ],
+      "Interval": 5000000000,
+      "Timeout": 3000000000
+    },
+    "Env": [
+      "PATH=/opt/java/openjdk/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+      "JAVA_HOME=/opt/java/openjdk",
+      "LANG=en_US.UTF-8",
+      "LANGUAGE=en_US:en",
+      "LC_ALL=en_US.UTF-8",
+      "JAVA_VERSION=jdk-25.0.4.1+1",
+      "TZ=Europe/Amsterdam"
+    ]
+  },
+  "layers": 8,
+  "compressed_bytes": 302894798
+}

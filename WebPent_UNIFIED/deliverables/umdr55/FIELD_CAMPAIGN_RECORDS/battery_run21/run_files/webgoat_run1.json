@@ -1,0 +1,111 @@
+{
+ "schema": "umdr49-real-campaign/1.2.0",
+ "app": "webgoat",
+ "target_url": "http://127.0.0.1:8080",
+ "run": 1,
+ "campaign_id": "umdr49-webgoat-run1-dad738",
+ "lanes": "ON",
+ "llm": "OFF",
+ "zero_prior_knowledge": true,
+ "measured_at_utc": "2026-12-01T00:17:08.270414+00:00",
+ "elapsed_s": 4.772,
+ "findings_total": 0,
+ "findings_confirmed": 0,
+ "requests_outbound": 91,
+ "requests_used": 91,
+ "phase_costs": {
+  "schema": "umdr54-phase-costs/1.0.0",
+  "armed": true,
+  "phases": {
+   "network": {
+    "requests": 91,
+    "duration_s": 2.609
+   },
+   "validator": {
+    "requests": 0,
+    "duration_s": 0.004
+   },
+   "replay": {
+    "requests": 0,
+    "duration_s": 0.0
+   },
+   "compute": {
+    "requests": 0,
+    "duration_s": 0.114
+   }
+  },
+  "requests_used": 91,
+  "compute_isolation_violations": 0,
+  "determinism": "requests are a function of the request sequence (L8); durations are auxiliary and may overlap"
+ },
+ "supply": {
+  "schema": "umdr55-candidate-supply/1.0.0",
+  "exchanges_observed": 91,
+  "exchanges_outside_target": 0,
+  "injection_points_recorded": 45,
+  "observations_recorded": 197,
+  "by_location": {
+   "query": 39,
+   "body": 158,
+   "cookie": 0,
+   "header": 0,
+   "path": 0
+  },
+  "by_source": {
+   "exposed_by_app": 39,
+   "request_body": 6
+  },
+  "reflections_recorded": 0,
+  "unacknowledged_observations": 0,
+  "excluded_fields_recorded": 152,
+  "candidates": {
+   "seen": 0,
+   "with_injection_points": 0,
+   "without_injection_point": 0
+  },
+  "tool_invocations": {
+   "sqlmap": 0,
+   "dalfox": 0
+  },
+  "tool_verdicts": [],
+  "determinism": "every count is a function of the request sequence and the recorded evidence (L8) \u2014 never of a clock"
+ },
+ "candidates_with_injection_points": 0,
+ "injection_points_recorded": 45,
+ "tool_invocations": {
+  "sqlmap": 0,
+  "dalfox": 0
+ },
+ "tool_verdicts": [],
+ "field_economics": {
+  "requests_outbound": 91,
+  "confirmed_total": 0,
+  "requests_per_confirmed": null,
+  "per_family": []
+ },
+ "confirmed_detail": [],
+ "findings_detail": [],
+ "summary_keys": {
+  "url": "http://127.0.0.1:8080",
+  "mode": "standard",
+  "authorization": "umdr49-owner-approved-local-lab",
+  "time_budget_s": 3600,
+  "request_budget": 1000,
+  "llm_budget_usd": 5.0,
+  "max_hypotheses": 12,
+  "recursion_limit": 260,
+  "engine": "unified_hunt",
+  "graph_invoked": true,
+  "elapsed_s": 3.8,
+  "requests_used": 91,
+  "llm_calls": 0,
+  "llm_tokens_used": 0,
+  "thread_id": "978a6aa1-ef30-4793-8309-b8391bfa2795",
+  "engagement_id": "umdr49-webgoat-run1-dad738",
+  "findings_total": 0,
+  "findings_confirmed": 0,
+  "dynamic_step_budget": 50,
+  "consulted_lessons": true,
+  "detector_results": 0
+ }
+}

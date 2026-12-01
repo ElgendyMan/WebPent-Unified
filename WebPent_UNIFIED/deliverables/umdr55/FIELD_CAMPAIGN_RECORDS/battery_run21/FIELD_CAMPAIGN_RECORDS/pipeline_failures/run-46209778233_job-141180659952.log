@@ -1,0 +1,698 @@
+﻿2026-11-29T01:08:48.3358288Z Current runner version: '2.338.2'
+2026-11-29T01:08:48.3385625Z ##[group]Runner Image Provisioner
+2026-11-29T01:08:48.3386551Z Hosted Compute Agent
+2026-11-29T01:08:48.3387216Z Version: 20261111.635
+2026-11-29T01:08:48.3387896Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-11-29T01:08:48.3388688Z Build Date: 2026-11-11T01:49:01Z
+2026-11-29T01:08:48.3389411Z Worker ID: {5c791cb7-83ca-4ffe-bb5a-b26105676ee6}
+2026-11-29T01:08:48.3390623Z Region: eastus2
+2026-11-29T01:08:48.3391204Z Cloud: Azure
+2026-11-29T01:08:48.3391776Z ##[endgroup]
+2026-11-29T01:08:48.3393395Z ##[group]Operating System
+2026-11-29T01:08:48.3394051Z Ubuntu
+2026-11-29T01:08:48.3394610Z 26.04.1
+2026-11-29T01:08:48.3395143Z LTS
+2026-11-29T01:08:48.3395688Z ##[endgroup]
+2026-11-29T01:08:48.3396287Z ##[group]Runner Image
+2026-11-29T01:08:48.3396932Z Image: ubuntu-26.04
+2026-11-29T01:08:48.3397520Z Version: 20261122.9.1
+2026-11-29T01:08:48.3398806Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261122.9/images/ubuntu/Ubuntu2604-Readme.md
+2026-11-29T01:08:48.3400741Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261122.9
+2026-11-29T01:08:48.3401766Z ##[endgroup]
+2026-11-29T01:08:48.3403415Z ##[group]GITHUB_TOKEN Permissions
+2026-11-29T01:08:48.3405779Z Contents: read
+2026-11-29T01:08:48.3406541Z Metadata: read
+2026-11-29T01:08:48.3407145Z Packages: read
+2026-11-29T01:08:48.3407699Z ##[endgroup]
+2026-11-29T01:08:48.3410136Z Secret source: ***
+2026-11-29T01:08:48.3411178Z Cache mode: write
+2026-11-29T01:08:48.3412227Z Prepare workflow directory
+2026-11-29T01:08:48.3920540Z Prepare all required actions
+2026-11-29T01:08:48.3967849Z Getting action download info
+2026-11-29T01:08:48.5675279Z Download action repository 'actions/checkout@11d5960a326750d5838078e36cf38b85af677262' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-11-29T01:08:48.8382277Z Download action repository 'astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86' (SHA:d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86)
+2026-11-29T01:08:49.0393475Z Download action repository 'actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020' (SHA:49933ea5288caeca8642d1e84afbd3f7d6820020)
+2026-11-29T01:08:49.1529024Z Download action repository 'actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+2026-11-29T01:08:49.4153065Z Complete job name: real-ground
+2026-11-29T01:08:49.5345186Z ##[group]Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+2026-11-29T01:08:49.5347056Z with:
+2026-11-29T01:08:49.5348005Z   repository: ElgendyMan/WebPent-Unified
+2026-11-29T01:08:49.5356799Z   token: ***
+2026-11-29T01:08:49.5357711Z   ssh-strict: true
+2026-11-29T01:08:49.5358632Z   ssh-user: git
+2026-11-29T01:08:49.5359685Z   persist-credentials: true
+2026-11-29T01:08:49.5360728Z   clean: true
+2026-11-29T01:08:49.5361683Z   sparse-checkout-cone-mode: true
+2026-11-29T01:08:49.5362810Z   fetch-depth: 1
+2026-11-29T01:08:49.5363723Z   fetch-tags: false
+2026-11-29T01:08:49.5364678Z   show-progress: true
+2026-11-29T01:08:49.5365652Z   lfs: false
+2026-11-29T01:08:49.5366519Z   submodules: false
+2026-11-29T01:08:49.5367463Z   set-safe-directory: true
+2026-11-29T01:08:49.5368541Z   allow-unsafe-pr-checkout: false
+2026-11-29T01:08:49.5370038Z ##[endgroup]
+2026-11-29T01:08:49.9645545Z Syncing repository: ElgendyMan/WebPent-Unified
+2026-11-29T01:08:49.9650364Z ##[group]Getting Git version info
+2026-11-29T01:08:49.9653019Z Working directory is '/home/runner/work/WebPent-Unified/WebPent-Unified'
+2026-11-29T01:08:49.9656880Z [command]/usr/bin/git version
+2026-11-29T01:08:49.9659316Z git version 2.56.1
+2026-11-29T01:08:49.9685743Z ##[endgroup]
+2026-11-29T01:08:49.9703395Z Temporarily overriding HOME='/home/runner/work/_temp/99f7c919-4d70-42ca-b349-7d7a3c6170c2' before making global git config changes
+2026-11-29T01:08:49.9708606Z Adding repository directory to the temporary git global config as a safe directory
+2026-11-29T01:08:49.9713336Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/WebPent-Unified/WebPent-Unified
+2026-11-29T01:08:49.9777046Z Deleting the contents of '/home/runner/work/WebPent-Unified/WebPent-Unified'
+2026-11-29T01:08:49.9781636Z ##[group]Initializing the repository
+2026-11-29T01:08:49.9786404Z [command]/usr/bin/git init /home/runner/work/WebPent-Unified/WebPent-Unified
+2026-11-29T01:08:49.9921531Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-11-29T01:08:49.9923776Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-11-29T01:08:49.9926234Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-11-29T01:08:49.9928186Z hint: call:
+2026-11-29T01:08:49.9929385Z hint:
+2026-11-29T01:08:49.9931320Z hint: 	git config --global init.defaultBranch <name>
+2026-11-29T01:08:49.9932896Z hint:
+2026-11-29T01:08:49.9934354Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-11-29T01:08:49.9937851Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-11-29T01:08:49.9940923Z hint:
+2026-11-29T01:08:49.9942478Z hint: 	git branch -m <name>
+2026-11-29T01:08:49.9944228Z hint:
+2026-11-29T01:08:49.9946486Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-11-29T01:08:49.9950871Z Initialized empty Git repository in /home/runner/work/WebPent-Unified/WebPent-Unified/.git/
+2026-11-29T01:08:49.9956860Z [command]/usr/bin/git remote add origin https://github.com/ElgendyMan/WebPent-Unified
+2026-11-29T01:08:50.0055124Z ##[endgroup]
+2026-11-29T01:08:50.0056703Z ##[group]Disabling automatic garbage collection
+2026-11-29T01:08:50.0058318Z [command]/usr/bin/git config --local gc.auto 0
+2026-11-29T01:08:50.0087318Z ##[endgroup]
+2026-11-29T01:08:50.0089892Z ##[group]Setting up auth
+2026-11-29T01:08:50.0094139Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-11-29T01:08:50.0136689Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-11-29T01:08:50.0668663Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-29T01:08:50.0698310Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-11-29T01:08:50.0985207Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-11-29T01:08:50.1021575Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-11-29T01:08:50.1290920Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-11-29T01:08:50.1330496Z ##[endgroup]
+2026-11-29T01:08:50.1333244Z ##[group]Fetching the repository
+2026-11-29T01:08:50.1344058Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +97fee3b3f69309a74b7a581dba324a39a789e784:refs/remotes/origin/main
+2026-11-29T01:08:53.6316389Z From https://github.com/ElgendyMan/WebPent-Unified
+2026-11-29T01:08:53.6317503Z  * [new ref]         97fee3b3f69309a74b7a581dba324a39a789e784 -> origin/main
+2026-11-29T01:08:53.6322117Z ##[endgroup]
+2026-11-29T01:08:53.6323104Z ##[group]Determining the checkout info
+2026-11-29T01:08:53.6326422Z ##[endgroup]
+2026-11-29T01:08:53.6333994Z [command]/usr/bin/git sparse-checkout disable
+2026-11-29T01:08:53.6495115Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-11-29T01:08:53.6529715Z ##[group]Checking out the ref
+2026-11-29T01:08:53.6534127Z [command]/usr/bin/git checkout --progress --force -B main refs/remotes/origin/main
+2026-11-29T01:08:54.3808197Z Switched to a new branch 'main'
+2026-11-29T01:08:54.3813346Z branch 'main' set up to track 'origin/main'.
+2026-11-29T01:08:54.3872738Z ##[endgroup]
+2026-11-29T01:08:54.3928807Z [command]/usr/bin/git log -1 --format=%H
+2026-11-29T01:08:54.3957604Z 97fee3b3f69309a74b7a581dba324a39a789e784
+2026-11-29T01:08:54.4228398Z ##[group]Run astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86
+2026-11-29T01:08:54.4228835Z with:
+2026-11-29T01:08:54.4229036Z   python-version: 3.12
+2026-11-29T01:08:54.4231559Z   github-token: ***
+2026-11-29T01:08:54.4231802Z   enable-cache: auto
+2026-11-29T01:08:54.4232090Z   cache-dependency-glob: **/uv.lock
+**/requirements*.txt
+
+2026-11-29T01:08:54.4232419Z   prune-cache: true
+2026-11-29T01:08:54.4232642Z   ignore-nothing-to-cache: false
+2026-11-29T01:08:54.4232905Z   ignore-empty-workdir: false
+2026-11-29T01:08:54.4233148Z ##[endgroup]
+2026-11-29T01:08:54.6262884Z (node:2397) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-11-29T01:08:54.6263670Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-11-29T01:08:54.8785395Z Downloading uv from "https://github.com/astral-sh/uv/releases/download/0.13.10/uv-x86_64-unknown-linux-gnu.tar.gz" ...
+2026-11-29T01:08:55.1018125Z [command]/usr/bin/tar xz --warning=no-unknown-keyword --overwrite -C /home/runner/work/_temp/7b6637c0-f86f-4199-b2c5-700b3b011082 -f /home/runner/work/_temp/bf683d0d-ab0c-43c1-b920-f2c5c659a919
+2026-11-29T01:08:55.3093843Z Added /home/runner/.local/bin to the path
+2026-11-29T01:08:55.3098238Z Added /opt/hostedtoolcache/uv/0.13.10/x86_64 to the path
+2026-11-29T01:08:55.3100065Z Set UV_PYTHON to 3.12
+2026-11-29T01:08:55.3100717Z Activating python venv...
+2026-11-29T01:08:56.3273789Z Set UV_CACHE_DIR to /home/runner/work/_temp/setup-uv-cache
+2026-11-29T01:08:56.3274252Z Successfully installed uv version 0.13.10
+2026-11-29T01:08:56.3274678Z Searching files using cache dependency glob: **/uv.lock,**/requirements*.txt
+2026-11-29T01:08:56.3537218Z /home/runner/work/WebPent-Unified/WebPent-Unified/WebPent_UNIFIED/archive/deliverables/requirements_closure.txt
+2026-11-29T01:08:56.3555002Z /home/runner/work/WebPent-Unified/WebPent-Unified/WebPent_UNIFIED/archive/deliverables/requirements_freeze_final.txt
+2026-11-29T01:08:56.4414190Z /home/runner/work/WebPent-Unified/WebPent-Unified/WebPent_UNIFIED/deliverables/requirements_closure.txt
+2026-11-29T01:08:56.4423382Z /home/runner/work/WebPent-Unified/WebPent-Unified/WebPent_UNIFIED/deliverables/requirements_freeze_final.txt
+2026-11-29T01:08:56.5922942Z /home/runner/work/WebPent-Unified/WebPent-Unified/WebPent_UNIFIED/docs/requirements-audit-release.txt
+2026-11-29T01:08:56.6688776Z /home/runner/work/WebPent-Unified/WebPent-Unified/WebPent_UNIFIED/requirements-runtime.txt
+2026-11-29T01:08:56.6697572Z /home/runner/work/WebPent-Unified/WebPent-Unified/WebPent_UNIFIED/requirements.constraints.txt
+2026-11-29T01:08:56.8122844Z /home/runner/work/WebPent-Unified/WebPent-Unified/WebPent_UNIFIED/tests/ground_truth/requirements.txt
+2026-11-29T01:08:56.8519046Z /home/runner/work/WebPent-Unified/WebPent-Unified/WebPent_UNIFIED/uv.lock
+2026-11-29T01:08:56.8695122Z Found 9 files to hash.
+2026-11-29T01:08:56.8775970Z Trying to restore uv cache from GitHub Actions cache with key: setup-uv-1-x86_64-unknown-linux-gnu-3.12-8cd0245903b2c98bbf2d2017773f690ca536344cadf90ff6b984ab511f0a42f7
+2026-11-29T01:08:56.9309846Z No GitHub Actions cache found for key: setup-uv-1-x86_64-unknown-linux-gnu-3.12-8cd0245903b2c98bbf2d2017773f690ca536344cadf90ff6b984ab511f0a42f7
+2026-11-29T01:08:56.9544474Z ##[group]Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+2026-11-29T01:08:56.9544883Z with:
+2026-11-29T01:08:56.9545077Z   node-version: 22
+2026-11-29T01:08:56.9545284Z   always-auth: false
+2026-11-29T01:08:56.9545491Z   check-latest: false
+2026-11-29T01:08:56.9547767Z   token: ***
+2026-11-29T01:08:56.9547962Z env:
+2026-11-29T01:08:56.9548144Z   UV_PYTHON: 3.12
+2026-11-29T01:08:56.9548449Z   VIRTUAL_ENV: /home/runner/work/WebPent-Unified/WebPent-Unified/.venv
+2026-11-29T01:08:56.9548880Z   UV_CACHE_DIR: /home/runner/work/_temp/setup-uv-cache
+2026-11-29T01:08:56.9549171Z ##[endgroup]
+2026-11-29T01:08:57.1164102Z Found in cache @ /opt/hostedtoolcache/node/22.23.5/x64
+2026-11-29T01:08:57.1168241Z (node:2427) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-11-29T01:08:57.1169079Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-11-29T01:08:57.1172177Z ##[group]Environment details
+2026-11-29T01:09:00.2510143Z node: v22.23.5
+2026-11-29T01:09:00.2510602Z npm: 10.9.9
+2026-11-29T01:09:00.2511116Z yarn: 1.22.22
+2026-11-29T01:09:00.2512064Z ##[endgroup]
+2026-11-29T01:09:00.2662996Z ##[group]Run mkdir -p deliverables/umdr53/pipeline
+2026-11-29T01:09:00.2663457Z [36;1mmkdir -p deliverables/umdr53/pipeline[0m
+2026-11-29T01:09:00.2663762Z [36;1m{[0m
+2026-11-29T01:09:00.2663954Z [36;1m  date -u[0m
+2026-11-29T01:09:00.2664274Z [36;1m  docker version --format 'docker server {{.Server.Version}}'[0m
+2026-11-29T01:09:00.2664634Z [36;1m  docker compose version[0m
+2026-11-29T01:09:00.2664886Z [36;1m  df -h / | tail -n 1[0m
+2026-11-29T01:09:00.2665204Z [36;1m} | tee deliverables/umdr53/pipeline/preflight.txt[0m
+2026-11-29T01:09:00.2665594Z [36;1m# 1. the pins file and the compose agree (offline guard)[0m
+2026-11-29T01:09:00.2666186Z [36;1mpython3 scripts/umdr53_verify_lab_pins.py --offline | tee -a deliverables/umdr53/pipeline/preflight.txt[0m
+2026-11-29T01:09:00.2666775Z [36;1m# 2. every reference resolves in its registry and the fetched[0m
+2026-11-29T01:09:00.2667183Z [36;1m#    bytes hash to the pin (network, no docker needed)[0m
+2026-11-29T01:09:00.2667738Z [36;1mpython3 scripts/umdr53_verify_lab_pins.py | tee -a deliverables/umdr53/pipeline/preflight.txt[0m
+2026-11-29T01:09:00.2668286Z [36;1m# 3. the runner can actually pull each one — named on failure[0m
+2026-11-29T01:09:00.2668624Z [36;1mfailed=0[0m
+2026-11-29T01:09:00.2668993Z [36;1mfor ref in $(grep -oE 'image: \S+' deploy/umdr49/docker-compose.yml | awk '{print $2}'); do[0m
+2026-11-29T01:09:00.2669825Z [36;1m  if docker pull -q "$ref" >> deliverables/umdr53/pipeline/preflight.txt 2>&1; then[0m
+2026-11-29T01:09:00.2670374Z [36;1m    echo "pull OK: $ref" | tee -a deliverables/umdr53/pipeline/preflight.txt[0m
+2026-11-29T01:09:00.2670751Z [36;1m  else[0m
+2026-11-29T01:09:00.2671076Z [36;1m    echo "pull FAILED: $ref" | tee -a deliverables/umdr53/pipeline/preflight.txt[0m
+2026-11-29T01:09:00.2671466Z [36;1m    failed=1[0m
+2026-11-29T01:09:00.2671667Z [36;1m  fi[0m
+2026-11-29T01:09:00.2671850Z [36;1mdone[0m
+2026-11-29T01:09:00.2672039Z [36;1mtest "$failed" -eq 0[0m
+2026-11-29T01:09:00.2758136Z shell: /usr/bin/bash -e {0}
+2026-11-29T01:09:00.2758396Z env:
+2026-11-29T01:09:00.2758579Z   UV_PYTHON: 3.12
+2026-11-29T01:09:00.2758892Z   VIRTUAL_ENV: /home/runner/work/WebPent-Unified/WebPent-Unified/.venv
+2026-11-29T01:09:00.2759309Z   UV_CACHE_DIR: /home/runner/work/_temp/setup-uv-cache
+2026-11-29T01:09:00.2759892Z ##[endgroup]
+2026-11-29T01:09:00.2894765Z Sun Nov 29 01:09:00 UTC 2026
+2026-11-29T01:09:00.4123201Z docker server 29.4.2
+2026-11-29T01:09:01.7520959Z Docker Compose version v5.1.3
+2026-11-29T01:09:01.7664167Z /dev/root       145G   59G   87G  41% /
+2026-11-29T01:09:01.9893531Z lab pins: PASS (4 references match the recorded pins; 4 healthcheck probes run on tools proven in their images)
+2026-11-29T01:09:03.1636718Z lab pins: PASS (4 references byte-verified; 4 healthcheck probes run on tools proven in their images)
+2026-11-29T01:09:07.8333601Z pull OK: docker.io/bkimminich/juice-shop@sha256:c9fee339f833aafdcd7da115c9b99409f2766de5e2882f0267838efafbfedd09
+2026-11-29T01:09:11.6574070Z pull OK: docker.io/webgoat/webgoat@sha256:95c23e70502d0e0e11a826a73889e2ca93f965171202c17c0c59353ba67be86a
+2026-11-29T01:09:14.6869480Z pull OK: docker.io/library/mariadb@sha256:aed943ea1f5904cc600bc1459fb25fe09b1a4cf76b6c1ef9a65af57a8b9f1738
+2026-11-29T01:09:20.1289149Z pull OK: ghcr.io/digininja/dvwa@sha256:61167ec23fbf861f7d96a7beb4be3612d043d48dbc6b239d4f90d7e8cdff8115
+2026-11-29T01:09:20.1348961Z ##[group]Run deploy/umdr49/ensure_env.sh
+2026-11-29T01:09:20.1350055Z [36;1mdeploy/umdr49/ensure_env.sh[0m
+2026-11-29T01:09:20.1350897Z [36;1mdocker compose -f deploy/umdr49/docker-compose.yml up -d --wait --wait-timeout 300 \[0m
+2026-11-29T01:09:20.1351856Z [36;1m  2>&1 | tee deliverables/umdr53/pipeline/bringup.txt[0m
+2026-11-29T01:09:20.1352846Z [36;1mdocker compose -f deploy/umdr49/docker-compose.yml ps --format '{{.Service}} {{.Status}}' \[0m
+2026-11-29T01:09:20.1353853Z [36;1m  | tee deliverables/umdr53/pipeline/bringup_ps.txt[0m
+2026-11-29T01:09:20.1354513Z [36;1mnot_healthy=$(grep -vc '(healthy)' deliverables/umdr53/pipeline/bringup_ps.txt || true)[0m
+2026-11-29T01:09:20.1355364Z [36;1mtest "$not_healthy" -eq 0[0m
+2026-11-29T01:09:20.1399349Z shell: /usr/bin/bash -e {0}
+2026-11-29T01:09:20.1399994Z env:
+2026-11-29T01:09:20.1400223Z   UV_PYTHON: 3.12
+2026-11-29T01:09:20.1400681Z   VIRTUAL_ENV: /home/runner/work/WebPent-Unified/WebPent-Unified/.venv
+2026-11-29T01:09:20.1401146Z   UV_CACHE_DIR: /home/runner/work/_temp/setup-uv-cache
+2026-11-29T01:09:20.1401651Z ##[endgroup]
+2026-11-29T01:09:20.1661421Z deploy/umdr49/.env: generated (git-ignored, never printed)
+2026-11-29T01:09:20.2954489Z time="2026-11-29T01:09:20Z" level=warning msg="The \"status\" variable is not set. Defaulting to a blank string."
+2026-11-29T01:09:20.2956137Z time="2026-11-29T01:09:20Z" level=warning msg="The \"status\" variable is not set. Defaulting to a blank string."
+2026-11-29T01:09:20.4187295Z  Network umdr49_umdr49_lab Creating 
+2026-11-29T01:09:20.4516800Z  Network umdr49_umdr49_lab Created 
+2026-11-29T01:09:20.4524740Z  Container umdr49-dvwa-db Creating 
+2026-11-29T01:09:20.4525235Z  Container umdr49-juiceshop Creating 
+2026-11-29T01:09:20.4525921Z  Container umdr49-webgoat Creating 
+2026-11-29T01:09:23.8198076Z  Container umdr49-juiceshop Created 
+2026-11-29T01:09:23.8213320Z  Container umdr49-webgoat Created 
+2026-11-29T01:09:23.8222781Z  Container umdr49-dvwa-db Created 
+2026-11-29T01:09:23.8223443Z  Container umdr49-dvwa Creating 
+2026-11-29T01:09:23.8619883Z  Container umdr49-dvwa Created 
+2026-11-29T01:09:23.8873202Z  Container umdr49-webgoat Starting 
+2026-11-29T01:09:23.8877764Z  Container umdr49-juiceshop Starting 
+2026-11-29T01:09:23.8878293Z  Container umdr49-dvwa-db Starting 
+2026-11-29T01:09:24.1561814Z  Container umdr49-webgoat Started 
+2026-11-29T01:09:24.2031289Z  Container umdr49-juiceshop Started 
+2026-11-29T01:09:24.2232123Z  Container umdr49-dvwa-db Started 
+2026-11-29T01:09:24.2233311Z  Container umdr49-dvwa-db Waiting 
+2026-11-29T01:09:34.7252847Z  Container umdr49-dvwa-db Healthy 
+2026-11-29T01:09:34.7260377Z  Container umdr49-dvwa Starting 
+2026-11-29T01:09:34.9699894Z  Container umdr49-dvwa Started 
+2026-11-29T01:09:34.9702990Z  Container umdr49-dvwa-db Waiting 
+2026-11-29T01:09:34.9703997Z  Container umdr49-dvwa Waiting 
+2026-11-29T01:09:34.9704739Z  Container umdr49-juiceshop Waiting 
+2026-11-29T01:09:34.9705464Z  Container umdr49-webgoat Waiting 
+2026-11-29T01:09:35.4728606Z  Container umdr49-dvwa-db Healthy 
+2026-11-29T01:09:35.4741952Z  Container umdr49-juiceshop Healthy 
+2026-11-29T01:09:40.4726985Z  Container umdr49-dvwa Healthy 
+2026-11-29T01:13:51.4719065Z container umdr49-webgoat is unhealthy
+2026-11-29T01:13:51.5166911Z time="2026-11-29T01:13:51Z" level=warning msg="The \"status\" variable is not set. Defaulting to a blank string."
+2026-11-29T01:13:51.5168506Z time="2026-11-29T01:13:51Z" level=warning msg="The \"status\" variable is not set. Defaulting to a blank string."
+2026-11-29T01:13:51.5652825Z dvwa Up 4 minutes (healthy)
+2026-11-29T01:13:51.5653460Z dvwa-db Up 4 minutes (healthy)
+2026-11-29T01:13:51.5670405Z juice-shop Up 4 minutes (healthy)
+2026-11-29T01:13:51.5670990Z webgoat Up 4 minutes (unhealthy)
+2026-11-29T01:13:51.5731539Z ##[error]Process completed with exit code 1.
+2026-11-29T01:13:51.5783661Z ##[group]Run mkdir -p deliverables/umdr53/pipeline/diagnose
+2026-11-29T01:13:51.5784179Z [36;1mmkdir -p deliverables/umdr53/pipeline/diagnose[0m
+2026-11-29T01:13:51.5784997Z [36;1mmask() { sed -E 's/(password|passwd|secret|token)=[^ ]*/\1=***/Ig; s/(***'; }[0m
+2026-11-29T01:13:51.5785768Z [36;1mfor c in $(docker compose -f deploy/umdr49/docker-compose.yml ps -a -q); do[0m
+2026-11-29T01:13:51.5786449Z [36;1m  svc=$(docker inspect --format '{{index .Config.Labels "com.docker.compose.service"}}' "$c" 2>/dev/null || true)[0m
+2026-11-29T01:13:51.5786977Z [36;1m  svc=${svc:-unknown}[0m
+2026-11-29T01:13:51.5787313Z [36;1m  out="deliverables/umdr53/pipeline/diagnose/${svc}.txt"[0m
+2026-11-29T01:13:51.5787854Z [36;1m  tj=$(docker inspect --format '{{json .Config.Healthcheck.Test}}' "$c" 2>/dev/null || echo '[]')[0m
+2026-11-29T01:13:51.5788312Z [36;1m  {[0m
+2026-11-29T01:13:51.5788529Z [36;1m    echo "== $svc  container $c"[0m
+2026-11-29T01:13:51.5789703Z [36;1m    docker inspect --format 'status={{.State.Status}} health={{if .State.Health}}{{.State.Health.Status}}{{else}}none{{end}} exit={{.State.ExitCode}} oom={{.State.OOMKilled}} restarts={{.RestartCount}} started={{.State.StartedAt}}' "$c" 2>&1 || true[0m
+2026-11-29T01:13:51.5790790Z [36;1m    echo "-- health log (first 3 and last 5 probes)"[0m
+2026-11-29T01:13:51.5791456Z [36;1m    docker inspect --format '{{range .State.Health.Log}}{{.Start}} exit={{.ExitCode}} {{printf "%q" .Output}}{{"\n"}}{{end}}' "$c" 2>&1 | head -n 3 || true[0m
+2026-11-29T01:13:51.5792387Z [36;1m    docker inspect --format '{{range .State.Health.Log}}{{.Start}} exit={{.ExitCode}} {{printf "%q" .Output}}{{"\n"}}{{end}}' "$c" 2>&1 | tail -n 5 || true[0m
+2026-11-29T01:13:51.5793100Z [36;1m    echo "-- the healthcheck re-run exactly as the runtime runs it"[0m
+2026-11-29T01:13:51.5793517Z [36;1m    python3 - "$c" "$tj" <<'PY' 2>&1 | mask || true[0m
+2026-11-29T01:13:51.5793840Z [36;1mimport json, subprocess, sys[0m
+2026-11-29T01:13:51.5794161Z [36;1mc, test = sys.argv[1], json.loads(sys.argv[2])[0m
+2026-11-29T01:13:51.5794474Z [36;1mif not test:[0m
+2026-11-29T01:13:51.5794788Z [36;1m    print("probe: (none — this container has no healthcheck)")[0m
+2026-11-29T01:13:51.5795171Z [36;1melif test[0] == "CMD-SHELL":[0m
+2026-11-29T01:13:51.5795544Z [36;1m    print("probe:", test[1]); cmd = ["docker", "exec", c, "sh", "-c", test[1]][0m
+2026-11-29T01:13:51.5795926Z [36;1melse:[0m
+2026-11-29T01:13:51.5796219Z [36;1m    print("probe:", test[1:]); cmd = ["docker", "exec", c, *test[1:]][0m
+2026-11-29T01:13:51.5796571Z [36;1mif test:[0m
+2026-11-29T01:13:51.5796771Z [36;1m    try:[0m
+2026-11-29T01:13:51.5797095Z [36;1m        p = subprocess.run(cmd, capture_output=True, text=True, timeout=60)[0m
+2026-11-29T01:13:51.5797639Z [36;1m        print((p.stdout + p.stderr).strip()[-2000:]); print("probe exit =", p.returncode)[0m
+2026-11-29T01:13:51.5798100Z [36;1m    except subprocess.TimeoutExpired:[0m
+2026-11-29T01:13:51.5798435Z [36;1m        print("probe did not finish in 60 s")[0m
+2026-11-29T01:13:51.5798750Z [36;1m    except OSError as exc:[0m
+2026-11-29T01:13:51.5799045Z [36;1m        print("probe could not be run:", exc)[0m
+2026-11-29T01:13:51.5799334Z [36;1mPY[0m
+2026-11-29T01:13:51.5799788Z [36;1m    echo "-- tools the image ships"[0m
+2026-11-29T01:13:51.5800374Z [36;1m    docker exec "$c" sh -c 'for t in curl wget bash sh; do printf "%s: " "$t"; command -v "$t" || echo "not found"; done' 2>&1 | mask || true[0m
+2026-11-29T01:13:51.5801033Z [36;1m    echo "-- sockets listening inside the container (hex port, 1F90 = 8080)"[0m
+2026-11-29T01:13:51.5801681Z [36;1m    docker exec "$c" sh -c 'cat /proc/net/tcp /proc/net/tcp6 2>/dev/null | awk "NR>1 && \$4==\"0A\" {print \$2}"' 2>&1 | mask || true[0m
+2026-11-29T01:13:51.5802249Z [36;1m    echo "-- the mapped port(s) from the host"[0m
+2026-11-29T01:13:51.5802602Z [36;1m    docker port "$c" 2>&1 | while read -r line; do[0m
+2026-11-29T01:13:51.5803135Z [36;1m      port=${line##*:}[0m
+2026-11-29T01:13:51.5803559Z [36;1m      code=$(curl -s -m 5 -o /dev/null -w '%{http_code}' "http://127.0.0.1:${port}/" || true)[0m
+2026-11-29T01:13:51.5804017Z [36;1m      echo "$line -> GET / HTTP ${code:-000}"[0m
+2026-11-29T01:13:51.5804449Z [36;1m    done[0m
+2026-11-29T01:13:51.5804745Z [36;1m    echo "-- container log (last 80 lines, credentials masked)"[0m
+2026-11-29T01:13:51.5805140Z [36;1m    docker logs --tail 80 "$c" 2>&1 | mask || true[0m
+2026-11-29T01:13:51.5805459Z [36;1m    echo "-- resources"[0m
+2026-11-29T01:13:51.5805924Z [36;1m    docker stats --no-stream --format 'cpu={{.CPUPerc}} mem={{.MemUsage}} pids={{.PIDs}}' "$c" 2>&1 || true[0m
+2026-11-29T01:13:51.5806403Z [36;1m  } | tee "$out"[0m
+2026-11-29T01:13:51.5806629Z [36;1mdone[0m
+2026-11-29T01:13:51.5806826Z [36;1mtrue[0m
+2026-11-29T01:13:51.5839783Z shell: /usr/bin/bash -e {0}
+2026-11-29T01:13:51.5840059Z env:
+2026-11-29T01:13:51.5840258Z   UV_PYTHON: 3.12
+2026-11-29T01:13:51.5840596Z   VIRTUAL_ENV: /home/runner/work/WebPent-Unified/WebPent-Unified/.venv
+2026-11-29T01:13:51.5841026Z   UV_CACHE_DIR: /home/runner/work/_temp/setup-uv-cache
+2026-11-29T01:13:51.5841340Z ##[endgroup]
+2026-11-29T01:13:51.6339089Z time="2026-11-29T01:13:51Z" level=warning msg="The \"status\" variable is not set. Defaulting to a blank string."
+2026-11-29T01:13:51.6340352Z time="2026-11-29T01:13:51Z" level=warning msg="The \"status\" variable is not set. Defaulting to a blank string."
+2026-11-29T01:13:51.7205607Z == dvwa  container e64803c476a2f072df46ac28b32aed75f076c0c11a197ef13787a28a6f91ee1e
+2026-11-29T01:13:51.7336383Z status=running health=healthy exit=0 oom=false restarts=0 started=2026-11-29T01:09:34.743502423Z
+2026-11-29T01:13:51.7363708Z -- health log (first 3 and last 5 probes)
+2026-11-29T01:13:51.7523658Z 2026-11-29 01:13:27.606236083 +0000 UTC exit=0 ""
+2026-11-29T01:13:51.7525085Z 2026-11-29 01:13:32.663293102 +0000 UTC exit=0 ""
+2026-11-29T01:13:51.7526239Z 2026-11-29 01:13:37.719468444 +0000 UTC exit=0 ""
+2026-11-29T01:13:51.7738060Z 2026-11-29 01:13:32.663293102 +0000 UTC exit=0 ""
+2026-11-29T01:13:51.7739475Z 2026-11-29 01:13:37.719468444 +0000 UTC exit=0 ""
+2026-11-29T01:13:51.7740786Z 2026-11-29 01:13:42.77743084 +0000 UTC exit=0 ""
+2026-11-29T01:13:51.7741772Z 2026-11-29 01:13:47.833711424 +0000 UTC exit=0 ""
+2026-11-29T01:13:51.7742370Z 
+2026-11-29T01:13:51.7743162Z -- the healthcheck re-run exactly as the runtime runs it
+2026-11-29T01:13:51.8992961Z probe: php -r 'exit(@file_get_contents("http://127.0.0.1/login.php") === false ? 1 : 0);' || bash -c 'exec 3<>/dev/tcp/127.0.0.1/80'
+2026-11-29T01:13:51.8993772Z 
+2026-11-29T01:13:51.8994029Z probe exit = 0
+2026-11-29T01:13:51.9001406Z -- tools the image ships
+2026-11-29T01:13:51.9604775Z curl: /usr/bin/curl
+2026-11-29T01:13:51.9605266Z wget: not found
+2026-11-29T01:13:51.9605656Z bash: /usr/bin/bash
+2026-11-29T01:13:51.9606007Z sh: /usr/bin/sh
+2026-11-29T01:13:51.9607937Z -- sockets listening inside the container (hex port, 1F90 = 8080)
+2026-11-29T01:13:52.0186467Z 0B00007F:AFBD
+2026-11-29T01:13:52.0193046Z 00000000:0050
+2026-11-29T01:13:52.0193676Z -- the mapped port(s) from the host
+2026-11-29T01:13:52.0492206Z 80/tcp -> 127.0.0.1:80 -> GET / HTTP 302
+2026-11-29T01:13:52.0494355Z -- container log (last 80 lines, credentials masked)
+2026-11-29T01:13:52.0705388Z AH00558: apache2: Could not reliably determine the server's fully qualified domain name, using 172.18.0.5. Set the 'ServerName' directive globally to suppress this message
+2026-11-29T01:13:52.0714124Z AH00558: apache2: Could not reliably determine the server's fully qualified domain name, using 172.18.0.5. Set the 'ServerName' directive globally to suppress this message
+2026-11-29T01:13:52.0716215Z [Sun Nov 29 01:09:35.061743 2026] [mpm_prefork:notice] [pid 1:tid 1] AH00163: Apache/2.4.69 (Debian) PHP/8.5.12 configured -- resuming normal operations
+2026-11-29T01:13:52.0718039Z [Sun Nov 29 01:09:35.061947 2026] [core:notice] [pid 1:tid 1] AH00094: Command line: 'apache2 -D FOREGROUND'
+2026-11-29T01:13:52.0719985Z 127.0.0.1 - - [29/Nov/2026:01:09:40 +0000] "GET /login.php HTTP/1.1" 200 1811 "-" "-"
+2026-11-29T01:13:52.0721085Z 127.0.0.1 - - [29/Nov/2026:01:09:45 +0000] "GET /login.php HTTP/1.1" 200 1811 "-" "-"
+2026-11-29T01:13:52.0722106Z 127.0.0.1 - - [29/Nov/2026:01:09:50 +0000] "GET /login.php HTTP/1.1" 200 1811 "-" "-"
+2026-11-29T01:13:52.0723385Z 127.0.0.1 - - [29/Nov/2026:01:09:55 +0000] "GET /login.php HTTP/1.1" 200 1811 "-" "-"
+2026-11-29T01:13:52.0724454Z 127.0.0.1 - - [29/Nov/2026:01:10:00 +0000] "GET /login.php HTTP/1.1" 200 1811 "-" "-"
+2026-11-29T01:13:52.0725815Z 127.0.0.1 - - [29/Nov/2026:01:10:05 +0000] "GET /login.php HTTP/1.1" 200 1811 "-" "-"
+2026-11-29T01:13:52.0726785Z 127.0.0.1 - - [29/Nov/2026:01:10:10 +0000] "GET /login.php HTTP/1.1" 200 1811 "-" "-"
+2026-11-29T01:13:52.0727706Z 127.0.0.1 - - [29/Nov/2026:01:10:15 +0000] "GET /login.php HTTP/1.1" 200 1811 "-" "-"
+2026-11-29T01:13:52.0728430Z 127.0.0.1 - - [29/Nov/2026:01:10:20 +0000] "GET /login.php HTTP/1.1" 200 1811 "-" "-"
+2026-11-29T01:13:52.0729138Z 127.0.0.1 - - [29/Nov/2026:01:10:25 +0000] "GET /login.php HTTP/1.1" 200 1811 "-" "-"
+2026-11-29T01:13:52.0730066Z 127.0.0.1 - - [29/Nov/2026:01:10:30 +0000] "GET /login.php HTTP/1.1" 200 1811 "-" "-"
+2026-11-29T01:13:52.0730763Z 127.0.0.1 - - [29/Nov/2026:01:10:35 +0000] "GET /login.php HTTP/1.1" 200 1811 "-" "-"
+2026-11-29T01:13:52.0731348Z 127.0.0.1 - - [29/Nov/2026:01:10:40 +0000] "GET /login.php HTTP/1.1" 200 1811 "-" "-"
+2026-11-29T01:13:52.0732030Z 127.0.0.1 - - [29/Nov/2026:01:10:45 +0000] "GET /login.php HTTP/1.1" 200 1811 "-" "-"
+2026-11-29T01:13:52.0732724Z 127.0.0.1 - - [29/Nov/2026:01:10:50 +0000] "GET /login.php HTTP/1.1" 200 1811 "-" "-"
+2026-11-29T01:13:52.0733424Z 127.0.0.1 - - [29/Nov/2026:01:10:55 +0000] "GET /login.php HTTP/1.1" 200 1811 "-" "-"
+2026-11-29T01:13:52.0734087Z 127.0.0.1 - - [29/Nov/2026:01:11:00 +0000] "GET /login.php HTTP/1.1" 200 1811 "-" "-"
+2026-11-29T01:13:52.0734655Z 127.0.0.1 - - [29/Nov/2026:01:11:06 +0000] "GET /login.php HTTP/1.1" 200 1811 "-" "-"
+2026-11-29T01:13:52.0735352Z 127.0.0.1 - - [29/Nov/2026:01:11:11 +0000] "GET /login.php HTTP/1.1" 200 1811 "-" "-"
+2026-11-29T01:13:52.0736041Z 127.0.0.1 - - [29/Nov/2026:01:11:16 +0000] "GET /login.php HTTP/1.1" 200 1811 "-" "-"
+2026-11-29T01:13:52.0736760Z 127.0.0.1 - - [29/Nov/2026:01:11:21 +0000] "GET /login.php HTTP/1.1" 200 1811 "-" "-"
+2026-11-29T01:13:52.0737428Z 127.0.0.1 - - [29/Nov/2026:01:11:26 +0000] "GET /login.php HTTP/1.1" 200 1811 "-" "-"
+2026-11-29T01:13:52.0737963Z 127.0.0.1 - - [29/Nov/2026:01:11:31 +0000] "GET /login.php HTTP/1.1" 200 1811 "-" "-"
+2026-11-29T01:13:52.0738630Z 127.0.0.1 - - [29/Nov/2026:01:11:36 +0000] "GET /login.php HTTP/1.1" 200 1811 "-" "-"
+2026-11-29T01:13:52.0739286Z 127.0.0.1 - - [29/Nov/2026:01:11:41 +0000] "GET /login.php HTTP/1.1" 200 1811 "-" "-"
+2026-11-29T01:13:52.0740085Z 127.0.0.1 - - [29/Nov/2026:01:11:46 +0000] "GET /login.php HTTP/1.1" 200 1811 "-" "-"
+2026-11-29T01:13:52.0740758Z 127.0.0.1 - - [29/Nov/2026:01:11:51 +0000] "GET /login.php HTTP/1.1" 200 1811 "-" "-"
+2026-11-29T01:13:52.0741392Z 127.0.0.1 - - [29/Nov/2026:01:11:56 +0000] "GET /login.php HTTP/1.1" 200 1811 "-" "-"
+2026-11-29T01:13:52.0741997Z 127.0.0.1 - - [29/Nov/2026:01:12:01 +0000] "GET /login.php HTTP/1.1" 200 1811 "-" "-"
+2026-11-29T01:13:52.0742667Z 127.0.0.1 - - [29/Nov/2026:01:12:06 +0000] "GET /login.php HTTP/1.1" 200 1811 "-" "-"
+2026-11-29T01:13:52.0743341Z 127.0.0.1 - - [29/Nov/2026:01:12:11 +0000] "GET /login.php HTTP/1.1" 200 1811 "-" "-"
+2026-11-29T01:13:52.0744009Z 127.0.0.1 - - [29/Nov/2026:01:12:16 +0000] "GET /login.php HTTP/1.1" 200 1811 "-" "-"
+2026-11-29T01:13:52.0744582Z 127.0.0.1 - - [29/Nov/2026:01:12:21 +0000] "GET /login.php HTTP/1.1" 200 1811 "-" "-"
+2026-11-29T01:13:52.0745194Z 127.0.0.1 - - [29/Nov/2026:01:12:26 +0000] "GET /login.php HTTP/1.1" 200 1811 "-" "-"
+2026-11-29T01:13:52.0745854Z 127.0.0.1 - - [29/Nov/2026:01:12:32 +0000] "GET /login.php HTTP/1.1" 200 1811 "-" "-"
+2026-11-29T01:13:52.0746719Z 127.0.0.1 - - [29/Nov/2026:01:12:37 +0000] "GET /login.php HTTP/1.1" 200 1811 "-" "-"
+2026-11-29T01:13:52.0747430Z 127.0.0.1 - - [29/Nov/2026:01:12:42 +0000] "GET /login.php HTTP/1.1" 200 1811 "-" "-"
+2026-11-29T01:13:52.0748081Z 127.0.0.1 - - [29/Nov/2026:01:12:47 +0000] "GET /login.php HTTP/1.1" 200 1811 "-" "-"
+2026-11-29T01:13:52.0748942Z 127.0.0.1 - - [29/Nov/2026:01:12:52 +0000] "GET /login.php HTTP/1.1" 200 1811 "-" "-"
+2026-11-29T01:13:52.0749828Z 127.0.0.1 - - [29/Nov/2026:01:12:57 +0000] "GET /login.php HTTP/1.1" 200 1811 "-" "-"
+2026-11-29T01:13:52.0750498Z 127.0.0.1 - - [29/Nov/2026:01:13:02 +0000] "GET /login.php HTTP/1.1" 200 1811 "-" "-"
+2026-11-29T01:13:52.0751122Z 127.0.0.1 - - [29/Nov/2026:01:13:07 +0000] "GET /login.php HTTP/1.1" 200 1811 "-" "-"
+2026-11-29T01:13:52.0751818Z 127.0.0.1 - - [29/Nov/2026:01:13:12 +0000] "GET /login.php HTTP/1.1" 200 1811 "-" "-"
+2026-11-29T01:13:52.0752499Z 127.0.0.1 - - [29/Nov/2026:01:13:17 +0000] "GET /login.php HTTP/1.1" 200 1811 "-" "-"
+2026-11-29T01:13:52.0753180Z 127.0.0.1 - - [29/Nov/2026:01:13:22 +0000] "GET /login.php HTTP/1.1" 200 1811 "-" "-"
+2026-11-29T01:13:52.0753783Z 127.0.0.1 - - [29/Nov/2026:01:13:27 +0000] "GET /login.php HTTP/1.1" 200 1811 "-" "-"
+2026-11-29T01:13:52.0754399Z 127.0.0.1 - - [29/Nov/2026:01:13:32 +0000] "GET /login.php HTTP/1.1" 200 1811 "-" "-"
+2026-11-29T01:13:52.0755103Z 127.0.0.1 - - [29/Nov/2026:01:13:37 +0000] "GET /login.php HTTP/1.1" 200 1811 "-" "-"
+2026-11-29T01:13:52.0755778Z 127.0.0.1 - - [29/Nov/2026:01:13:42 +0000] "GET /login.php HTTP/1.1" 200 1811 "-" "-"
+2026-11-29T01:13:52.0756444Z 127.0.0.1 - - [29/Nov/2026:01:13:47 +0000] "GET /login.php HTTP/1.1" 200 1811 "-" "-"
+2026-11-29T01:13:52.0757026Z 127.0.0.1 - - [29/Nov/2026:01:13:51 +0000] "GET /login.php HTTP/1.1" 200 1811 "-" "-"
+2026-11-29T01:13:52.0757678Z 172.18.0.1 - - [29/Nov/2026:01:13:52 +0000] "GET / HTTP/1.1" 302 459 "-" "curl/8.18.0"
+2026-11-29T01:13:52.0758167Z -- resources
+2026-11-29T01:13:53.0965680Z cpu=4.69% mem=22.48MiB / 15.61GiB pids=6
+2026-11-29T01:13:53.1357643Z == dvwa-db  container e580a1fbf13dfac40000db841b01e92c6947381239b10c36b97b524298626530
+2026-11-29T01:13:53.1472637Z status=running health=healthy exit=0 oom=false restarts=0 started=2026-11-29T01:09:23.897875186Z
+2026-11-29T01:13:53.1490668Z -- health log (first 3 and last 5 probes)
+2026-11-29T01:13:53.1655278Z 2026-11-29 01:13:31.847221796 +0000 UTC exit=0 ""
+2026-11-29T01:13:53.1656331Z 2026-11-29 01:13:36.898801564 +0000 UTC exit=0 ""
+2026-11-29T01:13:53.1657156Z 2026-11-29 01:13:41.950694992 +0000 UTC exit=0 ""
+2026-11-29T01:13:53.1817224Z 2026-11-29 01:13:36.898801564 +0000 UTC exit=0 ""
+2026-11-29T01:13:53.1817935Z 2026-11-29 01:13:41.950694992 +0000 UTC exit=0 ""
+2026-11-29T01:13:53.1818551Z 2026-11-29 01:13:47.003759429 +0000 UTC exit=0 ""
+2026-11-29T01:13:53.1819177Z 2026-11-29 01:13:52.055009583 +0000 UTC exit=0 ""
+2026-11-29T01:13:53.1819686Z 
+2026-11-29T01:13:53.1821770Z -- the healthcheck re-run exactly as the runtime runs it
+2026-11-29T01:13:53.2881270Z probe: healthcheck.sh --connect --innodb_initialized || mariadb-admin ping -h 127.0.0.1 --silent
+2026-11-29T01:13:53.2882122Z 
+2026-11-29T01:13:53.2882277Z probe exit = 0
+2026-11-29T01:13:53.2890959Z -- tools the image ships
+2026-11-29T01:13:53.3484982Z curl: not found
+2026-11-29T01:13:53.3485284Z wget: not found
+2026-11-29T01:13:53.3485530Z bash: /usr/bin/bash
+2026-11-29T01:13:53.3485826Z sh: /usr/bin/sh
+2026-11-29T01:13:53.3491078Z -- sockets listening inside the container (hex port, 1F90 = 8080)
+2026-11-29T01:13:53.4037363Z 00000000:0CEA
+2026-11-29T01:13:53.4037745Z 0B00007F:ACD7
+2026-11-29T01:13:53.4038053Z 00000000000000000000000000000000:0CEA
+2026-11-29T01:13:53.4040476Z -- the mapped port(s) from the host
+2026-11-29T01:13:53.4198775Z -- container log (last 80 lines, credentials masked)
+2026-11-29T01:13:53.4354469Z 2026-11-29 01:09:24+00:00 [Note] [Entrypoint]: Entrypoint script for MariaDB Server 1:10.11.20+maria~ubu2204 started.
+2026-11-29T01:13:53.4355802Z 2026-11-29 01:09:24+00:00 [Warn] [Entrypoint]: /sys/fs/cgroup///memory.pressure not writable, functionality unavailable to MariaDB
+2026-11-29T01:13:53.4356853Z 2026-11-29 01:09:24+00:00 [Note] [Entrypoint]: Switching to dedicated user 'mysql'
+2026-11-29T01:13:53.4357602Z 2026-11-29 01:09:24+00:00 [Note] [Entrypoint]: Entrypoint script for MariaDB Server 1:10.11.20+maria~ubu2204 started.
+2026-11-29T01:13:53.4358415Z 2026-11-29 01:09:24+00:00 [Note] [Entrypoint]: Initializing database files
+2026-11-29T01:13:53.4359967Z 2026-11-29  1:09:24 0 [Warning] mariadbd: io_uring_queue_init() failed with EPERM: sysctl kernel.io_uring_disabled has the value 2, or 1 and the user of the process is not a member of sysctl kernel.io_uring_group. (see man 2 io_uring_setup).
+2026-11-29T01:13:53.4361017Z create_uring failed: falling back to libaio
+2026-11-29T01:13:53.4361474Z 2026-11-29 01:09:26+00:00 [Note] [Entrypoint]: Database files initialized
+2026-11-29T01:13:53.4361984Z 2026-11-29 01:09:26+00:00 [Note] [Entrypoint]: Starting temporary server
+2026-11-29T01:13:53.4362484Z 2026-11-29 01:09:26+00:00 [Note] [Entrypoint]: Waiting for server startup
+2026-11-29T01:13:53.4363475Z 2026-11-29  1:09:26 0 [Note] Starting MariaDB 10.11.20-MariaDB-ubu2204 source revision 520b19798e0efd2424f71e504aef0eab4e238a4a server_uid wJ//KjlJKHR4aOdPElii/yIHgGM= as process 90
+2026-11-29T01:13:53.4364356Z 2026-11-29  1:09:26 0 [Note] InnoDB: Compressed tables use zlib 1.2.11
+2026-11-29T01:13:53.4364845Z 2026-11-29  1:09:26 0 [Note] InnoDB: Number of transaction pools: 1
+2026-11-29T01:13:53.4365334Z 2026-11-29  1:09:26 0 [Note] InnoDB: Using crc32 + pclmulqdq instructions
+2026-11-29T01:13:53.4366509Z 2026-11-29  1:09:26 0 [Warning] mariadbd: io_uring_queue_init() failed with EPERM: sysctl kernel.io_uring_disabled has the value 2, or 1 and the user of the process is not a member of sysctl kernel.io_uring_group. (see man 2 io_uring_setup).
+2026-11-29T01:13:53.4367442Z create_uring failed: falling back to libaio
+2026-11-29T01:13:53.4367845Z 2026-11-29  1:09:26 0 [Note] InnoDB: Using Linux native AIO
+2026-11-29T01:13:53.4368439Z 2026-11-29  1:09:26 0 [Note] InnoDB: innodb_buffer_pool_size_max=8388608m, innodb_buffer_pool_size=128m
+2026-11-29T01:13:53.4369111Z 2026-11-29  1:09:26 0 [Note] InnoDB: Completed initialization of buffer pool
+2026-11-29T01:13:53.4370014Z 2026-11-29  1:09:26 0 [Note] InnoDB: File system buffers for log disabled (block size=4096 bytes)
+2026-11-29T01:13:53.4370577Z 2026-11-29  1:09:26 0 [Note] InnoDB: End of log at LSN=44404
+2026-11-29T01:13:53.4371040Z 2026-11-29  1:09:26 0 [Note] InnoDB: 128 rollback segments are active.
+2026-11-29T01:13:53.4371756Z 2026-11-29  1:09:26 0 [Note] InnoDB: Setting file './ibtmp1' size to 12.000MiB. Physically writing the file full; Please wait ...
+2026-11-29T01:13:53.4372481Z 2026-11-29  1:09:26 0 [Note] InnoDB: File './ibtmp1' size is now 12.000MiB.
+2026-11-29T01:13:53.4373250Z 2026-11-29  1:09:26 0 [Note] InnoDB: log sequence number 44404; transaction id 14
+2026-11-29T01:13:53.4374128Z 2026-11-29  1:09:26 0 [Note] Plugin 'FEEDBACK' is disabled.
+2026-11-29T01:13:53.4374900Z 2026-11-29  1:09:26 0 [Note] mariadbd: ready for connections.
+2026-11-29T01:13:53.4376106Z Version: '10.11.20-MariaDB-ubu2204'  socket: '/run/mysqld/mysqld.sock'  port: 0  mariadb.org binary distribution
+2026-11-29T01:13:53.4377398Z 2026-11-29 01:09:27+00:00 [Note] [Entrypoint]: Temporary server started.
+2026-11-29T01:13:53.4377919Z 2026-11-29 01:09:29+00:00 [Note] [Entrypoint]: Creating database dvwa
+2026-11-29T01:13:53.4378424Z 2026-11-29 01:09:29+00:00 [Note] [Entrypoint]: Creating user dvwa
+2026-11-29T01:13:53.4378951Z 2026-11-29 01:09:29+00:00 [Note] [Entrypoint]: Giving user dvwa access to schema dvwa
+2026-11-29T01:13:53.4380373Z 2026-11-29 01:09:29+00:00 [Note] [Entrypoint]: Securing system users (equivalent to running mysql_secure_installation)
+2026-11-29T01:13:53.4381225Z 
+2026-11-29T01:13:53.4381570Z 2026-11-29 01:09:29+00:00 [Note] [Entrypoint]: Stopping temporary server
+2026-11-29T01:13:53.4382211Z 2026-11-29  1:09:29 0 [Note] mariadbd (initiated by: unknown): Normal shutdown
+2026-11-29T01:13:53.4382887Z 2026-11-29  1:09:29 0 [Note] InnoDB: FTS optimize thread exiting.
+2026-11-29T01:13:53.4383731Z 2026-11-29  1:09:29 0 [Note] InnoDB: Starting shutdown...
+2026-11-29T01:13:53.4384368Z 2026-11-29  1:09:29 0 [Note] InnoDB: Dumping buffer pool(s) to /var/lib/mysql/ib_buffer_pool
+2026-11-29T01:13:53.4385022Z 2026-11-29  1:09:29 0 [Note] InnoDB: Buffer pool(s) dump completed at 261129  1:09:29
+2026-11-29T01:13:53.4385750Z 2026-11-29  1:09:29 0 [Note] InnoDB: Removed temporary tablespace data file: "./ibtmp1"
+2026-11-29T01:13:53.4386378Z 2026-11-29  1:09:29 0 [Note] Shutdown completed; log sequence number 44776; transaction id 15
+2026-11-29T01:13:53.4386905Z 2026-11-29  1:09:29 0 [Note] mariadbd: Shutdown complete
+2026-11-29T01:13:53.4387367Z 2026-11-29 01:09:29+00:00 [Note] [Entrypoint]: Temporary server stopped
+2026-11-29T01:13:53.4387628Z 
+2026-11-29T01:13:53.4387950Z 2026-11-29 01:09:29+00:00 [Note] [Entrypoint]: MariaDB init process done. Ready for start up.
+2026-11-29T01:13:53.4388267Z 
+2026-11-29T01:13:53.4389024Z 2026-11-29  1:09:29 0 [Note] Starting MariaDB 10.11.20-MariaDB-ubu2204 source revision 520b19798e0efd2424f71e504aef0eab4e238a4a server_uid wJ//KjlJKHR4aOdPElii/yIHgGM= as process 1
+2026-11-29T01:13:53.4390220Z 2026-11-29  1:09:29 0 [Note] InnoDB: Compressed tables use zlib 1.2.11
+2026-11-29T01:13:53.4390716Z 2026-11-29  1:09:29 0 [Note] InnoDB: Number of transaction pools: 1
+2026-11-29T01:13:53.4391210Z 2026-11-29  1:09:29 0 [Note] InnoDB: Using crc32 + pclmulqdq instructions
+2026-11-29T01:13:53.4392395Z 2026-11-29  1:09:29 0 [Warning] mariadbd: io_uring_queue_init() failed with EPERM: sysctl kernel.io_uring_disabled has the value 2, or 1 and the user of the process is not a member of sysctl kernel.io_uring_group. (see man 2 io_uring_setup).
+2026-11-29T01:13:53.4393338Z create_uring failed: falling back to libaio
+2026-11-29T01:13:53.4393731Z 2026-11-29  1:09:29 0 [Note] InnoDB: Using Linux native AIO
+2026-11-29T01:13:53.4394320Z 2026-11-29  1:09:29 0 [Note] InnoDB: innodb_buffer_pool_size_max=8388608m, innodb_buffer_pool_size=128m
+2026-11-29T01:13:53.4394940Z 2026-11-29  1:09:29 0 [Note] InnoDB: Completed initialization of buffer pool
+2026-11-29T01:13:53.4395551Z 2026-11-29  1:09:29 0 [Note] InnoDB: File system buffers for log disabled (block size=4096 bytes)
+2026-11-29T01:13:53.4396084Z 2026-11-29  1:09:29 0 [Note] InnoDB: End of log at LSN=44776
+2026-11-29T01:13:53.4396544Z 2026-11-29  1:09:29 0 [Note] InnoDB: 128 rollback segments are active.
+2026-11-29T01:13:53.4397261Z 2026-11-29  1:09:29 0 [Note] InnoDB: Setting file './ibtmp1' size to 12.000MiB. Physically writing the file full; Please wait ...
+2026-11-29T01:13:53.4397933Z 2026-11-29  1:09:29 0 [Note] InnoDB: File './ibtmp1' size is now 12.000MiB.
+2026-11-29T01:13:53.4398465Z 2026-11-29  1:09:29 0 [Note] InnoDB: log sequence number 44776; transaction id 15
+2026-11-29T01:13:53.4398941Z 2026-11-29  1:09:29 0 [Note] Plugin 'FEEDBACK' is disabled.
+2026-11-29T01:13:53.4399655Z 2026-11-29  1:09:29 0 [Note] InnoDB: Loading buffer pool(s) from /var/lib/mysql/ib_buffer_pool
+2026-11-29T01:13:53.4400697Z 2026-11-29  1:09:29 0 [Warning] You need to use --log-bin to make --expire-logs-days or --binlog-expire-logs-seconds work.
+2026-11-29T01:13:53.4401417Z 2026-11-29  1:09:29 0 [Note] Server socket created on IP: '0.0.0.0', port: '3306'.
+2026-11-29T01:13:53.4401995Z 2026-11-29  1:09:29 0 [Note] InnoDB: Buffer pool(s) load completed at 261129  1:09:29
+2026-11-29T01:13:53.4402596Z 2026-11-29  1:09:29 0 [Note] Server socket created on IP: '::', port: '3306'.
+2026-11-29T01:13:53.4403084Z 2026-11-29  1:09:29 0 [Note] mariadbd: ready for connections.
+2026-11-29T01:13:53.4403792Z Version: '10.11.20-MariaDB-ubu2204'  socket: '/run/mysqld/mysqld.sock'  port: 3306  mariadb.org binary distribution
+2026-11-29T01:13:53.4404294Z -- resources
+2026-11-29T01:13:55.1017602Z cpu=0.01% mem=80.25MiB / 15.61GiB pids=11
+2026-11-29T01:13:55.1389099Z == juice-shop  container b82835a6ac54ea41cb887ccbc7cc4e17ac22d29d8d0cbb46ab07b2d9efebc99c
+2026-11-29T01:13:55.1502069Z status=running health=healthy exit=0 oom=false restarts=0 started=2026-11-29T01:09:23.898236878Z
+2026-11-29T01:13:55.1518566Z -- health log (first 3 and last 5 probes)
+2026-11-29T01:13:55.1656985Z 2026-11-29 01:13:32.943078389 +0000 UTC exit=0 ""
+2026-11-29T01:13:55.1657679Z 2026-11-29 01:13:38.023090896 +0000 UTC exit=0 ""
+2026-11-29T01:13:55.1658636Z 2026-11-29 01:13:43.099900712 +0000 UTC exit=0 ""
+2026-11-29T01:13:55.1828492Z 2026-11-29 01:13:38.023090896 +0000 UTC exit=0 ""
+2026-11-29T01:13:55.1828931Z 2026-11-29 01:13:43.099900712 +0000 UTC exit=0 ""
+2026-11-29T01:13:55.1829297Z 2026-11-29 01:13:48.17424588 +0000 UTC exit=0 ""
+2026-11-29T01:13:55.1829949Z 2026-11-29 01:13:53.24492164 +0000 UTC exit=0 ""
+2026-11-29T01:13:55.1830286Z 
+2026-11-29T01:13:55.1832756Z -- the healthcheck re-run exactly as the runtime runs it
+2026-11-29T01:13:55.2962000Z probe: ['/nodejs/bin/node', '-e', "require('http').get('http://127.0.0.1:3000/',r=>process.exit(r.statusCode<500?0:1)).on('error',()=>process.exit(1))"]
+2026-11-29T01:13:55.2962647Z 
+2026-11-29T01:13:55.2962746Z probe exit = 0
+2026-11-29T01:13:55.2965613Z -- tools the image ships
+2026-11-29T01:13:55.3521787Z OCI runtime exec failed: exec failed: unable to start container process: exec: "sh": executable file not found in $PATH
+2026-11-29T01:13:55.3526580Z -- sockets listening inside the container (hex port, 1F90 = 8080)
+2026-11-29T01:13:55.4089436Z OCI runtime exec failed: exec failed: unable to start container process: exec: "sh": executable file not found in $PATH
+2026-11-29T01:13:55.4092208Z -- the mapped port(s) from the host
+2026-11-29T01:13:55.4330650Z 3000/tcp -> 127.0.0.1:3000 -> GET / HTTP 200
+2026-11-29T01:13:55.4331925Z -- container log (last 80 lines, credentials masked)
+2026-11-29T01:13:55.4500272Z info: Detected Node.js version v24.22.3 (SUCCESS)
+2026-11-29T01:13:55.4500725Z info: Detected OS linux (SUCCESS)
+2026-11-29T01:13:55.4501051Z info: Detected CPU x64 (SUCCESS)
+2026-11-29T01:13:55.4501407Z info: Configuration default validated (SUCCESS)
+2026-11-29T01:13:55.4501808Z info: Entity models 22 of 22 are initialized (SUCCESS)
+2026-11-29T01:13:55.4502241Z info: Required file server.js is present (SUCCESS)
+2026-11-29T01:13:55.4502905Z info: Required file index.html is present (SUCCESS)
+2026-11-29T01:13:55.4503294Z info: Required file main.js is present (SUCCESS)
+2026-11-29T01:13:55.4503954Z info: Required file polyfills.js is present (SUCCESS)
+2026-11-29T01:13:55.4504952Z info: Required file matching /^hacking-instructor-.+\.js$/ is present (SUCCESS)
+2026-11-29T01:13:55.4505812Z info: Required file styles.css is present (SUCCESS)
+2026-11-29T01:13:55.4506177Z info: Port 3000 is available (SUCCESS)
+2026-11-29T01:13:55.4506586Z info: All dependencies in ./package.json are satisfied (SUCCESS)
+2026-11-29T01:13:55.4507073Z info: Domain https://www.alchemy.com/ is reachable (SUCCESS)
+2026-11-29T01:13:55.4507569Z warn: Environment variable ALCHEMY_API_KEY is not present (WARNING)
+2026-11-29T01:13:55.4508175Z warn: "Mint the Honey Pot" challenge will not work as intended without a valid ALCHEMY_API_KEY
+2026-11-29T01:13:55.4508866Z warn: "Wallet Depletion" challenge will not work as intended without a valid ALCHEMY_API_KEY
+2026-11-29T01:13:55.4509872Z info: Check https://howto-web3.owasp-juice.shop for instructions on how to set up and configure the Alchemy API
+2026-11-29T01:13:55.4510553Z warn: Domain http://localhost:11434/v1 is not reachable (WARNING)
+2026-11-29T01:13:55.4511264Z warn: "Chatbot Prompt Injection" challenge will not work as intended without access to http://localhost:11434/v1
+2026-11-29T01:13:55.4512155Z warn: "Greedy Chatbot Manipulation" challenge will not work as intended without access to http://localhost:11434/v1
+2026-11-29T01:13:55.4512977Z warn: "AI Debugging" challenge will not work as intended without access to http://localhost:11434/v1
+2026-11-29T01:13:55.4513778Z warn: "System Prompt Extraction" challenge will not work as intended without access to http://localhost:11434/v1
+2026-11-29T01:13:55.4514613Z info: Check https://howto-llm.owasp-juice.shop for instructions on how to set up and configure the LLM API
+2026-11-29T01:13:55.4515577Z info: Server listening on port 3000
+2026-11-29T01:13:55.4515871Z -- resources
+2026-11-29T01:13:57.1067470Z cpu=0.24% mem=108.7MiB / 15.61GiB pids=11
+2026-11-29T01:13:57.1509161Z == webgoat  container c7598b4f3a148807f628110056ee5594c74b5da971aad2647c23aa2e5782725a
+2026-11-29T01:13:57.1642342Z status=running health=unhealthy exit=0 oom=false restarts=0 started=2026-11-29T01:09:23.898601459Z
+2026-11-29T01:13:57.1661302Z -- health log (first 3 and last 5 probes)
+2026-11-29T01:13:57.1833991Z 2026-11-29 01:13:36.283091814 +0000 UTC exit=2 "bash: -c: line 1: conditional binary operator expected\nbash: -c: line 1: syntax error near `^HTTP/[0-9.]+[[:space:]]200('\nbash: -c: line 1: `exec 3<>/dev/tcp/127.0.0.1/8080 && printf \"GET /WebGoat/actuator/health HTTP/1.0\\r\\nHost: localhost\\r\\n\\r\\n\" >&3 && IFS= read -r status <&3 && printf \"%s\\n\" \"\" && [[  =~ ^HTTP/[0-9.]+[[:space:]]200([[:space:]]|$) ]]'\n"
+2026-11-29T01:13:57.1836943Z 2026-11-29 01:13:41.323750625 +0000 UTC exit=2 "bash: -c: line 1: conditional binary operator expected\nbash: -c: line 1: syntax error near `^HTTP/[0-9.]+[[:space:]]200('\nbash: -c: line 1: `exec 3<>/dev/tcp/127.0.0.1/8080 && printf \"GET /WebGoat/actuator/health HTTP/1.0\\r\\nHost: localhost\\r\\n\\r\\n\" >&3 && IFS= read -r status <&3 && printf \"%s\\n\" \"\" && [[  =~ ^HTTP/[0-9.]+[[:space:]]200([[:space:]]|$) ]]'\n"
+2026-11-29T01:13:57.1840063Z 2026-11-29 01:13:46.365546138 +0000 UTC exit=2 "bash: -c: line 1: conditional binary operator expected\nbash: -c: line 1: syntax error near `^HTTP/[0-9.]+[[:space:]]200('\nbash: -c: line 1: `exec 3<>/dev/tcp/127.0.0.1/8080 && printf \"GET /WebGoat/actuator/health HTTP/1.0\\r\\nHost: localhost\\r\\n\\r\\n\" >&3 && IFS= read -r status <&3 && printf \"%s\\n\" \"\" && [[  =~ ^HTTP/[0-9.]+[[:space:]]200([[:space:]]|$) ]]'\n"
+2026-11-29T01:13:57.2017266Z 2026-11-29 01:13:41.323750625 +0000 UTC exit=2 "bash: -c: line 1: conditional binary operator expected\nbash: -c: line 1: syntax error near `^HTTP/[0-9.]+[[:space:]]200('\nbash: -c: line 1: `exec 3<>/dev/tcp/127.0.0.1/8080 && printf \"GET /WebGoat/actuator/health HTTP/1.0\\r\\nHost: localhost\\r\\n\\r\\n\" >&3 && IFS= read -r status <&3 && printf \"%s\\n\" \"\" && [[  =~ ^HTTP/[0-9.]+[[:space:]]200([[:space:]]|$) ]]'\n"
+2026-11-29T01:13:57.2021540Z 2026-11-29 01:13:46.365546138 +0000 UTC exit=2 "bash: -c: line 1: conditional binary operator expected\nbash: -c: line 1: syntax error near `^HTTP/[0-9.]+[[:space:]]200('\nbash: -c: line 1: `exec 3<>/dev/tcp/127.0.0.1/8080 && printf \"GET /WebGoat/actuator/health HTTP/1.0\\r\\nHost: localhost\\r\\n\\r\\n\" >&3 && IFS= read -r status <&3 && printf \"%s\\n\" \"\" && [[  =~ ^HTTP/[0-9.]+[[:space:]]200([[:space:]]|$) ]]'\n"
+2026-11-29T01:13:57.2026567Z 2026-11-29 01:13:51.40430629 +0000 UTC exit=2 "bash: -c: line 1: conditional binary operator expected\nbash: -c: line 1: syntax error near `^HTTP/[0-9.]+[[:space:]]200('\nbash: -c: line 1: `exec 3<>/dev/tcp/127.0.0.1/8080 && printf \"GET /WebGoat/actuator/health HTTP/1.0\\r\\nHost: localhost\\r\\n\\r\\n\" >&3 && IFS= read -r status <&3 && printf \"%s\\n\" \"\" && [[  =~ ^HTTP/[0-9.]+[[:space:]]200([[:space:]]|$) ]]'\n"
+2026-11-29T01:13:57.2030993Z 2026-11-29 01:13:56.4444937 +0000 UTC exit=2 "bash: -c: line 1: conditional binary operator expected\nbash: -c: line 1: syntax error near `^HTTP/[0-9.]+[[:space:]]200('\nbash: -c: line 1: `exec 3<>/dev/tcp/127.0.0.1/8080 && printf \"GET /WebGoat/actuator/health HTTP/1.0\\r\\nHost: localhost\\r\\n\\r\\n\" >&3 && IFS= read -r status <&3 && printf \"%s\\n\" \"\" && [[  =~ ^HTTP/[0-9.]+[[:space:]]200([[:space:]]|$) ]]'\n"
+2026-11-29T01:13:57.2033133Z 
+2026-11-29T01:13:57.2033513Z -- the healthcheck re-run exactly as the runtime runs it
+2026-11-29T01:13:57.2845577Z probe: bash -c 'exec 3<>/dev/tcp/127.0.0.1/8080 && printf "GET /WebGoat/actuator/health HTTP/1.0\r\nHost: localhost\r\n\r\n" >&3 && IFS= read -r status <&3 && printf "%s\n" "" && [[  =~ ^HTTP/[0-9.]+[[:space:]]200([[:space:]]|$) ]]'
+2026-11-29T01:13:57.2847282Z bash: -c: line 1: conditional binary operator expected
+2026-11-29T01:13:57.2848375Z bash: -c: line 1: syntax error near `^HTTP/[0-9.]+[[:space:]]200('
+2026-11-29T01:13:57.2850602Z bash: -c: line 1: `exec 3<>/dev/tcp/127.0.0.1/8080 && printf "GET /WebGoat/actuator/health HTTP/1.0\r\nHost: localhost\r\n\r\n" >&3 && IFS= read -r status <&3 && printf "%s\n" "" && [[  =~ ^HTTP/[0-9.]+[[:space:]]200([[:space:]]|$) ]]'
+2026-11-29T01:13:57.2851799Z probe exit = 2
+2026-11-29T01:13:57.2852059Z -- tools the image ships
+2026-11-29T01:13:57.3418687Z curl: not found
+2026-11-29T01:13:57.3419121Z wget: not found
+2026-11-29T01:13:57.3419688Z bash: /usr/bin/bash
+2026-11-29T01:13:57.3420081Z sh: /usr/bin/sh
+2026-11-29T01:13:57.3424103Z -- sockets listening inside the container (hex port, 1F90 = 8080)
+2026-11-29T01:13:57.4001429Z 0B00007F:AD7F
+2026-11-29T01:13:57.4001808Z 00000000000000000000000000000000:1F90
+2026-11-29T01:13:57.4002146Z 00000000000000000000000000000000:2382
+2026-11-29T01:13:57.4006120Z -- the mapped port(s) from the host
+2026-11-29T01:13:57.4898905Z 8080/tcp -> 127.0.0.1:8080 -> GET / HTTP 404
+2026-11-29T01:13:57.4901978Z -- container log (last 80 lines, credentials masked)
+2026-11-29T01:13:57.5058154Z 	Pool: DataSourceConnectionProvider
+2026-11-29T01:13:57.5058835Z 	Minimum pool size: undefined/unknown
+2026-11-29T01:13:57.5059450Z 	Maximum pool size: undefined/unknown
+2026-11-29T01:13:57.5061555Z 2026-11-29T02:09:32.777+01:00  INFO 1 --- [           main] org.hibernate.orm.core                   : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-11-29T01:13:57.5063997Z 2026-11-29T02:09:32.785+01:00  INFO 1 --- [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-11-29T01:13:57.5066123Z 2026-11-29T02:09:32.901+01:00  INFO 1 --- [           main] o.s.d.j.r.query.QueryEnhancerFactories   : Hibernate is in classpath; If applicable, HQL parser will be used.
+2026-11-29T01:13:57.5072874Z 2026-11-29T02:09:33.589+01:00  WARN 1 --- [           main] r$InitializeUserDetailsManagerConfigurer : Global AuthenticationManager configured with an AuthenticationProvider bean. UserDetailsService beans will not be used by Spring Security for automatically configuring username/password login. Consider removing the AuthenticationProvider bean. Alternatively, consider using the UserDetailsService in a manually instantiated DaoAuthenticationProvider. If the current configuration is intentional, to turn off this warning, increase the logging level of 'org.springframework.security.config.annotation.authentication.configuration.InitializeUserDetailsBeanManagerConfigurer' to ERROR
+2026-11-29T01:13:57.5078440Z 2026-11-29T02:09:34.565+01:00  INFO 1 --- [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 9090 (http) with context path '/WebWolf'
+2026-11-29T01:13:57.5080694Z 2026-11-29T02:09:34.576+01:00  INFO 1 --- [           main] org.owasp.webgoat.server.StartWebGoat    : Started StartWebGoat in 7.299 seconds (process running for 10.418)
+2026-11-29T01:13:57.5081915Z  __        __   _      ____             _
+2026-11-29T01:13:57.5082412Z  \ \      / /__| |__  / ___| ___   __ _| |_
+2026-11-29T01:13:57.5082910Z   \ \ /\ / / _ \ '_ \| |  _ / _ \ / _` | __|
+2026-11-29T01:13:57.5083418Z    \ V  V /  __/ |_) | |_| | (_) | (_| | |_
+2026-11-29T01:13:57.5083915Z     \_/\_/ \___|_.__/ \____|\___/ \__,_|\__|
+2026-11-29T01:13:57.5084198Z 
+2026-11-29T01:13:57.5085390Z 2026-11-29T02:09:34.690+01:00  INFO 1 --- [           main] org.owasp.webgoat.server.StartWebGoat    : No active profile set, falling back to 1 default profile: "default"
+2026-11-29T01:13:57.5087559Z 2026-11-29T02:09:35.343+01:00  INFO 1 --- [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-11-29T01:13:57.5090072Z 2026-11-29T02:09:35.375+01:00  INFO 1 --- [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 30 ms. Found 3 JPA repository interfaces.
+2026-11-29T01:13:57.5092161Z 2026-11-29T02:09:35.785+01:00  INFO 1 --- [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 8080 (http)
+2026-11-29T01:13:57.5094045Z 2026-11-29T02:09:35.786+01:00  INFO 1 --- [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-11-29T01:13:57.5095262Z 2026-11-29T02:09:35.786+01:00  INFO 1 --- [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.24]
+2026-11-29T01:13:57.5096391Z 2026-11-29T02:09:35.790+01:00  INFO 1 --- [           main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 1073 ms
+2026-11-29T01:13:57.5097498Z 2026-11-29T02:09:35.950+01:00  INFO 1 --- [           main] org.hibernate.orm.jpa                    : HHH008540: Processing PersistenceUnitInfo [name: default]
+2026-11-29T01:13:57.5098536Z 2026-11-29T02:09:36.082+01:00  INFO 1 --- [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-11-29T01:13:57.5100268Z 2026-11-29T02:09:36.085+01:00  WARN 1 --- [           main] org.hibernate.orm.deprecation            : HHH90000025: HSQLDialect does not need to be specified explicitly using 'hibernate.dialect' (remove the property setting and it will be selected by default)
+2026-11-29T01:13:57.5101615Z 2026-11-29T02:09:36.086+01:00  INFO 1 --- [           main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+2026-11-29T01:13:57.5102301Z 	Database JDBC URL [jdbc:hsqldb:file:/home/webgoat/.webgoat-2026.5//webgoat]
+2026-11-29T01:13:57.5102746Z 	Database driver: HSQL Database Engine Driver
+2026-11-29T01:13:57.5103064Z 	Database dialect: HSQLDialect
+2026-11-29T01:13:57.5103321Z 	Database version: 2.7.3
+2026-11-29T01:13:57.5103595Z 	Default catalog/schema: PUBLIC/PUBLIC
+2026-11-29T01:13:57.5103897Z 	Autocommit mode: undefined/unknown
+2026-11-29T01:13:57.5104252Z 	Isolation level: READ_COMMITTED [default READ_COMMITTED]
+2026-11-29T01:13:57.5104587Z 	JDBC fetch size: none
+2026-11-29T01:13:57.5104849Z 	Pool: DataSourceConnectionProvider
+2026-11-29T01:13:57.5105153Z 	Minimum pool size: undefined/unknown
+2026-11-29T01:13:57.5105442Z 	Maximum pool size: undefined/unknown
+2026-11-29T01:13:57.5106434Z 2026-11-29T02:09:36.341+01:00  INFO 1 --- [           main] org.hibernate.orm.core                   : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-11-29T01:13:57.5107769Z 2026-11-29T02:09:36.342+01:00  INFO 1 --- [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-11-29T01:13:57.5109004Z 2026-11-29T02:09:36.434+01:00  INFO 1 --- [           main] o.o.w.lessons.logging.LogBleedingTask    : Password for Admin: ***
+2026-11-29T01:13:57.5110546Z 2026-11-29T02:09:37.091+01:00  INFO 1 --- [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:hsqldb:file:/home/webgoat/.webgoat-2026.5//webgoat (HSQL Database Engine 2.7)
+2026-11-29T01:13:57.5111662Z 2026-11-29T02:09:37.145+01:00  INFO 1 --- [           main] o.f.core.internal.database.base.Schema   : Creating schema "container" ...
+2026-11-29T01:13:57.5112716Z 2026-11-29T02:09:37.157+01:00  INFO 1 --- [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Creating Schema History table "container"."flyway_schema_history" ...
+2026-11-29T01:13:57.5113774Z 2026-11-29T02:09:37.205+01:00  INFO 1 --- [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "container": null
+2026-11-29T01:13:57.5114776Z 2026-11-29T02:09:37.227+01:00  INFO 1 --- [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "container" to version "1 - init"
+2026-11-29T01:13:57.5115837Z 2026-11-29T02:09:37.245+01:00  INFO 1 --- [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "container" to version "2 - email read flag"
+2026-11-29T01:13:57.5117136Z 2026-11-29T02:09:37.257+01:00  INFO 1 --- [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "container" to version "3 - allow shared assignments"
+2026-11-29T01:13:57.5118237Z 2026-11-29T02:09:37.261+01:00  WARN 1 --- [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: no data (SQL State: 02000 - Error Code: -1100)
+2026-11-29T01:13:57.5119831Z 2026-11-29T02:09:37.273+01:00  INFO 1 --- [           main] o.f.core.internal.command.DbMigrate      : Successfully applied 3 migrations to schema "container", now at version v3 (execution time 00:00.017s)
+2026-11-29T01:13:57.5120747Z WARNING: A restricted method in java.lang.System has been called
+2026-11-29T01:13:57.5121762Z WARNING: java.lang.System::load has been called by com.kenai.jffi.internal.StubLoader in an unnamed module (jar:nested:/home/webgoat/webgoat.jar/!BOOT-INF/lib/jffi-1.4.3.jar!/)
+2026-11-29T01:13:57.5122743Z WARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module
+2026-11-29T01:13:57.5123461Z WARNING: Restricted methods will be blocked in a future release unless native access is enabled
+2026-11-29T01:13:57.5123815Z 
+2026-11-29T01:13:57.5127850Z 2026-11-29T02:09:41.266+01:00  WARN 1 --- [           main] r$InitializeUserDetailsManagerConfigurer : Global AuthenticationManager configured with an AuthenticationProvider bean. UserDetailsService beans will not be used by Spring Security for automatically configuring username/password login. Consider removing the AuthenticationProvider bean. Alternatively, consider using the UserDetailsService in a manually instantiated DaoAuthenticationProvider. If the current configuration is intentional, to turn off this warning, increase the logging level of 'org.springframework.security.config.annotation.authentication.configuration.InitializeUserDetailsBeanManagerConfigurer' to ERROR
+2026-11-29T01:13:57.5131776Z 2026-11-29T02:09:41.638+01:00  WARN 1 --- [           main] ion$DefaultTemplateResolverConfiguration : Cannot find template location: classpath:/templates/ (please add some templates, check your Thymeleaf configuration, or set spring.thymeleaf.check-template-location=false)
+2026-11-29T01:13:57.5133268Z 2026-11-29T02:09:41.671+01:00  INFO 1 --- [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 3 endpoints beneath base path '/actuator'
+2026-11-29T01:13:57.5134356Z 2026-11-29T02:09:41.701+01:00  INFO 1 --- [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 8080 (http) with context path '/WebGoat'
+2026-11-29T01:13:57.5135500Z 2026-11-29T02:09:41.705+01:00  INFO 1 --- [           main] org.owasp.webgoat.server.StartWebGoat    : Started StartWebGoat in 7.041 seconds (process running for 17.548)
+2026-11-29T01:13:57.5137670Z 2026-11-29T02:09:42.243+01:00  INFO 1 --- [           main] o.o.w.c.users.DefaultUserInitializer     : Created default admin account 'webgoat-admin' with role WEBGOAT_ADMIN.
+2026-11-29T01:13:57.5139472Z 2026-11-29T02:09:42.295+01:00  INFO 1 --- [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:hsqldb:file:/home/webgoat/.webgoat-2026.5//webgoat (HSQL Database Engine 2.7)
+2026-11-29T01:13:57.5141363Z 2026-11-29T02:09:42.332+01:00  INFO 1 --- [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Schema history table "webgoat-user"."flyway_schema_history" does not exist yet
+2026-11-29T01:13:57.5143008Z 2026-11-29T02:09:42.333+01:00  INFO 1 --- [           main] o.f.core.internal.command.DbValidate     : Successfully validated 12 migrations (execution time 00:00.013s)
+2026-11-29T01:13:57.5144793Z 2026-11-29T02:09:42.337+01:00  INFO 1 --- [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Creating Schema History table "webgoat-user"."flyway_schema_history" ...
+2026-11-29T01:13:57.5146225Z 2026-11-29T02:09:42.345+01:00  INFO 1 --- [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "webgoat-user": << Empty Schema >>
+2026-11-29T01:13:57.5147835Z 2026-11-29T02:09:42.348+01:00  INFO 1 --- [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "webgoat-user" to version "2018.09.26.1 - users"
+2026-11-29T01:13:57.5149274Z 2026-11-29T02:09:42.357+01:00  INFO 1 --- [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "webgoat-user" to version "2019.09.25.1 - jwt"
+2026-11-29T01:13:57.5150983Z 2026-11-29T02:09:42.366+01:00  INFO 1 --- [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "webgoat-user" to version "2019.09.26.1 - servers"
+2026-11-29T01:13:57.5152813Z 2026-11-29T02:09:42.381+01:00  INFO 1 --- [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "webgoat-user" to version "2019.09.26.2 - users"
+2026-11-29T01:13:57.5154849Z 2026-11-29T02:09:42.395+01:00  INFO 1 --- [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "webgoat-user" to version "2019.09.26.3 - salaries"
+2026-11-29T01:13:57.5156897Z 2026-11-29T02:09:42.410+01:00  INFO 1 --- [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "webgoat-user" to version "2019.09.26.4 - tan"
+2026-11-29T01:13:57.5158997Z 2026-11-29T02:09:42.420+01:00  INFO 1 --- [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "webgoat-user" to version "2019.09.26.5 - challenge assignment"
+2026-11-29T01:13:57.5161346Z 2026-11-29T02:09:42.431+01:00  INFO 1 --- [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "webgoat-user" to version "2019.09.26.6 - user system data"
+2026-11-29T01:13:57.5163780Z 2026-11-29T02:09:42.443+01:00  INFO 1 --- [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "webgoat-user" to version "2019.09.26.7 - employees"
+2026-11-29T01:13:57.5166433Z 2026-11-29T02:09:42.454+01:00  INFO 1 --- [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "webgoat-user" to version "2019.11.10.1 - introduction"
+2026-11-29T01:13:57.5168989Z 2026-11-29T02:09:42.464+01:00  INFO 1 --- [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "webgoat-user" to version "2021.03.13.8 - grant"
+2026-11-29T01:13:57.5171681Z 2026-11-29T02:09:42.475+01:00  INFO 1 --- [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "webgoat-user" to version "2021.11.03.1 - ac"
+2026-11-29T01:13:57.5174313Z 2026-11-29T02:09:42.482+01:00  INFO 1 --- [           main] o.f.core.internal.command.DbMigrate      : Successfully applied 12 migrations to schema "webgoat-user", now at version v2021.11.03.1 (execution time 00:00.015s)
+2026-11-29T01:13:57.5177027Z 2026-11-29T02:09:42.487+01:00  INFO 1 --- [           main] o.o.w.c.users.DefaultUserInitializer     : Created default regular user account 'webgoat-user' and provisioned lessons.
+2026-11-29T01:13:57.5179373Z 2026-11-29T02:09:42.492+01:00  WARN 1 --- [           main] org.owasp.webgoat.server.StartWebGoat    : Please browse to http://127.0.0.1:8080/WebGoat to start using WebGoat...
+2026-11-29T01:13:57.5180934Z -- resources
+2026-11-29T01:13:59.1108845Z cpu=0.12% mem=545.8MiB / 15.61GiB pids=63
+2026-11-29T01:13:59.1208841Z ##[group]Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+2026-11-29T01:13:59.1209272Z with:
+2026-11-29T01:13:59.1209483Z   name: umdr53-real-ground-evidence
+2026-11-29T01:13:59.1210132Z   path: WebPent_UNIFIED/deliverables/umdr53/
+2026-11-29T01:13:59.1210429Z   if-no-files-found: error
+2026-11-29T01:13:59.1210657Z   compression-level: 6
+2026-11-29T01:13:59.1210869Z   overwrite: false
+2026-11-29T01:13:59.1211078Z   include-hidden-files: false
+2026-11-29T01:13:59.1211308Z env:
+2026-11-29T01:13:59.1211479Z   UV_PYTHON: 3.12
+2026-11-29T01:13:59.1211777Z   VIRTUAL_ENV: /home/runner/work/WebPent-Unified/WebPent-Unified/.venv
+2026-11-29T01:13:59.1212176Z   UV_CACHE_DIR: /home/runner/work/_temp/setup-uv-cache
+2026-11-29T01:13:59.1212467Z ##[endgroup]
+2026-11-29T01:13:59.2920492Z (node:8968) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-11-29T01:13:59.2921369Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-11-29T01:13:59.3059768Z With the provided path, there will be 27 files uploaded
+2026-11-29T01:13:59.3066266Z Artifact name is valid!
+2026-11-29T01:13:59.3066894Z Root directory input is valid!
+2026-11-29T01:13:59.5218421Z Beginning upload of artifact content to blob storage
+2026-11-29T01:13:59.5999986Z (node:8968) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-11-29T01:13:59.6235628Z Uploaded bytes 217606
+2026-11-29T01:13:59.6534671Z Finished uploading artifact content to blob storage!
+2026-11-29T01:13:59.6536117Z SHA256 digest of uploaded artifact zip is 7c4ffc46e199b4ef181f21ed3ea92e95fc01c043bfac3784906b30f073b7bb2d
+2026-11-29T01:13:59.6538036Z Finalizing artifact upload
+2026-11-29T01:13:59.9918001Z Artifact umdr53-real-ground-evidence.zip successfully finalized. Artifact ID 15289491178
+2026-11-29T01:13:59.9920040Z Artifact umdr53-real-ground-evidence has been successfully uploaded! Final size is 217606 bytes. Artifact ID is 15289491178
+2026-11-29T01:13:59.9926356Z Artifact download URL: https://github.com/ElgendyMan/WebPent-Unified/actions/runs/46209778233/artifacts/15289491178
+2026-11-29T01:14:00.0151452Z Post job cleanup.
+2026-11-29T01:14:00.1043331Z [command]/usr/bin/git version
+2026-11-29T01:14:00.1096550Z git version 2.56.1
+2026-11-29T01:14:00.1143756Z Temporarily overriding HOME='/home/runner/work/_temp/2b679cbd-d87a-42c5-a08a-02aed2a8efd9' before making global git config changes
+2026-11-29T01:14:00.1144996Z Adding repository directory to the temporary git global config as a safe directory
+2026-11-29T01:14:00.1150891Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/WebPent-Unified/WebPent-Unified
+2026-11-29T01:14:00.1200023Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-11-29T01:14:00.1242759Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-11-29T01:14:00.1615967Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-29T01:14:00.1658235Z http.https://github.com/.extraheader
+2026-11-29T01:14:00.1672847Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-11-29T01:14:00.1714778Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-11-29T01:14:00.2086688Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-11-29T01:14:00.2140766Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-11-29T01:14:00.2598203Z Cleaning up orphan processes
+2026-11-29T01:14:00.3078849Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@11d5960a326750d5838078e36cf38b85af677262, actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020, actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02, astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

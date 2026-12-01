@@ -1,0 +1,82 @@
+== Q5 history (Dockerfile steps) ==
+     /bin/sh -c #(nop)  ARG RELEASE
+     /bin/sh -c #(nop)  ARG LAUNCHPAD_BUILD_ARCH
+     /bin/sh -c #(nop)  LABEL org.opencontainers.image.version=24.04
+  L  /bin/sh -c #(nop) ADD file:6c214fc3c3c22122c7eb68f7fb32783df308e60b1eaeb9baf7e4d0cc961d448d in / 
+     /bin/sh -c #(nop)  CMD ["/bin/bash"]
+     ENV JAVA_HOME=/opt/java/openjdk
+     ENV PATH=/opt/java/openjdk/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+     ENV LANG=en_US.UTF-8 LANGUAGE=en_US:en LC_ALL=en_US.UTF-8
+  L  RUN /bin/sh -c set -eux;     apt-get update;     DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends         fontconfig         ca-certificates p11-kit         binutils         t
+     ENV JAVA_VERSION=jdk-25.0.4.1+1
+  L  RUN /bin/sh -c set -eux;     ARCH="$(dpkg --print-architecture)";     case "${ARCH}" in        amd64)          ESUM='dbb698396d478e7fa2b1e50f4103324b2a99b90569ee27c33f2261f9215cf41e';          BINARY_
+  L  RUN /bin/sh -c set -eux;     echo "Verifying install ...";     fileEncoding="$(echo 'System.out.println(System.getProperty("file.encoding"))' | jshell -s -)"; [ "$fileEncoding" = 'UTF-8' ]; rm -rf ~/.
+  L  COPY --chmod=755 entrypoint.sh /__cacert_entrypoint.sh # buildkit
+     ENTRYPOINT ["/__cacert_entrypoint.sh"]
+     CMD ["jshell"]
+     LABEL name=WebGoat: A deliberately insecure Web Application
+     LABEL maintainer=WebGoat team
+  L  RUN /bin/sh -c useradd -ms /bin/bash webgoat &&   chgrp -R 0 /home/webgoat &&   chmod -R g=u /home/webgoat # buildkit
+     USER webgoat
+  L  COPY --chown=webgoat target/webgoat-*.jar /home/webgoat/webgoat.jar # buildkit
+     EXPOSE [8080/tcp]
+     EXPOSE [9090/tcp]
+     ENV TZ=Europe/Amsterdam
+  L  WORKDIR /home/webgoat
+     ENTRYPOINT ["java" "-Duser.home=/home/webgoat" "-Dfile.encoding=UTF-8" "--add-opens" "java.base/java.lang=ALL-UNNAMED" "--add-opens" "java.base/java.util=ALL-UNNAMED" "--add-opens" "java.base/java.lan
+     HEALTHCHECK {Test:[CMD-SHELL curl --fail http://localhost:8080/WebGoat/actuator/health || exit 1] Interval:5s Timeout:3s StartPeriod:0s StartInterval:0s Retries:0}
+layer 0: usr/bin/bash type=0 size=1446024 uid=0/ gid=0/
+layer 0: usr/bin/sh type=2 size=0 uid=0/ gid=0/
+layer 0: 29764422 bytes, 3443 members, digest_verified=True, 1.2s
+layer 1: 19845310 bytes, 2138 members, digest_verified=True, 0.9s
+layer 2: opt/java/openjdk/bin/java type=0 size=16264 uid=0/ gid=0/
+layer 2: 92750398 bytes, 546 members, digest_verified=True, 1.9s
+layer 3: 32 bytes (skipped)
+layer 4: 2463 bytes, 1 members, digest_verified=True, 0.7s
+layer 5: home/webgoat type=5 size=0 uid=1001/ gid=0/
+layer 5: home/webgoat/.bash_logout type=0 size=220 uid=1001/ gid=0/
+layer 5: home/webgoat/.bashrc type=0 size=3771 uid=1001/ gid=0/
+layer 5: home/webgoat/.profile type=0 size=807 uid=1001/ gid=0/
+layer 5: 3538 bytes, 18 members, digest_verified=True, 0.6s
+layer 6: home/webgoat type=5 size=0 uid=1001/ gid=0/
+layer 6: home/webgoat/webgoat.jar type=0 size=174721270 uid=1001/ gid=1001/
+layer 6: 160528603 bytes, 3 members, digest_verified=True, 2.1s
+layer 7: 32 bytes (skipped)
+RESULT: [
+ {
+  "layer": 0,
+  "entry": "usr/bin/bash type=0 size=1446024 uid=0/ gid=0/"
+ },
+ {
+  "layer": 0,
+  "entry": "usr/bin/sh type=2 size=0 uid=0/ gid=0/"
+ },
+ {
+  "layer": 2,
+  "entry": "opt/java/openjdk/bin/java type=0 size=16264 uid=0/ gid=0/"
+ },
+ {
+  "layer": 5,
+  "entry": "home/webgoat type=5 size=0 uid=1001/ gid=0/"
+ },
+ {
+  "layer": 5,
+  "entry": "home/webgoat/.bash_logout type=0 size=220 uid=1001/ gid=0/"
+ },
+ {
+  "layer": 5,
+  "entry": "home/webgoat/.bashrc type=0 size=3771 uid=1001/ gid=0/"
+ },
+ {
+  "layer": 5,
+  "entry": "home/webgoat/.profile type=0 size=807 uid=1001/ gid=0/"
+ },
+ {
+  "layer": 6,
+  "entry": "home/webgoat type=5 size=0 uid=1001/ gid=0/"
+ },
+ {
+  "layer": 6,
+  "entry": "home/webgoat/webgoat.jar type=0 size=174721270 uid=1001/ gid=1001/"
+ }
+]

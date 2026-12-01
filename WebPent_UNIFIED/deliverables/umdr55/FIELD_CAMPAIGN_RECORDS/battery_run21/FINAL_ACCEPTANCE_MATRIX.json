@@ -1,0 +1,59 @@
+{
+ "schema": "umdr53-final-acceptance-matrix/1.0.0",
+ "measured_at_utc": "2026-11-29T09:30:00Z",
+ "law": "كل حكم بالقياس حرفًا؛ BLOCKED حكم صادق يبقي البوابة مفتوحة — هذا قانون لا عيب (§6)",
+ "gates": {
+  "G5_brain": {
+   "verdict": "VERIFIED (preserved by measurement)",
+   "basis": "كل الطبقات الجديدة (سلاسل، تغطية، QC) استشارية فوق سلطة CausalGuard — B1: 20 اختبار عقد، C2: 11 اختبار، لا كاتب Tool-Confirmed جديد"
+  },
+  "G6_field": {
+   "verdict": "PARTIAL — declared gaps",
+   "items": {
+    "juice_shop_tool_confirmed": {
+     "verdict": "NOT_VERIFIED (measured analysis)",
+     "basis": "البطارية 14: الأدوات مثبتة ومدققة (sqlmap 1.10.11 من PyPI + dalfox v3.3.0 بـsha256 من sidecar الإصدار) لكن الستة مرشحين كلهم api_issue والمحوّلات الحتمية تغطي sqli/xss فقط — فجوة صنف معلنة بالاسم؛ 0 confirmed يبقى محقًا معلنًا بسببه"
+    },
+    "webgoat_behind_auth_wall": {
+     "verdict": "BLOCKED (root-cause chain measured across batteries 14-17)",
+     "basis": "الجدار مفروض 4/4 (مقاس في 3 بطاريات)؛ التسجيل القانوني نجح بعد عقد كلمة المرور @Size(6,10) (fcf44d5)؛ دخول النموذج يهبط على start.mvc المؤصَّلة (بطارية 16) لكن لا كوكي جلسة يصدر لعميل غير متصفح — لا مع المتابعة التلقائية ولا اليدوية مع التقاط كل Set-Cookie (بطارية 17، 6e4e8a8): WebSecurityConfig يضبط oauth2Login — الجلسة تُدار عبر تدفق OAuth2 (WebWolf) لا كوكي خادم مباشر. المحاولة موثقة بالسجل الخام عبر 4 بطاريات؛ لا تغطية مُدَّعاة"
+    },
+    "redirect_scope_bypass_2of2": {
+     "verdict": "VERIFIED",
+     "basis": "اختبار 2/2: المرسيبان (walker open-redirect + raw-path) كلاهما bundle محكم معاد تحميله + replay_verified، في قياس واحد + النفي على المعمل الآمن — إعادة استخدام موثقة لبنية النافذتين 48/49"
+    },
+    "dvwa": {
+     "verdict": "VERIFIED (by evidence)",
+     "basis": "ثلاث حملات عمياء كاملة عبر الأنبوب المُصلَح (البطاريات 11/14/15-16) مع provisioning قاعدة بيانات DVWA عبر setup.php نفسه؛ سبب صفر النتائج معلن: الثغرات خلف جدار دخول DVWA والحملة عمياء بلا اعتمادات"
+    },
+    "multi_step_chain_confirmed": {
+     "verdict": "NOT_VERIFIED (measured root-cause chain)",
+     "basis": "لا سيقان Tool-Confirmed في الميدان (فجوة صنف api_issue نفسها) → لا تأليف سلاسل مثبتة؛ المحرك جاهز ومختبر (B1: 20 اختبار)"
+    }
+   }
+  },
+  "G7_measurement": {
+   "verdict": "PARTIAL",
+   "items": {
+    "field_economics": {
+     "verdict": "VERIFIED (armed + first numbers)",
+     "basis": "عدّاد نقل حتمي (5449930 — دالة من تسلسل الطلبات لا ساعة) + سجلات البطارية 15: juice-shop 222 طلبًا، WebGoat 91، DVWA 115، per_confirmed=null بأمانة (0 confirmed)"
+    },
+    "compute_isolation": {
+     "verdict": "BLOCKED (root cause declared)",
+     "basis": "مسار الحملة لا يسجل توقيتات مرحلية (network مقابل validator/replay/compute)؛ event_count قياس قدرة وrequests_used في مسار dojo لا الحملة — فجوة معمارية معلنة بالاسم"
+    }
+   }
+  },
+  "G8_ultimate": {
+   "verdict": "NOT GRANTED",
+   "basis": "بالقانون (§6): يمنح فقط إذا G6+G7 VERIFIED بالكامل بلا بوابة إلزامية مفتوحة — G6 PARTIAL (juice_shop_tool_confirmed + multi_step_chain_confirmed) وG7 PARTIAL (compute_isolation BLOCKED)"
+  }
+ },
+ "ci_push_gate": {
+  "verdict": "GREEN confirmed (runs 132/133)، ثم سلسلة W2 عثرت في ثلاث بوابات (G-08 انزياح أسطر، ميت verdict_for، ruff C408 + عقد CLI لـdalfox) — كل واحدة من جذورها مُصلحة (b081ca1، d8e9818، 5449930، fcf44d5)؛ البطاريات 14/15/16 خضراء؛ أخضر سلسلة CI (139+) معلق القراءة عند القطع"
+ },
+ "scheduled_proof_b": {
+  "verdict": "OPEN — كرون 02:00 UTC لم يُنفّذ في 2026-11-29؛ الفرصة التالية 2026-11-30 02:00 UTC = الإثبات (ب)"
+ }
+}

@@ -1,0 +1,245 @@
+{
+  "ref": "webgoat/webgoat@sha256:95c23e70502d0e0e11a826a73889e2ca93f965171202c17c0c59353ba67be86a",
+  "index_digest": "sha256:95c23e70502d0e0e11a826a73889e2ca93f965171202c17c0c59353ba67be86a",
+  "amd64_manifest_digest": "sha256:070c2c307ca0fa581ed93cff8ff0338a423fd285ee82c4894719971a55702198",
+  "config_digest": "sha256:14015b0df3ca324d1bea36b6bc288c22f56d9363f51f6cd3d5028466c229ccc3",
+  "history": [
+    {
+      "empty_layer": true,
+      "created_by": "/bin/sh -c #(nop)  ARG RELEASE"
+    },
+    {
+      "empty_layer": true,
+      "created_by": "/bin/sh -c #(nop)  ARG LAUNCHPAD_BUILD_ARCH"
+    },
+    {
+      "empty_layer": true,
+      "created_by": "/bin/sh -c #(nop)  LABEL org.opencontainers.image.version=24.04"
+    },
+    {
+      "empty_layer": false,
+      "created_by": "/bin/sh -c #(nop) ADD file:6c214fc3c3c22122c7eb68f7fb32783df308e60b1eaeb9baf7e4d0cc961d448d in / "
+    },
+    {
+      "empty_layer": true,
+      "created_by": "/bin/sh -c #(nop)  CMD [\"/bin/bash\"]"
+    },
+    {
+      "empty_layer": true,
+      "created_by": "ENV JAVA_HOME=/opt/java/openjdk"
+    },
+    {
+      "empty_layer": true,
+      "created_by": "ENV PATH=/opt/java/openjdk/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+    },
+    {
+      "empty_layer": true,
+      "created_by": "ENV LANG=en_US.UTF-8 LANGUAGE=en_US:en LC_ALL=en_US.UTF-8"
+    },
+    {
+      "empty_layer": false,
+      "created_by": "RUN /bin/sh -c set -eux;     apt-get update;     DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends         fontconfig         ca-certificates p11-kit         binutils         tzdata         locales     ;     echo \"en_US.UTF-8 UTF-8\" >> /etc/locale.gen;     locale-gen en_US.UTF-8;     rm -rf /var/lib/apt/lists/* # buildkit"
+    },
+    {
+      "empty_layer": true,
+      "created_by": "ENV JAVA_VERSION=jdk-25.0.4.1+1"
+    },
+    {
+      "empty_layer": false,
+      "created_by": "RUN /bin/sh -c set -eux;     ARCH=\"$(dpkg --print-architecture)\";     case \"${ARCH}\" in        amd64)          ESUM='dbb698396d478e7fa2b1e50f4103324b2a99b90569ee27c33f2261f9215cf41e';          BINARY_URL='https://github.com/adoptium/temurin25-binaries/releases/download/jdk-25.0.4.1%2B1/OpenJDK25U-jdk_x64_linux_hotspot_25.0.4.1_1.tar.gz';          ;;        arm64)          ESUM='69df11a02cfa3ef7d7ca645e03edce6778ec090e100f6ae2b42097865730ac52';          BINARY_URL='https://github.com/adoptium/temurin25-binaries/releases/download/jdk-25.0.4.1%2B1/OpenJDK25U-jdk_aarch64_linux_hotspot_25.0.4.1_1.tar.gz';          ;;        ppc64el)          ESUM='b508ca140557322c73da4278d21004b22480b894ffdc67a8795d7814afd8775c';          BINARY_URL='https://github.com/adoptium/temurin25-binaries/releases/download/jdk-25.0.4.1%2B1/OpenJDK25U-jdk_ppc64le_linux_hotspot_25.0.4.1_1.tar.gz';          ;;        riscv64)          ESUM='8dbef2b12ceaecec9b5f00d7f568309b7e3525137777736abfc65900c054ccf9';          BINARY_URL='https://github.com/adoptium/temurin25-binaries/releases/download/jdk-25.0.4.1%2B1/OpenJDK25U-jdk_riscv64_linux_hotspot_25.0.4.1_1.tar.gz';          ;;        s390x)          ESUM='012d4fe2be909a80c64675ab579877dd9b1db1eff6c7b327eed87b907706f819';          BINARY_URL='https://github.com/adoptium/temurin25-binaries/releases/download/jdk-25.0.4.1%2B1/OpenJDK25U-jdk_s390x_linux_hotspot_25.0.4.1_1.tar.gz';          ;;        *)          echo \"Unsupported arch: ${ARCH}\";          exit 1;          ;;     esac;     savedAptMark=\"$(apt-mark showmanual)\";     apt-get update;     apt-get install -y --no-install-recommends wget gnupg;     wget --progress=dot:giga -O /tmp/openjdk.tar.gz ${BINARY_URL};     wget --progress=dot:giga -O /tmp/openjdk.tar.gz.sig ${BINARY_URL}.sig;     export GNUPGHOME=\"$(mktemp -d)\";     gpg --batch --keyserver keyserver.ubuntu.com --recv-keys 3B04D753C9050D9A5D343F39843C48A565F8F04B;     gpg --batch --verify /tmp/openjdk.tar.gz.sig /tmp/openjdk.tar.gz;     rm -rf \"${GNUPGHOME}\" /tmp/openjdk.tar.gz.sig;     echo \"${ESUM} */tmp/openjdk.tar.gz\" | sha256sum -c -;     mkdir -p \"$JAVA_HOME\";     tar --extract         --file /tmp/openjdk.tar.gz         --directory \"$JAVA_HOME\"         --strip-components 1         --no-same-owner     ;     rm -f /tmp/openjdk.tar.gz ${JAVA_HOME}/lib/src.zip;     apt-mark auto '.*' > /dev/null;     apt-mark manual $savedAptMark > /dev/null;     apt-get purge -y --auto-remove -o APT::AutoRemove::RecommendsImportant=false;     rm -rf /var/lib/apt/lists/*;     find \"$JAVA_HOME/lib\" -name '*.so' -exec dirname '{}' ';' | sort -u > /etc/ld.so.conf.d/docker-openjdk.conf;     ldconfig;     java -Xshare:dump; # buildkit"
+    },
+    {
+      "empty_layer": false,
+      "created_by": "RUN /bin/sh -c set -eux;     echo \"Verifying install ...\";     fileEncoding=\"$(echo 'System.out.println(System.getProperty(\"file.encoding\"))' | jshell -s -)\"; [ \"$fileEncoding\" = 'UTF-8' ]; rm -rf ~/.java;     echo \"javac --version\"; javac --version;     echo \"java --version\"; java --version;     echo \"Complete.\" # buildkit"
+    },
+    {
+      "empty_layer": false,
+      "created_by": "COPY --chmod=755 entrypoint.sh /__cacert_entrypoint.sh # buildkit"
+    },
+    {
+      "empty_layer": true,
+      "created_by": "ENTRYPOINT [\"/__cacert_entrypoint.sh\"]"
+    },
+    {
+      "empty_layer": true,
+      "created_by": "CMD [\"jshell\"]"
+    },
+    {
+      "empty_layer": true,
+      "created_by": "LABEL name=WebGoat: A deliberately insecure Web Application"
+    },
+    {
+      "empty_layer": true,
+      "created_by": "LABEL maintainer=WebGoat team"
+    },
+    {
+      "empty_layer": false,
+      "created_by": "RUN /bin/sh -c useradd -ms /bin/bash webgoat &&   chgrp -R 0 /home/webgoat &&   chmod -R g=u /home/webgoat # buildkit"
+    },
+    {
+      "empty_layer": true,
+      "created_by": "USER webgoat"
+    },
+    {
+      "empty_layer": false,
+      "created_by": "COPY --chown=webgoat target/webgoat-*.jar /home/webgoat/webgoat.jar # buildkit"
+    },
+    {
+      "empty_layer": true,
+      "created_by": "EXPOSE [8080/tcp]"
+    },
+    {
+      "empty_layer": true,
+      "created_by": "EXPOSE [9090/tcp]"
+    },
+    {
+      "empty_layer": true,
+      "created_by": "ENV TZ=Europe/Amsterdam"
+    },
+    {
+      "empty_layer": false,
+      "created_by": "WORKDIR /home/webgoat"
+    },
+    {
+      "empty_layer": true,
+      "created_by": "ENTRYPOINT [\"java\" \"-Duser.home=/home/webgoat\" \"-Dfile.encoding=UTF-8\" \"--add-opens\" \"java.base/java.lang=ALL-UNNAMED\" \"--add-opens\" \"java.base/java.util=ALL-UNNAMED\" \"--add-opens\" \"java.base/java.lang.reflect=ALL-UNNAMED\" \"--add-opens\" \"java.base/java.text=ALL-UNNAMED\" \"--add-opens\" \"java.desktop/java.beans=ALL-UNNAMED\" \"--add-opens\" \"java.desktop/java.awt.font=ALL-UNNAMED\" \"--add-opens\" \"java.base/sun.nio.ch=ALL-UNNAMED\" \"--add-opens\" \"java.base/java.io=ALL-UNNAMED\" \"--add-opens\" \"java.base/java.util=ALL-UNNAMED\" \"--add-opens\" \"java.base/sun.nio.ch=ALL-UNNAMED\" \"--add-opens\" \"java.base/java.io=ALL-UNNAMED\" \"-Drunning.in.docker=true\" \"-jar\" \"webgoat.jar\" \"--server.address=0.0.0.0\"]"
+    },
+    {
+      "empty_layer": true,
+      "created_by": "HEALTHCHECK {Test:[CMD-SHELL curl --fail http://localhost:8080/WebGoat/actuator/health || exit 1] Interval:5s Timeout:3s StartPeriod:0s StartInterval:0s Retries:0}"
+    }
+  ],
+  "layers": [
+    {
+      "n": 0,
+      "digest": "sha256:a60ef8ec184edb5ed91f5983f00261359fb2fe20f603e8d488b9477d32fcad70",
+      "size": 29764422,
+      "media_type": "application/vnd.oci.image.layer.v1.tar+gzip",
+      "matches": [
+        "usr/bin/bash type=0 size=1446024 uid=0/ gid=0/",
+        "usr/bin/sh type=2 size=0 uid=0/ gid=0/"
+      ],
+      "bytes_read": 29764422,
+      "digest_verified": true,
+      "members": 3443,
+      "seconds": 1.2
+    },
+    {
+      "n": 1,
+      "digest": "sha256:96fe3bd0148e902435c90561d927064ee949d1c7f000a9142e5eabbffc082f17",
+      "size": 19845310,
+      "media_type": "application/vnd.oci.image.layer.v1.tar+gzip",
+      "matches": [],
+      "bytes_read": 19845310,
+      "digest_verified": true,
+      "members": 2138,
+      "seconds": 0.9
+    },
+    {
+      "n": 2,
+      "digest": "sha256:54929e68a7affae2a5485d66d0645b168ca653953b28b6dc09886b645040945a",
+      "size": 92750398,
+      "media_type": "application/vnd.oci.image.layer.v1.tar+gzip",
+      "matches": [
+        "opt/java/openjdk/bin/java type=0 size=16264 uid=0/ gid=0/"
+      ],
+      "bytes_read": 92750398,
+      "digest_verified": true,
+      "members": 546,
+      "seconds": 1.9
+    },
+    {
+      "n": 3,
+      "digest": "sha256:4f4fb700ef54461cfa02571ae0db9a0dc1e0cdb5577484a6d75e68dc38e8acc1",
+      "size": 32,
+      "media_type": "application/vnd.oci.image.layer.v1.tar+gzip",
+      "matches": []
+    },
+    {
+      "n": 4,
+      "digest": "sha256:0a66c41acdcb618753470954d5e76c49f12c8227325659ba9e8986390eacbd03",
+      "size": 2463,
+      "media_type": "application/vnd.oci.image.layer.v1.tar+gzip",
+      "matches": [],
+      "bytes_read": 2463,
+      "digest_verified": true,
+      "members": 1,
+      "seconds": 0.7
+    },
+    {
+      "n": 5,
+      "digest": "sha256:9cea1a0e56307de0f6189bdfb77e79b32f84e01429e4368b06381e04743475e5",
+      "size": 3538,
+      "media_type": "application/vnd.oci.image.layer.v1.tar+gzip",
+      "matches": [
+        "home/webgoat type=5 size=0 uid=1001/ gid=0/",
+        "home/webgoat/.bash_logout type=0 size=220 uid=1001/ gid=0/",
+        "home/webgoat/.bashrc type=0 size=3771 uid=1001/ gid=0/",
+        "home/webgoat/.profile type=0 size=807 uid=1001/ gid=0/"
+      ],
+      "bytes_read": 3538,
+      "digest_verified": true,
+      "members": 18,
+      "seconds": 0.6
+    },
+    {
+      "n": 6,
+      "digest": "sha256:92cb928bedd4fca8638507ce2f2d165205d862f5951ec47548f9596cae016e1e",
+      "size": 160528603,
+      "media_type": "application/vnd.oci.image.layer.v1.tar+gzip",
+      "matches": [
+        "home/webgoat type=5 size=0 uid=1001/ gid=0/",
+        "home/webgoat/webgoat.jar type=0 size=174721270 uid=1001/ gid=1001/"
+      ],
+      "bytes_read": 160528603,
+      "digest_verified": true,
+      "members": 3,
+      "seconds": 2.1
+    },
+    {
+      "n": 7,
+      "digest": "sha256:4f4fb700ef54461cfa02571ae0db9a0dc1e0cdb5577484a6d75e68dc38e8acc1",
+      "size": 32,
+      "media_type": "application/vnd.oci.image.layer.v1.tar+gzip",
+      "matches": []
+    }
+  ],
+  "found": [
+    {
+      "layer": 0,
+      "entry": "usr/bin/bash type=0 size=1446024 uid=0/ gid=0/"
+    },
+    {
+      "layer": 0,
+      "entry": "usr/bin/sh type=2 size=0 uid=0/ gid=0/"
+    },
+    {
+      "layer": 2,
+      "entry": "opt/java/openjdk/bin/java type=0 size=16264 uid=0/ gid=0/"
+    },
+    {
+      "layer": 5,
+      "entry": "home/webgoat type=5 size=0 uid=1001/ gid=0/"
+    },
+    {
+      "layer": 5,
+      "entry": "home/webgoat/.bash_logout type=0 size=220 uid=1001/ gid=0/"
+    },
+    {
+      "layer": 5,
+      "entry": "home/webgoat/.bashrc type=0 size=3771 uid=1001/ gid=0/"
+    },
+    {
+      "layer": 5,
+      "entry": "home/webgoat/.profile type=0 size=807 uid=1001/ gid=0/"
+    },
+    {
+      "layer": 6,
+      "entry": "home/webgoat type=5 size=0 uid=1001/ gid=0/"
+    },
+    {
+      "layer": 6,
+      "entry": "home/webgoat/webgoat.jar type=0 size=174721270 uid=1001/ gid=1001/"
+    }
+  ]
+}

@@ -1,8 +1,8 @@
 {
  "schema": "umdr53-lessons-ledger/2.0.0",
  "measured_at_utc": "2026-11-29T09:20:00Z",
- "separation_law": "public knowledge only; target data, credentials and session material never cross campaigns (\u00a75 C2)",
- "derived_from": "the window's raw records only: FIELD_CAMPAIGN_RECORDS/pipeline_tools_run14/ + battery 15's run_files + the CI job logs (runs 135\u2013142) + the local battery logs (worklogs/umdr53_w2_battery_*.log)",
+ "separation_law": "public knowledge only; target data, credentials and session material never cross campaigns (§5 C2)",
+ "derived_from": "the window's raw records only: FIELD_CAMPAIGN_RECORDS/pipeline_tools_run14/ + battery 15's run_files + the CI job logs (runs 135–142) + the local battery logs (worklogs/umdr53_w2_battery_*.log)",
  "lessons": [
   {
    "id": "L1",
@@ -80,6 +80,46 @@
    "lesson": "a generated record must be committed in the SAME commit as the rewrite of its generator — the E5 census rewrite changed the audit findings' shape (108->107, tooling->lint category, alphabetical ordering) and the stale pre-rewrite record stayed committed until the ritual's clean-tree check surfaced it on the next run",
    "evidence": "the ritual's dead-code gate regenerated deliverables/umdr42_audit/UMDR42_AUDIT_FINDINGS.{json,md} during the pre-push check; commit 3fb7bf5 recorded the regenerated state (the ratchet judgment unchanged: 149<=149, baseline byte-identical)",
    "scope": "general"
+  },
+  {
+   "id": "L12",
+   "window": "UM-DR-55",
+   "lesson": "A measurement field that does not exist cannot be argued about. Window 54 debated 'only 1/6 candidates carry an injection point' from a record that had no supply field at all; window 55 built the field (the ledger) and the debate ended: 54 points existed on those paths all along.",
+   "evidence": [
+    "battery_run21/run_files/juiceshop_run1.json supply block"
+   ]
+  },
+  {
+   "id": "L13",
+   "window": "UM-DR-55",
+   "lesson": "Dedup by bullet identity must include the vuln CLASS. (class, method, path, param, body) — without the class, an xss candidate is silently swallowed by the sqli candidate of the same parameter. Caught by the local contract test.",
+   "evidence": [
+    "tests/test_umdr55_candidate_supply.py::test_bullet_identity_is_class_method_path_param_body"
+   ]
+  },
+  {
+   "id": "L14",
+   "window": "UM-DR-55",
+   "lesson": "Sending the JSON body is necessary but not sufficient: two of the four field sqlmap invocations hit AUTH-401 because the JSON branch does not thread the campaign's session cookies. The next window's named gap: cookies into the JSON POST lane.",
+   "evidence": [
+    "battery 21 log: 'not authorized ... (401)' on both JSON POST blocks"
+   ]
+  },
+  {
+   "id": "L15",
+   "window": "UM-DR-55",
+   "lesson": "Supply without a firing lane is theater: the derived xss candidate reached the validator and died at 'No automated validation tool available for VulnClass.XSS' — the get_tool lookup for the xss lane failed in the campaign process. dalfox=0 in the record is the honest witness. Named for the next window: the xss dispatch registration.",
+   "evidence": [
+    "battery 21 log line: 'No automated validation tool available for VulnClass.XSS — finding d565ac10 ... marked as Needs Human Review'"
+   ]
+  },
+  {
+   "id": "L16",
+   "window": "UM-DR-55",
+   "lesson": "The sandbox recycles between messages; an uncommitted working tree is a temporary artifact. Everything of value lives on origin/main within the same turn it is produced, or it must be rebuilt. This window's code was rebuilt once from the pushed register + commits after a wipe.",
+   "evidence": [
+    "DRIFT_REGISTER.md (pushed 540f178) carried enough declared detail to rebuild the implementation exactly"
+   ]
   }
  ]
 }

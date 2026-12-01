@@ -1,0 +1,169 @@
+{
+ "schema": "umdr49-real-campaign/1.2.0",
+ "app": "juiceshop",
+ "target_url": "http://127.0.0.1:3000",
+ "run": 1,
+ "campaign_id": "umdr49-juiceshop-run1-5f4873",
+ "lanes": "ON",
+ "llm": "OFF",
+ "zero_prior_knowledge": true,
+ "measured_at_utc": "2026-12-01T00:17:03.048631+00:00",
+ "elapsed_s": 71.374,
+ "findings_total": 11,
+ "findings_confirmed": 0,
+ "requests_outbound": 222,
+ "requests_used": 222,
+ "phase_costs": {
+  "schema": "umdr54-phase-costs/1.0.0",
+  "armed": true,
+  "phases": {
+   "network": {
+    "requests": 216,
+    "duration_s": 3.45
+   },
+   "validator": {
+    "requests": 6,
+    "duration_s": 55.04
+   },
+   "replay": {
+    "requests": 0,
+    "duration_s": 0.0
+   },
+   "compute": {
+    "requests": 0,
+    "duration_s": 0.555
+   }
+  },
+  "requests_used": 222,
+  "compute_isolation_violations": 0,
+  "determinism": "requests are a function of the request sequence (L8); durations are auxiliary and may overlap"
+ },
+ "supply": {
+  "schema": "umdr55-candidate-supply/1.0.0",
+  "exchanges_observed": 222,
+  "exchanges_outside_target": 0,
+  "injection_points_recorded": 54,
+  "observations_recorded": 208,
+  "by_location": {
+   "query": 41,
+   "body": 165,
+   "cookie": 0,
+   "header": 0,
+   "path": 2
+  },
+  "by_source": {
+   "exposed_by_app": 43,
+   "json_response_schema": 4,
+   "reflected_value": 1,
+   "request_body": 6
+  },
+  "reflections_recorded": 1,
+  "unacknowledged_observations": 0,
+  "excluded_fields_recorded": 152,
+  "candidates": {
+   "seen": 6,
+   "with_injection_points": 4,
+   "without_injection_point": 2
+  },
+  "tool_invocations": {
+   "sqlmap": 4,
+   "dalfox": 0
+  },
+  "tool_verdicts": [],
+  "determinism": "every count is a function of the request sequence and the recorded evidence (L8) \u2014 never of a clock"
+ },
+ "candidates_with_injection_points": 4,
+ "injection_points_recorded": 54,
+ "tool_invocations": {
+  "sqlmap": 4,
+  "dalfox": 0
+ },
+ "tool_verdicts": [],
+ "field_economics": {
+  "requests_outbound": 222,
+  "confirmed_total": 0,
+  "requests_per_confirmed": null,
+  "per_family": []
+ },
+ "confirmed_detail": [],
+ "findings_detail": [
+  {
+   "vuln_class": "api_issue",
+   "url": "http://127.0.0.1:3000/api/Feedbacks",
+   "confidence_level": "Needs Human Review"
+  },
+  {
+   "vuln_class": "api_issue",
+   "url": "http://127.0.0.1:3000/api/Challenges/?key=nftMintChallenge",
+   "confidence_level": "Needs Human Review"
+  },
+  {
+   "vuln_class": "api_issue",
+   "url": "http://127.0.0.1:3000/api/Challenges",
+   "confidence_level": "Needs Human Review"
+  },
+  {
+   "vuln_class": "api_issue",
+   "url": "http://127.0.0.1:3000/api/Users",
+   "confidence_level": "Not Scanned"
+  },
+  {
+   "vuln_class": "api_issue",
+   "url": "http://127.0.0.1:3000/api/Addresss",
+   "confidence_level": "Not Scanned"
+  },
+  {
+   "vuln_class": "api_issue",
+   "url": "http://127.0.0.1:3000/api/Recycles",
+   "confidence_level": "Needs Human Review"
+  },
+  {
+   "vuln_class": "sqli",
+   "url": "http://127.0.0.1:3000/api/Feedbacks",
+   "confidence_level": "Pending"
+  },
+  {
+   "vuln_class": "sqli",
+   "url": "http://127.0.0.1:3000/api/Challenges/?key=nftMintChallenge",
+   "confidence_level": "Pending"
+  },
+  {
+   "vuln_class": "sqli",
+   "url": "http://127.0.0.1:3000/api/Challenges/?key=nftMintChallenge",
+   "confidence_level": "Pending"
+  },
+  {
+   "vuln_class": "xss",
+   "url": "http://127.0.0.1:3000/api/Challenges/?key=nftMintChallenge",
+   "confidence_level": "Needs Human Review"
+  },
+  {
+   "vuln_class": "sqli",
+   "url": "http://127.0.0.1:3000/api/Recycles",
+   "confidence_level": "Pending"
+  }
+ ],
+ "summary_keys": {
+  "url": "http://127.0.0.1:3000",
+  "mode": "standard",
+  "authorization": "umdr49-owner-approved-local-lab",
+  "time_budget_s": 3600,
+  "request_budget": 1000,
+  "llm_budget_usd": 5.0,
+  "max_hypotheses": 12,
+  "recursion_limit": 260,
+  "engine": "unified_hunt",
+  "graph_invoked": true,
+  "elapsed_s": 68.5,
+  "requests_used": 222,
+  "llm_calls": 0,
+  "llm_tokens_used": 0,
+  "thread_id": "2eec6cbd-9dad-4d93-8b1d-05dbb174385f",
+  "engagement_id": "umdr49-juiceshop-run1-5f4873",
+  "findings_total": 11,
+  "findings_confirmed": 0,
+  "dynamic_step_budget": 100,
+  "consulted_lessons": true,
+  "detector_results": 0
+ }
+}

@@ -1,0 +1,81 @@
+== Q5 history (Dockerfile steps) ==
+  L  # debian.sh --arch 'amd64' out/ 'trixie' '@1793827419'
+  L  RUN /bin/sh -c set -eux; 	{ 		echo 'Package: php*'; 		echo 'Pin: release *'; 		echo 'Pin-Priority: -1'; 	} > /etc/apt/preferences.d/no-debian-php # buildkit
+     ENV PHPIZE_DEPS=autoconf 		dpkg-dev 		file 		g++ 		gcc 		libc-dev 		make 		pkg-config 		re2c
+  L  RUN /bin/sh -c set -eux; 	apt-get update; 	apt-get install -y --no-install-recommends 		$PHPIZE_DEPS 		ca-certificates 		curl 		xz-utils 	; 	apt-get dist-clean # buildkit
+     ENV PHP_INI_DIR=/usr/local/etc/php
+  L  RUN /bin/sh -c set -eux; 	mkdir -p "$PHP_INI_DIR/conf.d"; 	[ ! -d /var/www/html ]; 	mkdir -p /var/www/html; 	chown www-data:www-data /var/www/html; 	chmod 1777 /var/www/html # buildkit
+     ENV APACHE_CONFDIR=/etc/apache2
+     ENV APACHE_ENVVARS=/etc/apache2/envvars
+  L  RUN /bin/sh -c set -eux; 	apt-get update; 	apt-get install -y --no-install-recommends apache2; 	apt-get dist-clean; 		sed -ri 's/^export ([^=]+)=(.*)$/: ${\1:=\2}\nexport \1/' "$APACHE_ENVVARS"; 		. "
+  L  RUN /bin/sh -c a2dismod mpm_event && a2enmod mpm_prefork # buildkit
+  L  RUN /bin/sh -c { 		echo '<FilesMatch \.php$>'; 		echo '\tSetHandler application/x-httpd-php'; 		echo '</FilesMatch>'; 		echo; 		echo 'DirectoryIndex disabled'; 		echo 'DirectoryIndex index.php index.h
+     ENV PHP_CFLAGS=-fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64
+     ENV PHP_CPPFLAGS=-fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64
+     ENV PHP_LDFLAGS=-Wl,-O1 -pie
+     ENV GPG_KEYS=1198C0117593497A5EC5C199286AF1F9897469DC 49D9AF6BC72A80D6691719C8AA23F5BE9C7097D4 D95C03BC702BE9515344AE3374E44BC9067701A5
+     ENV PHP_VERSION=8.5.12
+     ENV PHP_URL=https://www.php.net/distributions/php-8.5.12.tar.xz PHP_ASC_URL=https://www.php.net/distributions/php-8.5.12.tar.xz.asc
+     ENV PHP_SHA256=08bc2eba2a588654ade1357174aa646b761556c862dda0678345ee29ed481209
+  L  RUN /bin/sh -c set -eux; 		savedAptMark="$(apt-mark showmanual)"; 	apt-get update; 	apt-get install -y --no-install-recommends gnupg; 	apt-get dist-clean; 		mkdir -p /usr/src; 	cd /usr/src; 		curl -fs
+  L  COPY docker-php-source /usr/local/bin/ # buildkit
+  L  RUN /bin/sh -c set -eux; 		savedAptMark="$(apt-mark showmanual)"; 	apt-get update; 	apt-get install -y --no-install-recommends 		apache2-dev 		libargon2-dev 		libcurl4-openssl-dev 		libonig-dev 		libr
+  L  COPY docker-php-ext-* docker-php-entrypoint /usr/local/bin/ # buildkit
+  L  RUN /bin/sh -c docker-php-ext-enable sodium # buildkit
+     ENTRYPOINT ["docker-php-entrypoint"]
+     STOPSIGNAL SIGWINCH
+  L  COPY apache2-foreground /usr/local/bin/ # buildkit
+  L  WORKDIR /var/www/html
+     EXPOSE map[80/tcp:{}]
+     CMD ["apache2-foreground"]
+     LABEL org.opencontainers.image.source=https://github.com/digininja/DVWA
+     LABEL org.opencontainers.image.description=DVWA pre-built image.
+     LABEL org.opencontainers.image.licenses=gpl-3.0
+  L  WORKDIR /var/www/html
+  L  RUN /bin/sh -c apt-get update  && export DEBIAN_FRONTEND=noninteractive  && apt-get install -y zlib1g-dev libpng-dev libjpeg-dev libfreetype6-dev iputils-ping git zip unzip 7zip   && apt-get clean -y 
+  L  COPY /usr/bin/composer /usr/local/bin/composer # buildkit
+  L  COPY --chown=www-data:www-data . . # buildkit
+  L  COPY --chown=www-data:www-data config/config.inc.php.dist config/config.inc.php # buildkit
+  L  RUN /bin/sh -c cd /var/www/html/vulnerabilities/api  && composer install # buildkit
+layer 0: usr/bin/bash type=0 size=1298416 uid=0/ gid=0/
+layer 0: usr/bin/sh type=2 size=0 uid=0/ gid=0/
+layer 0: 29856132 bytes, 3271 members, digest_verified=True, 0.9s
+layer 1: 226 bytes (skipped)
+layer 2: usr/bin/curl type=0 size=321880 uid=0/ gid=0/
+layer 2: 117837990 bytes, 8292 members, digest_verified=True, 2.1s
+layer 3: 224 bytes (skipped)
+layer 4: 4244037 bytes, 923 members, digest_verified=True, 0.5s
+layer 5: 433 bytes (skipped)
+layer 6: 485 bytes (skipped)
+layer 7: 14721555 bytes, 55 members, digest_verified=True, 0.6s
+layer 8: 489 bytes (skipped)
+layer 9: usr/local/bin/php type=0 size=30176552 uid=0/ gid=0/
+layer 9: 15245817 bytes, 713 members, digest_verified=True, 0.7s
+layer 10: 2460 bytes, 7 members, digest_verified=True, 0.4s
+layer 11: 245 bytes (skipped)
+layer 12: 890 bytes (skipped)
+layer 13: 32 bytes (skipped)
+layer 14: 32 bytes (skipped)
+layer 15: 28517568 bytes, 1080 members, digest_verified=True, 0.8s
+layer 16: 879800 bytes, 4 members, digest_verified=True, 0.4s
+layer 17: 932762 bytes, 320 members, digest_verified=True, 0.4s
+layer 18: 1366 bytes, 5 members, digest_verified=True, 0.4s
+layer 19: 351828 bytes, 277 members, digest_verified=True, 0.4s
+RESULT: [
+ {
+  "layer": 0,
+  "entry": "usr/bin/bash type=0 size=1298416 uid=0/ gid=0/"
+ },
+ {
+  "layer": 0,
+  "entry": "usr/bin/sh type=2 size=0 uid=0/ gid=0/"
+ },
+ {
+  "layer": 2,
+  "entry": "usr/bin/curl type=0 size=321880 uid=0/ gid=0/"
+ },
+ {
+  "layer": 9,
+  "entry": "usr/local/bin/php type=0 size=30176552 uid=0/ gid=0/"
+ }
+]

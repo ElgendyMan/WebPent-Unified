@@ -1,0 +1,143 @@
+{
+  "schema": "umdr53-findings-register/1.0.0",
+  "window": "UM-DR-53",
+  "vocabulary": [
+    "CONFIRMED",
+    "FIXED",
+    "OPEN",
+    "INHERITED",
+    "NOT_VERIFIED"
+  ],
+  "findings": [
+    {
+      "id": "F-01",
+      "title": "three FABRICATED image references in deploy/umdr49/docker-compose.yml",
+      "status": "FIXED",
+      "cause": "inherited from UM-DR-49",
+      "fix": "262d770: byte-verified pins + lab_pins.json + preflight",
+      "evidence": [
+        "FIELD_CAMPAIGN_RECORDS/pipeline_failures/run-45981128276_job-140444996749.log",
+        "FIELD_CAMPAIGN_RECORDS/pipeline_failures/run-46131305102_job-140936831392.log"
+      ]
+    },
+    {
+      "id": "F-02",
+      "title": "the webgoat image declares a curl HEALTHCHECK and ships no curl/wget; the compose inherited it",
+      "status": "FIXED",
+      "fix": "97fee3b: bash /dev/tcp probe (200 status line required) + per-image probe_tools/probe_absent + verifier gate",
+      "evidence": [
+        "FIELD_CAMPAIGN_RECORDS/pipeline_fix/image_layers/webgoat.json",
+        "FIELD_CAMPAIGN_RECORDS/pipeline_failures/run-46207433465_job-141173246293.log"
+      ]
+    },
+    {
+      "id": "F-03",
+      "title": "Diagnose step: `{{.Name}}` starts with '/', output path became a nonexistent directory, the loop stopped after the first container",
+      "status": "FIXED",
+      "fix": "97fee3b",
+      "evidence": [
+        "FIELD_CAMPAIGN_RECORDS/pipeline_failures/run-46208004336_job-141175035571.log"
+      ]
+    },
+    {
+      "id": "F-04",
+      "title": "compose interpolated the probe's `$status` to \"\" before the container existed (local proof passed because PyYAML does not interpolate)",
+      "status": "FIXED",
+      "fix": "731cf7d: `$$status`; verifier rejects any `$` that is not `$$` and analyzes the command after interpolation; test runs the interpolated probe against a local HTTP server; the pinned jar run locally on JDK 25 (probe exit 0, HTTP/1.1 200)",
+      "evidence": [
+        "FIELD_CAMPAIGN_RECORDS/pipeline_failures/run-46209778233_job-141180659952.log",
+        "FIELD_CAMPAIGN_RECORDS/pipeline_fix/webgoat_local_run.json"
+      ]
+    },
+    {
+      "id": "F-05",
+      "title": "first-draft gate accepted 'one working arm' (curl … || exit 1 passed)",
+      "status": "FIXED",
+      "fix": "union rule: every arm required — caught by its own test",
+      "evidence": [
+        "tests/test_umdr53_lab_pins.py"
+      ]
+    },
+    {
+      "id": "F-06",
+      "title": "WebGoat prints its generated admin password at boot; the run's log carried it (law 9)",
+      "status": "FIXED",
+      "fix": "Diagnose mask widened (password/secret/token/cookie/session in any key: value form); in-tree copy redacted; the run's GitHub artifact deletion not confirmed (unknown left); the GitHub job log itself cannot be edited — the instance that password belonged to was destroyed with the runner",
+      "evidence": [
+        "FIELD_CAMPAIGN_RECORDS/pipeline_failures/run-46209778233_job-141180659952.log"
+      ]
+    },
+    {
+      "id": "F-07",
+      "title": "BUILD_INFO R1 release_url v0.49.0 -> v0.50.0 + published_head; R2 git_head re-bound off the UM-DR-45 tip; R3 evidence block = durable record; R4 accounting_semantics written",
+      "status": "FIXED",
+      "fix": "b70d52e + honesty-gate item 7 (publication coherence) + 11 tests",
+      "evidence": [
+        "BUILD_INFO.json",
+        "scripts/umdr53_buildinfo_coherence.py",
+        "tests/test_umdr53_publication_coherence.py"
+      ]
+    },
+    {
+      "id": "F-08",
+      "title": "the compose comment claimed nothing listens on 9090; the same JVM starts WebWolf on 9090 (unmapped)",
+      "status": "FIXED",
+      "fix": "731cf7d (comment corrected from the container log + socket 0x2382)",
+      "evidence": [
+        "FIELD_CAMPAIGN_RECORDS/pipeline_failures/run-46209778233_job-141180659952.log"
+      ]
+    },
+    {
+      "id": "F-09",
+      "title": "the battery mutates a tracked research-memory state file (.webpent-research-memory/9deeb77a1ebfc7b923b6.json)",
+      "status": "INHERITED",
+      "fix": null,
+      "evidence": [
+        "BASELINE_AUDIT.md"
+      ]
+    },
+    {
+      "id": "F-10",
+      "title": "the v0.50.0 durable battery record carries failed: 5, exitstatus: 1",
+      "status": "INHERITED",
+      "fix": null,
+      "evidence": [
+        "deliverables/umdr52_closure/FULL_SUITE_EVIDENCE.json"
+      ]
+    },
+    {
+      "id": "F-11",
+      "title": "blind_v3 test_stateful_prober_confirms_compositional_case is a timing flake",
+      "status": "OPEN",
+      "fix": null,
+      "evidence": [
+        "BASELINE_AUDIT.md"
+      ]
+    },
+    {
+      "id": "F-12",
+      "title": "weekly-benchmarks upload path not prefixed WebPent_UNIFIED/",
+      "status": "INHERITED",
+      "fix": null,
+      "evidence": []
+    },
+    {
+      "id": "F-13",
+      "title": "WebWolf is not in the pinned lab (separate image); the 2026.5 jar runs it on 9090 inside the webgoat container",
+      "status": "INHERITED",
+      "fix": null,
+      "evidence": [
+        "FIELD_CAMPAIGN_RECORDS/pipeline_failures/run-46209778233_job-141180659952.log"
+      ]
+    },
+    {
+      "id": "F-14",
+      "title": "campaign scripts (umdr49_real_campaign.py) never executed on the runner in this window",
+      "status": "OPEN",
+      "fix": null,
+      "evidence": []
+    }
+  ],
+  "field_candidates": [],
+  "confirmed_count": 0
+}
