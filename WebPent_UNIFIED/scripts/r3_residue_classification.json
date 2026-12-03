@@ -46,7 +46,9 @@
     "deliverables/umdr57/FIELD_CAMPAIGN_RECORDS/battery_run26/battery26_job.log",
     "deliverables/umdr57/FIELD_CAMPAIGN_RECORDS/battery_run27/battery27_job.log",
     "deliverables/umdr57/FIELD_CAMPAIGN_RECORDS/battery_run28/battery28_job.log",
-    "deliverables/umdr57/FIELD_CAMPAIGN_RECORDS/battery_run29/battery29_job.log"
+    "deliverables/umdr57/FIELD_CAMPAIGN_RECORDS/battery_run29/battery29_job.log",
+    "deliverables/umdr57/FIELD_CAMPAIGN_RECORDS/battery_run30/battery30_job.log",
+    "deliverables/umdr57/FIELD_CAMPAIGN_RECORDS/battery_run31/battery31_job.log"
   ],
   "purge": {
     "C1_hunt_artifacts": [
@@ -211,7 +213,7 @@
   "umdr53_note": "UM-DR-53 (2026-11-29): the six committed raw GitHub Actions job logs under deliverables/umdr53/FIELD_CAMPAIGN_RECORDS/pipeline_failures/ are DELIBERATE EVIDENCE for the real-ground pipeline report (deliverables/umdr53/REAL_GROUND_PIPELINE_REPORT.md \u2014 each run's root-cause section cites its log by name) and are redacted (no lab credential; the redaction refuses to write if a value survives). They were committed by this window without extending this allowlist, which turned the CI tests job red on runs 46207429042+ (hygiene gate C6_jsonl_log). Classified per rider R2: evidence allowlist with report reference. A seventh raw log (run 46213134374) joined the same class after the note was written \u2014 same report, same rule. An eighth raw log (run 46212435382, dispatch #5) was committed without its allowlist entry and turned CI red again (runs 46213580721+); the tracked-log inventory test now catches this class pre-push.",
   "umdr55_note": "UM-DR-55 (2026-12-01): battery-21 field evidence added to the allowlist \u2014 the window's artifact download carries the umdr53-era pipeline_failures logs verbatim under battery_run21/FIELD_CAMPAIGN_RECORDS/ plus the battery-21 job log itself (raw sqlmap/dalfox verdicts, step 11). Report reference: deliverables/umdr55/WINDOW_CLOSEOUT.md (the before/after measurement) and deliverables/umdr55/FINAL_ACCEPTANCE_MATRIX.json.",
   "umdr56_note": "UM-DR-56 (2026-12-01): battery-22 field evidence \u2014 the run's job log (the L14/L15 closure measurement: dalfox 0->1 invoked on the derived xss candidate with its raw JSON verdict preserved, tool_verdicts []->5 with the named 401 causes, requests 222->225, compute_isolation_violations=0). Report reference: deliverables/umdr56/DRIFT_REGISTER.md and the window closeout. The umdr53-era pipeline_failures logs inside the downloaded artifact are byte-identical to the battery_run21-committed copies and are NOT re-committed here.",
-  "umdr57_note": "UM-DR-57 (2026-12-03): W1/E4 field evidence \u2014 battery-25 (run 47036009386 on 4e1c26b), battery-26 (run 47039587331 on 37dfa6c), battery-27 (run 47042155292 on 8a57031), battery-28 (run 47045230327 on 6b45f95), battery-29 (run 47167427216 on 4009aa9): the three blind campaigns, the labs pulled by their pinned digests, sqlmap 1.10.11 + dalfox 3.3.0, the WebGoat wall measurement, the zero-knowledge gate and each run's job log. Report reference: deliverables/umdr57/DRIFT_REGISTER.md (the W1/E4 addenda). The umdr53-era history directories inside the downloaded artifacts are NOT re-committed here.",
+  "umdr57_note": "UM-DR-57 (2026-12-03): W1/E4 field evidence \u2014 battery-25 (run 47036009386 on 4e1c26b), battery-26 (run 47039587331 on 37dfa6c), battery-27 (run 47042155292 on 8a57031), battery-28 (run 47045230327 on 6b45f95), battery-29 (run 47167427216 on 4009aa9), battery-30 (run 47170352834 on cd4fae1), battery-31 (run 47175116787 on 5787dc1): the three blind campaigns, the labs pulled by their pinned digests, sqlmap 1.10.11 + dalfox 3.3.0, the WebGoat wall measurement, the zero-knowledge gate and each run's job log. Report reference: deliverables/umdr57/DRIFT_REGISTER.md (the W1/E4 addenda). The umdr53-era history directories inside the downloaded artifacts are NOT re-committed here.",
   "umdr57_batteries": [
     {
       "battery": 25,
@@ -241,6 +243,18 @@
       "battery": 29,
       "run_id": "47167427216",
       "head": "4009aa9",
+      "event": "workflow_dispatch"
+    },
+    {
+      "battery": 30,
+      "run_id": "47170352834",
+      "head": "cd4fae1",
+      "event": "workflow_dispatch"
+    },
+    {
+      "battery": 31,
+      "run_id": "47175116787",
+      "head": "5787dc1",
       "event": "workflow_dispatch"
     }
   ]

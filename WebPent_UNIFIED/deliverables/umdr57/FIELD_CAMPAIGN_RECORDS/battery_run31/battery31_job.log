@@ -1,0 +1,1810 @@
+﻿2026-12-03T18:33:26.6160826Z Current runner version: '2.338.2'
+2026-12-03T18:33:26.6179236Z ##[group]Runner Image Provisioner
+2026-12-03T18:33:26.6179757Z Hosted Compute Agent
+2026-12-03T18:33:26.6180195Z Version: 20261111.635
+2026-12-03T18:33:26.6180601Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-03T18:33:26.6181040Z Build Date: 2026-11-11T01:49:01Z
+2026-12-03T18:33:26.6181443Z Worker ID: {0f49cc32-53fc-4e1f-b23e-886183839d3f}
+2026-12-03T18:33:26.6181849Z Region: centralus
+2026-12-03T18:33:26.6182208Z Cloud: Azure
+2026-12-03T18:33:26.6182577Z ##[endgroup]
+2026-12-03T18:33:26.6183323Z ##[group]Operating System
+2026-12-03T18:33:26.6183684Z Ubuntu
+2026-12-03T18:33:26.6183988Z 26.04.1
+2026-12-03T18:33:26.6184314Z LTS
+2026-12-03T18:33:26.6184655Z ##[endgroup]
+2026-12-03T18:33:26.6185270Z ##[group]Runner Image
+2026-12-03T18:33:26.6185670Z Image: ubuntu-26.04
+2026-12-03T18:33:26.6185999Z Version: 20261122.9.1
+2026-12-03T18:33:26.6186788Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261122.9/images/ubuntu/Ubuntu2604-Readme.md
+2026-12-03T18:33:26.6187591Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261122.9
+2026-12-03T18:33:26.6188307Z ##[endgroup]
+2026-12-03T18:33:26.6189029Z ##[group]GITHUB_TOKEN Permissions
+2026-12-03T18:33:26.6190331Z Contents: read
+2026-12-03T18:33:26.6190694Z Metadata: read
+2026-12-03T18:33:26.6191071Z Packages: read
+2026-12-03T18:33:26.6191389Z ##[endgroup]
+2026-12-03T18:33:26.6192688Z Secret source: ***
+2026-12-03T18:33:26.6193278Z Cache mode: write
+2026-12-03T18:33:26.6193702Z Prepare workflow directory
+2026-12-03T18:33:26.6447896Z Prepare all required actions
+2026-12-03T18:33:26.6494862Z Getting action download info
+2026-12-03T18:33:27.0490559Z Download action repository 'actions/checkout@11d5960a326750d5838078e36cf38b85af677262' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-12-03T18:33:27.1315955Z Download action repository 'astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86' (SHA:d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86)
+2026-12-03T18:33:27.5501952Z Download action repository 'actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020' (SHA:49933ea5288caeca8642d1e84afbd3f7d6820020)
+2026-12-03T18:33:27.6351894Z Download action repository 'actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+2026-12-03T18:33:27.7906374Z Complete job name: real-ground
+2026-12-03T18:33:27.8516619Z ##[group]Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+2026-12-03T18:33:27.8517318Z with:
+2026-12-03T18:33:27.8517629Z   repository: ElgendyMan/WebPent-Unified
+2026-12-03T18:33:27.8523147Z   token: ***
+2026-12-03T18:33:27.8523496Z   ssh-strict: true
+2026-12-03T18:33:27.8523797Z   ssh-user: git
+2026-12-03T18:33:27.8524159Z   persist-credentials: true
+2026-12-03T18:33:27.8524527Z   clean: true
+2026-12-03T18:33:27.8524854Z   sparse-checkout-cone-mode: true
+2026-12-03T18:33:27.8525289Z   fetch-depth: 1
+2026-12-03T18:33:27.8525598Z   fetch-tags: false
+2026-12-03T18:33:27.8525954Z   show-progress: true
+2026-12-03T18:33:27.8526294Z   lfs: false
+2026-12-03T18:33:27.8526623Z   submodules: false
+2026-12-03T18:33:27.8526938Z   set-safe-directory: true
+2026-12-03T18:33:27.8527362Z   allow-unsafe-pr-checkout: false
+2026-12-03T18:33:27.8527893Z ##[endgroup]
+2026-12-03T18:33:28.0647135Z Syncing repository: ElgendyMan/WebPent-Unified
+2026-12-03T18:33:28.0649217Z ##[group]Getting Git version info
+2026-12-03T18:33:28.0650178Z Working directory is '/home/runner/work/WebPent-Unified/WebPent-Unified'
+2026-12-03T18:33:28.0651494Z [command]/usr/bin/git version
+2026-12-03T18:33:28.0652624Z git version 2.56.1
+2026-12-03T18:33:28.0666362Z ##[endgroup]
+2026-12-03T18:33:28.0676313Z Temporarily overriding HOME='/home/runner/work/_temp/b0631727-42c5-4071-8c87-c31bfeb0e4dc' before making global git config changes
+2026-12-03T18:33:28.0677757Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T18:33:28.0679869Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/WebPent-Unified/WebPent-Unified
+2026-12-03T18:33:28.0740262Z Deleting the contents of '/home/runner/work/WebPent-Unified/WebPent-Unified'
+2026-12-03T18:33:28.0742393Z ##[group]Initializing the repository
+2026-12-03T18:33:28.0749607Z [command]/usr/bin/git init /home/runner/work/WebPent-Unified/WebPent-Unified
+2026-12-03T18:33:28.0849588Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-03T18:33:28.0850884Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-03T18:33:28.0851858Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-03T18:33:28.0852579Z hint: call:
+2026-12-03T18:33:28.0853428Z hint:
+2026-12-03T18:33:28.0853932Z hint: 	git config --global init.defaultBranch <name>
+2026-12-03T18:33:28.0854514Z hint:
+2026-12-03T18:33:28.0855137Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-03T18:33:28.0856035Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-03T18:33:28.0857216Z hint:
+2026-12-03T18:33:28.0857855Z hint: 	git branch -m <name>
+2026-12-03T18:33:28.0858652Z hint:
+2026-12-03T18:33:28.0859569Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-03T18:33:28.0861076Z Initialized empty Git repository in /home/runner/work/WebPent-Unified/WebPent-Unified/.git/
+2026-12-03T18:33:28.0869584Z [command]/usr/bin/git remote add origin https://github.com/ElgendyMan/WebPent-Unified
+2026-12-03T18:33:28.0921295Z ##[endgroup]
+2026-12-03T18:33:28.0921938Z ##[group]Disabling automatic garbage collection
+2026-12-03T18:33:28.0923962Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-03T18:33:28.0965542Z ##[endgroup]
+2026-12-03T18:33:28.0966387Z ##[group]Setting up auth
+2026-12-03T18:33:28.0972163Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T18:33:28.1014917Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T18:33:28.1405390Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T18:33:28.1434480Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T18:33:28.1656584Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T18:33:28.1685995Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T18:33:28.1913464Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-03T18:33:28.1949218Z ##[endgroup]
+2026-12-03T18:33:28.1955557Z ##[group]Fetching the repository
+2026-12-03T18:33:28.1957095Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +5787dc16811689f6593b8e2070b70b930da7cdd6:refs/remotes/origin/main
+2026-12-03T18:33:30.4777576Z From https://github.com/ElgendyMan/WebPent-Unified
+2026-12-03T18:33:30.4778300Z  * [new ref]         5787dc16811689f6593b8e2070b70b930da7cdd6 -> origin/main
+2026-12-03T18:33:30.4781415Z ##[endgroup]
+2026-12-03T18:33:30.4782046Z ##[group]Determining the checkout info
+2026-12-03T18:33:30.4783907Z ##[endgroup]
+2026-12-03T18:33:30.4788506Z [command]/usr/bin/git sparse-checkout disable
+2026-12-03T18:33:30.4836489Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-03T18:33:30.4863057Z ##[group]Checking out the ref
+2026-12-03T18:33:30.4866189Z [command]/usr/bin/git checkout --progress --force -B main refs/remotes/origin/main
+2026-12-03T18:33:31.0093119Z Switched to a new branch 'main'
+2026-12-03T18:33:31.0096291Z branch 'main' set up to track 'origin/main'.
+2026-12-03T18:33:31.0147130Z ##[endgroup]
+2026-12-03T18:33:31.0194279Z [command]/usr/bin/git log -1 --format=%H
+2026-12-03T18:33:31.0218714Z 5787dc16811689f6593b8e2070b70b930da7cdd6
+2026-12-03T18:33:31.0418485Z ##[group]Run astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86
+2026-12-03T18:33:31.0418752Z with:
+2026-12-03T18:33:31.0418878Z   python-version: 3.12
+2026-12-03T18:33:31.0420229Z   github-token: ***
+2026-12-03T18:33:31.0420361Z   enable-cache: auto
+2026-12-03T18:33:31.0420538Z   cache-dependency-glob: **/uv.lock
+**/requirements*.txt
+
+2026-12-03T18:33:31.0420727Z   prune-cache: true
+2026-12-03T18:33:31.0420860Z   ignore-nothing-to-cache: false
+2026-12-03T18:33:31.0421015Z   ignore-empty-workdir: false
+2026-12-03T18:33:31.0421170Z ##[endgroup]
+2026-12-03T18:33:31.1611493Z (node:2242) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-03T18:33:31.1612048Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-03T18:33:31.4911845Z Downloading uv from "https://github.com/astral-sh/uv/releases/download/0.13.12/uv-x86_64-unknown-linux-gnu.tar.gz" ...
+2026-12-03T18:33:31.8254560Z [command]/usr/bin/tar xz --warning=no-unknown-keyword --overwrite -C /home/runner/work/_temp/48497749-5b24-40b1-a538-9fdce912b62d -f /home/runner/work/_temp/f3c6e37e-cfac-4961-9df3-ca9472695f7c
+2026-12-03T18:33:32.1373800Z Added /home/runner/.local/bin to the path
+2026-12-03T18:33:32.1375840Z Added /opt/hostedtoolcache/uv/0.13.12/x86_64 to the path
+2026-12-03T18:33:32.1376867Z Set UV_PYTHON to 3.12
+2026-12-03T18:33:32.1377112Z Activating python venv...
+2026-12-03T18:33:32.9070799Z Set UV_CACHE_DIR to /home/runner/work/_temp/setup-uv-cache
+2026-12-03T18:33:32.9071231Z Successfully installed uv version 0.13.12
+2026-12-03T18:33:32.9071587Z Searching files using cache dependency glob: **/uv.lock,**/requirements*.txt
+2026-12-03T18:33:32.9205734Z /home/runner/work/WebPent-Unified/WebPent-Unified/WebPent_UNIFIED/archive/deliverables/requirements_closure.txt
+2026-12-03T18:33:32.9217056Z /home/runner/work/WebPent-Unified/WebPent-Unified/WebPent_UNIFIED/archive/deliverables/requirements_freeze_final.txt
+2026-12-03T18:33:32.9669451Z /home/runner/work/WebPent-Unified/WebPent-Unified/WebPent_UNIFIED/deliverables/requirements_closure.txt
+2026-12-03T18:33:32.9676623Z /home/runner/work/WebPent-Unified/WebPent-Unified/WebPent_UNIFIED/deliverables/requirements_freeze_final.txt
+2026-12-03T18:33:33.0680568Z /home/runner/work/WebPent-Unified/WebPent-Unified/WebPent_UNIFIED/docs/requirements-audit-release.txt
+2026-12-03T18:33:33.1060159Z /home/runner/work/WebPent-Unified/WebPent-Unified/WebPent_UNIFIED/requirements-runtime.txt
+2026-12-03T18:33:33.1067245Z /home/runner/work/WebPent-Unified/WebPent-Unified/WebPent_UNIFIED/requirements.constraints.txt
+2026-12-03T18:33:33.1750185Z /home/runner/work/WebPent-Unified/WebPent-Unified/WebPent_UNIFIED/tests/ground_truth/requirements.txt
+2026-12-03T18:33:33.1944464Z /home/runner/work/WebPent-Unified/WebPent-Unified/WebPent_UNIFIED/uv.lock
+2026-12-03T18:33:33.2042533Z Found 9 files to hash.
+2026-12-03T18:33:33.2112761Z Trying to restore uv cache from GitHub Actions cache with key: setup-uv-1-x86_64-unknown-linux-gnu-3.12-23325afb99d4e8abaea601e2441f8041aa838fe9fd0ec70972a1cc6a1273e75f
+2026-12-03T18:33:33.3723134Z Cache hit for: setup-uv-1-x86_64-unknown-linux-gnu-3.12-23325afb99d4e8abaea601e2441f8041aa838fe9fd0ec70972a1cc6a1273e75f
+2026-12-03T18:33:33.3790148Z (node:2242) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-03T18:33:33.8015720Z Received 284152 of 284152 (100.0%), 1.2 MBs/sec
+2026-12-03T18:33:33.8016082Z Cache Size: ~0 MB (284152 B)
+2026-12-03T18:33:33.8029869Z [command]/usr/bin/tar -xf /home/runner/work/_temp/e877333b-0448-4287-8ee1-3e5ccf9eee9f/cache.tzst -P -C /home/runner/work/WebPent-Unified/WebPent-Unified --use-compress-program unzstd
+2026-12-03T18:33:33.8105804Z Cache restored successfully
+2026-12-03T18:33:33.8110920Z uv cache restored from GitHub Actions cache with key: setup-uv-1-x86_64-unknown-linux-gnu-3.12-23325afb99d4e8abaea601e2441f8041aa838fe9fd0ec70972a1cc6a1273e75f
+2026-12-03T18:33:33.8283417Z ##[group]Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+2026-12-03T18:33:33.8283640Z with:
+2026-12-03T18:33:33.8283762Z   node-version: 22
+2026-12-03T18:33:33.8283887Z   always-auth: false
+2026-12-03T18:33:33.8284024Z   check-latest: false
+2026-12-03T18:33:33.8285277Z   token: ***
+2026-12-03T18:33:33.8285392Z env:
+2026-12-03T18:33:33.8285510Z   UV_PYTHON: 3.12
+2026-12-03T18:33:33.8285690Z   VIRTUAL_ENV: /home/runner/work/WebPent-Unified/WebPent-Unified/.venv
+2026-12-03T18:33:33.8285924Z   UV_CACHE_DIR: /home/runner/work/_temp/setup-uv-cache
+2026-12-03T18:33:33.8286096Z ##[endgroup]
+2026-12-03T18:33:33.9235742Z Found in cache @ /opt/hostedtoolcache/node/22.23.5/x64
+2026-12-03T18:33:33.9238704Z (node:2274) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-03T18:33:33.9239115Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-03T18:33:33.9241239Z ##[group]Environment details
+2026-12-03T18:33:34.2679977Z node: v22.23.5
+2026-12-03T18:33:34.2680297Z npm: 10.9.9
+2026-12-03T18:33:34.2680476Z yarn: 1.22.22
+2026-12-03T18:33:34.2680988Z ##[endgroup]
+2026-12-03T18:33:34.2807107Z ##[group]Run mkdir -p deliverables/umdr53/pipeline
+2026-12-03T18:33:34.2807413Z [36;1mmkdir -p deliverables/umdr53/pipeline[0m
+2026-12-03T18:33:34.2807592Z [36;1m{[0m
+2026-12-03T18:33:34.2807716Z [36;1m  date -u[0m
+2026-12-03T18:33:34.2807917Z [36;1m  docker version --format 'docker server {{.Server.Version}}'[0m
+2026-12-03T18:33:34.2808354Z [36;1m  docker compose version[0m
+2026-12-03T18:33:34.2808513Z [36;1m  df -h / | tail -n 1[0m
+2026-12-03T18:33:34.2808701Z [36;1m} | tee deliverables/umdr53/pipeline/preflight.txt[0m
+2026-12-03T18:33:34.2808930Z [36;1m# 1. the pins file and the compose agree (offline guard)[0m
+2026-12-03T18:33:34.2809266Z [36;1mpython3 scripts/umdr53_verify_lab_pins.py --offline | tee -a deliverables/umdr53/pipeline/preflight.txt[0m
+2026-12-03T18:33:34.2809583Z [36;1m# 2. every reference resolves in its registry and the fetched[0m
+2026-12-03T18:33:34.2809818Z [36;1m#    bytes hash to the pin (network, no docker needed)[0m
+2026-12-03T18:33:34.2810136Z [36;1mpython3 scripts/umdr53_verify_lab_pins.py | tee -a deliverables/umdr53/pipeline/preflight.txt[0m
+2026-12-03T18:33:34.2810439Z [36;1m# 3. the runner can actually pull each one — named on failure[0m
+2026-12-03T18:33:34.2810634Z [36;1mfailed=0[0m
+2026-12-03T18:33:34.2810860Z [36;1mfor ref in $(grep -oE 'image: \S+' deploy/umdr49/docker-compose.yml | awk '{print $2}'); do[0m
+2026-12-03T18:33:34.2811184Z [36;1m  if docker pull -q "$ref" >> deliverables/umdr53/pipeline/preflight.txt 2>&1; then[0m
+2026-12-03T18:33:34.2811484Z [36;1m    echo "pull OK: $ref" | tee -a deliverables/umdr53/pipeline/preflight.txt[0m
+2026-12-03T18:33:34.2811711Z [36;1m  else[0m
+2026-12-03T18:33:34.2811910Z [36;1m    echo "pull FAILED: $ref" | tee -a deliverables/umdr53/pipeline/preflight.txt[0m
+2026-12-03T18:33:34.2812136Z [36;1m    failed=1[0m
+2026-12-03T18:33:34.2812268Z [36;1m  fi[0m
+2026-12-03T18:33:34.2812390Z [36;1mdone[0m
+2026-12-03T18:33:34.2812516Z [36;1mtest "$failed" -eq 0[0m
+2026-12-03T18:33:34.2847801Z shell: /usr/bin/bash -e {0}
+2026-12-03T18:33:34.2848143Z env:
+2026-12-03T18:33:34.2848267Z   UV_PYTHON: 3.12
+2026-12-03T18:33:34.2848459Z   VIRTUAL_ENV: /home/runner/work/WebPent-Unified/WebPent-Unified/.venv
+2026-12-03T18:33:34.2848692Z   UV_CACHE_DIR: /home/runner/work/_temp/setup-uv-cache
+2026-12-03T18:33:34.2848882Z ##[endgroup]
+2026-12-03T18:33:34.2968313Z Thu Dec  3 18:33:34 UTC 2026
+2026-12-03T18:33:34.4170169Z docker server 29.4.2
+2026-12-03T18:33:34.5789429Z Docker Compose version v5.1.3
+2026-12-03T18:33:34.5853026Z /dev/root       145G   59G   87G  41% /
+2026-12-03T18:33:34.7500117Z lab pins: PASS (4 references match the recorded pins; 4 healthcheck probes run on tools proven in their images and reach the shell as written (no compose variable)
+2026-12-03T18:33:37.1840389Z lab pins: PASS (4 references byte-verified; 4 healthcheck probes run on tools proven in their images and reach the shell as written (no compose variable)
+2026-12-03T18:33:41.2421564Z pull OK: docker.io/bkimminich/juice-shop@sha256:c9fee339f833aafdcd7da115c9b99409f2766de5e2882f0267838efafbfedd09
+2026-12-03T18:33:45.0656044Z pull OK: docker.io/webgoat/webgoat@sha256:95c23e70502d0e0e11a826a73889e2ca93f965171202c17c0c59353ba67be86a
+2026-12-03T18:33:49.4739612Z pull OK: docker.io/library/mariadb@sha256:aed943ea1f5904cc600bc1459fb25fe09b1a4cf76b6c1ef9a65af57a8b9f1738
+2026-12-03T18:33:56.6405397Z pull OK: ghcr.io/digininja/dvwa@sha256:61167ec23fbf861f7d96a7beb4be3612d043d48dbc6b239d4f90d7e8cdff8115
+2026-12-03T18:33:56.6461096Z ##[group]Run deploy/umdr49/ensure_env.sh
+2026-12-03T18:33:56.6461481Z [36;1mdeploy/umdr49/ensure_env.sh[0m
+2026-12-03T18:33:56.6461865Z [36;1mdocker compose -f deploy/umdr49/docker-compose.yml up -d --wait --wait-timeout 300 \[0m
+2026-12-03T18:33:56.6462334Z [36;1m  2>&1 | tee deliverables/umdr53/pipeline/bringup.txt[0m
+2026-12-03T18:33:56.6462775Z [36;1mdocker compose -f deploy/umdr49/docker-compose.yml ps --format '{{.Service}} {{.Status}}' \[0m
+2026-12-03T18:33:56.6463266Z [36;1m  | tee deliverables/umdr53/pipeline/bringup_ps.txt[0m
+2026-12-03T18:33:56.6463648Z [36;1mnot_healthy=$(grep -vc '(healthy)' deliverables/umdr53/pipeline/bringup_ps.txt || true)[0m
+2026-12-03T18:33:56.6464052Z [36;1mtest "$not_healthy" -eq 0[0m
+2026-12-03T18:33:56.6496450Z shell: /usr/bin/bash -e {0}
+2026-12-03T18:33:56.6496616Z env:
+2026-12-03T18:33:56.6496741Z   UV_PYTHON: 3.12
+2026-12-03T18:33:56.6496937Z   VIRTUAL_ENV: /home/runner/work/WebPent-Unified/WebPent-Unified/.venv
+2026-12-03T18:33:56.6497229Z   UV_CACHE_DIR: /home/runner/work/_temp/setup-uv-cache
+2026-12-03T18:33:56.6497423Z ##[endgroup]
+2026-12-03T18:33:56.6788379Z deploy/umdr49/.env: generated (git-ignored, never printed)
+2026-12-03T18:33:56.8488207Z  Network umdr49_umdr49_lab Creating 
+2026-12-03T18:33:56.9941568Z  Network umdr49_umdr49_lab Created 
+2026-12-03T18:33:57.0121372Z  Container umdr49-dvwa-db Creating 
+2026-12-03T18:33:57.0121709Z  Container umdr49-juiceshop Creating 
+2026-12-03T18:33:57.0122034Z  Container umdr49-webgoat Creating 
+2026-12-03T18:34:03.2339849Z  Container umdr49-dvwa-db Created 
+2026-12-03T18:34:03.2342981Z  Container umdr49-dvwa Creating 
+2026-12-03T18:34:03.2362592Z  Container umdr49-webgoat Created 
+2026-12-03T18:34:03.2362873Z  Container umdr49-juiceshop Created 
+2026-12-03T18:34:03.2565346Z  Container umdr49-dvwa Created 
+2026-12-03T18:34:03.2719595Z  Container umdr49-juiceshop Starting 
+2026-12-03T18:34:03.2720392Z  Container umdr49-dvwa-db Starting 
+2026-12-03T18:34:03.2721693Z  Container umdr49-webgoat Starting 
+2026-12-03T18:34:03.7452956Z  Container umdr49-juiceshop Started 
+2026-12-03T18:34:03.7504454Z  Container umdr49-webgoat Started 
+2026-12-03T18:34:03.7540032Z  Container umdr49-dvwa-db Started 
+2026-12-03T18:34:03.7540734Z  Container umdr49-dvwa-db Waiting 
+2026-12-03T18:34:09.2590330Z  Container umdr49-dvwa-db Healthy 
+2026-12-03T18:34:09.2591713Z  Container umdr49-dvwa Starting 
+2026-12-03T18:34:09.4569593Z  Container umdr49-dvwa Started 
+2026-12-03T18:34:09.4570385Z  Container umdr49-dvwa Waiting 
+2026-12-03T18:34:09.4570745Z  Container umdr49-juiceshop Waiting 
+2026-12-03T18:34:09.4571090Z  Container umdr49-webgoat Waiting 
+2026-12-03T18:34:09.4571464Z  Container umdr49-dvwa-db Waiting 
+2026-12-03T18:34:09.9599557Z  Container umdr49-dvwa-db Healthy 
+2026-12-03T18:34:09.9631362Z  Container umdr49-juiceshop Healthy 
+2026-12-03T18:34:14.9579199Z  Container umdr49-dvwa Healthy 
+2026-12-03T18:34:19.4585442Z  Container umdr49-webgoat Healthy 
+2026-12-03T18:34:19.5175165Z dvwa Up 10 seconds (healthy)
+2026-12-03T18:34:19.5175611Z dvwa-db Up 16 seconds (healthy)
+2026-12-03T18:34:19.5176101Z juice-shop Up 16 seconds (healthy)
+2026-12-03T18:34:19.5176739Z webgoat Up 16 seconds (healthy)
+2026-12-03T18:34:19.5266034Z ##[group]Run {
+2026-12-03T18:34:19.5266300Z [36;1m{[0m
+2026-12-03T18:34:19.5266496Z [36;1m  curl -sf http://127.0.0.1:3000/ > /dev/null && echo "juiceshop OK"[0m
+2026-12-03T18:34:19.5266769Z [36;1m  curl -sf http://127.0.0.1:8080/WebGoat/ > /dev/null && echo "webgoat OK"[0m
+2026-12-03T18:34:19.5267035Z [36;1m  curl -sf http://127.0.0.1/login.php > /dev/null && echo "dvwa OK"[0m
+2026-12-03T18:34:19.5267291Z [36;1m} | tee deliverables/umdr53/pipeline/smoke.txt[0m
+2026-12-03T18:34:19.5299503Z shell: /usr/bin/bash -e {0}
+2026-12-03T18:34:19.5299738Z env:
+2026-12-03T18:34:19.5299923Z   UV_PYTHON: 3.12
+2026-12-03T18:34:19.5300221Z   VIRTUAL_ENV: /home/runner/work/WebPent-Unified/WebPent-Unified/.venv
+2026-12-03T18:34:19.5300641Z   UV_CACHE_DIR: /home/runner/work/_temp/setup-uv-cache
+2026-12-03T18:34:19.5300922Z ##[endgroup]
+2026-12-03T18:34:19.5464394Z juiceshop OK
+2026-12-03T18:34:19.5693013Z webgoat OK
+2026-12-03T18:34:19.5775174Z dvwa OK
+2026-12-03T18:34:19.5804704Z ##[group]Run jar=$(mktemp); body=$(mktemp); trap 'rm -f "$jar" "$body"' EXIT
+2026-12-03T18:34:19.5805052Z [36;1mjar=$(mktemp); body=$(mktemp); trap 'rm -f "$jar" "$body"' EXIT[0m
+2026-12-03T18:34:19.5805304Z [36;1m# dispatch #7's db log tail: the real MariaDB server started at[0m
+2026-12-03T18:34:19.5805553Z [36;1m# 01:58:42 — the same second the POST ran. The mariadb image's[0m
+2026-12-03T18:34:19.5805803Z [36;1m# own healthcheck (--connect) is answered by the TEMP server of[0m
+2026-12-03T18:34:19.5806047Z [36;1m# its init phase, so `up --wait` calls a container "healthy"[0m
+2026-12-03T18:34:19.5806287Z [36;1m# before the real server exists. Provisioning waits for the[0m
+2026-12-03T18:34:19.5806527Z [36;1m# entrypoint's own "Ready for start up" marker AND a query that[0m
+2026-12-03T18:34:19.5806751Z [36;1m# the granted user can run on the real server.[0m
+2026-12-03T18:34:19.5806924Z [36;1mready=0[0m
+2026-12-03T18:34:19.5807078Z [36;1mfor i in $(seq 1 60); do[0m
+2026-12-03T18:34:19.5807318Z [36;1m  if docker logs umdr49-dvwa-db 2>&1 | grep -q "init process done. Ready for start up." \[0m
+2026-12-03T18:34:19.5807576Z [36;1m     && docker exec umdr49-dvwa-db sh -c \[0m
+2026-12-03T18:34:19.5807833Z [36;1m        'mariadb -u"$MYSQL_USER" -p"$MYSQL_PASSWORD" -N -e "SELECT 1"' >/dev/null 2>&1; then[0m
+2026-12-03T18:34:19.5808254Z [36;1m    ready=1; break[0m
+2026-12-03T18:34:19.5808393Z [36;1m  fi[0m
+2026-12-03T18:34:19.5808516Z [36;1m  sleep 2[0m
+2026-12-03T18:34:19.5808641Z [36;1mdone[0m
+2026-12-03T18:34:19.5808772Z [36;1mtest "$ready" -eq 1 || {[0m
+2026-12-03T18:34:19.5808998Z [36;1m  echo "dvwa-db: the real server never answered (init still running, or failed)"[0m
+2026-12-03T18:34:19.5809247Z [36;1m  docker logs --tail 15 umdr49-dvwa-db 2>&1 \[0m
+2026-12-03T18:34:19.5809505Z [36;1m    | sed -E 's/(password|passwd|secret|token)([a-z ]*)([:=])[[:space:]]*[^ ]*/\1\2\3 ***/Ig'[0m
+2026-12-03T18:34:19.5809736Z [36;1m  exit 1[0m
+2026-12-03T18:34:19.5809864Z [36;1m}[0m
+2026-12-03T18:34:19.5810075Z [36;1mpage=$(curl -s -c "$jar" -w '\nGET_setup_code=%{http_code}' http://127.0.0.1/setup.php)[0m
+2026-12-03T18:34:19.5810373Z [36;1mget_code=${page##*GET_setup_code=}; page=${page%%$'\n'GET_setup_code=*}[0m
+2026-12-03T18:34:19.5810639Z [36;1m# run 46212435382..46214078313: the second `grep -oE "[a-f0-9]+"`[0m
+2026-12-03T18:34:19.5810938Z [36;1m# emitted EVERY hex run in the matched string — 'a'/'e' from[0m
+2026-12-03T18:34:19.5811172Z [36;1m# "name", 'a'/'e' from "value" — so the POST carried a 7-line[0m
+2026-12-03T18:34:19.5811406Z [36;1m# token and checkToken answered "CSRF token is incorrect"[0m
+2026-12-03T18:34:19.5811635Z [36;1m# (a 302, exactly like success). Extract the value in ONE[0m
+2026-12-03T18:34:19.5811844Z [36;1m# anchored expression; one line, or nothing.[0m
+2026-12-03T18:34:19.5812115Z [36;1mtoken= *** '%s' "$page" | sed -nE "s/.*name='user_token' value='([a-f0-9]+)'.*/\1/p" | head -n1)[0m
+2026-12-03T18:34:19.5812375Z [36;1mtest -n "$token" || {[0m
+2026-12-03T18:34:19.5812770Z [36;1m  echo "setup.php: no CSRF token found (GET code ${get_code:-?}, page $(printf '%s' "$page" | wc -c) bytes)"[0m
+2026-12-03T18:34:19.5813052Z [36;1m  printf '%s\n' "$page" | head -c 800[0m
+2026-12-03T18:34:19.5813221Z [36;1m  exit 1[0m
+2026-12-03T18:34:19.5813342Z [36;1m}[0m
+2026-12-03T18:34:19.5813501Z [36;1mcode=$(curl -s -b "$jar" -o "$body" -w '%{http_code}' \[0m
+2026-12-03T18:34:19.5813727Z [36;1m  --data-urlencode "create_db=Create / Reset Database" \[0m
+2026-12-03T18:34:19.5813941Z [36;1m  --data-urlencode "user_token= *** \[0m
+2026-12-03T18:34:19.5814116Z [36;1m  http://127.0.0.1/setup.php)[0m
+2026-12-03T18:34:19.5814271Z [36;1msleep 5[0m
+2026-12-03T18:34:19.5814438Z [36;1m# the POST answers 302 (dvwaPageReload); the real result —[0m
+2026-12-03T18:34:19.5814673Z [36;1m# "Database has been created." or the MariaDB error — is a[0m
+2026-12-03T18:34:19.5815138Z [36;1m# session message rendered on the NEXT page. Read it with the[0m
+2026-12-03T18:34:19.5815408Z [36;1m# same session, or the step fails blind again (run 46212435382:[0m
+2026-12-03T18:34:19.5815631Z [36;1m# HTTP 302, 0 tables, no message at all).[0m
+2026-12-03T18:34:19.5815833Z [36;1mafter=$(curl -s -b "$jar" http://127.0.0.1/setup.php)[0m
+2026-12-03T18:34:19.5816043Z [36;1mprintf 'messages after create_db:\n%s\n' \[0m
+2026-12-03T18:34:19.5816459Z [36;1m  "$(printf '%s' "$after" | grep -oE "(Could not [^<]{0,160}|Database has been [^<]{0,80}|table was created[^<]{0,60}|Database Error #[^<]{0,160}|CSRF token[^<]{0,80}|Data (could not be )?inserted[^<]{0,80})" | head -8)"[0m
+2026-12-03T18:34:19.5816875Z [36;1mprintf 'dvwa-db log tail (masked):\n%s\n' \[0m
+2026-12-03T18:34:19.5817262Z [36;1m  "$(docker logs --tail 25 umdr49-dvwa-db 2>&1 | sed -E 's/(password|passwd|secret|token|cookie|jsessionid|session[_a-z]*)([a-z ]*)([:=])[[:space:]]*[^ ]*/\1\2\3 ***/Ig' || true)"[0m
+2026-12-03T18:34:19.5817660Z [36;1m# the proof is the seed data itself, counted inside the[0m
+2026-12-03T18:34:19.5817897Z [36;1m# database container from ITS environment (no literal here);[0m
+2026-12-03T18:34:19.5818312Z [36;1m# a raw error is evidence, not noise[0m
+2026-12-03T18:34:19.5818552Z [36;1musers=$(docker exec umdr49-dvwa-db sh -c \[0m
+2026-12-03T18:34:19.5818851Z [36;1m  'mariadb -u"$MYSQL_USER" -p"$MYSQL_PASSWORD" -N -e "SELECT COUNT(*) FROM dvwa.users"' 2>&1 | tail -n1 || true)[0m
+2026-12-03T18:34:19.5819143Z [36;1mtables=$(docker exec umdr49-dvwa-db sh -c \[0m
+2026-12-03T18:34:19.5819493Z [36;1m  'mariadb -u"$MYSQL_USER" -p"$MYSQL_PASSWORD" -N -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=\"dvwa\""' 2>&1 | tail -n1 || true)[0m
+2026-12-03T18:34:19.5819947Z [36;1mprintf 'create_db POST -> HTTP %s\ndvwa.users rows: %s\ndvwa tables: %s\n' "$code" "$users" "$tables" \[0m
+2026-12-03T18:34:19.5820244Z [36;1m  | tee deliverables/umdr53/pipeline/dvwa_provision.txt[0m
+2026-12-03T18:34:19.5820450Z [36;1mcase "$users" in[0m
+2026-12-03T18:34:19.5820659Z [36;1m  ''|*[!0-9]*) echo "provisioning did not produce seed rows: $users"; exit 1;;[0m
+2026-12-03T18:34:19.5820876Z [36;1mesac[0m
+2026-12-03T18:34:19.5821004Z [36;1mtest "$users" -ge 5[0m
+2026-12-03T18:34:19.5848169Z shell: /usr/bin/bash -e {0}
+2026-12-03T18:34:19.5848322Z env:
+2026-12-03T18:34:19.5848439Z   UV_PYTHON: 3.12
+2026-12-03T18:34:19.5848621Z   VIRTUAL_ENV: /home/runner/work/WebPent-Unified/WebPent-Unified/.venv
+2026-12-03T18:34:19.5848851Z   UV_CACHE_DIR: /home/runner/work/_temp/setup-uv-cache
+2026-12-03T18:34:19.5849029Z ##[endgroup]
+2026-12-03T18:34:24.7506481Z messages after create_db:
+2026-12-03T18:34:24.7506751Z Database has been created.
+2026-12-03T18:34:24.7506908Z table was created.
+2026-12-03T18:34:24.7507092Z Data inserted into 'users' table.
+2026-12-03T18:34:24.7507255Z table was created.
+2026-12-03T18:34:24.7507385Z table was created.
+2026-12-03T18:34:24.7507520Z table was created.
+2026-12-03T18:34:24.7507734Z Data inserted into 'guestbook' table.
+2026-12-03T18:34:24.7629335Z dvwa-db log tail (masked):
+2026-12-03T18:34:24.7629955Z 2026-12-03 18:34:06+00:00 [Note] [Entrypoint]: MariaDB init process done. Ready for start up.
+2026-12-03T18:34:24.7630255Z 
+2026-12-03T18:34:24.7630884Z 2026-12-03 18:34:06 0 [Note] Starting MariaDB 10.11.20-MariaDB-ubu2204 source revision 520b19798e0efd2424f71e504aef0eab4e238a4a server_uid R+hn5BUt14AqtwlvBYeSKmzzNJg= as process 1
+2026-12-03T18:34:24.7631623Z 2026-12-03 18:34:07 0 [Note] InnoDB: Compressed tables use zlib 1.2.11
+2026-12-03T18:34:24.7632061Z 2026-12-03 18:34:07 0 [Note] InnoDB: Number of transaction pools: 1
+2026-12-03T18:34:24.7632472Z 2026-12-03 18:34:07 0 [Note] InnoDB: Using AVX512 instructions
+2026-12-03T18:34:24.7633502Z 2026-12-03 18:34:07 0 [Warning] mariadbd: io_uring_queue_init() failed with EPERM: sysctl kernel.io_uring_disabled has the value 2, or 1 and the user of the process is not a member of sysctl kernel.io_uring_group. (see man 2 io_uring_setup).
+2026-12-03T18:34:24.7634791Z create_uring failed: falling back to libaio
+2026-12-03T18:34:24.7635153Z 2026-12-03 18:34:07 0 [Note] InnoDB: Using Linux native AIO
+2026-12-03T18:34:24.7635644Z 2026-12-03 18:34:07 0 [Note] InnoDB: innodb_buffer_pool_size_max=8388608m, innodb_buffer_pool_size=128m
+2026-12-03T18:34:24.7636258Z 2026-12-03 18:34:07 0 [Note] InnoDB: Completed initialization of buffer pool
+2026-12-03T18:34:24.7636784Z 2026-12-03 18:34:07 0 [Note] InnoDB: File system buffers for log disabled (block size=4096 bytes)
+2026-12-03T18:34:24.7637259Z 2026-12-03 18:34:07 0 [Note] InnoDB: End of log at LSN=44776
+2026-12-03T18:34:24.7637656Z 2026-12-03 18:34:07 0 [Note] InnoDB: 128 rollback segments are active.
+2026-12-03T18:34:24.7638515Z 2026-12-03 18:34:07 0 [Note] InnoDB: Setting file './ibtmp1' size to 12.000MiB. Physically writing the file full; Please wait ...
+2026-12-03T18:34:24.7639156Z 2026-12-03 18:34:07 0 [Note] InnoDB: File './ibtmp1' size is now 12.000MiB.
+2026-12-03T18:34:24.7639671Z 2026-12-03 18:34:07 0 [Note] InnoDB: log sequence number 44776; transaction id 15
+2026-12-03T18:34:24.7640141Z 2026-12-03 18:34:07 0 [Note] Plugin 'FEEDBACK' is disabled.
+2026-12-03T18:34:24.7640649Z 2026-12-03 18:34:07 0 [Note] InnoDB: Loading buffer pool(s) from /var/lib/mysql/ib_buffer_pool
+2026-12-03T18:34:24.7641368Z 2026-12-03 18:34:07 0 [Warning] You need to use --log-bin to make --expire-logs-days or --binlog-expire-logs-seconds work.
+2026-12-03T18:34:24.7642021Z 2026-12-03 18:34:07 0 [Note] InnoDB: Buffer pool(s) load completed at 261203 18:34:07
+2026-12-03T18:34:24.7642580Z 2026-12-03 18:34:07 0 [Note] Server socket created on IP: '0.0.0.0', port: '3306'.
+2026-12-03T18:34:24.7643132Z 2026-12-03 18:34:07 0 [Note] Server socket created on IP: '::', port: '3306'.
+2026-12-03T18:34:24.7643608Z 2026-12-03 18:34:07 0 [Note] mariadbd: ready for connections.
+2026-12-03T18:34:24.7644217Z Version: '10.11.20-MariaDB-ubu2204'  socket: '/run/mysqld/mysqld.sock'  port: 3306  mariadb.org binary distribution
+2026-12-03T18:34:24.8513314Z create_db POST -> HTTP 302
+2026-12-03T18:34:24.8513695Z dvwa.users rows: 5
+2026-12-03T18:34:24.8513846Z dvwa tables: 4
+2026-12-03T18:34:24.8555063Z ##[group]Run uv venv /tmp/validation-tools
+2026-12-03T18:34:24.8555310Z [36;1muv venv /tmp/validation-tools[0m
+2026-12-03T18:34:24.8555590Z [36;1muv pip install --python /tmp/validation-tools/bin/python --no-cache sqlmap==1.10.11[0m
+2026-12-03T18:34:24.8555918Z [36;1msudo ln -sf /tmp/validation-tools/bin/sqlmap /usr/local/bin/sqlmap[0m
+2026-12-03T18:34:24.8556169Z [36;1msqlmap --version[0m
+2026-12-03T18:34:24.8556337Z [36;1mDALFOX_VERSION="3.3.0"[0m
+2026-12-03T18:34:24.8556572Z [36;1mDALFOX_ASSET="dalfox-v${DALFOX_VERSION}-linux-x86_64.tar.gz"[0m
+2026-12-03T18:34:24.8556976Z [36;1mcurl -fsSL -o "/tmp/${DALFOX_ASSET}" "https://github.com/hahwul/dalfox/releases/download/v${DALFOX_VERSION}/${DALFOX_ASSET}"[0m
+2026-12-03T18:34:24.8557468Z [36;1mcurl -fsSL -o "/tmp/${DALFOX_ASSET}.sha256" "https://github.com/hahwul/dalfox/releases/download/v${DALFOX_VERSION}/${DALFOX_ASSET}.sha256"[0m
+2026-12-03T18:34:24.8558392Z [36;1m(cd /tmp && sha256sum -c "${DALFOX_ASSET}.sha256")[0m
+2026-12-03T18:34:24.8558644Z [36;1m# the release tarball is not flat — locate the binary wherever[0m
+2026-12-03T18:34:24.8558886Z [36;1m# the archive laid it out (fail-closed if it is not there)[0m
+2026-12-03T18:34:24.8559096Z [36;1mmkdir -p /tmp/dalfox-extract[0m
+2026-12-03T18:34:24.8559290Z [36;1mtar -xzf "/tmp/${DALFOX_ASSET}" -C /tmp/dalfox-extract[0m
+2026-12-03T18:34:24.8559568Z [36;1mDALFOX_BIN="$(find /tmp/dalfox-extract -type f -name dalfox -perm -u+x | head -n1)"[0m
+2026-12-03T18:34:24.8559819Z [36;1mtest -n "${DALFOX_BIN}"[0m
+2026-12-03T18:34:24.8560018Z [36;1msudo install -m 0755 "${DALFOX_BIN}" /usr/local/bin/dalfox[0m
+2026-12-03T18:34:24.8560216Z [36;1mdalfox --version[0m
+2026-12-03T18:34:24.8560378Z [36;1mmkdir -p deliverables/umdr53/pipeline[0m
+2026-12-03T18:34:24.8560579Z [36;1m{ echo "sqlmap: $(sqlmap --version 2>&1 | head -n1)"[0m
+2026-12-03T18:34:24.8560794Z [36;1m  echo "dalfox: $(dalfox --version 2>&1 | tail -n1)"[0m
+2026-12-03T18:34:24.8561031Z [36;1m} | tee deliverables/umdr53/pipeline/validation_tools.txt[0m
+2026-12-03T18:34:24.8588634Z shell: /usr/bin/bash -e {0}
+2026-12-03T18:34:24.8588790Z env:
+2026-12-03T18:34:24.8588913Z   UV_PYTHON: 3.12
+2026-12-03T18:34:24.8589098Z   VIRTUAL_ENV: /home/runner/work/WebPent-Unified/WebPent-Unified/.venv
+2026-12-03T18:34:24.8589337Z   UV_CACHE_DIR: /home/runner/work/_temp/setup-uv-cache
+2026-12-03T18:34:24.8589518Z ##[endgroup]
+2026-12-03T18:34:24.9292865Z Using CPython 3.12.16
+2026-12-03T18:34:24.9293344Z Creating virtual environment at: /tmp/validation-tools
+2026-12-03T18:34:24.9298060Z Activate with: /tmp/validation-tools/bin/activate
+2026-12-03T18:34:24.9965964Z Using Python 3.12.16 environment at: /tmp/validation-tools
+2026-12-03T18:34:25.1284295Z Resolved 1 package in 131ms
+2026-12-03T18:34:25.1414434Z Downloading sqlmap (8.4MiB)
+2026-12-03T18:34:25.2741536Z  Downloaded sqlmap
+2026-12-03T18:34:25.2743684Z Prepared 1 package in 145ms
+2026-12-03T18:34:25.2878385Z Installed 1 package in 13ms
+2026-12-03T18:34:25.2878734Z  + sqlmap==1.10.11
+2026-12-03T18:34:25.7988126Z 1.10.11#pip
+2026-12-03T18:34:26.4938681Z dalfox-v3.3.0-linux-x86_64.tar.gz: OK
+2026-12-03T18:34:26.5781415Z dalfox 3.3.0
+2026-12-03T18:34:27.1542290Z sqlmap: 1.10.11#pip
+2026-12-03T18:34:27.1573663Z dalfox: dalfox 3.3.0
+2026-12-03T18:34:27.1610642Z ##[group]Run uv sync --frozen --extra dev
+2026-12-03T18:34:27.1610873Z [36;1muv sync --frozen --extra dev[0m
+2026-12-03T18:34:27.1611036Z [36;1m{[0m
+2026-12-03T18:34:27.1611393Z [36;1m  uv run --no-sync --extra dev python scripts/umdr49_real_campaign.py --app juiceshop --url http://127.0.0.1:3000 --run 1 --out deliverables/umdr53/run_files[0m
+2026-12-03T18:34:27.1611966Z [36;1m  uv run --no-sync --extra dev python scripts/umdr49_real_campaign.py --app webgoat --url http://127.0.0.1:8080 --run 1 --out deliverables/umdr53/run_files[0m
+2026-12-03T18:34:27.1612516Z [36;1m  uv run --no-sync --extra dev python scripts/umdr49_real_campaign.py --app dvwa --url http://127.0.0.1 --run 1 --out deliverables/umdr53/run_files[0m
+2026-12-03T18:34:27.1612915Z [36;1m} 2>&1 | tee deliverables/umdr53/pipeline/campaigns.txt[0m
+2026-12-03T18:34:27.1641196Z shell: /usr/bin/bash -e {0}
+2026-12-03T18:34:27.1641352Z env:
+2026-12-03T18:34:27.1641474Z   UV_PYTHON: 3.12
+2026-12-03T18:34:27.1641714Z   VIRTUAL_ENV: /home/runner/work/WebPent-Unified/WebPent-Unified/.venv
+2026-12-03T18:34:27.1641958Z   UV_CACHE_DIR: /home/runner/work/_temp/setup-uv-cache
+2026-12-03T18:34:27.1642142Z   LLM_ENABLED: false
+2026-12-03T18:34:27.1642312Z   WEBPENT_SYNTHETIC_IDENTITY_ACQUISITION_ENABLED: true
+2026-12-03T18:34:27.1642497Z ##[endgroup]
+2026-12-03T18:34:27.1779860Z warning: `VIRTUAL_ENV=/home/runner/work/WebPent-Unified/WebPent-Unified/.venv` does not match the project environment path `.venv` and will be ignored; use `--active` to target the active environment instead
+2026-12-03T18:34:27.1793219Z Using CPython 3.12.16
+2026-12-03T18:34:27.1793520Z Creating virtual environment at: .venv
+2026-12-03T18:34:27.2034703Z    Building webpent @ file:///home/runner/work/WebPent-Unified/WebPent-Unified/WebPent_UNIFIED
+2026-12-03T18:34:27.2591255Z Downloading nvidia-nvshmem-cu13 (57.6MiB)
+2026-12-03T18:34:27.2591857Z Downloading chromadb (22.2MiB)
+2026-12-03T18:34:27.2592664Z Downloading fastavro (3.3MiB)
+2026-12-03T18:34:27.2593476Z Downloading zstandard (5.3MiB)
+2026-12-03T18:34:27.2594122Z Downloading uvloop (4.2MiB)
+2026-12-03T18:34:27.2594806Z Downloading hf-xet (4.3MiB)
+2026-12-03T18:34:27.2595498Z Downloading sqlalchemy (3.2MiB)
+2026-12-03T18:34:27.2596752Z Downloading networkx (2.0MiB)
+2026-12-03T18:34:27.2597370Z Downloading langchain-community (2.3MiB)
+2026-12-03T18:34:27.2598454Z Downloading pydantic-core (2.0MiB)
+2026-12-03T18:34:27.2599026Z Downloading reportlab (1.9MiB)
+2026-12-03T18:34:27.2599817Z Downloading aiohttp (1.8MiB)
+2026-12-03T18:34:27.2600865Z Downloading openai (1.6MiB)
+2026-12-03T18:34:27.2601595Z Downloading pip (1.7MiB)
+2026-12-03T18:34:27.2602335Z Downloading ast-serialize (1.2MiB)
+2026-12-03T18:34:27.2603062Z Downloading pygments (1.2MiB)
+2026-12-03T18:34:27.2603718Z Downloading nvidia-cufile (1.2MiB)
+2026-12-03T18:34:27.2604439Z Downloading tiktoken (1.1MiB)
+2026-12-03T18:34:27.2754668Z Downloading google-genai (1.1MiB)
+2026-12-03T18:34:27.2756199Z Downloading playwright (43.8MiB)
+2026-12-03T18:34:27.2756994Z Downloading nvidia-cusparselt-cu13 (162.3MiB)
+2026-12-03T18:34:27.2757671Z Downloading grpcio (6.7MiB)
+2026-12-03T18:34:27.2758696Z Downloading nvidia-cublas (403.5MiB)
+2026-12-03T18:34:27.2759586Z Downloading sympy (6.0MiB)
+2026-12-03T18:34:27.2760419Z Downloading nvidia-cuda-nvrtc (86.0MiB)
+2026-12-03T18:34:27.2761277Z Downloading mypy (14.6MiB)
+2026-12-03T18:34:27.2762192Z Downloading numpy (15.9MiB)
+2026-12-03T18:34:27.2763219Z Downloading cryptography (4.5MiB)
+2026-12-03T18:34:27.2764208Z Downloading nvidia-cudnn-cu13 (527.5MiB)
+2026-12-03T18:34:27.2765106Z Downloading nvidia-nvjitlink (38.9MiB)
+2026-12-03T18:34:27.2766008Z Downloading scipy (33.7MiB)
+2026-12-03T18:34:27.2767000Z Downloading nvidia-cusolver (191.6MiB)
+2026-12-03T18:34:27.2768095Z Downloading scikit-learn (8.7MiB)
+2026-12-03T18:34:27.2769413Z Downloading nvidia-cuda-runtime (2.1MiB)
+2026-12-03T18:34:27.2770366Z Downloading kubernetes (4.4MiB)
+2026-12-03T18:34:27.2771326Z Downloading tokenizers (3.1MiB)
+2026-12-03T18:34:27.2772596Z Downloading torch (528.9MiB)
+2026-12-03T18:34:27.2773360Z Downloading onnxruntime (18.3MiB)
+2026-12-03T18:34:27.2774462Z Downloading cuda-bindings (6.3MiB)
+2026-12-03T18:34:27.2775426Z Downloading transformers (11.2MiB)
+2026-12-03T18:34:27.2776419Z Downloading triton (236.5MiB)
+2026-12-03T18:34:27.2777542Z Downloading nvidia-cuda-cupti (10.2MiB)
+2026-12-03T18:34:27.2778680Z Downloading pillow (6.8MiB)
+2026-12-03T18:34:27.2779775Z Downloading nvidia-nccl-cu13 (206.0MiB)
+2026-12-03T18:34:27.2780805Z Downloading ruff (10.5MiB)
+2026-12-03T18:34:27.2782011Z Downloading nvidia-curand (56.8MiB)
+2026-12-03T18:34:27.2782957Z Downloading nvidia-cufft (204.2MiB)
+2026-12-03T18:34:27.2784240Z Downloading nvidia-cusparse (139.2MiB)
+2026-12-03T18:34:27.8098128Z  Downloaded tiktoken
+2026-12-03T18:34:27.8098723Z  Downloaded google-genai
+2026-12-03T18:34:27.8098974Z  Downloaded nvidia-cufile
+2026-12-03T18:34:27.8099279Z  Downloaded pygments
+2026-12-03T18:34:27.8099579Z  Downloaded ast-serialize
+2026-12-03T18:34:27.8639795Z  Downloaded openai
+2026-12-03T18:34:27.9194503Z  Downloaded pip
+2026-12-03T18:34:27.9420712Z  Downloaded aiohttp
+2026-12-03T18:34:27.9496786Z  Downloaded networkx
+2026-12-03T18:34:27.9502105Z  Downloaded reportlab
+2026-12-03T18:34:27.9502392Z  Downloaded pydantic-core
+2026-12-03T18:34:27.9901794Z  Downloaded nvidia-cuda-runtime
+2026-12-03T18:34:27.9941969Z  Downloaded langchain-community
+2026-12-03T18:34:28.1656844Z  Downloaded sqlalchemy
+2026-12-03T18:34:28.1907032Z  Downloaded tokenizers
+2026-12-03T18:34:28.1923425Z  Downloaded fastavro
+2026-12-03T18:34:28.3546828Z  Downloaded uvloop
+2026-12-03T18:34:28.3734701Z  Downloaded hf-xet
+2026-12-03T18:34:28.3787703Z  Downloaded kubernetes
+2026-12-03T18:34:28.4004467Z  Downloaded cryptography
+2026-12-03T18:34:28.4969039Z  Downloaded zstandard
+2026-12-03T18:34:28.5823942Z  Downloaded sympy
+2026-12-03T18:34:28.6204879Z  Downloaded cuda-bindings
+2026-12-03T18:34:28.6559793Z  Downloaded grpcio
+2026-12-03T18:34:28.6577367Z  Downloaded pillow
+2026-12-03T18:34:28.8484482Z  Downloaded scikit-learn
+2026-12-03T18:34:28.9436534Z  Downloaded nvidia-cuda-cupti
+2026-12-03T18:34:28.9926105Z  Downloaded ruff
+2026-12-03T18:34:29.0569679Z  Downloaded transformers
+2026-12-03T18:34:29.3392878Z  Downloaded mypy
+2026-12-03T18:34:29.3867758Z  Downloaded numpy
+2026-12-03T18:34:29.5911128Z  Downloaded onnxruntime
+2026-12-03T18:34:29.8503358Z  Downloaded chromadb
+2026-12-03T18:34:30.1189654Z       Built webpent @ file:///home/runner/work/WebPent-Unified/WebPent-Unified/WebPent_UNIFIED
+2026-12-03T18:34:30.3259482Z  Downloaded scipy
+2026-12-03T18:34:30.5217865Z  Downloaded nvidia-nvjitlink
+2026-12-03T18:34:30.6738421Z  Downloaded playwright
+2026-12-03T18:34:31.0786327Z  Downloaded nvidia-curand
+2026-12-03T18:34:31.0933295Z  Downloaded nvidia-nvshmem-cu13
+2026-12-03T18:34:31.9834186Z  Downloaded nvidia-cuda-nvrtc
+2026-12-03T18:34:35.5592168Z  Downloaded nvidia-cusparse
+2026-12-03T18:34:36.8170993Z  Downloaded nvidia-cusparselt-cu13
+2026-12-03T18:34:38.3732726Z  Downloaded nvidia-cusolver
+2026-12-03T18:34:38.9240101Z  Downloaded nvidia-cufft
+2026-12-03T18:34:39.3850884Z  Downloaded nvidia-nccl-cu13
+2026-12-03T18:34:45.1266575Z  Downloaded nvidia-cublas
+2026-12-03T18:34:48.2263874Z  Downloaded triton
+2026-12-03T18:34:50.1947418Z  Downloaded torch
+2026-12-03T18:34:50.6937718Z  Downloaded nvidia-cudnn-cu13
+2026-12-03T18:34:50.7791391Z Prepared 233 packages in 23.59s
+2026-12-03T18:34:52.1072907Z Installed 233 packages in 1.32s
+2026-12-03T18:34:52.1073957Z  + aiohappyeyeballs==2.7.1
+2026-12-03T18:34:52.1074225Z  + aiohttp==3.14.5
+2026-12-03T18:34:52.1074442Z  + aiosignal==1.4.0
+2026-12-03T18:34:52.1074657Z  + aiosqlite==0.22.1
+2026-12-03T18:34:52.1074873Z  + alembic==1.20.0
+2026-12-03T18:34:52.1075114Z  + amqp==5.3.1
+2026-12-03T18:34:52.1075325Z  + annotated-doc==0.0.5
+2026-12-03T18:34:52.1075587Z  + annotated-types==0.8.0
+2026-12-03T18:34:52.1075843Z  + anthropic==0.122.0
+2026-12-03T18:34:52.1076109Z  + anyio==4.14.2
+2026-12-03T18:34:52.1076382Z  + ast-serialize==0.8.0
+2026-12-03T18:34:52.1076984Z  + attrs==26.1.0
+2026-12-03T18:34:52.1077183Z  + bandit==1.9.4
+2026-12-03T18:34:52.1077375Z  + bcrypt==5.0.0
+2026-12-03T18:34:52.1077584Z  + beautifulsoup4==4.15.0
+2026-12-03T18:34:52.1077807Z  + billiard==4.2.4
+2026-12-03T18:34:52.1078134Z  + boolean-py==5.0
+2026-12-03T18:34:52.1078339Z  + build==1.5.0
+2026-12-03T18:34:52.1078542Z  + cachecontrol==0.14.4
+2026-12-03T18:34:52.1078749Z  + celery==5.6.3
+2026-12-03T18:34:52.1078951Z  + certifi==2026.10.23
+2026-12-03T18:34:52.1079154Z  + cffi==2.1.1
+2026-12-03T18:34:52.1079433Z  + charset-normalizer==3.5.1
+2026-12-03T18:34:52.1079671Z  + chromadb==1.5.9
+2026-12-03T18:34:52.1079917Z  + click==8.4.2
+2026-12-03T18:34:52.1080189Z  + click-didyoumean==0.3.1
+2026-12-03T18:34:52.1080430Z  + click-plugins==1.1.1.2
+2026-12-03T18:34:52.1080669Z  + click-repl==0.3.0
+2026-12-03T18:34:52.1080874Z  + cohere==5.21.1
+2026-12-03T18:34:52.1081156Z  + coverage==7.15.4
+2026-12-03T18:34:52.1081407Z  + cryptography==50.0.0
+2026-12-03T18:34:52.1081650Z  + cuda-bindings==13.3.1
+2026-12-03T18:34:52.1081956Z  + cuda-pathfinder==1.6.0
+2026-12-03T18:34:52.1082227Z  + cuda-toolkit==13.0.3.0
+2026-12-03T18:34:52.1082534Z  + cyclonedx-python-lib==11.12.0
+2026-12-03T18:34:52.1082782Z  + defusedxml==0.7.1
+2026-12-03T18:34:52.1083014Z  + distro==1.9.0
+2026-12-03T18:34:52.1083300Z  + dnspython==2.9.2
+2026-12-03T18:34:52.1083543Z  + docker==7.2.0
+2026-12-03T18:34:52.1083804Z  + docstring-parser==0.18.0
+2026-12-03T18:34:52.1084034Z  + durationpy==0.10
+2026-12-03T18:34:52.1084299Z  + editorconfig==0.17.1
+2026-12-03T18:34:52.1084517Z  + esprima==4.0.1
+2026-12-03T18:34:52.1084747Z  + fastapi==0.142.2
+2026-12-03T18:34:52.1084995Z  + fastavro==1.12.2
+2026-12-03T18:34:52.1085241Z  + filelock==4.2.6
+2026-12-03T18:34:52.1085667Z  + filetype==1.2.0
+2026-12-03T18:34:52.1085877Z  + flatbuffers==25.12.19
+2026-12-03T18:34:52.1086105Z  + frozenlist==1.8.0
+2026-12-03T18:34:52.1086319Z  + fsspec==2026.7.0
+2026-12-03T18:34:52.1086533Z  + google-auth==2.56.3
+2026-12-03T18:34:52.1086780Z  + google-genai==2.25.0
+2026-12-03T18:34:52.1087046Z  + googleapis-common-protos==1.75.1
+2026-12-03T18:34:52.1087312Z  + greenlet==3.1.1
+2026-12-03T18:34:52.1087513Z  + grpcio==1.83.0
+2026-12-03T18:34:52.1087745Z  + h11==0.16.0
+2026-12-03T18:34:52.1088101Z  + h2==4.4.1
+2026-12-03T18:34:52.1088298Z  + hf-xet==1.6.0
+2026-12-03T18:34:52.1088556Z  + hpack==4.2.0
+2026-12-03T18:34:52.1088836Z  + httpcore==1.0.9
+2026-12-03T18:34:52.1089091Z  + httptools==0.8.0
+2026-12-03T18:34:52.1089342Z  + httpx==0.28.1
+2026-12-03T18:34:52.1089585Z  + httpx-sse==0.4.3
+2026-12-03T18:34:52.1089852Z  + huggingface-hub==1.27.0
+2026-12-03T18:34:52.1090077Z  + hyperframe==6.1.0
+2026-12-03T18:34:52.1090279Z  + idna==3.18
+2026-12-03T18:34:52.1090541Z  + importlib-resources==7.1.0
+2026-12-03T18:34:52.1090786Z  + iniconfig==2.3.0
+2026-12-03T18:34:52.1091024Z  + jinja2==3.1.6
+2026-12-03T18:34:52.1091266Z  + jiter==0.16.0
+2026-12-03T18:34:52.1091514Z  + joblib==1.5.3
+2026-12-03T18:34:52.1091746Z  + jsbeautifier==2.0.3
+2026-12-03T18:34:52.1091996Z  + jsonpatch==1.33
+2026-12-03T18:34:52.1092241Z  + jsonpointer==3.1.1
+2026-12-03T18:34:52.1092489Z  + jsonschema==4.26.0
+2026-12-03T18:34:52.1092772Z  + jsonschema-specifications==2025.9.1
+2026-12-03T18:34:52.1093024Z  + kombu==5.6.2
+2026-12-03T18:34:52.1093220Z  + kubernetes==36.0.3
+2026-12-03T18:34:52.1093478Z  + langchain-anthropic==1.7.5
+2026-12-03T18:34:52.1093724Z  + langchain-chroma==1.1.0
+2026-12-03T18:34:52.1093961Z  + langchain-classic==1.0.8
+2026-12-03T18:34:52.1094235Z  + langchain-cloudflare==0.4.0
+2026-12-03T18:34:52.1094478Z  + langchain-cohere==0.6.0
+2026-12-03T18:34:52.1094731Z  + langchain-community==0.4.2
+2026-12-03T18:34:52.1094967Z  + langchain-core==1.6.7
+2026-12-03T18:34:52.1095246Z  + langchain-google-genai==4.4.0
+2026-12-03T18:34:52.1095517Z  + langchain-huggingface==1.2.3
+2026-12-03T18:34:52.1095767Z  + langchain-mistralai==1.1.6
+2026-12-03T18:34:52.1096028Z  + langchain-openai==1.6.7
+2026-12-03T18:34:52.1096262Z  + langchain-protocol==0.0.19
+2026-12-03T18:34:52.1096535Z  + langchain-text-splitters==1.1.2
+2026-12-03T18:34:52.1099075Z  + langgraph==1.2.10
+2026-12-03T18:34:52.1099415Z  + langgraph-checkpoint==4.2.0
+2026-12-03T18:34:52.1099605Z  + langgraph-checkpoint-sqlite==3.1.1
+2026-12-03T18:34:52.1099785Z  + langgraph-prebuilt==1.1.0
+2026-12-03T18:34:52.1099947Z  + langgraph-sdk==0.4.11
+2026-12-03T18:34:52.1100097Z  + langsmith==0.11.0
+2026-12-03T18:34:52.1108747Z  + librt==0.15.0
+2026-12-03T18:34:52.1108959Z  + license-expression==30.4.4
+2026-12-03T18:34:52.1109194Z  + mako==1.4.1
+2026-12-03T18:34:52.1109397Z  + markdown-it-py==4.2.0
+2026-12-03T18:34:52.1109617Z  + markupsafe==3.0.3
+2026-12-03T18:34:52.1109831Z  + mdurl==0.1.2
+2026-12-03T18:34:52.1110026Z  + mmh3==5.2.1
+2026-12-03T18:34:52.1110236Z  + mpmath==1.3.0
+2026-12-03T18:34:52.1110440Z  + msgpack==1.2.4
+2026-12-03T18:34:52.1110642Z  + multidict==7.2.1
+2026-12-03T18:34:52.1110843Z  + mypy==2.3.1
+2026-12-03T18:34:52.1111045Z  + mypy-extensions==1.1.0
+2026-12-03T18:34:52.1111273Z  + narwhals==2.24.0
+2026-12-03T18:34:52.1111474Z  + networkx==3.6.1
+2026-12-03T18:34:52.1111683Z  + numpy==2.5.2
+2026-12-03T18:34:52.1111904Z  + nvidia-cublas==13.1.1.3
+2026-12-03T18:34:52.1112142Z  + nvidia-cuda-cupti==13.0.85
+2026-12-03T18:34:52.1112383Z  + nvidia-cuda-nvrtc==13.0.88
+2026-12-03T18:34:52.1112647Z  + nvidia-cuda-runtime==13.0.96
+2026-12-03T18:34:52.1112902Z  + nvidia-cudnn-cu13==9.24.0.43
+2026-12-03T18:34:52.1113138Z  + nvidia-cufft==12.0.0.61
+2026-12-03T18:34:52.1113363Z  + nvidia-cufile==1.15.1.6
+2026-12-03T18:34:52.1113592Z  + nvidia-curand==10.4.0.35
+2026-12-03T18:34:52.1113826Z  + nvidia-cusolver==12.0.4.66
+2026-12-03T18:34:52.1114061Z  + nvidia-cusparse==12.6.3.3
+2026-12-03T18:34:52.1114325Z  + nvidia-cusparselt-cu13==0.8.1
+2026-12-03T18:34:52.1114804Z  + nvidia-nccl-cu13==2.30.7
+2026-12-03T18:34:52.1115036Z  + nvidia-nvjitlink==13.3.33
+2026-12-03T18:34:52.1115287Z  + nvidia-nvshmem-cu13==3.4.5
+2026-12-03T18:34:52.1115522Z  + nvidia-nvtx==13.0.85
+2026-12-03T18:34:52.1115738Z  + oauthlib==4.0.1
+2026-12-03T18:34:52.1115972Z  + onnxruntime==1.28.0
+2026-12-03T18:34:52.1116190Z  + openai==2.54.0
+2026-12-03T18:34:52.1116407Z  + opentelemetry-api==1.45.2
+2026-12-03T18:34:52.1116697Z  + opentelemetry-exporter-otlp-common==0.66b2
+2026-12-03T18:34:52.1117057Z  + opentelemetry-exporter-otlp-proto-common==1.45.2
+2026-12-03T18:34:52.1117423Z  + opentelemetry-exporter-otlp-proto-grpc==1.45.2
+2026-12-03T18:34:52.1117736Z  + opentelemetry-proto==1.45.2
+2026-12-03T18:34:52.1118100Z  + opentelemetry-sdk==1.45.2
+2026-12-03T18:34:52.1118392Z  + opentelemetry-semantic-conventions==0.66b2
+2026-12-03T18:34:52.1118664Z  + orjson==3.12.0
+2026-12-03T18:34:52.1118864Z  + ormsgpack==1.12.2
+2026-12-03T18:34:52.1119075Z  + overrides==7.7.0
+2026-12-03T18:34:52.1119287Z  + packageurl-python==0.17.6
+2026-12-03T18:34:52.1119523Z  + packaging==25.0
+2026-12-03T18:34:52.1119728Z  + pathspec==1.1.1
+2026-12-03T18:34:52.1119929Z  + pillow==13.0.0
+2026-12-03T18:34:52.1120126Z  + pip==26.2.1
+2026-12-03T18:34:52.1120319Z  + pip-api==0.0.34
+2026-12-03T18:34:52.1120531Z  + pip-audit==2.10.1
+2026-12-03T18:34:52.1120776Z  + pip-requirements-parser==32.0.1
+2026-12-03T18:34:52.1121030Z  + platformdirs==4.11.3
+2026-12-03T18:34:52.1121251Z  + playwright==1.57.0
+2026-12-03T18:34:52.1121457Z  + pluggy==1.6.0
+2026-12-03T18:34:52.1121666Z  + prompt-toolkit==3.0.53
+2026-12-03T18:34:52.1121901Z  + propcache==0.5.2
+2026-12-03T18:34:52.1122104Z  + protobuf==7.35.1
+2026-12-03T18:34:52.1122318Z  + py-serializable==2.1.0
+2026-12-03T18:34:52.1122533Z  + pyasn1==0.6.5
+2026-12-03T18:34:52.1122747Z  + pyasn1-modules==0.4.2
+2026-12-03T18:34:52.1122967Z  + pybase64==1.5.0
+2026-12-03T18:34:52.1123171Z  + pycparser==3.0
+2026-12-03T18:34:52.1123392Z  + pydantic==2.13.5
+2026-12-03T18:34:52.1123601Z  + pydantic-core==2.46.5
+2026-12-03T18:34:52.1123839Z  + pydantic-settings==2.15.0
+2026-12-03T18:34:52.1124076Z  + pyee==13.0.1
+2026-12-03T18:34:52.1124279Z  + pygments==2.21.0
+2026-12-03T18:34:52.1124481Z  + pyjwt==2.15.1
+2026-12-03T18:34:52.1124688Z  + pyparsing==3.3.2
+2026-12-03T18:34:52.1124893Z  + pypdf==6.21.4
+2026-12-03T18:34:52.1125221Z  + pypika==0.51.1
+2026-12-03T18:34:52.1125453Z  + pyproject-hooks==1.2.0
+2026-12-03T18:34:52.1125672Z  + pytest==9.1.1
+2026-12-03T18:34:52.1125879Z  + pytest-asyncio==1.4.0
+2026-12-03T18:34:52.1126103Z  + pytest-cov==7.1.0
+2026-12-03T18:34:52.1126321Z  + python-dateutil==2.9.0.post0
+2026-12-03T18:34:52.1126479Z  + python-dotenv==1.2.4
+2026-12-03T18:34:52.1126629Z  + python-multipart==0.0.32
+2026-12-03T18:34:52.1126807Z  + pyyaml==6.0.3
+2026-12-03T18:34:52.1126936Z  + redis==5.3.1
+2026-12-03T18:34:52.1127094Z  + referencing==0.37.0
+2026-12-03T18:34:52.1127252Z  + regex==2026.7.19
+2026-12-03T18:34:52.1127417Z  + reportlab==5.1.0
+2026-12-03T18:34:52.1127584Z  + requests==2.34.2
+2026-12-03T18:34:52.1127770Z  + requests-oauthlib==2.0.0
+2026-12-03T18:34:52.1128081Z  + requests-toolbelt==1.0.0
+2026-12-03T18:34:52.1128291Z  + rich==15.0.0
+2026-12-03T18:34:52.1128448Z  + rpds-py==2026.6.3
+2026-12-03T18:34:52.1128583Z  + ruff==0.16.3
+2026-12-03T18:34:52.1128729Z  + safetensors==0.8.0
+2026-12-03T18:34:52.1128891Z  + scikit-learn==1.9.0
+2026-12-03T18:34:52.1129082Z  + scipy==1.18.0
+2026-12-03T18:34:52.1129230Z  + sentence-transformers==6.1.0
+2026-12-03T18:34:52.1129405Z  + setuptools==84.2.1
+2026-12-03T18:34:52.1129548Z  + shellingham==1.5.4
+2026-12-03T18:34:52.1129682Z  + six==1.17.0
+2026-12-03T18:34:52.1129808Z  + sniffio==1.3.1
+2026-12-03T18:34:52.1129952Z  + sortedcontainers==2.4.0
+2026-12-03T18:34:52.1130100Z  + soupsieve==4.1.1
+2026-12-03T18:34:52.1130234Z  + sqlalchemy==2.0.52
+2026-12-03T18:34:52.1130392Z  + sqlalchemy-cloudflare-d1==0.3.11
+2026-12-03T18:34:52.1130564Z  + sqlite-vec==0.1.9
+2026-12-03T18:34:52.1130699Z  + starlette==1.6.0
+2026-12-03T18:34:52.1130831Z  + stevedore==5.9.0
+2026-12-03T18:34:52.1131080Z  + structlog==26.1.0
+2026-12-03T18:34:52.1131220Z  + sympy==1.14.0
+2026-12-03T18:34:52.1131351Z  + tenacity==9.1.4
+2026-12-03T18:34:52.1131493Z  + threadpoolctl==3.6.0
+2026-12-03T18:34:52.1131632Z  + tiktoken= ***
+2026-12-03T18:34:52.1131763Z  + tokenizers= ***
+2026-12-03T18:34:52.1131904Z  + tomli==2.4.1
+2026-12-03T18:34:52.1132082Z  + tomli-w==1.2.0
+2026-12-03T18:34:52.1132211Z  + torch==2.14.1
+2026-12-03T18:34:52.1132335Z  + tqdm==4.70.0
+2026-12-03T18:34:52.1132475Z  + transformers==5.15.0
+2026-12-03T18:34:52.1132616Z  + triton==3.8.0
+2026-12-03T18:34:52.1132744Z  + typer==0.23.1
+2026-12-03T18:34:52.1132891Z  + types-pyyaml==6.0.12.20260815
+2026-12-03T18:34:52.1133061Z  + types-requests==2.33.0.20260712
+2026-12-03T18:34:52.1133230Z  + typing-extensions==4.16.0
+2026-12-03T18:34:52.1133395Z  + typing-inspection==0.4.4
+2026-12-03T18:34:52.1133543Z  + tzdata==2026.3
+2026-12-03T18:34:52.1133673Z  + tzlocal==5.4.4
+2026-12-03T18:34:52.1133799Z  + urllib3==2.8.0
+2026-12-03T18:34:52.1133936Z  + uuid-utils==0.17.0
+2026-12-03T18:34:52.1134074Z  + uvicorn==0.54.0
+2026-12-03T18:34:52.1134205Z  + uvloop==0.22.1
+2026-12-03T18:34:52.1134365Z  + vine==5.1.0
+2026-12-03T18:34:52.1134525Z  + watchfiles==1.2.0
+2026-12-03T18:34:52.1134683Z  + wcwidth==0.8.2
+2026-12-03T18:34:52.1134980Z  + webpent==0.54.0 (from file:///home/runner/work/WebPent-Unified/WebPent-Unified/WebPent_UNIFIED)
+2026-12-03T18:34:52.1135251Z  + websocket-client==1.9.0
+2026-12-03T18:34:52.1135410Z  + websockets==16.1.1
+2026-12-03T18:34:52.1135547Z  + xxhash==4.0.1
+2026-12-03T18:34:52.1135673Z  + yarl==1.25.1
+2026-12-03T18:34:52.1135810Z  + zstandard==0.25.0
+2026-12-03T18:34:52.1493874Z warning: `VIRTUAL_ENV=/home/runner/work/WebPent-Unified/WebPent-Unified/.venv` does not match the project environment path `.venv` and will be ignored; use `--active` to target the active environment instead
+2026-12-03T18:34:54.0317877Z /home/runner/work/WebPent-Unified/WebPent-Unified/WebPent_UNIFIED/.venv/lib/python3.12/site-packages/pydantic/main.py:263: UserWarning: INSECURE audit_secret_key in dev mode — evidence hashes are HMAC'd with a publicly-known key and can be forged. Set AUDIT_SECRET_KEY to a strong random value for any non-local deployment.
+2026-12-03T18:34:54.0318947Z   validated_self = self.__pydantic_validator__.validate_python(data, self_instance=self)
+2026-12-03T18:34:54.0320321Z /home/runner/work/WebPent-Unified/WebPent-Unified/WebPent_UNIFIED/.venv/lib/python3.12/site-packages/pydantic/main.py:263: UserWarning: INSECURE celery_payload_key in dev mode — task passwords are encrypted with a publicly-known key and can be decrypted by anyone with Redis access. Set CELERY_PAYLOAD_KEY to a strong random value for any non-local deployment.
+2026-12-03T18:34:54.0321156Z   validated_self = self.__pydantic_validator__.validate_python(data, self_instance=self)
+2026-12-03T18:34:54.6459355Z LANGGRAPH_STRICT_MSGPACK is not enabled in lab mode; checkpoint deserialization is less restrictive
+2026-12-03T18:35:03.0525381Z M2 intake gated (fail-closed): exploration_ingress=DENY/binding_missing_engagement_instance static_fixture_source=DENY/binding_missing_engagement_instance — fixtures schedulable: NO
+2026-12-03T18:35:03.0643904Z httpx failed for IP-literal target http://127.0.0.1:3000: Required executable not found on PATH: 'httpx-pd'
+2026-12-03T18:35:03.0647571Z nuclei failed for http://127.0.0.1:3000: Required executable not found on PATH: 'nuclei'
+2026-12-03T18:35:03.2842659Z RESEARCH CAMPAIGN SKIPPED (operator-visible, R7): no hypotheses in the declared channel (hypotheses/candidate_hypotheses both empty)
+2026-12-03T18:35:03.2900063Z katana not found — switching to bounded HTTP fallback: Required executable not found on PATH: 'katana'
+2026-12-03T18:35:04.3160553Z V5 Feedback Loop: refusing unscoped lesson retrieval
+2026-12-03T18:35:06.3889256Z Stage 0 differential/baseline test SKIPPED for finding cf25158b-5747-50ce-a127-26109c8d6d18 (sqli): sqlmap performs its own internal confirmation — no candidate payload string applies here. Proceeding directly to Stage 1 tool confirmation.
+2026-12-03T18:35:18.8770709Z sqlmap FULL OUTPUT (no markers found, 11596 chars):
+2026-12-03T18:35:18.8771004Z         ___
+2026-12-03T18:35:18.8771160Z        __H__
+2026-12-03T18:35:18.8771313Z  ___ ___[(]_____ ___ ___  {1.10.11#pip}
+2026-12-03T18:35:18.8771506Z |_ -| . [,]     | .'| . |
+2026-12-03T18:35:18.8771698Z |___|_  [)]_|_|_|__,|  _|
+2026-12-03T18:35:18.8771876Z       |_|V...       |_|   https://sqlmap.org
+2026-12-03T18:35:18.8772002Z 
+2026-12-03T18:35:18.8772634Z [!] legal disclaimer: Usage of sqlmap for attacking targets without prior mutual consent is illegal. It is the end user's responsibility to obey all applicable local, state and federal laws. Developers assume no liability and are not responsible for any misuse or damage caused by this program
+2026-12-03T18:35:18.8773255Z 
+2026-12-03T18:35:18.8773355Z [*] starting @ 18:35:06 /2026-12-03/
+2026-12-03T18:35:18.8773460Z 
+2026-12-03T18:35:18.8773630Z JSON data found in POST body. Do you want to process it? [Y/n/q] Y
+2026-12-03T18:35:18.8773912Z [18:35:06] [INFO] testing connection to the target URL
+2026-12-03T18:35:18.8774291Z [18:35:06] [WARNING] the web server responded with an HTTP error code (500) which could interfere with the results of the tests
+2026-12-03T18:35:18.8774676Z [18:35:06] [INFO] checking if the target is protected by some kind of WAF/IPS
+2026-12-03T18:35:18.8775058Z [18:35:06] [INFO] heuristic (JWT) test shows that the request carries a JSON Web Token (rerun with switch '--jwt')
+2026-12-03T18:35:18.8775396Z [18:35:06] [INFO] JWT weakness (info): asymmetric algorithm 'RS256'
+2026-12-03T18:35:18.8775649Z [18:35:06] [INFO] JWT weakness (high): no 'exp' claim
+2026-12-03T18:35:18.8775886Z [18:35:06] [INFO] testing if the target URL content is stable
+2026-12-03T18:35:18.8776114Z [18:35:07] [INFO] target URL content is stable
+2026-12-03T18:35:18.8776466Z [18:35:07] [WARNING] heuristic (basic) test shows that (custom) POST parameter 'JSON status' might not be SQL injectable
+2026-12-03T18:35:18.8776859Z [18:35:07] [INFO] testing for SQL injection on (custom) POST parameter 'JSON status'
+2026-12-03T18:35:18.8777178Z [18:35:07] [INFO] testing 'AND boolean-based blind - WHERE or HAVING clause'
+2026-12-03T18:35:18.8777527Z [18:35:07] [INFO] testing 'AND boolean-based blind - WHERE or HAVING clause (subquery - comment)'
+2026-12-03T18:35:18.8778288Z [18:35:07] [INFO] testing 'AND boolean-based blind - WHERE or HAVING clause (comment)'
+2026-12-03T18:35:18.8778649Z [18:35:07] [INFO] testing 'AND boolean-based blind - WHERE or HAVING clause (MySQL comment)'
+2026-12-03T18:35:18.8779030Z [18:35:07] [INFO] testing 'AND boolean-based blind - WHERE or HAVING clause (Microsoft Access comment)'
+2026-12-03T18:35:18.8779424Z [18:35:07] [INFO] testing 'MySQL RLIKE boolean-based blind - WHERE, HAVING, ORDER BY or GROUP BY clause'
+2026-12-03T18:35:18.8779838Z [18:35:07] [INFO] testing 'MySQL AND boolean-based blind - WHERE, HAVING, ORDER BY or GROUP BY clause (MAKE_SET)'
+2026-12-03T18:35:18.8780236Z [18:35:07] [INFO] testing 'PostgreSQL AND boolean-based blind - WHERE or HAVING clause (CAST)'
+2026-12-03T18:35:18.8780629Z [18:35:07] [INFO] testing 'Oracle AND boolean-based blind - WHERE or HAVING clause (CTXSYS.DRITHSX.SN)'
+2026-12-03T18:35:18.8780996Z [18:35:08] [INFO] testing 'SQLite AND boolean-based blind - WHERE or HAVING clause (JSON)'
+2026-12-03T18:35:18.8781343Z [18:35:08] [INFO] testing 'Boolean-based blind - Parameter replace (original value)'
+2026-12-03T18:35:18.8781664Z [18:35:08] [INFO] testing 'PostgreSQL boolean-based blind - Parameter replace'
+2026-12-03T18:35:18.8782007Z [18:35:08] [INFO] testing 'Microsoft SQL Server/Sybase boolean-based blind - Parameter replace'
+2026-12-03T18:35:18.8782336Z [18:35:08] [INFO] testing 'Oracle boolean-based blind - Parameter replace'
+2026-12-03T18:35:18.8782630Z [18:35:08] [INFO] testing 'Informix boolean-based blind - Parameter replace'
+2026-12-03T18:35:18.8782943Z [18:35:08] [INFO] testing 'Microsoft Access boolean-based blind - Parameter replace'
+2026-12-03T18:35:18.8783253Z [18:35:08] [INFO] testing 'Boolean-based blind - Parameter replace (DUAL)'
+2026-12-03T18:35:18.8783716Z [18:35:08] [INFO] testing 'Boolean-based blind - Parameter replace (DUAL - original value)'
+2026-12-03T18:35:18.8784037Z [18:35:08] [INFO] testing 'Boolean-based blind - Parameter replace (CASE)'
+2026-12-03T18:35:18.8784372Z [18:35:08] [INFO] testing 'Boolean-based blind - Parameter replace (CASE - original value)'
+2026-12-03T18:35:18.8784716Z [18:35:08] [INFO] testing 'MySQL >= 5.0 boolean-based blind - ORDER BY, GROUP BY clause'
+2026-12-03T18:35:18.8785085Z [18:35:08] [INFO] testing 'MySQL >= 5.0 boolean-based blind - ORDER BY, GROUP BY clause (original value)'
+2026-12-03T18:35:18.8785450Z [18:35:08] [INFO] testing 'PostgreSQL boolean-based blind - ORDER BY, GROUP BY clause'
+2026-12-03T18:35:18.8785806Z [18:35:08] [INFO] testing 'Microsoft SQL Server/Sybase boolean-based blind - ORDER BY clause'
+2026-12-03T18:35:18.8786145Z [18:35:08] [INFO] testing 'Oracle boolean-based blind - ORDER BY, GROUP BY clause'
+2026-12-03T18:35:18.8786468Z [18:35:08] [INFO] testing 'MySQL boolean-based blind - ORDER BY clause (RLIKE)'
+2026-12-03T18:35:18.8786774Z [18:35:08] [INFO] testing 'HAVING boolean-based blind - WHERE, GROUP BY clause'
+2026-12-03T18:35:18.8787080Z [18:35:08] [INFO] testing 'PostgreSQL boolean-based blind - Stacked queries'
+2026-12-03T18:35:18.8787425Z [18:35:08] [INFO] testing 'Microsoft SQL Server/Sybase boolean-based blind - Stacked queries (IF)'
+2026-12-03T18:35:18.8787833Z [18:35:08] [INFO] testing 'MySQL >= 5.6 AND error-based - WHERE, HAVING, ORDER BY or GROUP BY clause (GTID_SUBSET)'
+2026-12-03T18:35:18.8788487Z [18:35:08] [INFO] testing 'MySQL >= 5.1 AND error-based - WHERE, HAVING, ORDER BY or GROUP BY clause (EXTRACTVALUE)'
+2026-12-03T18:35:18.8788905Z [18:35:08] [INFO] testing 'MySQL >= 5.1 AND error-based - WHERE, HAVING, ORDER BY or GROUP BY clause (UPDATEXML)'
+2026-12-03T18:35:18.8789256Z [18:35:08] [INFO] testing 'PostgreSQL AND error-based - WHERE or HAVING clause'
+2026-12-03T18:35:18.8789620Z [18:35:08] [INFO] testing 'Microsoft SQL Server/Sybase AND error-based - WHERE or HAVING clause (IN)'
+2026-12-03T18:35:18.8790022Z [18:35:08] [INFO] testing 'Microsoft SQL Server/Sybase AND error-based - WHERE or HAVING clause (CONVERT)'
+2026-12-03T18:35:18.8790546Z [18:35:08] [INFO] testing 'Microsoft SQL Server/Sybase AND error-based - WHERE or HAVING clause (CONCAT)'
+2026-12-03T18:35:18.8790911Z [18:35:08] [INFO] testing 'Oracle AND error-based - WHERE or HAVING clause (XMLType)'
+2026-12-03T18:35:18.8791262Z [18:35:08] [INFO] testing 'Oracle AND error-based - WHERE or HAVING clause (CTXSYS.DRITHSX.SN)'
+2026-12-03T18:35:18.8791654Z [18:35:09] [INFO] testing 'Oracle AND error-based - WHERE or HAVING clause (DBMS_UTILITY.SQLID_TO_SQLHASH)'
+2026-12-03T18:35:18.8792108Z [18:35:09] [INFO] testing 'Firebird AND error-based - WHERE or HAVING clause'
+2026-12-03T18:35:18.8792538Z [18:35:09] [INFO] testing 'MonetDB AND error-based - WHERE or HAVING clause'
+2026-12-03T18:35:18.8792832Z [18:35:09] [INFO] testing 'Vertica AND error-based - WHERE or HAVING clause'
+2026-12-03T18:35:18.8793133Z [18:35:09] [INFO] testing 'IBM DB2 AND error-based - WHERE or HAVING clause'
+2026-12-03T18:35:18.8793471Z [18:35:09] [INFO] testing 'ClickHouse AND error-based - WHERE, HAVING, ORDER BY or GROUP BY clause'
+2026-12-03T18:35:18.8793968Z [18:35:09] [INFO] testing 'H2 AND error-based - WHERE, HAVING, ORDER BY or GROUP BY clause (CAST)'
+2026-12-03T18:35:18.8794412Z [18:35:09] [INFO] testing 'SQLite >= 3.9 AND error-based - WHERE, HAVING, ORDER BY or GROUP BY clause (JSON path)'
+2026-12-03T18:35:18.8794780Z [18:35:09] [INFO] testing 'MySQL >= 5.6 error-based - Parameter replace (GTID_SUBSET)'
+2026-12-03T18:35:18.8795115Z [18:35:09] [INFO] testing 'MySQL >= 5.1 error-based - Parameter replace (EXTRACTVALUE)'
+2026-12-03T18:35:18.8795419Z [18:35:09] [INFO] testing 'PostgreSQL error-based - Parameter replace'
+2026-12-03T18:35:18.8795730Z [18:35:09] [INFO] testing 'Microsoft SQL Server/Sybase error-based - Parameter replace'
+2026-12-03T18:35:18.8796033Z [18:35:09] [INFO] testing 'Oracle error-based - Parameter replace'
+2026-12-03T18:35:18.8796525Z [18:35:09] [INFO] testing 'MySQL >= 5.6 error-based - ORDER BY, GROUP BY clause (GTID_SUBSET)'
+2026-12-03T18:35:18.8796977Z [18:35:09] [INFO] testing 'MySQL >= 5.1 error-based - ORDER BY, GROUP BY clause (EXTRACTVALUE)'
+2026-12-03T18:35:18.8797320Z [18:35:09] [INFO] testing 'PostgreSQL error-based - ORDER BY, GROUP BY clause'
+2026-12-03T18:35:18.8797632Z [18:35:09] [INFO] testing 'Microsoft SQL Server error-based - Stacking (RAISERROR)'
+2026-12-03T18:35:18.8798206Z [18:35:09] [INFO] testing 'Microsoft SQL Server/Sybase error-based - Stacking (EXEC)'
+2026-12-03T18:35:18.8798512Z [18:35:09] [INFO] testing 'MySQL >= 5.0.12 stacked queries (comment)'
+2026-12-03T18:35:18.8798761Z [18:35:09] [INFO] testing 'MySQL >= 5.0.12 stacked queries'
+2026-12-03T18:35:18.8799043Z [18:35:09] [INFO] testing 'MySQL >= 5.0.12 stacked queries (query SLEEP - comment)'
+2026-12-03T18:35:18.8799360Z [18:35:09] [INFO] testing 'MySQL < 5.0.12 stacked queries (BENCHMARK - comment)'
+2026-12-03T18:35:18.8799655Z [18:35:09] [INFO] testing 'PostgreSQL > 8.1 stacked queries (comment)'
+2026-12-03T18:35:18.8799946Z [18:35:09] [INFO] testing 'PostgreSQL stacked queries (heavy query - comment)'
+2026-12-03T18:35:18.8800370Z [18:35:09] [INFO] testing 'Microsoft SQL Server/Sybase stacked queries (comment)'
+2026-12-03T18:35:18.8800706Z [18:35:10] [INFO] testing 'Microsoft SQL Server/Sybase stacked queries (DECLARE - comment)'
+2026-12-03T18:35:18.8801051Z [18:35:10] [INFO] testing 'Oracle stacked queries (DBMS_PIPE.RECEIVE_MESSAGE - comment)'
+2026-12-03T18:35:18.8801367Z [18:35:10] [INFO] testing 'Oracle stacked queries (heavy query - comment)'
+2026-12-03T18:35:18.8801654Z [18:35:10] [INFO] testing 'IBM DB2 stacked queries (heavy query - comment)'
+2026-12-03T18:35:18.8801953Z [18:35:10] [INFO] testing 'SQLite > 2.0 stacked queries (heavy query - comment)'
+2026-12-03T18:35:18.8802319Z [18:35:10] [INFO] testing 'MySQL >= 5.0.12 AND time-based blind (query SLEEP)'
+2026-12-03T18:35:18.8802630Z [18:35:10] [INFO] testing 'MySQL >= 5.0.12 AND time-based blind (SLEEP)'
+2026-12-03T18:35:18.8802959Z [18:35:10] [INFO] testing 'MySQL >= 5.0.12 AND time-based blind (SLEEP - comment)'
+2026-12-03T18:35:18.8803279Z [18:35:10] [INFO] testing 'MySQL >= 5.0.12 AND time-based blind (query SLEEP - comment)'
+2026-12-03T18:35:18.8803686Z [18:35:10] [INFO] testing 'MySQL < 5.0.12 AND time-based blind (BENCHMARK)'
+2026-12-03T18:35:18.8803979Z [18:35:10] [INFO] testing 'MySQL > 5.0.12 AND time-based blind (heavy query)'
+2026-12-03T18:35:18.8804259Z [18:35:10] [INFO] testing 'MySQL >= 5.0.12 RLIKE time-based blind'
+2026-12-03T18:35:18.8804538Z [18:35:10] [INFO] testing 'MySQL >= 5.0.12 RLIKE time-based blind (query SLEEP)'
+2026-12-03T18:35:18.8804812Z [18:35:10] [INFO] testing 'MySQL AND time-based blind (ELT)'
+2026-12-03T18:35:18.8805070Z [18:35:10] [INFO] testing 'PostgreSQL > 8.1 AND time-based blind'
+2026-12-03T18:35:18.8805344Z [18:35:10] [INFO] testing 'PostgreSQL AND time-based blind (heavy query)'
+2026-12-03T18:35:18.8805641Z [18:35:10] [INFO] testing 'Microsoft SQL Server/Sybase time-based blind (IF)'
+2026-12-03T18:35:18.8805970Z [18:35:11] [INFO] testing 'Microsoft SQL Server/Sybase AND time-based blind (heavy query)'
+2026-12-03T18:35:18.8806252Z [18:35:11] [INFO] testing 'Oracle AND time-based blind'
+2026-12-03T18:35:18.8806505Z [18:35:11] [INFO] testing 'Oracle AND time-based blind (heavy query)'
+2026-12-03T18:35:18.8806776Z [18:35:11] [INFO] testing 'IBM DB2 AND time-based blind (heavy query)'
+2026-12-03T18:35:18.8807052Z [18:35:11] [INFO] testing 'SQLite > 2.0 AND time-based blind (heavy query)'
+2026-12-03T18:35:18.8807321Z [18:35:11] [INFO] testing 'CUBRID AND time-based blind (SLEEP)'
+2026-12-03T18:35:18.8807578Z [18:35:11] [INFO] testing 'CUBRID OR time-based blind (SLEEP)'
+2026-12-03T18:35:18.8807842Z [18:35:11] [INFO] testing 'Informix AND time-based blind (heavy query)'
+2026-12-03T18:35:18.8808495Z [18:35:11] [INFO] testing 'MySQL >= 5.1 time-based blind (heavy query) - PROCEDURE ANALYSE (EXTRACTVALUE)'
+2026-12-03T18:35:18.8808952Z [18:35:11] [INFO] testing 'MySQL >= 5.0.12 time-based blind - Parameter replace'
+2026-12-03T18:35:18.8809288Z [18:35:11] [INFO] testing 'MySQL >= 5.0.12 time-based blind - Parameter replace (substraction)'
+2026-12-03T18:35:18.8809630Z [18:35:11] [INFO] testing 'PostgreSQL > 8.1 time-based blind - Parameter replace'
+2026-12-03T18:35:18.8809978Z [18:35:11] [INFO] testing 'Oracle time-based blind - Parameter replace (DBMS_SESSION.SLEEP)'
+2026-12-03T18:35:18.8810330Z [18:35:11] [INFO] testing 'Oracle time-based blind - Parameter replace (DBMS_LOCK.SLEEP)'
+2026-12-03T18:35:18.8810701Z [18:35:11] [INFO] testing 'Oracle time-based blind - Parameter replace (DBMS_PIPE.RECEIVE_MESSAGE)'
+2026-12-03T18:35:18.8811056Z [18:35:11] [INFO] testing 'MySQL >= 5.0.12 time-based blind - ORDER BY, GROUP BY clause'
+2026-12-03T18:35:18.8811393Z [18:35:11] [INFO] testing 'PostgreSQL > 8.1 time-based blind - ORDER BY, GROUP BY clause'
+2026-12-03T18:35:18.8811759Z [18:35:11] [INFO] testing 'Oracle time-based blind - ORDER BY, GROUP BY clause (DBMS_SESSION.SLEEP)'
+2026-12-03T18:35:18.8812140Z [18:35:11] [INFO] testing 'Oracle time-based blind - ORDER BY, GROUP BY clause (DBMS_LOCK.SLEEP)'
+2026-12-03T18:35:18.8812529Z [18:35:11] [INFO] testing 'Oracle time-based blind - ORDER BY, GROUP BY clause (DBMS_PIPE.RECEIVE_MESSAGE)'
+2026-12-03T18:35:18.8812868Z [18:35:11] [INFO] testing 'SAP HANA AND time-based blind (heavy query)'
+2026-12-03T18:35:18.8813355Z it is recommended to perform only basic UNION tests if there is not at least one other (potential) technique found. Do you want to reduce the number of requests? [Y/n] N
+2026-12-03T18:35:18.8813794Z [18:35:11] [INFO] testing 'Generic UNION query (NULL) - 1 to 10 columns'
+2026-12-03T18:35:18.8814094Z [18:35:12] [INFO] testing 'Generic UNION query (random number) - 1 to 10 columns'
+2026-12-03T18:35:18.8814388Z [18:35:13] [INFO] testing 'Generic UNION query (NULL) - 11 to 20 columns'
+2026-12-03T18:35:18.8814684Z [18:35:14] [INFO] testing 'Generic UNION query (random number) - 11 to 20 columns'
+2026-12-03T18:35:18.8814979Z [18:35:14] [INFO] testing 'Generic UNION query (NULL) - 21 to 30 columns'
+2026-12-03T18:35:18.8815249Z [18:35:15] [INFO] testing 'MySQL UNION query (NULL) - 1 to 10 columns'
+2026-12-03T18:35:18.8815624Z [18:35:16] [INFO] testing 'MySQL UNION query (random number) - 1 to 10 columns'
+2026-12-03T18:35:18.8815915Z [18:35:16] [INFO] testing 'MySQL UNION query (NULL) - 11 to 20 columns'
+2026-12-03T18:35:18.8816201Z [18:35:17] [INFO] testing 'MySQL UNION query (random number) - 11 to 20 columns'
+2026-12-03T18:35:18.8816482Z [18:35:18] [INFO] testing 'MySQL UNION query (NULL) - 21 to 30 columns'
+2026-12-03T18:35:18.8816800Z [18:35:18] [WARNING] (custom) POST parameter 'JSON status' does not seem to be injectable
+2026-12-03T18:35:18.8817686Z [18:35:18] [CRITICAL] all tested parameters do not appear to be injectable. Try to increase values for '--level'/'--risk' options if you wish to perform more tests. If you suspect that there is some kind of protection mechanism involved (e.g. WAF) maybe you could try to use option '--tamper' (e.g. '--tamper=space2comment') and/or switch '--random-agent'
+2026-12-03T18:35:18.8818595Z [18:35:18] [WARNING] HTTP error codes detected during run:
+2026-12-03T18:35:18.8818815Z 500 (Internal Server Error) - 3668 times
+2026-12-03T18:35:18.8818930Z 
+2026-12-03T18:35:18.8819015Z [*] ending @ 18:35:18 /2026-12-03/
+2026-12-03T18:35:18.8819118Z 
+2026-12-03T18:35:18.8819123Z 
+2026-12-03T18:35:18.8820011Z Stage 0 differential/baseline test SKIPPED for finding 793599a8-a311-56fa-9db1-7be7fe12b2b3 (sqli): sqlmap performs its own internal confirmation — no candidate payload string applies here. Proceeding directly to Stage 1 tool confirmation.
+2026-12-03T18:35:55.4760599Z sqlmap FULL OUTPUT (no markers found, 11718 chars):
+2026-12-03T18:35:55.4760980Z         ___
+2026-12-03T18:35:55.4761165Z        __H__
+2026-12-03T18:35:55.4761327Z  ___ ___[.]_____ ___ ___  {1.10.11#pip}
+2026-12-03T18:35:55.4761517Z |_ -| . [']     | .'| . |
+2026-12-03T18:35:55.4762110Z |___|_  [.]_|_|_|__,|  _|
+2026-12-03T18:35:55.4762374Z       |_|V...       |_|   https://sqlmap.org
+2026-12-03T18:35:55.4762555Z 
+2026-12-03T18:35:55.4763577Z [!] legal disclaimer: Usage of sqlmap for attacking targets without prior mutual consent is illegal. It is the end user's responsibility to obey all applicable local, state and federal laws. Developers assume no liability and are not responsible for any misuse or damage caused by this program
+2026-12-03T18:35:55.4764422Z 
+2026-12-03T18:35:55.4764566Z [*] starting @ 18:35:19 /2026-12-03/
+2026-12-03T18:35:55.4764723Z 
+2026-12-03T18:35:55.4764867Z [18:35:19] [INFO] flushing session file
+2026-12-03T18:35:55.4765207Z [18:35:19] [INFO] testing connection to the target URL
+2026-12-03T18:35:55.4765652Z [18:35:19] [INFO] checking if the target is protected by some kind of WAF/IPS
+2026-12-03T18:35:55.4766044Z [18:35:19] [INFO] heuristic (JWT) test shows that the request carries a JSON Web Token (rerun with switch '--jwt')
+2026-12-03T18:35:55.4766400Z [18:35:19] [INFO] JWT weakness (info): asymmetric algorithm 'RS256'
+2026-12-03T18:35:55.4766656Z [18:35:19] [INFO] JWT weakness (high): no 'exp' claim
+2026-12-03T18:35:55.4766903Z [18:35:19] [INFO] testing if the target URL content is stable
+2026-12-03T18:35:55.4767136Z [18:35:19] [INFO] target URL content is stable
+2026-12-03T18:35:55.4767467Z [18:35:19] [WARNING] heuristic (basic) test shows that GET parameter 'key' might not be SQL injectable
+2026-12-03T18:35:55.4767799Z [18:35:19] [INFO] testing for SQL injection on GET parameter 'key'
+2026-12-03T18:35:55.4768233Z [18:35:19] [INFO] testing 'AND boolean-based blind - WHERE or HAVING clause'
+2026-12-03T18:35:55.4768589Z [18:35:20] [INFO] testing 'AND boolean-based blind - WHERE or HAVING clause (subquery - comment)'
+2026-12-03T18:35:55.4768944Z [18:35:20] [INFO] testing 'AND boolean-based blind - WHERE or HAVING clause (comment)'
+2026-12-03T18:35:55.4769293Z [18:35:20] [INFO] testing 'AND boolean-based blind - WHERE or HAVING clause (MySQL comment)'
+2026-12-03T18:35:55.4769685Z [18:35:20] [INFO] testing 'AND boolean-based blind - WHERE or HAVING clause (Microsoft Access comment)'
+2026-12-03T18:35:55.4770083Z [18:35:21] [INFO] testing 'MySQL RLIKE boolean-based blind - WHERE, HAVING, ORDER BY or GROUP BY clause'
+2026-12-03T18:35:55.4770649Z [18:35:21] [INFO] testing 'MySQL AND boolean-based blind - WHERE, HAVING, ORDER BY or GROUP BY clause (MAKE_SET)'
+2026-12-03T18:35:55.4771060Z [18:35:21] [INFO] testing 'PostgreSQL AND boolean-based blind - WHERE or HAVING clause (CAST)'
+2026-12-03T18:35:55.4771453Z [18:35:22] [INFO] testing 'Oracle AND boolean-based blind - WHERE or HAVING clause (CTXSYS.DRITHSX.SN)'
+2026-12-03T18:35:55.4771833Z [18:35:22] [INFO] testing 'SQLite AND boolean-based blind - WHERE or HAVING clause (JSON)'
+2026-12-03T18:35:55.4772178Z [18:35:22] [INFO] testing 'Boolean-based blind - Parameter replace (original value)'
+2026-12-03T18:35:55.4772502Z [18:35:23] [INFO] testing 'PostgreSQL boolean-based blind - Parameter replace'
+2026-12-03T18:35:55.4772861Z [18:35:23] [INFO] testing 'Microsoft SQL Server/Sybase boolean-based blind - Parameter replace'
+2026-12-03T18:35:55.4773193Z [18:35:23] [INFO] testing 'Oracle boolean-based blind - Parameter replace'
+2026-12-03T18:35:55.4773491Z [18:35:23] [INFO] testing 'Informix boolean-based blind - Parameter replace'
+2026-12-03T18:35:55.4773816Z [18:35:23] [INFO] testing 'Microsoft Access boolean-based blind - Parameter replace'
+2026-12-03T18:35:55.4774128Z [18:35:23] [INFO] testing 'Boolean-based blind - Parameter replace (DUAL)'
+2026-12-03T18:35:55.4774464Z [18:35:23] [INFO] testing 'Boolean-based blind - Parameter replace (DUAL - original value)'
+2026-12-03T18:35:55.4774794Z [18:35:23] [INFO] testing 'Boolean-based blind - Parameter replace (CASE)'
+2026-12-03T18:35:55.4775128Z [18:35:23] [INFO] testing 'Boolean-based blind - Parameter replace (CASE - original value)'
+2026-12-03T18:35:55.4775477Z [18:35:23] [INFO] testing 'MySQL >= 5.0 boolean-based blind - ORDER BY, GROUP BY clause'
+2026-12-03T18:35:55.4777894Z [18:35:23] [INFO] testing 'MySQL >= 5.0 boolean-based blind - ORDER BY, GROUP BY clause (original value)'
+2026-12-03T18:35:55.4778563Z [18:35:23] [INFO] testing 'PostgreSQL boolean-based blind - ORDER BY, GROUP BY clause'
+2026-12-03T18:35:55.4779120Z [18:35:23] [INFO] testing 'Microsoft SQL Server/Sybase boolean-based blind - ORDER BY clause'
+2026-12-03T18:35:55.4779659Z [18:35:23] [INFO] testing 'Oracle boolean-based blind - ORDER BY, GROUP BY clause'
+2026-12-03T18:35:55.4780155Z [18:35:23] [INFO] testing 'MySQL boolean-based blind - ORDER BY clause (RLIKE)'
+2026-12-03T18:35:55.4780629Z [18:35:23] [INFO] testing 'HAVING boolean-based blind - WHERE, GROUP BY clause'
+2026-12-03T18:35:55.4781098Z [18:35:23] [INFO] testing 'PostgreSQL boolean-based blind - Stacked queries'
+2026-12-03T18:35:55.4781646Z [18:35:23] [INFO] testing 'Microsoft SQL Server/Sybase boolean-based blind - Stacked queries (IF)'
+2026-12-03T18:35:55.4782290Z [18:35:24] [INFO] testing 'MySQL >= 5.6 AND error-based - WHERE, HAVING, ORDER BY or GROUP BY clause (GTID_SUBSET)'
+2026-12-03T18:35:55.4782969Z [18:35:24] [INFO] testing 'MySQL >= 5.1 AND error-based - WHERE, HAVING, ORDER BY or GROUP BY clause (EXTRACTVALUE)'
+2026-12-03T18:35:55.4783600Z [18:35:24] [INFO] testing 'MySQL >= 5.1 AND error-based - WHERE, HAVING, ORDER BY or GROUP BY clause (UPDATEXML)'
+2026-12-03T18:35:55.4784187Z [18:35:24] [INFO] testing 'PostgreSQL AND error-based - WHERE or HAVING clause'
+2026-12-03T18:35:55.4784559Z [18:35:25] [INFO] testing 'Microsoft SQL Server/Sybase AND error-based - WHERE or HAVING clause (IN)'
+2026-12-03T18:35:55.4784968Z [18:35:25] [INFO] testing 'Microsoft SQL Server/Sybase AND error-based - WHERE or HAVING clause (CONVERT)'
+2026-12-03T18:35:55.4785459Z [18:35:25] [INFO] testing 'Microsoft SQL Server/Sybase AND error-based - WHERE or HAVING clause (CONCAT)'
+2026-12-03T18:35:55.4785827Z [18:35:25] [INFO] testing 'Oracle AND error-based - WHERE or HAVING clause (XMLType)'
+2026-12-03T18:35:55.4786189Z [18:35:25] [INFO] testing 'Oracle AND error-based - WHERE or HAVING clause (CTXSYS.DRITHSX.SN)'
+2026-12-03T18:35:55.4786595Z [18:35:26] [INFO] testing 'Oracle AND error-based - WHERE or HAVING clause (DBMS_UTILITY.SQLID_TO_SQLHASH)'
+2026-12-03T18:35:55.4786974Z [18:35:26] [INFO] testing 'Firebird AND error-based - WHERE or HAVING clause'
+2026-12-03T18:35:55.4787514Z [18:35:26] [INFO] testing 'MonetDB AND error-based - WHERE or HAVING clause'
+2026-12-03T18:35:55.4787819Z [18:35:26] [INFO] testing 'Vertica AND error-based - WHERE or HAVING clause'
+2026-12-03T18:35:55.4788387Z [18:35:26] [INFO] testing 'IBM DB2 AND error-based - WHERE or HAVING clause'
+2026-12-03T18:35:55.4788777Z [18:35:27] [INFO] testing 'ClickHouse AND error-based - WHERE, HAVING, ORDER BY or GROUP BY clause'
+2026-12-03T18:35:55.4789165Z [18:35:27] [INFO] testing 'H2 AND error-based - WHERE, HAVING, ORDER BY or GROUP BY clause (CAST)'
+2026-12-03T18:35:55.4789572Z [18:35:27] [INFO] testing 'SQLite >= 3.9 AND error-based - WHERE, HAVING, ORDER BY or GROUP BY clause (JSON path)'
+2026-12-03T18:35:55.4789958Z [18:35:27] [INFO] testing 'MySQL >= 5.6 error-based - Parameter replace (GTID_SUBSET)'
+2026-12-03T18:35:55.4790297Z [18:35:27] [INFO] testing 'MySQL >= 5.1 error-based - Parameter replace (EXTRACTVALUE)'
+2026-12-03T18:35:55.4790609Z [18:35:27] [INFO] testing 'PostgreSQL error-based - Parameter replace'
+2026-12-03T18:35:55.4790932Z [18:35:27] [INFO] testing 'Microsoft SQL Server/Sybase error-based - Parameter replace'
+2026-12-03T18:35:55.4791244Z [18:35:27] [INFO] testing 'Oracle error-based - Parameter replace'
+2026-12-03T18:35:55.4791561Z [18:35:27] [INFO] testing 'MySQL >= 5.6 error-based - ORDER BY, GROUP BY clause (GTID_SUBSET)'
+2026-12-03T18:35:55.4791969Z [18:35:27] [INFO] testing 'MySQL >= 5.1 error-based - ORDER BY, GROUP BY clause (EXTRACTVALUE)'
+2026-12-03T18:35:55.4792330Z [18:35:27] [INFO] testing 'PostgreSQL error-based - ORDER BY, GROUP BY clause'
+2026-12-03T18:35:55.4792655Z [18:35:27] [INFO] testing 'Microsoft SQL Server error-based - Stacking (RAISERROR)'
+2026-12-03T18:35:55.4793165Z [18:35:27] [INFO] testing 'Microsoft SQL Server/Sybase error-based - Stacking (EXEC)'
+2026-12-03T18:35:55.4793440Z [18:35:28] [INFO] testing 'Generic inline queries'
+2026-12-03T18:35:55.4793658Z [18:35:28] [INFO] testing 'MySQL inline queries'
+2026-12-03T18:35:55.4793884Z [18:35:28] [INFO] testing 'PostgreSQL inline queries'
+2026-12-03T18:35:55.4794146Z [18:35:28] [INFO] testing 'Microsoft SQL Server/Sybase inline queries'
+2026-12-03T18:35:55.4794388Z [18:35:28] [INFO] testing 'Oracle inline queries'
+2026-12-03T18:35:55.4794603Z [18:35:28] [INFO] testing 'SQLite inline queries'
+2026-12-03T18:35:55.4794826Z [18:35:28] [INFO] testing 'Firebird inline queries'
+2026-12-03T18:35:55.4795049Z [18:35:28] [INFO] testing 'ClickHouse inline queries'
+2026-12-03T18:35:55.4795303Z [18:35:28] [INFO] testing 'MySQL >= 5.0.12 stacked queries (comment)'
+2026-12-03T18:35:55.4795565Z [18:35:28] [INFO] testing 'MySQL >= 5.0.12 stacked queries'
+2026-12-03T18:35:55.4795850Z [18:35:28] [INFO] testing 'MySQL >= 5.0.12 stacked queries (query SLEEP - comment)'
+2026-12-03T18:35:55.4796171Z [18:35:28] [INFO] testing 'MySQL < 5.0.12 stacked queries (BENCHMARK - comment)'
+2026-12-03T18:35:55.4796469Z [18:35:28] [INFO] testing 'PostgreSQL > 8.1 stacked queries (comment)'
+2026-12-03T18:35:55.4796763Z [18:35:28] [INFO] testing 'PostgreSQL stacked queries (heavy query - comment)'
+2026-12-03T18:35:55.4797074Z [18:35:28] [INFO] testing 'Microsoft SQL Server/Sybase stacked queries (comment)'
+2026-12-03T18:35:55.4797546Z [18:35:29] [INFO] testing 'Microsoft SQL Server/Sybase stacked queries (DECLARE - comment)'
+2026-12-03T18:35:55.4798171Z [18:35:29] [INFO] testing 'Oracle stacked queries (DBMS_PIPE.RECEIVE_MESSAGE - comment)'
+2026-12-03T18:35:55.4798671Z [18:35:29] [INFO] testing 'Oracle stacked queries (heavy query - comment)'
+2026-12-03T18:35:55.4799083Z [18:35:29] [INFO] testing 'IBM DB2 stacked queries (heavy query - comment)'
+2026-12-03T18:35:55.4799390Z [18:35:29] [INFO] testing 'SQLite > 2.0 stacked queries (heavy query - comment)'
+2026-12-03T18:35:55.4799700Z [18:35:29] [INFO] testing 'MySQL >= 5.0.12 AND time-based blind (query SLEEP)'
+2026-12-03T18:35:55.4800000Z [18:35:29] [INFO] testing 'MySQL >= 5.0.12 AND time-based blind (SLEEP)'
+2026-12-03T18:35:55.4800301Z [18:35:30] [INFO] testing 'MySQL >= 5.0.12 AND time-based blind (SLEEP - comment)'
+2026-12-03T18:35:55.4800731Z [18:35:30] [INFO] testing 'MySQL >= 5.0.12 AND time-based blind (query SLEEP - comment)'
+2026-12-03T18:35:55.4801049Z [18:35:30] [INFO] testing 'MySQL < 5.0.12 AND time-based blind (BENCHMARK)'
+2026-12-03T18:35:55.4801345Z [18:35:30] [INFO] testing 'MySQL > 5.0.12 AND time-based blind (heavy query)'
+2026-12-03T18:35:55.4801624Z [18:35:30] [INFO] testing 'MySQL >= 5.0.12 RLIKE time-based blind'
+2026-12-03T18:35:55.4801915Z [18:35:30] [INFO] testing 'MySQL >= 5.0.12 RLIKE time-based blind (query SLEEP)'
+2026-12-03T18:35:55.4802192Z [18:35:31] [INFO] testing 'MySQL AND time-based blind (ELT)'
+2026-12-03T18:35:55.4802449Z [18:35:31] [INFO] testing 'PostgreSQL > 8.1 AND time-based blind'
+2026-12-03T18:35:55.4802732Z [18:35:31] [INFO] testing 'PostgreSQL AND time-based blind (heavy query)'
+2026-12-03T18:35:55.4803027Z [18:35:31] [INFO] testing 'Microsoft SQL Server/Sybase time-based blind (IF)'
+2026-12-03T18:35:55.4803358Z [18:35:31] [INFO] testing 'Microsoft SQL Server/Sybase AND time-based blind (heavy query)'
+2026-12-03T18:35:55.4803650Z [18:35:32] [INFO] testing 'Oracle AND time-based blind'
+2026-12-03T18:35:55.4803903Z [18:35:32] [INFO] testing 'Oracle AND time-based blind (heavy query)'
+2026-12-03T18:35:55.4804175Z [18:35:32] [INFO] testing 'IBM DB2 AND time-based blind (heavy query)'
+2026-12-03T18:35:55.4804464Z [18:35:32] [INFO] testing 'SQLite > 2.0 AND time-based blind (heavy query)'
+2026-12-03T18:35:55.4804735Z [18:35:32] [INFO] testing 'CUBRID AND time-based blind (SLEEP)'
+2026-12-03T18:35:55.4804991Z [18:35:33] [INFO] testing 'CUBRID OR time-based blind (SLEEP)'
+2026-12-03T18:35:55.4805268Z [18:35:33] [INFO] testing 'Informix AND time-based blind (heavy query)'
+2026-12-03T18:35:55.4805708Z [18:35:33] [INFO] testing 'MySQL >= 5.1 time-based blind (heavy query) - PROCEDURE ANALYSE (EXTRACTVALUE)'
+2026-12-03T18:35:55.4806061Z [18:35:33] [INFO] testing 'MySQL >= 5.0.12 time-based blind - Parameter replace'
+2026-12-03T18:35:55.4806405Z [18:35:33] [INFO] testing 'MySQL >= 5.0.12 time-based blind - Parameter replace (substraction)'
+2026-12-03T18:35:55.4806744Z [18:35:33] [INFO] testing 'PostgreSQL > 8.1 time-based blind - Parameter replace'
+2026-12-03T18:35:55.4807088Z [18:35:33] [INFO] testing 'Oracle time-based blind - Parameter replace (DBMS_SESSION.SLEEP)'
+2026-12-03T18:35:55.4807452Z [18:35:33] [INFO] testing 'Oracle time-based blind - Parameter replace (DBMS_LOCK.SLEEP)'
+2026-12-03T18:35:55.4807824Z [18:35:33] [INFO] testing 'Oracle time-based blind - Parameter replace (DBMS_PIPE.RECEIVE_MESSAGE)'
+2026-12-03T18:35:55.4808359Z [18:35:33] [INFO] testing 'MySQL >= 5.0.12 time-based blind - ORDER BY, GROUP BY clause'
+2026-12-03T18:35:55.4808701Z [18:35:33] [INFO] testing 'PostgreSQL > 8.1 time-based blind - ORDER BY, GROUP BY clause'
+2026-12-03T18:35:55.4809080Z [18:35:33] [INFO] testing 'Oracle time-based blind - ORDER BY, GROUP BY clause (DBMS_SESSION.SLEEP)'
+2026-12-03T18:35:55.4809466Z [18:35:33] [INFO] testing 'Oracle time-based blind - ORDER BY, GROUP BY clause (DBMS_LOCK.SLEEP)'
+2026-12-03T18:35:55.4809866Z [18:35:33] [INFO] testing 'Oracle time-based blind - ORDER BY, GROUP BY clause (DBMS_PIPE.RECEIVE_MESSAGE)'
+2026-12-03T18:35:55.4810209Z [18:35:33] [INFO] testing 'SAP HANA AND time-based blind (heavy query)'
+2026-12-03T18:35:55.4810706Z it is recommended to perform only basic UNION tests if there is not at least one other (potential) technique found. Do you want to reduce the number of requests? [Y/n] N
+2026-12-03T18:35:55.4811153Z [18:35:34] [INFO] testing 'Generic UNION query (NULL) - 1 to 10 columns'
+2026-12-03T18:35:55.4811455Z [18:35:36] [INFO] testing 'Generic UNION query (random number) - 1 to 10 columns'
+2026-12-03T18:35:55.4811760Z [18:35:38] [INFO] testing 'Generic UNION query (NULL) - 11 to 20 columns'
+2026-12-03T18:35:55.4812083Z [18:35:40] [INFO] testing 'Generic UNION query (random number) - 11 to 20 columns'
+2026-12-03T18:35:55.4812383Z [18:35:42] [INFO] testing 'Generic UNION query (NULL) - 21 to 30 columns'
+2026-12-03T18:35:55.4812756Z [18:35:44] [INFO] testing 'MySQL UNION query (NULL) - 1 to 10 columns'
+2026-12-03T18:35:55.4813048Z [18:35:47] [INFO] testing 'MySQL UNION query (random number) - 1 to 10 columns'
+2026-12-03T18:35:55.4813346Z [18:35:49] [INFO] testing 'MySQL UNION query (NULL) - 11 to 20 columns'
+2026-12-03T18:35:55.4813644Z [18:35:51] [INFO] testing 'MySQL UNION query (random number) - 11 to 20 columns'
+2026-12-03T18:35:55.4813934Z [18:35:53] [INFO] testing 'MySQL UNION query (NULL) - 21 to 30 columns'
+2026-12-03T18:35:55.4814216Z [18:35:55] [WARNING] GET parameter 'key' does not seem to be injectable
+2026-12-03T18:35:55.4815099Z [18:35:55] [CRITICAL] all tested parameters do not appear to be injectable. Try to increase values for '--level'/'--risk' options if you wish to perform more tests. If you suspect that there is some kind of protection mechanism involved (e.g. WAF) maybe you could try to use option '--tamper' (e.g. '--tamper=space2comment') and/or switch '--random-agent'
+2026-12-03T18:35:55.4815708Z 
+2026-12-03T18:35:55.4815800Z [*] ending @ 18:35:55 /2026-12-03/
+2026-12-03T18:35:55.4815910Z 
+2026-12-03T18:35:55.4815914Z 
+2026-12-03T18:35:55.4816791Z Stage 0 differential/baseline test SKIPPED for finding 6d68360e-8e56-5ca2-b872-ff1117c6fc85 (sqli): sqlmap performs its own internal confirmation — no candidate payload string applies here. Proceeding directly to Stage 1 tool confirmation.
+2026-12-03T18:35:55.9772368Z sqlmap FULL OUTPUT (no markers found, 984 chars):
+2026-12-03T18:35:55.9772649Z         ___
+2026-12-03T18:35:55.9772788Z        __H__
+2026-12-03T18:35:55.9772946Z  ___ ___[,]_____ ___ ___  {1.10.11#pip}
+2026-12-03T18:35:55.9773135Z |_ -| . [(]     | .'| . |
+2026-12-03T18:35:55.9773289Z |___|_  [(]_|_|_|__,|  _|
+2026-12-03T18:35:55.9781690Z       |_|V...       |_|   https://sqlmap.org
+2026-12-03T18:35:55.9781869Z 
+2026-12-03T18:35:55.9782538Z [!] legal disclaimer: Usage of sqlmap for attacking targets without prior mutual consent is illegal. It is the end user's responsibility to obey all applicable local, state and federal laws. Developers assume no liability and are not responsible for any misuse or damage caused by this program
+2026-12-03T18:35:55.9783075Z 
+2026-12-03T18:35:55.9783175Z [*] starting @ 18:35:55 /2026-12-03/
+2026-12-03T18:35:55.9783284Z 
+2026-12-03T18:35:55.9783435Z JSON data found in POST body. Do you want to process it? [Y/n/q] Y
+2026-12-03T18:35:55.9783681Z [18:35:55] [INFO] flushing session file
+2026-12-03T18:35:55.9783902Z [18:35:55] [INFO] testing connection to the target URL
+2026-12-03T18:35:55.9784441Z [18:35:55] [CRITICAL] not authorized, try to provide right HTTP authentication type and valid credentials (401). If this is intended, try to rerun by providing a valid value for option '--ignore-code'
+2026-12-03T18:35:55.9784931Z [18:35:55] [WARNING] HTTP error codes detected during run:
+2026-12-03T18:35:55.9785151Z 401 (Unauthorized) - 1 times
+2026-12-03T18:35:55.9785254Z 
+2026-12-03T18:35:55.9785339Z [*] ending @ 18:35:55 /2026-12-03/
+2026-12-03T18:35:55.9785444Z 
+2026-12-03T18:35:55.9785448Z 
+2026-12-03T18:35:57.4226868Z dalfox RAW OUTPUT (557 chars):
+2026-12-03T18:35:57.4227191Z {
+2026-12-03T18:35:57.4227392Z   "findings": [],
+2026-12-03T18:35:57.4227598Z   "meta": {
+2026-12-03T18:35:57.4227813Z     "dalfox_version": "3.3.0",
+2026-12-03T18:35:57.4228162Z     "dedup_mode": "exact",
+2026-12-03T18:35:57.4228387Z     "failed_requests": 0,
+2026-12-03T18:35:57.4228607Z     "findings_count": 0,
+2026-12-03T18:35:57.4228834Z     "incomplete": false,
+2026-12-03T18:35:57.4229057Z     "scan_duration_ms": 1371,
+2026-12-03T18:35:57.4229218Z     "target_summary": [
+2026-12-03T18:35:57.4229361Z       {
+2026-12-03T18:35:57.4229488Z         "findings_count": 0,
+2026-12-03T18:35:57.4229640Z         "method": "GET",
+2026-12-03T18:35:57.4229791Z         "status": "clean",
+2026-12-03T18:35:57.4230028Z         "target": "http://127.0.0.1:3000/api/Challenges/?key=nftMintChallenge"
+2026-12-03T18:35:57.4230245Z       }
+2026-12-03T18:35:57.4230366Z     ],
+2026-12-03T18:35:57.4230489Z     "targets": [
+2026-12-03T18:35:57.4230995Z       "http://127.0.0.1:3000/api/Challenges/?key=nftMintChallenge"
+2026-12-03T18:35:57.4231187Z     ],
+2026-12-03T18:35:57.4231327Z     "targets_deduplicated": 0,
+2026-12-03T18:35:57.4231481Z     "total_requests": 168
+2026-12-03T18:35:57.4231616Z   }
+2026-12-03T18:35:57.4231733Z }
+2026-12-03T18:35:57.4231797Z 
+2026-12-03T18:35:57.4291535Z Stage 0 differential/baseline test SKIPPED for finding 4227bcfa-f38a-514e-84df-ec5bd6b8ccc5 (sqli): sqlmap performs its own internal confirmation — no candidate payload string applies here. Proceeding directly to Stage 1 tool confirmation.
+2026-12-03T18:36:43.4612783Z sqlmap FULL OUTPUT (no markers found, 12000 chars):
+2026-12-03T18:36:43.4613061Z g
+2026-12-03T18:36:43.4613138Z 
+2026-12-03T18:36:43.4614047Z [!] legal disclaimer: Usage of sqlmap for attacking targets without prior mutual consent is illegal. It is the end user's responsibility to obey all applicable local, state and federal laws. Developers assume no liability and are not responsible for any misuse or damage caused by this program
+2026-12-03T18:36:43.4614863Z 
+2026-12-03T18:36:43.4615012Z [*] starting @ 18:35:57 /2026-12-03/
+2026-12-03T18:36:43.4615168Z 
+2026-12-03T18:36:43.4615387Z JSON data found in POST body. Do you want to process it? [Y/n/q] Y
+2026-12-03T18:36:43.4615792Z [18:35:57] [INFO] testing connection to the target URL
+2026-12-03T18:36:43.4616375Z [18:35:57] [WARNING] the web server responded with an HTTP error code (400) which could interfere with the results of the tests
+2026-12-03T18:36:43.4616981Z [18:35:57] [INFO] checking if the target is protected by some kind of WAF/IPS
+2026-12-03T18:36:43.4617562Z [18:35:57] [INFO] heuristic (JWT) test shows that the request carries a JSON Web Token (rerun with switch '--jwt')
+2026-12-03T18:36:43.4618510Z [18:35:57] [INFO] JWT weakness (info): asymmetric algorithm 'RS256'
+2026-12-03T18:36:43.4618873Z [18:35:57] [INFO] JWT weakness (high): no 'exp' claim
+2026-12-03T18:36:43.4619222Z [18:35:57] [INFO] testing if the target URL content is stable
+2026-12-03T18:36:43.4619554Z [18:35:58] [INFO] target URL content is stable
+2026-12-03T18:36:43.4620073Z [18:35:58] [WARNING] heuristic (basic) test shows that (custom) POST parameter 'JSON email' might not be SQL injectable
+2026-12-03T18:36:43.4620630Z [18:35:58] [INFO] testing for SQL injection on (custom) POST parameter 'JSON email'
+2026-12-03T18:36:43.4621083Z [18:35:58] [INFO] testing 'AND boolean-based blind - WHERE or HAVING clause'
+2026-12-03T18:36:43.4621489Z [18:35:58] [WARNING] reflective value(s) found and filtering out
+2026-12-03T18:36:43.4621981Z [18:35:58] [INFO] testing 'AND boolean-based blind - WHERE or HAVING clause (subquery - comment)'
+2026-12-03T18:36:43.4622520Z [18:35:59] [INFO] testing 'AND boolean-based blind - WHERE or HAVING clause (comment)'
+2026-12-03T18:36:43.4623062Z [18:35:59] [INFO] testing 'AND boolean-based blind - WHERE or HAVING clause (MySQL comment)'
+2026-12-03T18:36:43.4623643Z [18:35:59] [INFO] testing 'AND boolean-based blind - WHERE or HAVING clause (Microsoft Access comment)'
+2026-12-03T18:36:43.4624265Z [18:36:00] [INFO] testing 'MySQL RLIKE boolean-based blind - WHERE, HAVING, ORDER BY or GROUP BY clause'
+2026-12-03T18:36:43.4624708Z [18:36:00] [INFO] testing 'MySQL AND boolean-based blind - WHERE, HAVING, ORDER BY or GROUP BY clause (MAKE_SET)'
+2026-12-03T18:36:43.4625098Z [18:36:01] [INFO] testing 'PostgreSQL AND boolean-based blind - WHERE or HAVING clause (CAST)'
+2026-12-03T18:36:43.4625479Z [18:36:01] [INFO] testing 'Oracle AND boolean-based blind - WHERE or HAVING clause (CTXSYS.DRITHSX.SN)'
+2026-12-03T18:36:43.4625844Z [18:36:02] [INFO] testing 'SQLite AND boolean-based blind - WHERE or HAVING clause (JSON)'
+2026-12-03T18:36:43.4626172Z [18:36:02] [INFO] testing 'Boolean-based blind - Parameter replace (original value)'
+2026-12-03T18:36:43.4626494Z [18:36:02] [INFO] testing 'PostgreSQL boolean-based blind - Parameter replace'
+2026-12-03T18:36:43.4626849Z [18:36:02] [INFO] testing 'Microsoft SQL Server/Sybase boolean-based blind - Parameter replace'
+2026-12-03T18:36:43.4627370Z [18:36:02] [INFO] testing 'Oracle boolean-based blind - Parameter replace'
+2026-12-03T18:36:43.4627674Z [18:36:02] [INFO] testing 'Informix boolean-based blind - Parameter replace'
+2026-12-03T18:36:43.4628174Z [18:36:02] [INFO] testing 'Microsoft Access boolean-based blind - Parameter replace'
+2026-12-03T18:36:43.4628504Z [18:36:02] [INFO] testing 'Boolean-based blind - Parameter replace (DUAL)'
+2026-12-03T18:36:43.4628836Z [18:36:02] [INFO] testing 'Boolean-based blind - Parameter replace (DUAL - original value)'
+2026-12-03T18:36:43.4629153Z [18:36:02] [INFO] testing 'Boolean-based blind - Parameter replace (CASE)'
+2026-12-03T18:36:43.4629501Z [18:36:02] [INFO] testing 'Boolean-based blind - Parameter replace (CASE - original value)'
+2026-12-03T18:36:43.4629862Z [18:36:03] [INFO] testing 'MySQL >= 5.0 boolean-based blind - ORDER BY, GROUP BY clause'
+2026-12-03T18:36:43.4630241Z [18:36:03] [INFO] testing 'MySQL >= 5.0 boolean-based blind - ORDER BY, GROUP BY clause (original value)'
+2026-12-03T18:36:43.4630604Z [18:36:03] [INFO] testing 'PostgreSQL boolean-based blind - ORDER BY, GROUP BY clause'
+2026-12-03T18:36:43.4630963Z [18:36:03] [INFO] testing 'Microsoft SQL Server/Sybase boolean-based blind - ORDER BY clause'
+2026-12-03T18:36:43.4631295Z [18:36:03] [INFO] testing 'Oracle boolean-based blind - ORDER BY, GROUP BY clause'
+2026-12-03T18:36:43.4631600Z [18:36:03] [INFO] testing 'MySQL boolean-based blind - ORDER BY clause (RLIKE)'
+2026-12-03T18:36:43.4631902Z [18:36:03] [INFO] testing 'HAVING boolean-based blind - WHERE, GROUP BY clause'
+2026-12-03T18:36:43.4632231Z [18:36:03] [INFO] testing 'PostgreSQL boolean-based blind - Stacked queries'
+2026-12-03T18:36:43.4632572Z [18:36:04] [INFO] testing 'Microsoft SQL Server/Sybase boolean-based blind - Stacked queries (IF)'
+2026-12-03T18:36:43.4633141Z [18:36:04] [INFO] testing 'MySQL >= 5.6 AND error-based - WHERE, HAVING, ORDER BY or GROUP BY clause (GTID_SUBSET)'
+2026-12-03T18:36:43.4633790Z [18:36:04] [INFO] testing 'MySQL >= 5.1 AND error-based - WHERE, HAVING, ORDER BY or GROUP BY clause (EXTRACTVALUE)'
+2026-12-03T18:36:43.4634268Z [18:36:04] [INFO] testing 'MySQL >= 5.1 AND error-based - WHERE, HAVING, ORDER BY or GROUP BY clause (UPDATEXML)'
+2026-12-03T18:36:43.4634615Z [18:36:05] [INFO] testing 'PostgreSQL AND error-based - WHERE or HAVING clause'
+2026-12-03T18:36:43.4634967Z [18:36:05] [INFO] testing 'Microsoft SQL Server/Sybase AND error-based - WHERE or HAVING clause (IN)'
+2026-12-03T18:36:43.4635465Z [18:36:05] [INFO] testing 'Microsoft SQL Server/Sybase AND error-based - WHERE or HAVING clause (CONVERT)'
+2026-12-03T18:36:43.4635923Z [18:36:06] [INFO] testing 'Microsoft SQL Server/Sybase AND error-based - WHERE or HAVING clause (CONCAT)'
+2026-12-03T18:36:43.4636278Z [18:36:06] [INFO] testing 'Oracle AND error-based - WHERE or HAVING clause (XMLType)'
+2026-12-03T18:36:43.4636627Z [18:36:06] [INFO] testing 'Oracle AND error-based - WHERE or HAVING clause (CTXSYS.DRITHSX.SN)'
+2026-12-03T18:36:43.4637009Z [18:36:06] [INFO] testing 'Oracle AND error-based - WHERE or HAVING clause (DBMS_UTILITY.SQLID_TO_SQLHASH)'
+2026-12-03T18:36:43.4637367Z [18:36:07] [INFO] testing 'Firebird AND error-based - WHERE or HAVING clause'
+2026-12-03T18:36:43.4637664Z [18:36:07] [INFO] testing 'MonetDB AND error-based - WHERE or HAVING clause'
+2026-12-03T18:36:43.4638155Z [18:36:07] [INFO] testing 'Vertica AND error-based - WHERE or HAVING clause'
+2026-12-03T18:36:43.4638449Z [18:36:07] [INFO] testing 'IBM DB2 AND error-based - WHERE or HAVING clause'
+2026-12-03T18:36:43.4638785Z [18:36:08] [INFO] testing 'ClickHouse AND error-based - WHERE, HAVING, ORDER BY or GROUP BY clause'
+2026-12-03T18:36:43.4639152Z [18:36:08] [INFO] testing 'H2 AND error-based - WHERE, HAVING, ORDER BY or GROUP BY clause (CAST)'
+2026-12-03T18:36:43.4639651Z [18:36:08] [INFO] testing 'SQLite >= 3.9 AND error-based - WHERE, HAVING, ORDER BY or GROUP BY clause (JSON path)'
+2026-12-03T18:36:43.4640016Z [18:36:08] [INFO] testing 'MySQL >= 5.6 error-based - Parameter replace (GTID_SUBSET)'
+2026-12-03T18:36:43.4640456Z [18:36:08] [INFO] testing 'MySQL >= 5.1 error-based - Parameter replace (EXTRACTVALUE)'
+2026-12-03T18:36:43.4640759Z [18:36:08] [INFO] testing 'PostgreSQL error-based - Parameter replace'
+2026-12-03T18:36:43.4641071Z [18:36:09] [INFO] testing 'Microsoft SQL Server/Sybase error-based - Parameter replace'
+2026-12-03T18:36:43.4641452Z [18:36:09] [INFO] testing 'Oracle error-based - Parameter replace'
+2026-12-03T18:36:43.4641760Z [18:36:09] [INFO] testing 'MySQL >= 5.6 error-based - ORDER BY, GROUP BY clause (GTID_SUBSET)'
+2026-12-03T18:36:43.4642191Z [18:36:09] [INFO] testing 'MySQL >= 5.1 error-based - ORDER BY, GROUP BY clause (EXTRACTVALUE)'
+2026-12-03T18:36:43.4642540Z [18:36:09] [INFO] testing 'PostgreSQL error-based - ORDER BY, GROUP BY clause'
+2026-12-03T18:36:43.4642869Z [18:36:09] [INFO] testing 'Microsoft SQL Server error-based - Stacking (RAISERROR)'
+2026-12-03T18:36:43.4643195Z [18:36:09] [INFO] testing 'Microsoft SQL Server/Sybase error-based - Stacking (EXEC)'
+2026-12-03T18:36:43.4643486Z [18:36:09] [INFO] testing 'MySQL >= 5.0.12 stacked queries (comment)'
+2026-12-03T18:36:43.4643740Z [18:36:09] [INFO] testing 'MySQL >= 5.0.12 stacked queries'
+2026-12-03T18:36:43.4644018Z [18:36:09] [INFO] testing 'MySQL >= 5.0.12 stacked queries (query SLEEP - comment)'
+2026-12-03T18:36:43.4644326Z [18:36:09] [INFO] testing 'MySQL < 5.0.12 stacked queries (BENCHMARK - comment)'
+2026-12-03T18:36:43.4644614Z [18:36:10] [INFO] testing 'PostgreSQL > 8.1 stacked queries (comment)'
+2026-12-03T18:36:43.4644900Z [18:36:10] [INFO] testing 'PostgreSQL stacked queries (heavy query - comment)'
+2026-12-03T18:36:43.4645206Z [18:36:10] [INFO] testing 'Microsoft SQL Server/Sybase stacked queries (comment)'
+2026-12-03T18:36:43.4645539Z [18:36:10] [INFO] testing 'Microsoft SQL Server/Sybase stacked queries (DECLARE - comment)'
+2026-12-03T18:36:43.4645987Z [18:36:10] [INFO] testing 'Oracle stacked queries (DBMS_PIPE.RECEIVE_MESSAGE - comment)'
+2026-12-03T18:36:43.4646305Z [18:36:10] [INFO] testing 'Oracle stacked queries (heavy query - comment)'
+2026-12-03T18:36:43.4646605Z [18:36:10] [INFO] testing 'IBM DB2 stacked queries (heavy query - comment)'
+2026-12-03T18:36:43.4646909Z [18:36:10] [INFO] testing 'SQLite > 2.0 stacked queries (heavy query - comment)'
+2026-12-03T18:36:43.4647231Z [18:36:11] [INFO] testing 'MySQL >= 5.0.12 AND time-based blind (query SLEEP)'
+2026-12-03T18:36:43.4647522Z [18:36:11] [INFO] testing 'MySQL >= 5.0.12 AND time-based blind (SLEEP)'
+2026-12-03T18:36:43.4648076Z [18:36:11] [INFO] testing 'MySQL >= 5.0.12 AND time-based blind (SLEEP - comment)'
+2026-12-03T18:36:43.4648582Z [18:36:11] [INFO] testing 'MySQL >= 5.0.12 AND time-based blind (query SLEEP - comment)'
+2026-12-03T18:36:43.4649059Z [18:36:11] [INFO] testing 'MySQL < 5.0.12 AND time-based blind (BENCHMARK)'
+2026-12-03T18:36:43.4649464Z [18:36:12] [INFO] testing 'MySQL > 5.0.12 AND time-based blind (heavy query)'
+2026-12-03T18:36:43.4649746Z [18:36:12] [INFO] testing 'MySQL >= 5.0.12 RLIKE time-based blind'
+2026-12-03T18:36:43.4650032Z [18:36:12] [INFO] testing 'MySQL >= 5.0.12 RLIKE time-based blind (query SLEEP)'
+2026-12-03T18:36:43.4650304Z [18:36:13] [INFO] testing 'MySQL AND time-based blind (ELT)'
+2026-12-03T18:36:43.4650559Z [18:36:13] [INFO] testing 'PostgreSQL > 8.1 AND time-based blind'
+2026-12-03T18:36:43.4650836Z [18:36:13] [INFO] testing 'PostgreSQL AND time-based blind (heavy query)'
+2026-12-03T18:36:43.4651137Z [18:36:13] [INFO] testing 'Microsoft SQL Server/Sybase time-based blind (IF)'
+2026-12-03T18:36:43.4651466Z [18:36:14] [INFO] testing 'Microsoft SQL Server/Sybase AND time-based blind (heavy query)'
+2026-12-03T18:36:43.4651756Z [18:36:14] [INFO] testing 'Oracle AND time-based blind'
+2026-12-03T18:36:43.4652005Z [18:36:14] [INFO] testing 'Oracle AND time-based blind (heavy query)'
+2026-12-03T18:36:43.4652285Z [18:36:14] [INFO] testing 'IBM DB2 AND time-based blind (heavy query)'
+2026-12-03T18:36:43.4652568Z [18:36:15] [INFO] testing 'SQLite > 2.0 AND time-based blind (heavy query)'
+2026-12-03T18:36:43.4652844Z [18:36:15] [INFO] testing 'CUBRID AND time-based blind (SLEEP)'
+2026-12-03T18:36:43.4653193Z [18:36:15] [INFO] testing 'CUBRID OR time-based blind (SLEEP)'
+2026-12-03T18:36:43.4653463Z [18:36:15] [INFO] testing 'Informix AND time-based blind (heavy query)'
+2026-12-03T18:36:43.4653808Z [18:36:16] [INFO] testing 'MySQL >= 5.1 time-based blind (heavy query) - PROCEDURE ANALYSE (EXTRACTVALUE)'
+2026-12-03T18:36:43.4654159Z [18:36:16] [INFO] testing 'MySQL >= 5.0.12 time-based blind - Parameter replace'
+2026-12-03T18:36:43.4654495Z [18:36:16] [INFO] testing 'MySQL >= 5.0.12 time-based blind - Parameter replace (substraction)'
+2026-12-03T18:36:43.4654821Z [18:36:16] [INFO] testing 'PostgreSQL > 8.1 time-based blind - Parameter replace'
+2026-12-03T18:36:43.4655159Z [18:36:16] [INFO] testing 'Oracle time-based blind - Parameter replace (DBMS_SESSION.SLEEP)'
+2026-12-03T18:36:43.4655516Z [18:36:16] [INFO] testing 'Oracle time-based blind - Parameter replace (DBMS_LOCK.SLEEP)'
+2026-12-03T18:36:43.4655892Z [18:36:16] [INFO] testing 'Oracle time-based blind - Parameter replace (DBMS_PIPE.RECEIVE_MESSAGE)'
+2026-12-03T18:36:43.4656250Z [18:36:16] [INFO] testing 'MySQL >= 5.0.12 time-based blind - ORDER BY, GROUP BY clause'
+2026-12-03T18:36:43.4656617Z [18:36:16] [INFO] testing 'PostgreSQL > 8.1 time-based blind - ORDER BY, GROUP BY clause'
+2026-12-03T18:36:43.4657015Z [18:36:16] [INFO] testing 'Oracle time-based blind - ORDER BY, GROUP BY clause (DBMS_SESSION.SLEEP)'
+2026-12-03T18:36:43.4657462Z [18:36:16] [INFO] testing 'Oracle time-based blind - ORDER BY, GROUP BY clause (DBMS_LOCK.SLEEP)'
+2026-12-03T18:36:43.4657888Z [18:36:16] [INFO] testing 'Oracle time-based blind - ORDER BY, GROUP BY clause (DBMS_PIPE.RECEIVE_MESSAGE)'
+2026-12-03T18:36:43.4658427Z [18:36:16] [INFO] testing 'SAP HANA AND time-based blind (heavy query)'
+2026-12-03T18:36:43.4659070Z it is recommended to perform only basic UNION tests if there is not at least one other (potential) technique found. Do you want to reduce the number of requests? [Y/n] N
+2026-12-03T18:36:43.4659537Z [18:36:16] [INFO] testing 'Generic UNION query (NULL) - 1 to 10 columns'
+2026-12-03T18:36:43.4659852Z [18:36:20] [INFO] testing 'Generic UNION query (random number) - 1 to 10 columns'
+2026-12-03T18:36:43.4660159Z [18:36:23] [INFO] testing 'Generic UNION query (NULL) - 11 to 20 columns'
+2026-12-03T18:36:43.4660470Z [18:36:26] [INFO] testing 'Generic UNION query (random number) - 11 to 20 columns'
+2026-12-03T18:36:43.4660783Z [18:36:28] [INFO] testing 'Generic UNION query (NULL) - 21 to 30 columns'
+2026-12-03T18:36:43.4661077Z [18:36:31] [INFO] testing 'MySQL UNION query (NULL) - 1 to 10 columns'
+2026-12-03T18:36:43.4661709Z [18:36:31] [INFO] 'ORDER BY' technique appears to be usable. This should reduce the time needed to find the right number of query columns. Automatically extending the range for current UNION query injection technique test
+2026-12-03T18:36:43.4662259Z [18:36:31] [INFO] target URL appears to have 1 column in query
+2026-12-03T18:36:43.4662569Z do you want to (re)try to find proper UNION column types with a fuzzy test? [Y/n] Y
+2026-12-03T18:36:43.4663050Z [18:36:31] [WARNING] if UNION based SQL injection is not detected, please consider and/or try to force the back-end DBMS (e.g. '--dbms=mysql') 
+2026-12-03T18:36:43.4663499Z [18:36:33] [INFO] testing 'MySQL UNION query (random number) - 1 to 10 columns'
+2026-12-03T18:36:43.4663815Z [18:36:36] [INFO] testing 'MySQL UNION query (NULL) - 11 to 20 columns'
+2026-12-03T18:36:43.4664149Z [18:36:38] [INFO] testing 'MySQL UNION query (random number) - 11 to 20 columns'
+2026-12-03T18:36:43.4664459Z [18:36:41] [INFO] testing 'MySQL UNION query (NULL) - 21 to 30 columns'
+2026-12-03T18:36:43.4664775Z [18:36:43] [WARNING] (custom) POST parameter 'JSON email' does not seem to be injectable
+2026-12-03T18:36:43.4665841Z [18:36:43] [CRITICAL] all tested parameters do not appear to be injectable. Try to increase values for '--level'/'--risk' options if you wish to perform more tests. If you suspect that there is some kind of protection mechanism involved (e.g. WAF) maybe you could try to use option '--tamper' (e.g. '--tamper=space2comment') and/or switch '--random-agent'
+2026-12-03T18:36:43.4666577Z [18:36:43] [WARNING] HTTP error codes detected during run:
+2026-12-03T18:36:43.4666783Z 400 (Bad Request) - 304 times
+2026-12-03T18:36:43.4666884Z 
+2026-12-03T18:36:43.4666977Z [*] ending @ 18:36:43 /2026-12-03/
+2026-12-03T18:36:43.4667090Z 
+2026-12-03T18:36:43.4667095Z 
+2026-12-03T18:36:43.4668101Z Stage 0 differential/baseline test SKIPPED for finding 6612b9e5-ec17-51f8-9f31-f531ea2e9a79 (sqli): sqlmap performs its own internal confirmation — no candidate payload string applies here. Proceeding directly to Stage 1 tool confirmation.
+2026-12-03T18:37:11.8947442Z sqlmap FULL OUTPUT (no markers found, 11632 chars):
+2026-12-03T18:37:11.8947888Z         ___
+2026-12-03T18:37:11.8948220Z        __H__
+2026-12-03T18:37:11.8948448Z  ___ ___[.]_____ ___ ___  {1.10.11#pip}
+2026-12-03T18:37:11.8948738Z |_ -| . [.]     | .'| . |
+2026-12-03T18:37:11.8948971Z |___|_  [']_|_|_|__,|  _|
+2026-12-03T18:37:11.8949262Z       |_|V...       |_|   https://sqlmap.org
+2026-12-03T18:37:11.8949464Z 
+2026-12-03T18:37:11.8950607Z [!] legal disclaimer: Usage of sqlmap for attacking targets without prior mutual consent is illegal. It is the end user's responsibility to obey all applicable local, state and federal laws. Developers assume no liability and are not responsible for any misuse or damage caused by this program
+2026-12-03T18:37:11.8951564Z 
+2026-12-03T18:37:11.8951710Z [*] starting @ 18:36:43 /2026-12-03/
+2026-12-03T18:37:11.8951875Z 
+2026-12-03T18:37:11.8952104Z JSON data found in POST body. Do you want to process it? [Y/n/q] Y
+2026-12-03T18:37:11.8952483Z [18:36:43] [INFO] flushing session file
+2026-12-03T18:37:11.8953126Z [18:36:43] [INFO] testing connection to the target URL
+2026-12-03T18:37:11.8953716Z [18:36:43] [WARNING] the web server responded with an HTTP error code (400) which could interfere with the results of the tests
+2026-12-03T18:37:11.8954321Z [18:36:43] [INFO] checking if the target is protected by some kind of WAF/IPS
+2026-12-03T18:37:11.8954920Z [18:36:43] [INFO] heuristic (JWT) test shows that the request carries a JSON Web Token (rerun with switch '--jwt')
+2026-12-03T18:37:11.8955446Z [18:36:43] [INFO] JWT weakness (info): asymmetric algorithm 'RS256'
+2026-12-03T18:37:11.8955836Z [18:36:43] [INFO] JWT weakness (high): no 'exp' claim
+2026-12-03T18:37:11.8956216Z [18:36:43] [INFO] testing if the target URL content is stable
+2026-12-03T18:37:11.8956557Z [18:36:44] [INFO] target URL content is stable
+2026-12-03T18:37:11.8957126Z [18:36:44] [WARNING] heuristic (basic) test shows that (custom) POST parameter 'JSON username' might not be SQL injectable
+2026-12-03T18:37:11.8957748Z [18:36:44] [INFO] testing for SQL injection on (custom) POST parameter 'JSON username'
+2026-12-03T18:37:11.8958420Z [18:36:44] [INFO] testing 'AND boolean-based blind - WHERE or HAVING clause'
+2026-12-03T18:37:11.8958975Z [18:36:44] [INFO] testing 'AND boolean-based blind - WHERE or HAVING clause (subquery - comment)'
+2026-12-03T18:37:11.8959536Z [18:36:44] [INFO] testing 'AND boolean-based blind - WHERE or HAVING clause (comment)'
+2026-12-03T18:37:11.8960095Z [18:36:44] [INFO] testing 'AND boolean-based blind - WHERE or HAVING clause (MySQL comment)'
+2026-12-03T18:37:11.8960696Z [18:36:44] [INFO] testing 'AND boolean-based blind - WHERE or HAVING clause (Microsoft Access comment)'
+2026-12-03T18:37:11.8961314Z [18:36:44] [INFO] testing 'MySQL RLIKE boolean-based blind - WHERE, HAVING, ORDER BY or GROUP BY clause'
+2026-12-03T18:37:11.8961950Z [18:36:45] [INFO] testing 'MySQL AND boolean-based blind - WHERE, HAVING, ORDER BY or GROUP BY clause (MAKE_SET)'
+2026-12-03T18:37:11.8962554Z [18:36:45] [INFO] testing 'PostgreSQL AND boolean-based blind - WHERE or HAVING clause (CAST)'
+2026-12-03T18:37:11.8963155Z [18:36:45] [INFO] testing 'Oracle AND boolean-based blind - WHERE or HAVING clause (CTXSYS.DRITHSX.SN)'
+2026-12-03T18:37:11.8963744Z [18:36:45] [INFO] testing 'SQLite AND boolean-based blind - WHERE or HAVING clause (JSON)'
+2026-12-03T18:37:11.8964468Z [18:36:45] [INFO] testing 'Boolean-based blind - Parameter replace (original value)'
+2026-12-03T18:37:11.8964957Z [18:36:45] [INFO] testing 'PostgreSQL boolean-based blind - Parameter replace'
+2026-12-03T18:37:11.8965488Z [18:36:45] [INFO] testing 'Microsoft SQL Server/Sybase boolean-based blind - Parameter replace'
+2026-12-03T18:37:11.8965999Z [18:36:45] [INFO] testing 'Oracle boolean-based blind - Parameter replace'
+2026-12-03T18:37:11.8966452Z [18:36:45] [INFO] testing 'Informix boolean-based blind - Parameter replace'
+2026-12-03T18:37:11.8966944Z [18:36:45] [INFO] testing 'Microsoft Access boolean-based blind - Parameter replace'
+2026-12-03T18:37:11.8967420Z [18:36:45] [INFO] testing 'Boolean-based blind - Parameter replace (DUAL)'
+2026-12-03T18:37:11.8968136Z [18:36:45] [INFO] testing 'Boolean-based blind - Parameter replace (DUAL - original value)'
+2026-12-03T18:37:11.8968647Z [18:36:45] [INFO] testing 'Boolean-based blind - Parameter replace (CASE)'
+2026-12-03T18:37:11.8969143Z [18:36:45] [INFO] testing 'Boolean-based blind - Parameter replace (CASE - original value)'
+2026-12-03T18:37:11.8969500Z [18:36:45] [INFO] testing 'MySQL >= 5.0 boolean-based blind - ORDER BY, GROUP BY clause'
+2026-12-03T18:37:11.8969888Z [18:36:45] [INFO] testing 'MySQL >= 5.0 boolean-based blind - ORDER BY, GROUP BY clause (original value)'
+2026-12-03T18:37:11.8970244Z [18:36:45] [INFO] testing 'PostgreSQL boolean-based blind - ORDER BY, GROUP BY clause'
+2026-12-03T18:37:11.8970592Z [18:36:45] [INFO] testing 'Microsoft SQL Server/Sybase boolean-based blind - ORDER BY clause'
+2026-12-03T18:37:11.8970991Z [18:36:45] [INFO] testing 'Oracle boolean-based blind - ORDER BY, GROUP BY clause'
+2026-12-03T18:37:11.8971576Z [18:36:45] [INFO] testing 'MySQL boolean-based blind - ORDER BY clause (RLIKE)'
+2026-12-03T18:37:11.8971883Z [18:36:45] [INFO] testing 'HAVING boolean-based blind - WHERE, GROUP BY clause'
+2026-12-03T18:37:11.8972185Z [18:36:46] [INFO] testing 'PostgreSQL boolean-based blind - Stacked queries'
+2026-12-03T18:37:11.8972525Z [18:36:46] [INFO] testing 'Microsoft SQL Server/Sybase boolean-based blind - Stacked queries (IF)'
+2026-12-03T18:37:11.8972935Z [18:36:46] [INFO] testing 'MySQL >= 5.6 AND error-based - WHERE, HAVING, ORDER BY or GROUP BY clause (GTID_SUBSET)'
+2026-12-03T18:37:11.8973415Z [18:36:46] [INFO] testing 'MySQL >= 5.1 AND error-based - WHERE, HAVING, ORDER BY or GROUP BY clause (EXTRACTVALUE)'
+2026-12-03T18:37:11.8973832Z [18:36:46] [INFO] testing 'MySQL >= 5.1 AND error-based - WHERE, HAVING, ORDER BY or GROUP BY clause (UPDATEXML)'
+2026-12-03T18:37:11.8974186Z [18:36:46] [INFO] testing 'PostgreSQL AND error-based - WHERE or HAVING clause'
+2026-12-03T18:37:11.8974541Z [18:36:46] [INFO] testing 'Microsoft SQL Server/Sybase AND error-based - WHERE or HAVING clause (IN)'
+2026-12-03T18:37:11.8974936Z [18:36:47] [INFO] testing 'Microsoft SQL Server/Sybase AND error-based - WHERE or HAVING clause (CONVERT)'
+2026-12-03T18:37:11.8975364Z [18:36:47] [INFO] testing 'Microsoft SQL Server/Sybase AND error-based - WHERE or HAVING clause (CONCAT)'
+2026-12-03T18:37:11.8975789Z [18:36:47] [INFO] testing 'Oracle AND error-based - WHERE or HAVING clause (XMLType)'
+2026-12-03T18:37:11.8976135Z [18:36:47] [INFO] testing 'Oracle AND error-based - WHERE or HAVING clause (CTXSYS.DRITHSX.SN)'
+2026-12-03T18:37:11.8976527Z [18:36:47] [INFO] testing 'Oracle AND error-based - WHERE or HAVING clause (DBMS_UTILITY.SQLID_TO_SQLHASH)'
+2026-12-03T18:37:11.8976920Z [18:36:47] [INFO] testing 'Firebird AND error-based - WHERE or HAVING clause'
+2026-12-03T18:37:11.8977216Z [18:36:47] [INFO] testing 'MonetDB AND error-based - WHERE or HAVING clause'
+2026-12-03T18:37:11.8977512Z [18:36:48] [INFO] testing 'Vertica AND error-based - WHERE or HAVING clause'
+2026-12-03T18:37:11.8977806Z [18:36:48] [INFO] testing 'IBM DB2 AND error-based - WHERE or HAVING clause'
+2026-12-03T18:37:11.8978305Z [18:36:48] [INFO] testing 'ClickHouse AND error-based - WHERE, HAVING, ORDER BY or GROUP BY clause'
+2026-12-03T18:37:11.8978811Z [18:36:48] [INFO] testing 'H2 AND error-based - WHERE, HAVING, ORDER BY or GROUP BY clause (CAST)'
+2026-12-03T18:37:11.8979213Z [18:36:48] [INFO] testing 'SQLite >= 3.9 AND error-based - WHERE, HAVING, ORDER BY or GROUP BY clause (JSON path)'
+2026-12-03T18:37:11.8979622Z [18:36:48] [INFO] testing 'MySQL >= 5.6 error-based - Parameter replace (GTID_SUBSET)'
+2026-12-03T18:37:11.8980018Z [18:36:48] [INFO] testing 'MySQL >= 5.1 error-based - Parameter replace (EXTRACTVALUE)'
+2026-12-03T18:37:11.8980319Z [18:36:48] [INFO] testing 'PostgreSQL error-based - Parameter replace'
+2026-12-03T18:37:11.8980633Z [18:36:48] [INFO] testing 'Microsoft SQL Server/Sybase error-based - Parameter replace'
+2026-12-03T18:37:11.8980932Z [18:36:48] [INFO] testing 'Oracle error-based - Parameter replace'
+2026-12-03T18:37:11.8981241Z [18:36:48] [INFO] testing 'MySQL >= 5.6 error-based - ORDER BY, GROUP BY clause (GTID_SUBSET)'
+2026-12-03T18:37:11.8981591Z [18:36:48] [INFO] testing 'MySQL >= 5.1 error-based - ORDER BY, GROUP BY clause (EXTRACTVALUE)'
+2026-12-03T18:37:11.8981918Z [18:36:48] [INFO] testing 'PostgreSQL error-based - ORDER BY, GROUP BY clause'
+2026-12-03T18:37:11.8982231Z [18:36:48] [INFO] testing 'Microsoft SQL Server error-based - Stacking (RAISERROR)'
+2026-12-03T18:37:11.8982565Z [18:36:49] [INFO] testing 'Microsoft SQL Server/Sybase error-based - Stacking (EXEC)'
+2026-12-03T18:37:11.8982859Z [18:36:49] [INFO] testing 'MySQL >= 5.0.12 stacked queries (comment)'
+2026-12-03T18:37:11.8983113Z [18:36:49] [INFO] testing 'MySQL >= 5.0.12 stacked queries'
+2026-12-03T18:37:11.8983400Z [18:36:49] [INFO] testing 'MySQL >= 5.0.12 stacked queries (query SLEEP - comment)'
+2026-12-03T18:37:11.8983716Z [18:36:49] [INFO] testing 'MySQL < 5.0.12 stacked queries (BENCHMARK - comment)'
+2026-12-03T18:37:11.8984109Z [18:36:49] [INFO] testing 'PostgreSQL > 8.1 stacked queries (comment)'
+2026-12-03T18:37:11.8984404Z [18:36:49] [INFO] testing 'PostgreSQL stacked queries (heavy query - comment)'
+2026-12-03T18:37:11.8984715Z [18:36:49] [INFO] testing 'Microsoft SQL Server/Sybase stacked queries (comment)'
+2026-12-03T18:37:11.8985045Z [18:36:49] [INFO] testing 'Microsoft SQL Server/Sybase stacked queries (DECLARE - comment)'
+2026-12-03T18:37:11.8985392Z [18:36:49] [INFO] testing 'Oracle stacked queries (DBMS_PIPE.RECEIVE_MESSAGE - comment)'
+2026-12-03T18:37:11.8985773Z [18:36:50] [INFO] testing 'Oracle stacked queries (heavy query - comment)'
+2026-12-03T18:37:11.8986135Z [18:36:50] [INFO] testing 'IBM DB2 stacked queries (heavy query - comment)'
+2026-12-03T18:37:11.8986436Z [18:36:50] [INFO] testing 'SQLite > 2.0 stacked queries (heavy query - comment)'
+2026-12-03T18:37:11.8986733Z [18:36:50] [INFO] testing 'MySQL >= 5.0.12 AND time-based blind (query SLEEP)'
+2026-12-03T18:37:11.8987020Z [18:36:50] [INFO] testing 'MySQL >= 5.0.12 AND time-based blind (SLEEP)'
+2026-12-03T18:37:11.8987320Z [18:36:50] [INFO] testing 'MySQL >= 5.0.12 AND time-based blind (SLEEP - comment)'
+2026-12-03T18:37:11.8987639Z [18:36:50] [INFO] testing 'MySQL >= 5.0.12 AND time-based blind (query SLEEP - comment)'
+2026-12-03T18:37:11.8988080Z [18:36:50] [INFO] testing 'MySQL < 5.0.12 AND time-based blind (BENCHMARK)'
+2026-12-03T18:37:11.8988379Z [18:36:51] [INFO] testing 'MySQL > 5.0.12 AND time-based blind (heavy query)'
+2026-12-03T18:37:11.8988653Z [18:36:51] [INFO] testing 'MySQL >= 5.0.12 RLIKE time-based blind'
+2026-12-03T18:37:11.8988935Z [18:36:51] [INFO] testing 'MySQL >= 5.0.12 RLIKE time-based blind (query SLEEP)'
+2026-12-03T18:37:11.8989210Z [18:36:51] [INFO] testing 'MySQL AND time-based blind (ELT)'
+2026-12-03T18:37:11.8989461Z [18:36:51] [INFO] testing 'PostgreSQL > 8.1 AND time-based blind'
+2026-12-03T18:37:11.8989730Z [18:36:52] [INFO] testing 'PostgreSQL AND time-based blind (heavy query)'
+2026-12-03T18:37:11.8990067Z [18:36:52] [INFO] testing 'Microsoft SQL Server/Sybase time-based blind (IF)'
+2026-12-03T18:37:11.8990392Z [18:36:52] [INFO] testing 'Microsoft SQL Server/Sybase AND time-based blind (heavy query)'
+2026-12-03T18:37:11.8990678Z [18:36:52] [INFO] testing 'Oracle AND time-based blind'
+2026-12-03T18:37:11.8991030Z [18:36:52] [INFO] testing 'Oracle AND time-based blind (heavy query)'
+2026-12-03T18:37:11.8991297Z [18:36:52] [INFO] testing 'IBM DB2 AND time-based blind (heavy query)'
+2026-12-03T18:37:11.8991582Z [18:36:53] [INFO] testing 'SQLite > 2.0 AND time-based blind (heavy query)'
+2026-12-03T18:37:11.8991851Z [18:36:53] [INFO] testing 'CUBRID AND time-based blind (SLEEP)'
+2026-12-03T18:37:11.8992102Z [18:36:53] [INFO] testing 'CUBRID OR time-based blind (SLEEP)'
+2026-12-03T18:37:11.8992371Z [18:36:53] [INFO] testing 'Informix AND time-based blind (heavy query)'
+2026-12-03T18:37:11.8992714Z [18:36:53] [INFO] testing 'MySQL >= 5.1 time-based blind (heavy query) - PROCEDURE ANALYSE (EXTRACTVALUE)'
+2026-12-03T18:37:11.8993062Z [18:36:53] [INFO] testing 'MySQL >= 5.0.12 time-based blind - Parameter replace'
+2026-12-03T18:37:11.8993400Z [18:36:53] [INFO] testing 'MySQL >= 5.0.12 time-based blind - Parameter replace (substraction)'
+2026-12-03T18:37:11.8993735Z [18:36:53] [INFO] testing 'PostgreSQL > 8.1 time-based blind - Parameter replace'
+2026-12-03T18:37:11.8994077Z [18:36:53] [INFO] testing 'Oracle time-based blind - Parameter replace (DBMS_SESSION.SLEEP)'
+2026-12-03T18:37:11.8994423Z [18:36:53] [INFO] testing 'Oracle time-based blind - Parameter replace (DBMS_LOCK.SLEEP)'
+2026-12-03T18:37:11.8994786Z [18:36:53] [INFO] testing 'Oracle time-based blind - Parameter replace (DBMS_PIPE.RECEIVE_MESSAGE)'
+2026-12-03T18:37:11.8995143Z [18:36:53] [INFO] testing 'MySQL >= 5.0.12 time-based blind - ORDER BY, GROUP BY clause'
+2026-12-03T18:37:11.8995478Z [18:36:53] [INFO] testing 'PostgreSQL > 8.1 time-based blind - ORDER BY, GROUP BY clause'
+2026-12-03T18:37:11.8995841Z [18:36:53] [INFO] testing 'Oracle time-based blind - ORDER BY, GROUP BY clause (DBMS_SESSION.SLEEP)'
+2026-12-03T18:37:11.8996320Z [18:36:53] [INFO] testing 'Oracle time-based blind - ORDER BY, GROUP BY clause (DBMS_LOCK.SLEEP)'
+2026-12-03T18:37:11.8996716Z [18:36:53] [INFO] testing 'Oracle time-based blind - ORDER BY, GROUP BY clause (DBMS_PIPE.RECEIVE_MESSAGE)'
+2026-12-03T18:37:11.8997059Z [18:36:53] [INFO] testing 'SAP HANA AND time-based blind (heavy query)'
+2026-12-03T18:37:11.8997564Z it is recommended to perform only basic UNION tests if there is not at least one other (potential) technique found. Do you want to reduce the number of requests? [Y/n] N
+2026-12-03T18:37:11.8998131Z [18:36:54] [INFO] testing 'Generic UNION query (NULL) - 1 to 10 columns'
+2026-12-03T18:37:11.8998426Z [18:36:56] [INFO] testing 'Generic UNION query (random number) - 1 to 10 columns'
+2026-12-03T18:37:11.8998719Z [18:36:58] [INFO] testing 'Generic UNION query (NULL) - 11 to 20 columns'
+2026-12-03T18:37:11.8999016Z [18:36:59] [INFO] testing 'Generic UNION query (random number) - 11 to 20 columns'
+2026-12-03T18:37:11.8999315Z [18:37:01] [INFO] testing 'Generic UNION query (NULL) - 21 to 30 columns'
+2026-12-03T18:37:11.8999589Z [18:37:02] [INFO] testing 'MySQL UNION query (NULL) - 1 to 10 columns'
+2026-12-03T18:37:11.8999905Z [18:37:04] [INFO] testing 'MySQL UNION query (random number) - 1 to 10 columns'
+2026-12-03T18:37:11.9000212Z [18:37:06] [INFO] testing 'MySQL UNION query (NULL) - 11 to 20 columns'
+2026-12-03T18:37:11.9000500Z [18:37:08] [INFO] testing 'MySQL UNION query (random number) - 11 to 20 columns'
+2026-12-03T18:37:11.9000783Z [18:37:10] [INFO] testing 'MySQL UNION query (NULL) - 21 to 30 columns'
+2026-12-03T18:37:11.9001097Z [18:37:11] [WARNING] (custom) POST parameter 'JSON username' does not seem to be injectable
+2026-12-03T18:37:11.9001986Z [18:37:11] [CRITICAL] all tested parameters do not appear to be injectable. Try to increase values for '--level'/'--risk' options if you wish to perform more tests. If you suspect that there is some kind of protection mechanism involved (e.g. WAF) maybe you could try to use option '--tamper' (e.g. '--tamper=space2comment') and/or switch '--random-agent'
+2026-12-03T18:37:11.9002692Z [18:37:11] [WARNING] HTTP error codes detected during run:
+2026-12-03T18:37:11.9002909Z 400 (Bad Request) - 3668 times
+2026-12-03T18:37:11.9003006Z 
+2026-12-03T18:37:11.9003189Z [*] ending @ 18:37:11 /2026-12-03/
+2026-12-03T18:37:11.9003295Z 
+2026-12-03T18:37:11.9003300Z 
+2026-12-03T18:37:11.9004168Z Stage 0 differential/baseline test SKIPPED for finding 4585b64c-5169-5156-9472-881ce9b5fecd (sqli): sqlmap performs its own internal confirmation — no candidate payload string applies here. Proceeding directly to Stage 1 tool confirmation.
+2026-12-03T18:37:39.4886396Z sqlmap FULL OUTPUT (no markers found, 11650 chars):
+2026-12-03T18:37:39.4886759Z         ___
+2026-12-03T18:37:39.4886942Z        __H__
+2026-12-03T18:37:39.4887159Z  ___ ___[,]_____ ___ ___  {1.10.11#pip}
+2026-12-03T18:37:39.4887418Z |_ -| . [(]     | .'| . |
+2026-12-03T18:37:39.4887676Z |___|_  [']_|_|_|__,|  _|
+2026-12-03T18:37:39.4888108Z       |_|V...       |_|   https://sqlmap.org
+2026-12-03T18:37:39.4888278Z 
+2026-12-03T18:37:39.4889314Z [!] legal disclaimer: Usage of sqlmap for attacking targets without prior mutual consent is illegal. It is the end user's responsibility to obey all applicable local, state and federal laws. Developers assume no liability and are not responsible for any misuse or damage caused by this program
+2026-12-03T18:37:39.4890152Z 
+2026-12-03T18:37:39.4890252Z [*] starting @ 18:37:12 /2026-12-03/
+2026-12-03T18:37:39.4890362Z 
+2026-12-03T18:37:39.4890513Z JSON data found in POST body. Do you want to process it? [Y/n/q] Y
+2026-12-03T18:37:39.4890759Z [18:37:12] [INFO] flushing session file
+2026-12-03T18:37:39.4890973Z [18:37:12] [INFO] testing connection to the target URL
+2026-12-03T18:37:39.4891455Z [18:37:12] [WARNING] the web server responded with an HTTP error code (400) which could interfere with the results of the tests
+2026-12-03T18:37:39.4891834Z [18:37:12] [INFO] checking if the target is protected by some kind of WAF/IPS
+2026-12-03T18:37:39.4892533Z [18:37:12] [INFO] heuristic (JWT) test shows that the request carries a JSON Web Token (rerun with switch '--jwt')
+2026-12-03T18:37:39.4892876Z [18:37:12] [INFO] JWT weakness (info): asymmetric algorithm 'RS256'
+2026-12-03T18:37:39.4893133Z [18:37:12] [INFO] JWT weakness (high): no 'exp' claim
+2026-12-03T18:37:39.4893377Z [18:37:12] [INFO] testing if the target URL content is stable
+2026-12-03T18:37:39.4893609Z [18:37:12] [INFO] target URL content is stable
+2026-12-03T18:37:39.4893989Z [18:37:12] [WARNING] heuristic (basic) test shows that (custom) POST parameter 'JSON passwordRepeat' might not be SQL injectable
+2026-12-03T18:37:39.4894409Z [18:37:12] [INFO] testing for SQL injection on (custom) POST parameter 'JSON passwordRepeat'
+2026-12-03T18:37:39.4894975Z [18:37:12] [INFO] testing 'AND boolean-based blind - WHERE or HAVING clause'
+2026-12-03T18:37:39.4895360Z [18:37:13] [INFO] testing 'AND boolean-based blind - WHERE or HAVING clause (subquery - comment)'
+2026-12-03T18:37:39.4895706Z [18:37:13] [INFO] testing 'AND boolean-based blind - WHERE or HAVING clause (comment)'
+2026-12-03T18:37:39.4896047Z [18:37:13] [INFO] testing 'AND boolean-based blind - WHERE or HAVING clause (MySQL comment)'
+2026-12-03T18:37:39.4896451Z [18:37:13] [INFO] testing 'AND boolean-based blind - WHERE or HAVING clause (Microsoft Access comment)'
+2026-12-03T18:37:39.4896843Z [18:37:13] [INFO] testing 'MySQL RLIKE boolean-based blind - WHERE, HAVING, ORDER BY or GROUP BY clause'
+2026-12-03T18:37:39.4897251Z [18:37:13] [INFO] testing 'MySQL AND boolean-based blind - WHERE, HAVING, ORDER BY or GROUP BY clause (MAKE_SET)'
+2026-12-03T18:37:39.4897645Z [18:37:13] [INFO] testing 'PostgreSQL AND boolean-based blind - WHERE or HAVING clause (CAST)'
+2026-12-03T18:37:39.4898190Z [18:37:13] [INFO] testing 'Oracle AND boolean-based blind - WHERE or HAVING clause (CTXSYS.DRITHSX.SN)'
+2026-12-03T18:37:39.4898547Z [18:37:14] [INFO] testing 'SQLite AND boolean-based blind - WHERE or HAVING clause (JSON)'
+2026-12-03T18:37:39.4898953Z [18:37:14] [INFO] testing 'Boolean-based blind - Parameter replace (original value)'
+2026-12-03T18:37:39.4899284Z [18:37:14] [INFO] testing 'PostgreSQL boolean-based blind - Parameter replace'
+2026-12-03T18:37:39.4899764Z [18:37:14] [INFO] testing 'Microsoft SQL Server/Sybase boolean-based blind - Parameter replace'
+2026-12-03T18:37:39.4900084Z [18:37:14] [INFO] testing 'Oracle boolean-based blind - Parameter replace'
+2026-12-03T18:37:39.4900377Z [18:37:14] [INFO] testing 'Informix boolean-based blind - Parameter replace'
+2026-12-03T18:37:39.4900718Z [18:37:14] [INFO] testing 'Microsoft Access boolean-based blind - Parameter replace'
+2026-12-03T18:37:39.4901029Z [18:37:14] [INFO] testing 'Boolean-based blind - Parameter replace (DUAL)'
+2026-12-03T18:37:39.4901382Z [18:37:14] [INFO] testing 'Boolean-based blind - Parameter replace (DUAL - original value)'
+2026-12-03T18:37:39.4901698Z [18:37:14] [INFO] testing 'Boolean-based blind - Parameter replace (CASE)'
+2026-12-03T18:37:39.4902030Z [18:37:14] [INFO] testing 'Boolean-based blind - Parameter replace (CASE - original value)'
+2026-12-03T18:37:39.4902365Z [18:37:14] [INFO] testing 'MySQL >= 5.0 boolean-based blind - ORDER BY, GROUP BY clause'
+2026-12-03T18:37:39.4902731Z [18:37:14] [INFO] testing 'MySQL >= 5.0 boolean-based blind - ORDER BY, GROUP BY clause (original value)'
+2026-12-03T18:37:39.4903091Z [18:37:14] [INFO] testing 'PostgreSQL boolean-based blind - ORDER BY, GROUP BY clause'
+2026-12-03T18:37:39.4903437Z [18:37:14] [INFO] testing 'Microsoft SQL Server/Sybase boolean-based blind - ORDER BY clause'
+2026-12-03T18:37:39.4903782Z [18:37:14] [INFO] testing 'Oracle boolean-based blind - ORDER BY, GROUP BY clause'
+2026-12-03T18:37:39.4904113Z [18:37:14] [INFO] testing 'MySQL boolean-based blind - ORDER BY clause (RLIKE)'
+2026-12-03T18:37:39.4904421Z [18:37:14] [INFO] testing 'HAVING boolean-based blind - WHERE, GROUP BY clause'
+2026-12-03T18:37:39.4904737Z [18:37:14] [INFO] testing 'PostgreSQL boolean-based blind - Stacked queries'
+2026-12-03T18:37:39.4905199Z [18:37:14] [INFO] testing 'Microsoft SQL Server/Sybase boolean-based blind - Stacked queries (IF)'
+2026-12-03T18:37:39.4905612Z [18:37:14] [INFO] testing 'MySQL >= 5.6 AND error-based - WHERE, HAVING, ORDER BY or GROUP BY clause (GTID_SUBSET)'
+2026-12-03T18:37:39.4906037Z [18:37:14] [INFO] testing 'MySQL >= 5.1 AND error-based - WHERE, HAVING, ORDER BY or GROUP BY clause (EXTRACTVALUE)'
+2026-12-03T18:37:39.4906454Z [18:37:15] [INFO] testing 'MySQL >= 5.1 AND error-based - WHERE, HAVING, ORDER BY or GROUP BY clause (UPDATEXML)'
+2026-12-03T18:37:39.4906929Z [18:37:15] [INFO] testing 'PostgreSQL AND error-based - WHERE or HAVING clause'
+2026-12-03T18:37:39.4907344Z [18:37:15] [INFO] testing 'Microsoft SQL Server/Sybase AND error-based - WHERE or HAVING clause (IN)'
+2026-12-03T18:37:39.4907767Z [18:37:15] [INFO] testing 'Microsoft SQL Server/Sybase AND error-based - WHERE or HAVING clause (CONVERT)'
+2026-12-03T18:37:39.4908368Z [18:37:15] [INFO] testing 'Microsoft SQL Server/Sybase AND error-based - WHERE or HAVING clause (CONCAT)'
+2026-12-03T18:37:39.4908839Z [18:37:15] [INFO] testing 'Oracle AND error-based - WHERE or HAVING clause (XMLType)'
+2026-12-03T18:37:39.4909276Z [18:37:16] [INFO] testing 'Oracle AND error-based - WHERE or HAVING clause (CTXSYS.DRITHSX.SN)'
+2026-12-03T18:37:39.4909713Z [18:37:16] [INFO] testing 'Oracle AND error-based - WHERE or HAVING clause (DBMS_UTILITY.SQLID_TO_SQLHASH)'
+2026-12-03T18:37:39.4910095Z [18:37:16] [INFO] testing 'Firebird AND error-based - WHERE or HAVING clause'
+2026-12-03T18:37:39.4910385Z [18:37:16] [INFO] testing 'MonetDB AND error-based - WHERE or HAVING clause'
+2026-12-03T18:37:39.4910728Z [18:37:16] [INFO] testing 'Vertica AND error-based - WHERE or HAVING clause'
+2026-12-03T18:37:39.4911065Z [18:37:16] [INFO] testing 'IBM DB2 AND error-based - WHERE or HAVING clause'
+2026-12-03T18:37:39.4911397Z [18:37:17] [INFO] testing 'ClickHouse AND error-based - WHERE, HAVING, ORDER BY or GROUP BY clause'
+2026-12-03T18:37:39.4911768Z [18:37:17] [INFO] testing 'H2 AND error-based - WHERE, HAVING, ORDER BY or GROUP BY clause (CAST)'
+2026-12-03T18:37:39.4912201Z [18:37:17] [INFO] testing 'SQLite >= 3.9 AND error-based - WHERE, HAVING, ORDER BY or GROUP BY clause (JSON path)'
+2026-12-03T18:37:39.4912663Z [18:37:17] [INFO] testing 'MySQL >= 5.6 error-based - Parameter replace (GTID_SUBSET)'
+2026-12-03T18:37:39.4912986Z [18:37:17] [INFO] testing 'MySQL >= 5.1 error-based - Parameter replace (EXTRACTVALUE)'
+2026-12-03T18:37:39.4913285Z [18:37:17] [INFO] testing 'PostgreSQL error-based - Parameter replace'
+2026-12-03T18:37:39.4913586Z [18:37:17] [INFO] testing 'Microsoft SQL Server/Sybase error-based - Parameter replace'
+2026-12-03T18:37:39.4913928Z [18:37:17] [INFO] testing 'Oracle error-based - Parameter replace'
+2026-12-03T18:37:39.4914248Z [18:37:17] [INFO] testing 'MySQL >= 5.6 error-based - ORDER BY, GROUP BY clause (GTID_SUBSET)'
+2026-12-03T18:37:39.4914589Z [18:37:17] [INFO] testing 'MySQL >= 5.1 error-based - ORDER BY, GROUP BY clause (EXTRACTVALUE)'
+2026-12-03T18:37:39.4914919Z [18:37:17] [INFO] testing 'PostgreSQL error-based - ORDER BY, GROUP BY clause'
+2026-12-03T18:37:39.4915294Z [18:37:17] [INFO] testing 'Microsoft SQL Server error-based - Stacking (RAISERROR)'
+2026-12-03T18:37:39.4915658Z [18:37:17] [INFO] testing 'Microsoft SQL Server/Sybase error-based - Stacking (EXEC)'
+2026-12-03T18:37:39.4915970Z [18:37:17] [INFO] testing 'MySQL >= 5.0.12 stacked queries (comment)'
+2026-12-03T18:37:39.4916237Z [18:37:17] [INFO] testing 'MySQL >= 5.0.12 stacked queries'
+2026-12-03T18:37:39.4916523Z [18:37:18] [INFO] testing 'MySQL >= 5.0.12 stacked queries (query SLEEP - comment)'
+2026-12-03T18:37:39.4916836Z [18:37:18] [INFO] testing 'MySQL < 5.0.12 stacked queries (BENCHMARK - comment)'
+2026-12-03T18:37:39.4917132Z [18:37:18] [INFO] testing 'PostgreSQL > 8.1 stacked queries (comment)'
+2026-12-03T18:37:39.4917448Z [18:37:18] [INFO] testing 'PostgreSQL stacked queries (heavy query - comment)'
+2026-12-03T18:37:39.4917835Z [18:37:18] [INFO] testing 'Microsoft SQL Server/Sybase stacked queries (comment)'
+2026-12-03T18:37:39.4918350Z [18:37:18] [INFO] testing 'Microsoft SQL Server/Sybase stacked queries (DECLARE - comment)'
+2026-12-03T18:37:39.4918779Z [18:37:18] [INFO] testing 'Oracle stacked queries (DBMS_PIPE.RECEIVE_MESSAGE - comment)'
+2026-12-03T18:37:39.4919182Z [18:37:18] [INFO] testing 'Oracle stacked queries (heavy query - comment)'
+2026-12-03T18:37:39.4919501Z [18:37:18] [INFO] testing 'IBM DB2 stacked queries (heavy query - comment)'
+2026-12-03T18:37:39.4919799Z [18:37:18] [INFO] testing 'SQLite > 2.0 stacked queries (heavy query - comment)'
+2026-12-03T18:37:39.4920097Z [18:37:18] [INFO] testing 'MySQL >= 5.0.12 AND time-based blind (query SLEEP)'
+2026-12-03T18:37:39.4920394Z [18:37:19] [INFO] testing 'MySQL >= 5.0.12 AND time-based blind (SLEEP)'
+2026-12-03T18:37:39.4920684Z [18:37:19] [INFO] testing 'MySQL >= 5.0.12 AND time-based blind (SLEEP - comment)'
+2026-12-03T18:37:39.4920997Z [18:37:19] [INFO] testing 'MySQL >= 5.0.12 AND time-based blind (query SLEEP - comment)'
+2026-12-03T18:37:39.4921310Z [18:37:19] [INFO] testing 'MySQL < 5.0.12 AND time-based blind (BENCHMARK)'
+2026-12-03T18:37:39.4921601Z [18:37:19] [INFO] testing 'MySQL > 5.0.12 AND time-based blind (heavy query)'
+2026-12-03T18:37:39.4921872Z [18:37:19] [INFO] testing 'MySQL >= 5.0.12 RLIKE time-based blind'
+2026-12-03T18:37:39.4922153Z [18:37:19] [INFO] testing 'MySQL >= 5.0.12 RLIKE time-based blind (query SLEEP)'
+2026-12-03T18:37:39.4922419Z [18:37:19] [INFO] testing 'MySQL AND time-based blind (ELT)'
+2026-12-03T18:37:39.4922664Z [18:37:20] [INFO] testing 'PostgreSQL > 8.1 AND time-based blind'
+2026-12-03T18:37:39.4922962Z [18:37:20] [INFO] testing 'PostgreSQL AND time-based blind (heavy query)'
+2026-12-03T18:37:39.4923254Z [18:37:20] [INFO] testing 'Microsoft SQL Server/Sybase time-based blind (IF)'
+2026-12-03T18:37:39.4923593Z [18:37:20] [INFO] testing 'Microsoft SQL Server/Sybase AND time-based blind (heavy query)'
+2026-12-03T18:37:39.4923870Z [18:37:20] [INFO] testing 'Oracle AND time-based blind'
+2026-12-03T18:37:39.4924128Z [18:37:20] [INFO] testing 'Oracle AND time-based blind (heavy query)'
+2026-12-03T18:37:39.4924404Z [18:37:21] [INFO] testing 'IBM DB2 AND time-based blind (heavy query)'
+2026-12-03T18:37:39.4924780Z [18:37:21] [INFO] testing 'SQLite > 2.0 AND time-based blind (heavy query)'
+2026-12-03T18:37:39.4925058Z [18:37:21] [INFO] testing 'CUBRID AND time-based blind (SLEEP)'
+2026-12-03T18:37:39.4925313Z [18:37:21] [INFO] testing 'CUBRID OR time-based blind (SLEEP)'
+2026-12-03T18:37:39.4925577Z [18:37:21] [INFO] testing 'Informix AND time-based blind (heavy query)'
+2026-12-03T18:37:39.4925934Z [18:37:21] [INFO] testing 'MySQL >= 5.1 time-based blind (heavy query) - PROCEDURE ANALYSE (EXTRACTVALUE)'
+2026-12-03T18:37:39.4926298Z [18:37:22] [INFO] testing 'MySQL >= 5.0.12 time-based blind - Parameter replace'
+2026-12-03T18:37:39.4926643Z [18:37:22] [INFO] testing 'MySQL >= 5.0.12 time-based blind - Parameter replace (substraction)'
+2026-12-03T18:37:39.4926984Z [18:37:22] [INFO] testing 'PostgreSQL > 8.1 time-based blind - Parameter replace'
+2026-12-03T18:37:39.4927330Z [18:37:22] [INFO] testing 'Oracle time-based blind - Parameter replace (DBMS_SESSION.SLEEP)'
+2026-12-03T18:37:39.4927680Z [18:37:22] [INFO] testing 'Oracle time-based blind - Parameter replace (DBMS_LOCK.SLEEP)'
+2026-12-03T18:37:39.4928179Z [18:37:22] [INFO] testing 'Oracle time-based blind - Parameter replace (DBMS_PIPE.RECEIVE_MESSAGE)'
+2026-12-03T18:37:39.4928533Z [18:37:22] [INFO] testing 'MySQL >= 5.0.12 time-based blind - ORDER BY, GROUP BY clause'
+2026-12-03T18:37:39.4928965Z [18:37:22] [INFO] testing 'PostgreSQL > 8.1 time-based blind - ORDER BY, GROUP BY clause'
+2026-12-03T18:37:39.4929351Z [18:37:22] [INFO] testing 'Oracle time-based blind - ORDER BY, GROUP BY clause (DBMS_SESSION.SLEEP)'
+2026-12-03T18:37:39.4929722Z [18:37:22] [INFO] testing 'Oracle time-based blind - ORDER BY, GROUP BY clause (DBMS_LOCK.SLEEP)'
+2026-12-03T18:37:39.4930124Z [18:37:22] [INFO] testing 'Oracle time-based blind - ORDER BY, GROUP BY clause (DBMS_PIPE.RECEIVE_MESSAGE)'
+2026-12-03T18:37:39.4930561Z [18:37:22] [INFO] testing 'SAP HANA AND time-based blind (heavy query)'
+2026-12-03T18:37:39.4931075Z it is recommended to perform only basic UNION tests if there is not at least one other (potential) technique found. Do you want to reduce the number of requests? [Y/n] N
+2026-12-03T18:37:39.4931579Z [18:37:22] [INFO] testing 'Generic UNION query (NULL) - 1 to 10 columns'
+2026-12-03T18:37:39.4931922Z [18:37:24] [INFO] testing 'Generic UNION query (random number) - 1 to 10 columns'
+2026-12-03T18:37:39.4932233Z [18:37:26] [INFO] testing 'Generic UNION query (NULL) - 11 to 20 columns'
+2026-12-03T18:37:39.4932564Z [18:37:27] [INFO] testing 'Generic UNION query (random number) - 11 to 20 columns'
+2026-12-03T18:37:39.4932883Z [18:37:29] [INFO] testing 'Generic UNION query (NULL) - 21 to 30 columns'
+2026-12-03T18:37:39.4933195Z [18:37:30] [INFO] testing 'MySQL UNION query (NULL) - 1 to 10 columns'
+2026-12-03T18:37:39.4933499Z [18:37:32] [INFO] testing 'MySQL UNION query (random number) - 1 to 10 columns'
+2026-12-03T18:37:39.4933802Z [18:37:34] [INFO] testing 'MySQL UNION query (NULL) - 11 to 20 columns'
+2026-12-03T18:37:39.4934110Z [18:37:36] [INFO] testing 'MySQL UNION query (random number) - 11 to 20 columns'
+2026-12-03T18:37:39.4934423Z [18:37:37] [INFO] testing 'MySQL UNION query (NULL) - 21 to 30 columns'
+2026-12-03T18:37:39.4934765Z [18:37:39] [WARNING] (custom) POST parameter 'JSON passwordRepeat' does not seem to be injectable
+2026-12-03T18:37:39.4935662Z [18:37:39] [CRITICAL] all tested parameters do not appear to be injectable. Try to increase values for '--level'/'--risk' options if you wish to perform more tests. If you suspect that there is some kind of protection mechanism involved (e.g. WAF) maybe you could try to use option '--tamper' (e.g. '--tamper=space2comment') and/or switch '--random-agent'
+2026-12-03T18:37:39.4936388Z [18:37:39] [WARNING] HTTP error codes detected during run:
+2026-12-03T18:37:39.4936603Z 400 (Bad Request) - 3668 times
+2026-12-03T18:37:39.4936712Z 
+2026-12-03T18:37:39.4936798Z [*] ending @ 18:37:39 /2026-12-03/
+2026-12-03T18:37:39.4936907Z 
+2026-12-03T18:37:39.4936911Z 
+2026-12-03T18:37:40.0675167Z dalfox RAW OUTPUT (502 chars):
+2026-12-03T18:37:40.0675407Z {
+2026-12-03T18:37:40.0675780Z   "findings": [],
+2026-12-03T18:37:40.0675922Z   "meta": {
+2026-12-03T18:37:40.0676063Z     "dalfox_version": "3.3.0",
+2026-12-03T18:37:40.0676219Z     "dedup_mode": "exact",
+2026-12-03T18:37:40.0676369Z     "failed_requests": 0,
+2026-12-03T18:37:40.0676510Z     "findings_count": 0,
+2026-12-03T18:37:40.0676655Z     "incomplete": false,
+2026-12-03T18:37:40.0676804Z     "scan_duration_ms": 519,
+2026-12-03T18:37:40.0676949Z     "target_summary": [
+2026-12-03T18:37:40.0677082Z       {
+2026-12-03T18:37:40.0677211Z         "findings_count": 0,
+2026-12-03T18:37:40.0677360Z         "method": "POST",
+2026-12-03T18:37:40.0677504Z         "status": "clean",
+2026-12-03T18:37:40.0677685Z         "target": "http://127.0.0.1:3000/api/Users"
+2026-12-03T18:37:40.0677871Z       }
+2026-12-03T18:37:40.0678140Z     ],
+2026-12-03T18:37:40.0678284Z     "targets": [
+2026-12-03T18:37:40.0678434Z       "http://127.0.0.1:3000/api/Users"
+2026-12-03T18:37:40.0678585Z     ],
+2026-12-03T18:37:40.0678720Z     "targets_deduplicated": 0,
+2026-12-03T18:37:40.0678881Z     "total_requests": 48
+2026-12-03T18:37:40.0679012Z   }
+2026-12-03T18:37:40.0679122Z }
+2026-12-03T18:37:40.0679189Z 
+2026-12-03T18:37:40.6952712Z dalfox RAW OUTPUT (502 chars):
+2026-12-03T18:37:40.6952973Z {
+2026-12-03T18:37:40.6953111Z   "findings": [],
+2026-12-03T18:37:40.6953250Z   "meta": {
+2026-12-03T18:37:40.6953397Z     "dalfox_version": "3.3.0",
+2026-12-03T18:37:40.6953556Z     "dedup_mode": "exact",
+2026-12-03T18:37:40.6953706Z     "failed_requests": 0,
+2026-12-03T18:37:40.6953860Z     "findings_count": 0,
+2026-12-03T18:37:40.6954006Z     "incomplete": false,
+2026-12-03T18:37:40.6954153Z     "scan_duration_ms": 558,
+2026-12-03T18:37:40.6954300Z     "target_summary": [
+2026-12-03T18:37:40.6954750Z       {
+2026-12-03T18:37:40.6954876Z         "findings_count": 0,
+2026-12-03T18:37:40.6955028Z         "method": "POST",
+2026-12-03T18:37:40.6955174Z         "status": "clean",
+2026-12-03T18:37:40.6955355Z         "target": "http://127.0.0.1:3000/api/Users"
+2026-12-03T18:37:40.6955543Z       }
+2026-12-03T18:37:40.6955659Z     ],
+2026-12-03T18:37:40.6955778Z     "targets": [
+2026-12-03T18:37:40.6955926Z       "http://127.0.0.1:3000/api/Users"
+2026-12-03T18:37:40.6956083Z     ],
+2026-12-03T18:37:40.6956218Z     "targets_deduplicated": 0,
+2026-12-03T18:37:40.6956372Z     "total_requests": 48
+2026-12-03T18:37:40.6956506Z   }
+2026-12-03T18:37:40.6956621Z }
+2026-12-03T18:37:40.6956685Z 
+2026-12-03T18:37:40.6983986Z Stage 0 differential/baseline test SKIPPED for finding 85747226-d2ea-5bd4-9b50-2abbab5fa7c0 (sqli): sqlmap performs its own internal confirmation — no candidate payload string applies here. Proceeding directly to Stage 1 tool confirmation.
+2026-12-03T18:37:46.5688088Z sqlmap FULL OUTPUT (no markers found, 6320 chars):
+2026-12-03T18:37:46.5688461Z         ___
+2026-12-03T18:37:46.5688658Z        __H__
+2026-12-03T18:37:46.5688814Z  ___ ___[)]_____ ___ ___  {1.10.11#pip}
+2026-12-03T18:37:46.5689019Z |_ -| . ["]     | .'| . |
+2026-12-03T18:37:46.5689199Z |___|_  [.]_|_|_|__,|  _|
+2026-12-03T18:37:46.5689446Z       |_|V...       |_|   https://sqlmap.org
+2026-12-03T18:37:46.5689594Z 
+2026-12-03T18:37:46.5690258Z [!] legal disclaimer: Usage of sqlmap for attacking targets without prior mutual consent is illegal. It is the end user's responsibility to obey all applicable local, state and federal laws. Developers assume no liability and are not responsible for any misuse or damage caused by this program
+2026-12-03T18:37:46.5690810Z 
+2026-12-03T18:37:46.5690901Z [*] starting @ 18:37:41 /2026-12-03/
+2026-12-03T18:37:46.5691001Z 
+2026-12-03T18:37:46.5691151Z JSON data found in POST body. Do you want to process it? [Y/n/q] Y
+2026-12-03T18:37:46.5691396Z [18:37:41] [INFO] flushing session file
+2026-12-03T18:37:46.5691633Z [18:37:41] [INFO] testing connection to the target URL
+2026-12-03T18:37:46.5691903Z [18:37:41] [INFO] checking if the target is protected by some kind of WAF/IPS
+2026-12-03T18:37:46.5692556Z [18:37:41] [INFO] heuristic (JWT) test shows that the request carries a JSON Web Token (rerun with switch '--jwt')
+2026-12-03T18:37:46.5692894Z [18:37:41] [INFO] JWT weakness (info): asymmetric algorithm 'RS256'
+2026-12-03T18:37:46.5693137Z [18:37:41] [INFO] JWT weakness (high): no 'exp' claim
+2026-12-03T18:37:46.5693371Z [18:37:41] [INFO] testing if the target URL content is stable
+2026-12-03T18:37:46.5694032Z [18:37:41] [WARNING] target URL content is not stable (i.e. content differs). sqlmap will base the page comparison on a sequence matcher. If no dynamic nor injectable parameters are detected, or in case of junk results, refer to user's manual paragraph 'Page comparison'
+2026-12-03T18:37:46.5694602Z how do you want to proceed? [(C)ontinue/(s)tring/(r)egex/(q)uit] C
+2026-12-03T18:37:46.5694979Z [18:37:41] [WARNING] heuristic (basic) test shows that (custom) POST parameter 'JSON status' might not be SQL injectable
+2026-12-03T18:37:46.5695358Z [18:37:41] [INFO] testing for SQL injection on (custom) POST parameter 'JSON status'
+2026-12-03T18:37:46.5695663Z [18:37:41] [INFO] testing 'AND boolean-based blind - WHERE or HAVING clause'
+2026-12-03T18:37:46.5695999Z [18:37:42] [INFO] testing 'AND boolean-based blind - WHERE or HAVING clause (subquery - comment)'
+2026-12-03T18:37:46.5696339Z [18:37:42] [INFO] testing 'AND boolean-based blind - WHERE or HAVING clause (comment)'
+2026-12-03T18:37:46.5696697Z [18:37:42] [INFO] testing 'AND boolean-based blind - WHERE or HAVING clause (MySQL comment)'
+2026-12-03T18:37:46.5697062Z [18:37:42] [INFO] testing 'AND boolean-based blind - WHERE or HAVING clause (Microsoft Access comment)'
+2026-12-03T18:37:46.5697454Z [18:37:43] [INFO] testing 'MySQL RLIKE boolean-based blind - WHERE, HAVING, ORDER BY or GROUP BY clause'
+2026-12-03T18:37:46.5698126Z [18:37:43] [INFO] testing 'MySQL AND boolean-based blind - WHERE, HAVING, ORDER BY or GROUP BY clause (MAKE_SET)'
+2026-12-03T18:37:46.5698667Z [18:37:44] [INFO] (custom) POST parameter 'JSON status' appears to be 'MySQL AND boolean-based blind - WHERE, HAVING, ORDER BY or GROUP BY clause (MAKE_SET)' injectable 
+2026-12-03T18:37:46.5699174Z it looks like the back-end DBMS is 'MySQL'. Do you want to skip test payloads specific for other DBMSes? [Y/n] Y
+2026-12-03T18:37:46.5699658Z for the remaining tests, do you want to include all tests for 'MySQL' extending provided level (3) and risk (2) values? [Y/n] Y
+2026-12-03T18:37:46.5700187Z [18:37:44] [INFO] testing 'MySQL >= 5.6 AND error-based - WHERE, HAVING, ORDER BY or GROUP BY clause (GTID_SUBSET)'
+2026-12-03T18:37:46.5700671Z [18:37:44] [INFO] testing 'MySQL >= 5.1 AND error-based - WHERE, HAVING, ORDER BY or GROUP BY clause (EXTRACTVALUE)'
+2026-12-03T18:37:46.5701076Z [18:37:44] [INFO] testing 'MySQL >= 5.1 AND error-based - WHERE, HAVING, ORDER BY or GROUP BY clause (UPDATEXML)'
+2026-12-03T18:37:46.5701435Z [18:37:44] [INFO] testing 'MySQL >= 5.6 error-based - Parameter replace (GTID_SUBSET)'
+2026-12-03T18:37:46.5701756Z [18:37:44] [INFO] testing 'MySQL >= 5.1 error-based - Parameter replace (EXTRACTVALUE)'
+2026-12-03T18:37:46.5702096Z [18:37:44] [INFO] testing 'MySQL >= 5.6 error-based - ORDER BY, GROUP BY clause (GTID_SUBSET)'
+2026-12-03T18:37:46.5702435Z [18:37:44] [INFO] testing 'MySQL >= 5.1 error-based - ORDER BY, GROUP BY clause (EXTRACTVALUE)'
+2026-12-03T18:37:46.5702735Z [18:37:44] [INFO] testing 'MySQL >= 5.0.12 stacked queries (comment)'
+2026-12-03T18:37:46.5702981Z [18:37:44] [INFO] testing 'MySQL >= 5.0.12 stacked queries'
+2026-12-03T18:37:46.5703251Z [18:37:44] [INFO] testing 'MySQL >= 5.0.12 stacked queries (query SLEEP - comment)'
+2026-12-03T18:37:46.5703555Z [18:37:44] [INFO] testing 'MySQL < 5.0.12 stacked queries (BENCHMARK - comment)'
+2026-12-03T18:37:46.5703849Z [18:37:44] [INFO] testing 'MySQL >= 5.0.12 AND time-based blind (query SLEEP)'
+2026-12-03T18:37:46.5704127Z [18:37:44] [INFO] testing 'MySQL >= 5.0.12 AND time-based blind (SLEEP)'
+2026-12-03T18:37:46.5704418Z [18:37:44] [INFO] testing 'MySQL >= 5.0.12 AND time-based blind (SLEEP - comment)'
+2026-12-03T18:37:46.5704726Z [18:37:44] [INFO] testing 'MySQL >= 5.0.12 AND time-based blind (query SLEEP - comment)'
+2026-12-03T18:37:46.5705120Z [18:37:44] [INFO] testing 'MySQL < 5.0.12 AND time-based blind (BENCHMARK)'
+2026-12-03T18:37:46.5705496Z [18:37:44] [INFO] testing 'MySQL > 5.0.12 AND time-based blind (heavy query)'
+2026-12-03T18:37:46.5705764Z [18:37:44] [INFO] testing 'MySQL >= 5.0.12 RLIKE time-based blind'
+2026-12-03T18:37:46.5706037Z [18:37:44] [INFO] testing 'MySQL >= 5.0.12 RLIKE time-based blind (query SLEEP)'
+2026-12-03T18:37:46.5706302Z [18:37:44] [INFO] testing 'MySQL AND time-based blind (ELT)'
+2026-12-03T18:37:46.5706621Z [18:37:44] [INFO] testing 'MySQL >= 5.1 time-based blind (heavy query) - PROCEDURE ANALYSE (EXTRACTVALUE)'
+2026-12-03T18:37:46.5706961Z [18:37:44] [INFO] testing 'MySQL >= 5.0.12 time-based blind - Parameter replace'
+2026-12-03T18:37:46.5707372Z [18:37:44] [INFO] testing 'MySQL >= 5.0.12 time-based blind - Parameter replace (substraction)'
+2026-12-03T18:37:46.5707883Z [18:37:44] [INFO] testing 'MySQL >= 5.0.12 time-based blind - ORDER BY, GROUP BY clause'
+2026-12-03T18:37:46.5708331Z [18:37:44] [INFO] testing 'Generic UNION query (NULL) - 1 to 20 columns'
+2026-12-03T18:37:46.5716618Z [18:37:44] [INFO] automatically extending ranges for UNION query injection technique tests as there is at least one other (potential) technique found
+2026-12-03T18:37:46.5717165Z [18:37:44] [INFO] testing 'Generic UNION query (random number) - 1 to 20 columns'
+2026-12-03T18:37:46.5717564Z [18:37:44] [INFO] testing 'Generic UNION query (NULL) - 21 to 40 columns'
+2026-12-03T18:37:46.5718255Z [18:37:44] [INFO] testing 'Generic UNION query (random number) - 21 to 40 columns'
+2026-12-03T18:37:46.5718698Z [18:37:45] [INFO] testing 'Generic UNION query (NULL) - 41 to 60 columns'
+2026-12-03T18:37:46.5719319Z [18:37:45] [INFO] testing 'MySQL UNION query (NULL) - 1 to 20 columns'
+2026-12-03T18:37:46.5719745Z [18:37:45] [INFO] testing 'MySQL UNION query (random number) - 1 to 20 columns'
+2026-12-03T18:37:46.5720143Z [18:37:45] [INFO] testing 'MySQL UNION query (NULL) - 21 to 40 columns'
+2026-12-03T18:37:46.5720438Z [18:37:46] [INFO] testing 'MySQL UNION query (random number) - 21 to 40 columns'
+2026-12-03T18:37:46.5720718Z [18:37:46] [INFO] testing 'MySQL UNION query (NULL) - 41 to 60 columns'
+2026-12-03T18:37:46.5721081Z [18:37:46] [INFO] checking if the injection point on (custom) POST parameter 'JSON status' is a false positive
+2026-12-03T18:37:46.5721438Z [18:37:46] [WARNING] false positive or unexploitable injection point detected
+2026-12-03T18:37:46.5721763Z [18:37:46] [WARNING] (custom) POST parameter 'JSON status' does not seem to be injectable
+2026-12-03T18:37:46.5722643Z [18:37:46] [CRITICAL] all tested parameters do not appear to be injectable. Try to increase values for '--level'/'--risk' options if you wish to perform more tests. If you suspect that there is some kind of protection mechanism involved (e.g. WAF) maybe you could try to use option '--tamper' (e.g. '--tamper=space2comment') and/or switch '--random-agent'
+2026-12-03T18:37:46.5723234Z 
+2026-12-03T18:37:46.5723323Z [*] ending @ 18:37:46 /2026-12-03/
+2026-12-03T18:37:46.5723429Z 
+2026-12-03T18:37:46.5723434Z 
+2026-12-03T18:37:47.0466332Z Neither weasyprint nor pdfkit is installed. PDF export skipped — HTML report is available at output/report.html. Install with 'pip install weasyprint' or 'pip install pdfkit'.
+2026-12-03T18:37:47.0910078Z Deserializing unregistered type webpent.models.targets.Target from checkpoint. This will be blocked in a future version. Set LANGGRAPH_STRICT_MSGPACK=true to block now, or add to allowed_msgpack_modules to allow explicitly: [('webpent.models.targets', 'Target')]
+2026-12-03T18:37:47.0912410Z Deserializing unregistered type webpent.models.findings.Finding from checkpoint. This will be blocked in a future version. Set LANGGRAPH_STRICT_MSGPACK=true to block now, or add to allowed_msgpack_modules to allow explicitly: [('webpent.models.findings', 'Finding')]
+2026-12-03T18:37:47.0918243Z Deserializing unregistered type webpent.models.hypothesis.HypothesisStatus from checkpoint. This will be blocked in a future version. Set LANGGRAPH_STRICT_MSGPACK=true to block now, or add to allowed_msgpack_modules to allow explicitly: [('webpent.models.hypothesis', 'HypothesisStatus')]
+2026-12-03T18:37:47.0920386Z Deserializing unregistered type webpent.models.hypothesis.Hypothesis from checkpoint. This will be blocked in a future version. Set LANGGRAPH_STRICT_MSGPACK=true to block now, or add to allowed_msgpack_modules to allow explicitly: [('webpent.models.hypothesis', 'Hypothesis')]
+2026-12-03T18:37:47.1069122Z [real] juiceshop/run1: findings=16 confirmed=0 elapsed=174.893s -> juiceshop_run1.json
+2026-12-03T18:37:47.1070013Z [real] supply (UM-DR-55): candidates=6 with_injection_points=5 injection_points=68 tool_invocations={'sqlmap': 7, 'dalfox': 3} verdicts=10
+2026-12-03T18:37:47.1070897Z [real] identity_acquisition (UM-DR-57): status=CREATED cause=None requests={'registration': 1, 'login': 1, 'verification': 3}
+2026-12-03T18:37:47.5335726Z warning: `VIRTUAL_ENV=/home/runner/work/WebPent-Unified/WebPent-Unified/.venv` does not match the project environment path `.venv` and will be ignored; use `--active` to target the active environment instead
+2026-12-03T18:37:48.1431183Z /home/runner/work/WebPent-Unified/WebPent-Unified/WebPent_UNIFIED/.venv/lib/python3.12/site-packages/pydantic/main.py:263: UserWarning: INSECURE audit_secret_key in dev mode — evidence hashes are HMAC'd with a publicly-known key and can be forged. Set AUDIT_SECRET_KEY to a strong random value for any non-local deployment.
+2026-12-03T18:37:48.1432512Z   validated_self = self.__pydantic_validator__.validate_python(data, self_instance=self)
+2026-12-03T18:37:48.1434367Z /home/runner/work/WebPent-Unified/WebPent-Unified/WebPent_UNIFIED/.venv/lib/python3.12/site-packages/pydantic/main.py:263: UserWarning: INSECURE celery_payload_key in dev mode — task passwords are encrypted with a publicly-known key and can be decrypted by anyone with Redis access. Set CELERY_PAYLOAD_KEY to a strong random value for any non-local deployment.
+2026-12-03T18:37:48.1436082Z   validated_self = self.__pydantic_validator__.validate_python(data, self_instance=self)
+2026-12-03T18:37:48.3589407Z LANGGRAPH_STRICT_MSGPACK is not enabled in lab mode; checkpoint deserialization is less restrictive
+2026-12-03T18:37:49.2366706Z M2 intake gated (fail-closed): exploration_ingress=DENY/binding_missing_engagement_instance static_fixture_source=DENY/binding_missing_engagement_instance — fixtures schedulable: NO
+2026-12-03T18:37:49.2393703Z httpx failed for IP-literal target http://127.0.0.1:8080: Required executable not found on PATH: 'httpx-pd'
+2026-12-03T18:37:49.2397183Z nuclei failed for http://127.0.0.1:8080: Required executable not found on PATH: 'nuclei'
+2026-12-03T18:37:49.4325785Z RESEARCH CAMPAIGN SKIPPED (operator-visible, R7): no hypotheses in the declared channel (hypotheses/candidate_hypotheses both empty)
+2026-12-03T18:37:49.4424070Z katana not found — switching to bounded HTTP fallback: Required executable not found on PATH: 'katana'
+2026-12-03T18:37:49.4839005Z V5 Feedback Loop: refusing unscoped lesson retrieval
+2026-12-03T18:37:51.7883847Z Neither weasyprint nor pdfkit is installed. PDF export skipped — HTML report is available at output/report.html. Install with 'pip install weasyprint' or 'pip install pdfkit'.
+2026-12-03T18:37:51.8476838Z Deserializing unregistered type webpent.models.targets.Target from checkpoint. This will be blocked in a future version. Set LANGGRAPH_STRICT_MSGPACK=true to block now, or add to allowed_msgpack_modules to allow explicitly: [('webpent.models.targets', 'Target')]
+2026-12-03T18:37:51.8543971Z [real] webgoat/run1: findings=0 confirmed=0 elapsed=4.297s -> webgoat_run1.json
+2026-12-03T18:37:51.8544490Z [real] supply (UM-DR-55): candidates=0 with_injection_points=0 injection_points=45 tool_invocations={'sqlmap': 0, 'dalfox': 0} verdicts=0
+2026-12-03T18:37:51.8545145Z [real] identity_acquisition (UM-DR-57): status=BLOCKED cause=registration_endpoint_not_discovered requests={'registration': 0, 'login': 0, 'verification': 0}
+2026-12-03T18:37:52.1389511Z warning: `VIRTUAL_ENV=/home/runner/work/WebPent-Unified/WebPent-Unified/.venv` does not match the project environment path `.venv` and will be ignored; use `--active` to target the active environment instead
+2026-12-03T18:37:52.7600536Z /home/runner/work/WebPent-Unified/WebPent-Unified/WebPent_UNIFIED/.venv/lib/python3.12/site-packages/pydantic/main.py:263: UserWarning: INSECURE audit_secret_key in dev mode — evidence hashes are HMAC'd with a publicly-known key and can be forged. Set AUDIT_SECRET_KEY to a strong random value for any non-local deployment.
+2026-12-03T18:37:52.7601682Z   validated_self = self.__pydantic_validator__.validate_python(data, self_instance=self)
+2026-12-03T18:37:52.7602854Z /home/runner/work/WebPent-Unified/WebPent-Unified/WebPent_UNIFIED/.venv/lib/python3.12/site-packages/pydantic/main.py:263: UserWarning: INSECURE celery_payload_key in dev mode — task passwords are encrypted with a publicly-known key and can be decrypted by anyone with Redis access. Set CELERY_PAYLOAD_KEY to a strong random value for any non-local deployment.
+2026-12-03T18:37:52.7603693Z   validated_self = self.__pydantic_validator__.validate_python(data, self_instance=self)
+2026-12-03T18:37:52.9787743Z LANGGRAPH_STRICT_MSGPACK is not enabled in lab mode; checkpoint deserialization is less restrictive
+2026-12-03T18:37:53.8725533Z M2 intake gated (fail-closed): exploration_ingress=DENY/binding_missing_engagement_instance static_fixture_source=DENY/binding_missing_engagement_instance — fixtures schedulable: NO
+2026-12-03T18:37:53.8752144Z httpx failed for IP-literal target http://127.0.0.1: Required executable not found on PATH: 'httpx-pd'
+2026-12-03T18:37:53.8755389Z nuclei failed for http://127.0.0.1: Required executable not found on PATH: 'nuclei'
+2026-12-03T18:37:54.0640667Z RESEARCH CAMPAIGN SKIPPED (operator-visible, R7): no hypotheses in the declared channel (hypotheses/candidate_hypotheses both empty)
+2026-12-03T18:37:54.0738309Z katana not found — switching to bounded HTTP fallback: Required executable not found on PATH: 'katana'
+2026-12-03T18:37:54.1613268Z V5 Feedback Loop: refusing unscoped lesson retrieval
+2026-12-03T18:37:56.5260165Z Neither weasyprint nor pdfkit is installed. PDF export skipped — HTML report is available at output/report.html. Install with 'pip install weasyprint' or 'pip install pdfkit'.
+2026-12-03T18:37:56.5809529Z Deserializing unregistered type webpent.models.targets.Target from checkpoint. This will be blocked in a future version. Set LANGGRAPH_STRICT_MSGPACK=true to block now, or add to allowed_msgpack_modules to allow explicitly: [('webpent.models.targets', 'Target')]
+2026-12-03T18:37:56.5811396Z Deserializing unregistered type webpent.models.hypothesis.HypothesisStatus from checkpoint. This will be blocked in a future version. Set LANGGRAPH_STRICT_MSGPACK=true to block now, or add to allowed_msgpack_modules to allow explicitly: [('webpent.models.hypothesis', 'HypothesisStatus')]
+2026-12-03T18:37:56.5819217Z Deserializing unregistered type webpent.models.hypothesis.Hypothesis from checkpoint. This will be blocked in a future version. Set LANGGRAPH_STRICT_MSGPACK=true to block now, or add to allowed_msgpack_modules to allow explicitly: [('webpent.models.hypothesis', 'Hypothesis')]
+2026-12-03T18:37:56.5887559Z [real] dvwa/run1: findings=0 confirmed=0 elapsed=4.426s -> dvwa_run1.json
+2026-12-03T18:37:56.5888202Z [real] supply (UM-DR-55): candidates=0 with_injection_points=0 injection_points=48 tool_invocations={'sqlmap': 0, 'dalfox': 0} verdicts=0
+2026-12-03T18:37:56.5888787Z [real] identity_acquisition (UM-DR-57): status=BLOCKED cause=registration_endpoint_not_discovered requests={'registration': 0, 'login': 0, 'verification': 0}
+2026-12-03T18:37:56.8840474Z ##[group]Run uv run --no-sync --extra dev python scripts/umdr53_w2_webgoat_authwall.py \
+2026-12-03T18:37:56.8840848Z [36;1muv run --no-sync --extra dev python scripts/umdr53_w2_webgoat_authwall.py \[0m
+2026-12-03T18:37:56.8841100Z [36;1m  --url http://127.0.0.1:8080 \[0m
+2026-12-03T18:37:56.8841293Z [36;1m  --out deliverables/umdr53/run_files 2>&1 \[0m
+2026-12-03T18:37:56.8841508Z [36;1m  | tee deliverables/umdr53/pipeline/webgoat_authwall.txt[0m
+2026-12-03T18:37:56.8869257Z shell: /usr/bin/bash -e {0}
+2026-12-03T18:37:56.8869421Z env:
+2026-12-03T18:37:56.8869540Z   UV_PYTHON: 3.12
+2026-12-03T18:37:56.8869725Z   VIRTUAL_ENV: /home/runner/work/WebPent-Unified/WebPent-Unified/.venv
+2026-12-03T18:37:56.8869955Z   UV_CACHE_DIR: /home/runner/work/_temp/setup-uv-cache
+2026-12-03T18:37:56.8870134Z   LLM_ENABLED: false
+2026-12-03T18:37:56.8870266Z ##[endgroup]
+2026-12-03T18:37:56.8967092Z warning: `VIRTUAL_ENV=/home/runner/work/WebPent-Unified/WebPent-Unified/.venv` does not match the project environment path `.venv` and will be ignored; use `--active` to target the active environment instead
+2026-12-03T18:37:57.4764184Z [authwall] login_workflow=registered+logged_in | wall_enforced=True | anon denied=4/4 | auth served=3/4 | lesson_paths=0 | verdict=VERIFIED
+2026-12-03T18:37:57.4893118Z ##[group]Run uv run --no-sync --extra dev python scripts/umdr49_zero_knowledge_gate.py | tee deliverables/umdr53/pipeline/zero_knowledge_gate.txt
+2026-12-03T18:37:57.4893666Z [36;1muv run --no-sync --extra dev python scripts/umdr49_zero_knowledge_gate.py | tee deliverables/umdr53/pipeline/zero_knowledge_gate.txt[0m
+2026-12-03T18:37:57.4922162Z shell: /usr/bin/bash -e {0}
+2026-12-03T18:37:57.4922323Z env:
+2026-12-03T18:37:57.4922452Z   UV_PYTHON: 3.12
+2026-12-03T18:37:57.4922644Z   VIRTUAL_ENV: /home/runner/work/WebPent-Unified/WebPent-Unified/.venv
+2026-12-03T18:37:57.4922889Z   UV_CACHE_DIR: /home/runner/work/_temp/setup-uv-cache
+2026-12-03T18:37:57.4923070Z ##[endgroup]
+2026-12-03T18:37:57.5023324Z warning: `VIRTUAL_ENV=/home/runner/work/WebPent-Unified/WebPent-Unified/.venv` does not match the project environment path `.venv` and will be ignored; use `--active` to target the active environment instead
+2026-12-03T18:37:57.6569792Z zero-knowledge gate: CLEAN (24 forbidden literals checked across src/webpent, 1161 files)
+2026-12-03T18:37:57.6652197Z ##[group]Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+2026-12-03T18:37:57.6652424Z with:
+2026-12-03T18:37:57.6652565Z   name: umdr53-real-ground-evidence
+2026-12-03T18:37:57.6652735Z   path: WebPent_UNIFIED/deliverables/umdr53/
+2026-12-03T18:37:57.6652911Z   if-no-files-found: error
+2026-12-03T18:37:57.6653055Z   compression-level: 6
+2026-12-03T18:37:57.6653184Z   overwrite: false
+2026-12-03T18:37:57.6653315Z   include-hidden-files: false
+2026-12-03T18:37:57.6653459Z env:
+2026-12-03T18:37:57.6653570Z   UV_PYTHON: 3.12
+2026-12-03T18:37:57.6653748Z   VIRTUAL_ENV: /home/runner/work/WebPent-Unified/WebPent-Unified/.venv
+2026-12-03T18:37:57.6653974Z   UV_CACHE_DIR: /home/runner/work/_temp/setup-uv-cache
+2026-12-03T18:37:57.6654164Z ##[endgroup]
+2026-12-03T18:37:57.7673970Z (node:10537) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-03T18:37:57.7674603Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-03T18:37:57.7825688Z With the provided path, there will be 101 files uploaded
+2026-12-03T18:37:57.7829764Z Artifact name is valid!
+2026-12-03T18:37:57.7830063Z Root directory input is valid!
+2026-12-03T18:37:58.0650352Z Beginning upload of artifact content to blob storage
+2026-12-03T18:37:58.1465148Z (node:10537) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-03T18:37:58.4002058Z Uploaded bytes 353770
+2026-12-03T18:37:58.4391724Z Finished uploading artifact content to blob storage!
+2026-12-03T18:37:58.4392369Z SHA256 digest of uploaded artifact zip is d26a5ef0d481176cf3507622fc0e1c7c2e5919e6bd49a7539466f9860450c9be
+2026-12-03T18:37:58.4393280Z Finalizing artifact upload
+2026-12-03T18:37:58.8170837Z Artifact umdr53-real-ground-evidence.zip successfully finalized. Artifact ID 15760128340
+2026-12-03T18:37:58.8171668Z Artifact umdr53-real-ground-evidence has been successfully uploaded! Final size is 353770 bytes. Artifact ID is 15760128340
+2026-12-03T18:37:58.8176147Z Artifact download URL: https://github.com/ElgendyMan/WebPent-Unified/actions/runs/47175116787/artifacts/15760128340
+2026-12-03T18:37:58.8342562Z Post job cleanup.
+2026-12-03T18:37:58.9124688Z (node:10549) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-03T18:37:58.9125400Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-03T18:37:58.9252588Z Post job cleanup.
+2026-12-03T18:37:59.0208970Z Cache hit occurred on key setup-uv-1-x86_64-unknown-linux-gnu-3.12-23325afb99d4e8abaea601e2441f8041aa838fe9fd0ec70972a1cc6a1273e75f, not saving cache.
+2026-12-03T18:37:59.0210017Z (node:10557) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-03T18:37:59.0210583Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-03T18:37:59.0316480Z Post job cleanup.
+2026-12-03T18:37:59.0927715Z [command]/usr/bin/git version
+2026-12-03T18:37:59.0965042Z git version 2.56.1
+2026-12-03T18:37:59.1024014Z Temporarily overriding HOME='/home/runner/work/_temp/74f1d823-fb99-4865-9d5a-d44a4599e887' before making global git config changes
+2026-12-03T18:37:59.1024957Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T18:37:59.1029718Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/WebPent-Unified/WebPent-Unified
+2026-12-03T18:37:59.1068753Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T18:37:59.1130394Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T18:37:59.1426322Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T18:37:59.1448255Z http.https://github.com/.extraheader
+2026-12-03T18:37:59.1457148Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-03T18:37:59.1490601Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T18:37:59.1729040Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T18:37:59.1758286Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T18:37:59.2111414Z Cleaning up orphan processes
+2026-12-03T18:37:59.2436490Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@11d5960a326750d5838078e36cf38b85af677262, actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020, actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02, astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
