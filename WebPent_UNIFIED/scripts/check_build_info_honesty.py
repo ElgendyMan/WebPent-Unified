@@ -117,10 +117,18 @@ _PUB_LAYOUT = (ROOT.parent / "deliverables").is_dir()
 # flake 5/5-green standalone), then the umdr51_closure record, then
 # the umdr50_closure record, then the umdr42_closure record, then the
 # umdr38 fallback.
+# UM-DR-57 (2026-12-03): the durable record follows the LATEST window —
+# umdr57_closure (the W2 full-suite run on a clean tree at 81a0d5d,
+# 10206 collected / 10206 started / 10195 passed / 2 failed — both the
+# re-bind gates themselves: the stale suite_count the gate named and the
+# release-coherence binding, satisfied by the W2 BUILD_INFO re-freeze
+# commit), then the umdr52_closure record, then the umdr51_closure
+# record, then the umdr50_closure record, then the umdr42_closure
+# record, then the umdr38 fallback.
 _LATEST_CLOSURE = ((ROOT.parent if _PUB_LAYOUT else ROOT) / "deliverables"
-                   / "umdr52_closure" / "FULL_SUITE_EVIDENCE.json")
+                   / "umdr57_closure" / "FULL_SUITE_EVIDENCE.json")
 _LATEST_CLOSURE_FALLBACK = ((ROOT.parent if _PUB_LAYOUT else ROOT) / "deliverables"
-                            / "umdr51_closure" / "FULL_SUITE_EVIDENCE.json")
+                            / "umdr52_closure" / "FULL_SUITE_EVIDENCE.json")
 _CLOSURE_EVIDENCE = (_LATEST_CLOSURE if _LATEST_CLOSURE.is_file() else (
     _LATEST_CLOSURE_FALLBACK if _LATEST_CLOSURE_FALLBACK.is_file() else (
         (ROOT.parent if _PUB_LAYOUT else ROOT) / "deliverables"
