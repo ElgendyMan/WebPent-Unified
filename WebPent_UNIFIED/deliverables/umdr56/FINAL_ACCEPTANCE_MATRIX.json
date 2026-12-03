@@ -1,0 +1,306 @@
+{
+ "schema": "umdr56-final-acceptance-matrix/1.0.0",
+ "measured_at_utc": "2026-12-03T01:13:24Z",
+ "closed": "2026-12-03",
+ "law": "كل حكم بالقياس حرفًا؛ ما أُغلق يوثق بدليله وما بقي مفتوحًا يسمّى بسببه — مصفوفتا 54 و55 تبقيان كما قُيستا في لحظتهما؛ هذه المصفوفة توثق إغلاق نافذة 56 فوقهما (خيوط الجلسة L14 + إطلاق dalfox L15 — أول تأكيد ميداني أو صدق مسمّى)",
+ "baseline": {
+  "inherited": "v0.53.0 on 740b2f5 (tag object 6de2cff97163, Release 464380556); the window opened at the publication record 137f4a8 — CI green on both heads as read from the API before the first window commit (2026-12-01T16:37Z): run 46590344760 on 740b2f5, run 46593536513 on 137f4a8; the frozen manifest 663 entries"
+ },
+ "window_heads": {
+  "engineering": "291efea",
+  "build_info_refreeze": "7ac0d1a",
+  "evidence": "0a426e1",
+  "note": "local full suite on the HEAD copy BEFORE any window code: 10134 passed / 7 skipped / 3 xfailed in 17m28s (FULL_SUITE_EXIT=0, 2026-12-01T17:21:26Z); on the engineering head the targeted suites ran 694/694 — the full suite on the window heads is CI's own run (171/172), not a local claim"
+ },
+ "gates": {
+  "G6_field": {
+   "verdict": "PARTIAL — the two causes window 55 named are CLOSED by measurement (dalfox fires on the ground; every 401 carries its named cause; every tool verdict is a recorded field); no tool returned a confirmation marker, so the two confirmation items stay NOT_VERIFIED with the cause named in the tools' literal verdicts",
+   "items": {
+    "juice_shop_tool_confirmed": {
+     "verdict": "NOT_VERIFIED (by the tools' literal verdicts this time — the remaining gap is named for the TEST SURFACE, not the supply)",
+     "basis": "البطارية 22 (run 46705037610، dispatch يدوي على رأس الهندسة 7ac0d1a): كل مسار الأدوات اشتغل — sqlmap 4 مرات وdalfox 0→1 مرة على مرشح xss المشتق (/api/Challenges/?key=nftMintChallenge، قاعدة ledger_reflection، المعامل key، الحمولة القانونية canonical canary)؛ dalfox 3.3.0 فحص 1255ms و170 طلبًا داخليًا وحكم حرفيًا: findings [] وfindings_count 0 والحالة clean — لا XSS في المعامل المنعكس؛ وحكم sqlmap الحرفي: all tested parameters do not appear to be injectable (مرتين)، و401 مرتين بسبب مسمّى auth_cause=no_observed_session (الحملة العمياء بلا جلسة — by_location.cookie=0). confirmed=0 هو الحكم الصادق: الإمداد يعمل (4/6 مرشحين بنقاط حقن، 54 نقطة، الأداتان تُطلقان) ولم تجد الأداة ما تأكده على هذا الميدان بهذه الحملات العمياء",
+     "evidence": "FIELD_CAMPAIGN_RECORDS/battery_run22/run_files/juiceshop_run1.json (tool_verdicts: 5) + pipeline/campaigns.txt:147, :295 (sqlmap literal), :316, :364 (401 literal), :323 ff. (dalfox RAW OUTPUT)"
+    },
+    "multi_step_chain_confirmed": {
+     "verdict": "NOT_VERIFIED (follows the first confirmation — none exists)",
+     "basis": "لا سيقان Tool-Confirmed في الميدان (البند أعلاه) → لا تأليف سلاسل مثبتة؛ محرك السلاسل واختباراته لم تُمس في هذه النافذة (الملف الوحيد المضاف تحت tests/ هو test_umdr56_l14_l15_closure.py)؛ السبب أدق الآن بالقياس: الإمداد يعمل والأدوات تُطلق، والحكم السلبي هو حكم الأدوات نفسها لا خللًا في المسار"
+    },
+    "webgoat_behind_auth_wall": {
+     "verdict": "BLOCKED (re-measured, unchanged)",
+     "basis": "البطارية 22 أعادت القياس: wall_enforced=true، المجهول 4/4 مرفوض، التسجيل والدخول القانونيان يهبطان على /WebGoat/login بلا كوكي جلسة لعميل غير متصفح (cookies issued: [])؛ حملة webgoat 91 طلبًا و0 نتائج — لا تغطية مُدَّعاة خلف الجدار (هندسة هوية منفصلة، خارج نطاق النافذة كما في الموجّه)"
+    },
+    "dvwa": {
+     "verdict": "VERIFIED (by evidence)",
+     "basis": "حملة عمياء كاملة عبر الأنبوب مجددًا: provisioning عبر setup.php (create_db → HTTP 302؛ 5 صفوف في dvwa.users؛ 4 جداول) والحملة 115 طلبًا و0 نتائج — السبب معلن: الثغرات خلف جدار دخول DVWA والحملة عمياء بلا اعتمادات"
+    },
+    "redirect_scope_bypass_2of2": {
+     "verdict": "VERIFIED (preserved from 53)",
+     "basis": "اختبار 2/2 من نافذة 53 (tests/test_umdr53_w2_redirect_replay.py) — الملف لم يُمس في نافذتي 54 و55 ولا هنا؛ يبقى مقيسًا كما كان"
+    }
+   }
+  },
+  "G7_measurement": {
+   "verdict": "VERIFIED (preserved — re-measured)",
+   "items": {
+    "field_economics": {
+     "verdict": "VERIFIED (preserved — re-measured)",
+     "basis": "العدّاد من المصدر المشترك في مسار الحملة نفسه: requests_used 225 = requests_outbound 225 (كان 222 = 222)؛ الزيادة +3 مقيسة ومفسّرة بالكود: تفاضل Stage 0 لمرشح xss (baseline + payload + negative-control — agent.py:755) عبر النقل الآمن، فطلبات طور validator 6 → 9 وطور network 216 كما هو؛ خيط الجلسة نفسه لا يضيف طلبًا (الأدوات عمليات فرعية)"
+    },
+    "compute_isolation": {
+     "verdict": "VERIFIED (0 violations in the three campaigns)",
+     "basis": "البطارية 22 — juiceshop: network 216 (2.573s) / validator 9 (44.85s) / replay 0 (0.0s) / compute 0 (0.532s)؛ webgoat: network 91 (2.489s) / validator 0 (0.001s) / replay 0 (0.0s) / compute 0 (0.094s)؛ dvwa: network 115 (2.575s) / validator 0 (0.004s) / replay 0 (0.0s) / compute 0 (0.126s)؛ compute_isolation_violations = 0 / 0 / 0 على الترتيب (صفر طلب من مرحلة الحساب في الحملات الثلاث)"
+    }
+   }
+  },
+  "G8_ultimate": {
+   "verdict": "NOT GRANTED",
+   "basis": "بالقانون (§6): يُمنح فقط إذا كان G6+G7 VERIFIED بالكامل — G7 VERIFIED بالقياس، لكن G6 PARTIAL (juice_shop_tool_confirmed وmulti_step_chain_confirmed تبقيان NOT_VERIFIED بحكم الأدوات الحرفي) — لا نجاح جزئي يُقرأ تأكيدًا"
+  }
+ },
+ "before_after_battery21_battery22": {
+  "schema": "umdr49-real-campaign/1.2.0",
+  "candidates": {
+   "seen": [
+    6,
+    6
+   ],
+   "with_injection_points": [
+    4,
+    4
+   ],
+   "without_injection_point": [
+    2,
+    2
+   ]
+  },
+  "injection_points_recorded": [
+   54,
+   54
+  ],
+  "exchanges_observed": [
+   222,
+   225
+  ],
+  "observations_recorded": [
+   208,
+   209
+  ],
+  "reflections_recorded": [
+   1,
+   1
+  ],
+  "excluded_fields_recorded": [
+   152,
+   152
+  ],
+  "by_location": [
+   {
+    "query": 41,
+    "body": 165,
+    "cookie": 0,
+    "header": 0,
+    "path": 2
+   },
+   {
+    "query": 41,
+    "body": 165,
+    "cookie": 0,
+    "header": 1,
+    "path": 2
+   }
+  ],
+  "by_source": [
+   {
+    "exposed_by_app": 43,
+    "json_response_schema": 4,
+    "reflected_value": 1,
+    "request_body": 6
+   },
+   {
+    "exposed_by_app": 43,
+    "json_response_schema": 4,
+    "reflected_value": 1,
+    "request_body": 6
+   }
+  ],
+  "tool_invocations": [
+   {
+    "sqlmap": 4,
+    "dalfox": 0
+   },
+   {
+    "sqlmap": 4,
+    "dalfox": 1
+   }
+  ],
+  "tool_verdicts_count": [
+   0,
+   5
+  ],
+  "requests_used": [
+   222,
+   225
+  ],
+  "requests_outbound": [
+   222,
+   225
+  ],
+  "validator_phase_requests": [
+   6,
+   9
+  ],
+  "validator_phase_duration_s": [
+   55.04,
+   44.85
+  ],
+  "findings": [
+   11,
+   11
+  ],
+  "confirmed": [
+   0,
+   0
+  ],
+  "compute_isolation_violations": [
+   0,
+   0
+  ]
+ },
+ "tool_verdicts_battery22": [
+  {
+   "tool": "sqlmap",
+   "vuln_class": "sqli",
+   "finding_id": "69b4dd80-6a89-53b0-8abf-878229ddbf52",
+   "request_method": "GET",
+   "url": "http://127.0.0.1:3000/api/Challenges/?key=nftMintChallenge",
+   "target_param": "key",
+   "supply_location": null,
+   "supply_source": null,
+   "body_content_type": null,
+   "derived": true,
+   "derivation_rule": "recorded_injection_point",
+   "validation_failure_reason": "tool_no_marker",
+   "auth_cause": null,
+   "deterministic_marker": false,
+   "confidence_level": "Pending"
+  },
+  {
+   "tool": "sqlmap",
+   "vuln_class": "sqli",
+   "finding_id": "7b6a4f0f-aa9c-5420-b6e0-e9ff75b319b2",
+   "request_method": "POST",
+   "url": "http://127.0.0.1:3000/api/Challenges/?key=nftMintChallenge",
+   "target_param": "status",
+   "supply_location": "body",
+   "supply_source": "json_response_schema",
+   "body_content_type": "application/json",
+   "derived": true,
+   "derivation_rule": "supply_ledger_point",
+   "validation_failure_reason": "auth_required",
+   "auth_cause": "no_observed_session",
+   "deterministic_marker": false,
+   "confidence_level": "Pending"
+  },
+  {
+   "tool": "sqlmap",
+   "vuln_class": "sqli",
+   "finding_id": "99eb29f4-7ace-5c46-806b-56fffdbb723a",
+   "request_method": "POST",
+   "url": "http://127.0.0.1:3000/api/Recycles",
+   "target_param": "status",
+   "supply_location": "body",
+   "supply_source": "json_response_schema",
+   "body_content_type": "application/json",
+   "derived": true,
+   "derivation_rule": "supply_ledger_point",
+   "validation_failure_reason": "auth_required",
+   "auth_cause": "no_observed_session",
+   "deterministic_marker": false,
+   "confidence_level": "Pending"
+  },
+  {
+   "tool": "sqlmap",
+   "vuln_class": "sqli",
+   "finding_id": "add42b69-5c88-59a4-864e-c92c372f1694",
+   "request_method": "POST",
+   "url": "http://127.0.0.1:3000/api/Feedbacks",
+   "target_param": "status",
+   "supply_location": "body",
+   "supply_source": "json_response_schema",
+   "body_content_type": "application/json",
+   "derived": true,
+   "derivation_rule": "supply_ledger_point",
+   "validation_failure_reason": "tool_no_marker",
+   "auth_cause": null,
+   "deterministic_marker": false,
+   "confidence_level": "Pending"
+  },
+  {
+   "tool": "dalfox",
+   "vuln_class": "xss",
+   "finding_id": "de45f189-ed16-5b82-9154-c6767e8d9079",
+   "request_method": "GET",
+   "url": "http://127.0.0.1:3000/api/Challenges/?key=nftMintChallenge",
+   "target_param": "key",
+   "supply_location": null,
+   "supply_source": null,
+   "body_content_type": null,
+   "derived": true,
+   "derivation_rule": "ledger_reflection",
+   "validation_failure_reason": "tool_no_marker",
+   "auth_cause": null,
+   "deterministic_marker": false,
+   "confidence_level": "Pending"
+  }
+ ],
+ "dalfox_raw_verdict_battery22": {
+  "dalfox_version": "3.3.0",
+  "findings": [],
+  "findings_count": 0,
+  "status": "clean",
+  "scan_duration_ms": 1255,
+  "total_requests": 170,
+  "source": "FIELD_CAMPAIGN_RECORDS/battery_run22/pipeline/campaigns.txt:323 ff."
+ },
+ "window_named_items": {
+  "E0_opening_wcheck": "VERIFIED — main head 137f4a8 read from a fresh clone before the first window commit (manifest 663/663 byte-verified); the Dec-1 wave's absent state was recorded honestly at 16:37Z — it landed later, at 18:20:39Z (run #23)",
+  "E1_L14_session_threading": "VERIFIED (contract-proven; the field 401s are NAMED) — the ledger records the observed exchange's cookie values in-process only (never in the snapshot: the zero-knowledge gate stays CLEAN), the validator threads the observed session first and the campaign state's session as the fallback, and every auth_required verdict carries auth_cause (no_observed_session x2 in battery 22; session_threaded_server_rejected is the other named value — not observed on this token-based field)",
+  "E2_L15_dalfox_firing": "VERIFIED (dalfox 0 -> 1 on the ground, raw verdict preserved literally) — the xss twin stores the plain string 'xss' (VulnClass.XSS.value) exactly like every constructor-built finding, so the registry lookup reaches the xss lane",
+  "E3_tool_verdict_field": "VERIFIED (tool_verdicts [] -> 5) — the not-confirmed branch records validator_tool + deterministic_marker=False with the failure reason, so the tool's judgement is a field independent of promotion in every case"
+ },
+ "ci_push_gate": {
+  "verdict": "GREEN — CI 172 (run 46707078053, push, completed/success on the evidence head 0a426e1) read from the API at closeout",
+  "basis": "CI 171 (run 46704846775) أخضر على رأس إعادة التجميد 7ac0d1a؛ أما رأسا الإصدار (re-bind v0.54.0 وسجل النشر) فيُقرأ CI الخاص بهما من الـAPI بعد الدفع ويُسجَّل في PUBLICATION.json — لا يُفترض هنا"
+ },
+ "battery": {
+  "verdict": "GREEN — battery 22 (run 46705037610, workflow_dispatch on 7ac0d1a, job 142848726248, 17:36:07Z -> 17:38:53Z, conclusion=success) — the mandatory battery because the campaign path was touched",
+  "basis": "labs 4/4 بالهاضمات المثبتة؛ sqlmap 1.10.11#pip + dalfox 3.3.0؛ الحملات الثلاث + قياس الجدار + zero-knowledge CLEAN"
+ },
+ "zero_knowledge": "CLEAN (24 forbidden literals across 1160 files — battery-22 gate pipeline/zero_knowledge_gate.txt, re-run locally at closeout: scripts/umdr49_zero_knowledge_gate.py)",
+ "scheduled_waves": {
+  "law": "حالة الموجة المجدولة تُقرأ من الـAPI مهما كانت عند الإغلاق — لا نجاح يُفترض ولا فشل يُخترع له سبب",
+  "dec1_wave": {
+   "run": 46713610006,
+   "number": 23,
+   "event": "schedule",
+   "conclusion": "success",
+   "head": "0a426e1",
+   "created_at": "2026-12-01T18:20:39Z",
+   "delay_after_0200_cron": "16h20m39s",
+   "reading_history": "absent at the opening W-check (2026-12-01T16:37Z) — an honest recorded absent-state; it landed after that reading"
+  },
+  "dec2_wave": {
+   "run": 46996076025,
+   "number": 24,
+   "event": "schedule",
+   "conclusion": "success",
+   "head": "0a426e1",
+   "created_at": "2026-12-02T23:35:56Z",
+   "job": 143875723951,
+   "delay_after_0200_cron": "21h35m56s",
+   "reading_history": "absent at every poll from 09:34:12Z through 10:39:57Z on 2026-12-02 (the latest run stayed #23); no reading was taken between 10:39:57Z and 00:53:42Z the next day — it landed after the 12:00 UTC ceiling",
+   "measured_on_the_head": "[real] supply (UM-DR-55): candidates=6 with_injection_points=4 injection_points=54 tool_invocations={'sqlmap': 4, 'dalfox': 1} verdicts=5; juiceshop 11 findings / 0 confirmed; webgoat 0; dvwa 0; authwall blocked (wall_enforced=True); zero-knowledge CLEAN (24 literals, 1160 files) — the scheduled wave re-measured the window's evidence head"
+  },
+  "calibration": "the L9 distribution (7h37m-8h49m over four days) did not hold: the next two waves landed 16h20m39s and 21h35m56s after the 02:00 UTC cron — a wait ceiling is a reporting deadline for the monitor, never proof that the wave will not land (L20)"
+ }
+}

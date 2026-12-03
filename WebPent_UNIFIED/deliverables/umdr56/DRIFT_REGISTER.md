@@ -48,3 +48,27 @@
 ## طقس الدفع (كما في نافذة 55، بلا تغيير)
 
 الفحوص السبعة كما هي (المانيفست 663+ بايت-ببايت، السلطة، L7×3، SSOT، lint المواضيع، self-check المتنامي) — تُشغَّل قبل كل دفعة؛ الدفع داخل نفس الدور (L3/L16). البطارية 22 على رأس الهندسة (dispatch يدوي — بطارية واحدة لكل شجرة L1)، والمجدولة حالتها الصادقة تُقرأ أولًا عند الإغلاق (سقف 12:00 UTC؛ غياب الهبوط حالة مسجلة).
+
+## الإغلاق (2026-12-03) — القراءة الإلزامية أولًا، ثم نتائج الدخلات بالقياس، ثم دخلة النشر المعلنة قبل التنفيذ
+
+### حالة الموجة المجدولة (قراءة فعلية من الـAPI مهما كانت)
+
+- **موجة 2026-12-01 — run #23 (`46713610006`):** غائبة عند فحص الافتتاح (16:37Z) — سُجّل الغياب كما كان، بلا نجاح مفترض ولا فشل مخترع السبب. هبطت بعد تلك القراءة: `event=schedule`، `conclusion=success` على `0a426e1`، أُنشئت 2026-12-01T18:20:39Z — أي 16h20m39s بعد cron الـ02:00 UTC.
+- **موجة 2026-12-02 — run #24 (`46996076025`، job `143875723951`):** غائبة في كل قراءة من 09:34:12Z حتى 10:39:57Z (بقي آخر run هو #23)، ولم تُؤخذ قراءة بين 10:39:57Z و00:53:42Z من اليوم التالي. هبطت بعد سقف الانتظار (12:00 UTC) بكثير: `event=schedule`، `conclusion=success` على `0a426e1`، أُنشئت 2026-12-02T23:35:56Z — أي 21h35m56s بعد الـcron. أعادت قياس رأس الشواهد نفسه: `candidates=6 with_injection_points=4 injection_points=54 tool_invocations={'sqlmap': 4, 'dalfox': 1} verdicts=5`، juice-shop 11 نتيجة / 0 مؤكدة، WebGoat 0 خلف الجدار المفروض، DVWA 0، صفر-معرفة CLEAN (24 حرفية، 1160 ملفًا).
+- **معايرة:** توزيع L9 (7h37m–8h49m على أربعة أيام) لم يصمد لهاتين الموجتين. سقف الانتظار موعدُ تقرير للمراقب، لا دليلُ غياب (L20).
+
+### نتائج الدخلات المعلنة E1–E3 بالقياس (البطارية 22 مقابل 21، `juiceshop_run1.json`، المخطط 1.2.0 للاثنتين)
+
+- **E1 (L14) — VERIFIED بالعقد، والأسباب مسمّاة ميدانيًا:** الدفتر يسجّل قيم كوكيز التبادل المرصود داخل العملية فقط ولا تدخل اللقطة (صفر-معرفة CLEAN)، والـvalidator يخيط الجلسة المرصودة أولًا ثم جلسة الحالة. على هذا الميدان لا جلسة أصلًا (`by_location.cookie = 0`)، فكل حكم `auth_required` (مرتين) يحمل `auth_cause = no_observed_session` — الـ401 جواب الخادم الصحيح لمجهول لا فشل خيط. القيمة الأخرى المسمّاة `session_threaded_server_rejected` لم تُرصد على هذا الميدان المعتمد على التوكنات، وتغطيها وحدة العقد (`test_401_failure_carries_its_named_cause`).
+- **E2 (L15) — VERIFIED:** dalfox 0 → 1 على مرشح xss المشتق، بحكمه الخام محفوظًا حرفيًا (`findings []`، `findings_count 0`، `status clean`، `scan_duration_ms 1255`، `total_requests 170`).
+- **E3 — VERIFIED:** `tool_verdicts` من 0 إلى 5 (4 sqlmap + dalfox)، كل حكم بحقول `deterministic_marker` و`confidence_level` و`promotion_guard_reason` و`validation_failure_reason` و`auth_cause`.
+- **G7 محفوظ وأُعيد قياسه:** `requests_used = requests_outbound` = 225 (كانت 222)؛ الزيادة +3 مقيسة ومفسّرة بالكود: تفاضل Stage 0 لمرشح xss (baseline + payload + negative-control — `agent.py:755`) عبر النقل الآمن، فطلبات طور validator من 6 إلى 9 وطور network 216 كما هو؛ `compute_isolation_violations = 0` في الحملات الثلاث.
+- **الحقول الصادق:** `juice_shop_tool_confirmed` تبقى NOT_VERIFIED — بحكم الأدوات الحرفي هذه المرة (dalfox حكم الانعكاس نظيفًا؛ sqlmap حكم معاملاته غير قابلة للحقن مرتين وخلف مصادقة مرتين)، `confirmed = 0`. الفجوة المتبقية مسمّاة لسطح الاختبار لا للإمداد (4/6 مرشحين بنقاط حقن، 54 نقطة، الأداتان تُطلقان). `multi_step_chain_confirmed` تتبع التأكيد الأول؛ **G8 NOT GRANTED** بقانون §6. WebGoat خلف الجدار BLOCKED (أُعيد قياسه: `wall_enforced = true`، المجهول مرفوض 4/4، لا كوكي جلسة).
+- **الدروس:** L17–L20 أُلحقت بـ`deliverables/umdr53/LESSONS_LEDGER.json`. التفصيل الكامل في `deliverables/umdr56/WINDOW_CLOSEOUT.md` و`FINAL_ACCEPTANCE_MATRIX.json`.
+
+### دخلة النشر المعلنة قبل التنفيذ — إعادة ربط v0.54.0 (نمط التزام 740b2f5 حرفيًا)
+
+- **الطبيعة:** deliberate (إصدار النافذة فوق قاعدة v0.53.0).
+- **الإذابة المعلنة:** `src/webpent/__init__.py` — يحمل `__version__` وهو مثبّت في المانيفست المجمد. تُذاب لتغيير رقم الإصدار وحده وتُعاد تثبيتًا بايت-متحققًا **في التزام الإصدار نفسه** (نمط 1ef5632 / 740b2f5): يُضاف الملف إلى `UMDR56_REPINNED_FILES` في `scripts/refreeze_manifest_umdr56.py` ويُشغَّل السكربت قبل الالتزام؛ يتغير سطر واحد في `frozen_modules.sha256` (دخلة `__init__.py`) والعدد 663 → 663، ثم يُعاد ربط `provenance.manifest_digest` في التزام الإصدار نفسه (`scripts/umdr55_bind_manifest_digest.py`).
+- **ملفات التزام (12 كما في 740b2f5):** `pyproject.toml`، `src/webpent/__init__.py`، `Dockerfile` (`ARG WEBPENT_VERSION`)، `uv.lock`، `CHANGELOG.md` (دخلة 0.54.0 في الرأس)، `BUILD_INFO.json` (تدوير: `package_version` في مواضعه الثلاثة، `previous_release` ← `current_release` القديم، `current_release` جديد بنص النافذة، `version_identity_contract.window`، و`provenance.manifest_digest` بعد إعادة التثبيت — **بلا** أي إلحاق بـ`release_history`)، `frozen_modules.sha256`، `scripts/refreeze_manifest_umdr56.py`، `scripts/umdr56_prepare_v0540.py`، والاختبارات المثبّتة الثلاثة (`tests/test_umdr38_1_acceptance.py`، `tests/test_umdr36_1_build_info_provenance.py`، `tests/test_umdr53_publication_coherence.py`). **لا يُلمس** مانيفست السلطة ولا أي ملف مجمّد غير `__init__.py`.
+- **القانون:** لا نشر من رأس غير أخضر — سكربت النشر يرفض ما لم يكن آخر CI على الرأس push / completed / success كما يُقرأ من الـAPI؛ ثم يُنشأ الوسم المشروح والـRelease على رأس إعادة الربط، ويأتي سجل النشر (`PUBLICATION.json` + كتلة `provenance.publication`) في التزام محاسبي مستقل، ويُقرأ CI لرأسي إعادة الربط وسجل النشر من الـAPI بعد الدفع.

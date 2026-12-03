@@ -1,6 +1,6 @@
 {
  "schema": "umdr53-lessons-ledger/2.0.0",
- "measured_at_utc": "2026-11-29T09:20:00Z",
+ "measured_at_utc": "2026-12-03T01:11:19Z",
  "separation_law": "public knowledge only; target data, credentials and session material never cross campaigns (§5 C2)",
  "derived_from": "the window's raw records only: FIELD_CAMPAIGN_RECORDS/pipeline_tools_run14/ + battery 15's run_files + the CI job logs (runs 135–142) + the local battery logs (worklogs/umdr53_w2_battery_*.log)",
  "lessons": [
@@ -119,6 +119,49 @@
    "lesson": "The sandbox recycles between messages; an uncommitted working tree is a temporary artifact. Everything of value lives on origin/main within the same turn it is produced, or it must be rebuilt. This window's code was rebuilt once from the pushed register + commits after a wipe.",
    "evidence": [
     "DRIFT_REGISTER.md (pushed 540f178) carried enough declared detail to rebuild the implementation exactly"
+   ]
+  },
+  {
+   "id": "L17",
+   "window": "UM-DR-56",
+   "lesson": "pydantic's model_copy(update=...) does NOT run validators or type coercion: a derived object can carry a representation no constructor ever produces (the raw enum member instead of the plain string). Value equality cannot catch it — VulnClass is a str, Enum, so VulnClass.XSS == 'xss' is True while str(VulnClass.XSS) is 'VulnClass.XSS' — and a dispatch keyed on str(value) then silently misses its lane. Assert on the STORED representation (type and str()) and on REACHABILITY (the registry lookup the runtime actually performs), never on equality alone.",
+   "evidence": [
+    "battery-21 campaigns.txt:323 — 'No automated validation tool available for VulnClass.XSS' (dalfox never invoked)",
+    "src/webpent/agents/validator/api_class_transformer.py:355-358 (model_copy and the L15 comment)",
+    "tests/test_umdr56_l14_l15_closure.py::test_derived_xss_class_is_stored_as_the_plain_string_and_reaches_dalfox (asserts type(...) is str, str(...) == 'xss', the registry lookup and the dalfox call)",
+    "measured in the tree: VulnClass bases [str, Enum]; VulnClass.XSS == 'xss' -> True; str(VulnClass.XSS) -> 'VulnClass.XSS'",
+    "battery 22 (run 46705037610): tool_invocations dalfox 0 -> 1"
+   ]
+  },
+  {
+   "id": "L18",
+   "window": "UM-DR-56",
+   "lesson": "The sandbox disk is small (9.9G) and fills without warning: it reached 100% during this window's environment restore. The recovery is to delete only what can be re-built or re-downloaded (the uv cache, the lab archives) — after which the baseline full suite ran 10134/7/3 in 17m28s. A fresh clone plus the CI sync command alone takes the disk to 93% (677M free), and a full wing needs temp space. Read `df -h /` before every full suite or battery, and free the re-buildable artifacts first.",
+   "evidence": [
+    "the window's session note: the disk was at 100% and was cleaned (uv cache + re-downloadable lab archives)",
+    "the kept baseline log: 10134 passed, 7 skipped, 3 xfailed in 1048.16s, FULL_SUITE_EXIT=0 at 2026-12-01T17:21:26Z",
+    "df after the sandbox recycle, right after `uv sync --locked --extra dev`: 9.9G size / 8.7G used / 677M available (93%)",
+    "no log of this window carries an ENOSPC line (grep over the kept logs: the only hits are older windows' logs) — the event is recorded as 'disk observed at 100%', not as a specific errno"
+   ]
+  },
+  {
+   "id": "L19",
+   "window": "UM-DR-56",
+   "lesson": "A raw evidence log (a tracked *.log / *.jsonl) is admissible only together with its evidence_allowlist entry in scripts/r3_residue_classification.json, and the entry must land in the SAME commit as the log. Three times a raw log was committed without its entry and CI's tests job went red until a follow-up fix; battery 22's entry rode with its log and the allowlist test was green at the commit.",
+   "evidence": [
+    "git log -- scripts/r3_residue_classification.json: 3dbde82 and 2eae6ee (umdr53 fix-ups: 'the CI tests job was red ... the hygiene gate was never told', 'dispatch #5's raw log was committed without its allowlist entry')",
+    "umdr55: battery21_job.log was added in 3630e22 and its allowlist entry only in 29153c0 ('CI runs 164-166's tests-job red closed at the source')",
+    "umdr56: battery22_job.log and its entry in the same commit 0a426e1; tests/test_umdr53_evidence_allowlist.py"
+   ]
+  },
+  {
+   "id": "L20",
+   "window": "UM-DR-56",
+   "lesson": "A scheduled-workflow wait ceiling is a reporting deadline for the monitor, never proof that the wave will not land. The four-day delay distribution L9 measured (7h37m-8h49m) did not hold: the next two waves landed 16h20m39s and 21h35m56s after the 02:00 UTC cron, both far past the 12:00 UTC ceiling. The honest closeout reads the wave's state from the API at closeout time, whatever it is, and records when it looked; an absent state is only ever 'not landed as of <timestamp>'.",
+   "evidence": [
+    "run 46713610006 (#23, event=schedule, success, head 0a426e1, created 2026-12-01T18:20:39Z — absent at the 16:37Z opening check)",
+    "run 46996076025 (#24, event=schedule, success, head 0a426e1, created 2026-12-02T23:35:56Z — absent at every poll 09:34:12Z-10:39:57Z)",
+    "deliverables/umdr56/DRIFT_REGISTER.md (E0 and the closeout section) and deliverables/umdr56/WINDOW_CLOSEOUT.md"
    ]
   }
  ]
