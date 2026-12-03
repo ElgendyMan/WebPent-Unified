@@ -55,6 +55,16 @@ class _HeadersView:
     def items(self):
         return list(self._headers.items())
 
+    def info(self):
+        # UM-DR-57 (W3, register W3/E1): the cookiejar protocol —
+        # CookieJar.extract_cookies reads the headers through
+        # response.info(). Without this method every capture raised
+        # AttributeError inside contextlib.suppress, so NO cookie ever
+        # entered the jar: batteries 25-28 measured 'cookies issued: []'
+        # on every session request, and a login that succeeds (the
+        # source-verified 302 to /welcome.mvc) was recorded as blocked.
+        return self
+
 
 class UrllibHttp:
     """The urllib transport. ONE persistent jar carries the lab's own
