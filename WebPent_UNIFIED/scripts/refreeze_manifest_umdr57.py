@@ -26,7 +26,9 @@ Declared by this window (deliverables/umdr57/DRIFT_REGISTER.md, W1):
        material (in-process ONLY, never in the snapshot) + its accessor.
     5. src/webpent/tools/exploitation/sqlmap.py — optional extra_headers
        (--headers) + the session-value redaction of the logged argv and the
-       recorded raw output.
+       recorded raw output; round 4 (battery #27 measured two false
+       deterministic markers): the "appears to be" confirmation pattern
+       requires "injectable" on the same line.
     6. src/webpent/tools/exploitation/dalfox.py — optional extra_headers (-H)
        + the same redaction.
     7. src/webpent/agents/validator/agent.py — the header threading, the
