@@ -357,6 +357,34 @@ def _aggregate_identity_status(statuses: list[str]) -> str:
     return IdentityProvisioningStatus.INCONCLUSIVE.value
 
 
+def _declared_target_url(state: Mapping[str, Any]) -> str:
+    """The target's URL from the DECLARED state keys only.
+
+    UM-DR-57 (W1, battery #26): the real initial state writes the URL on the
+    declared ``target`` object and never a top-level ``target_url`` (an
+    ingress alias a caller may supply), so reading the alias alone measured
+    an empty URL and named ``scope_not_declared`` on every campaign. The
+    ladder is the one ``modern_spine_integration._derive_target_url`` uses:
+    ``target_url`` -> ``target.url`` (model or mapping form) -> ``url``. An
+    empty ladder stays empty: the acquisition's scope gate then names its
+    honest cause instead of guessing a host.
+    """
+    from webpent.state.reducers import model_get
+
+    direct = state.get("target_url")
+    if isinstance(direct, str) and direct.strip():
+        return direct.strip()
+    target = state.get("target")
+    if target is not None:
+        url = model_get(target, "url")
+        if isinstance(url, str) and url.strip():
+            return url.strip()
+    alias = state.get("url")
+    if isinstance(alias, str) and alias.strip():
+        return alias.strip()
+    return ""
+
+
 def _acquire_synthetic_identity(state: dict[str, Any]) -> dict[str, Any] | None:
     """UM-DR-57 (W1/E1): one synthetic test identity through the target
     application's own public registration function, discovered from the
@@ -380,7 +408,7 @@ def _acquire_synthetic_identity(state: dict[str, Any]) -> dict[str, Any] | None:
     crawled = state.get("crawled_data")
     if not isinstance(crawled, Mapping):
         return None
-    target_url = str(state.get("target_url") or "").strip()
+    target_url = _declared_target_url(state)
     try:
         result = acquire_synthetic_identity(
             target_url=target_url,

@@ -18,7 +18,10 @@ Declared by this window (deliverables/umdr57/DRIFT_REGISTER.md, W1):
     2. src/webpent/graph/builder.py — the post-crawler route passes through the
        identity node under the new flag (the pre-auth seam unchanged).
     3. src/webpent/shared/identity_provisioning.py — the node runs the generic
-       acquisition first under the new flag.
+       acquisition first under the new flag; round 3 (battery #26 measured the
+       node reading the ingress alias ``target_url``, which the real initial
+       state never writes — the URL lives on ``target``): the node resolves
+       the URL by the declared key ladder (``_declared_target_url``).
     4. src/webpent/shared/candidate_supply.py — the observed authorization
        material (in-process ONLY, never in the snapshot) + its accessor.
     5. src/webpent/tools/exploitation/sqlmap.py — optional extra_headers

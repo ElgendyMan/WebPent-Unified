@@ -592,6 +592,84 @@ def test_identity_node_is_untouched_when_the_flag_is_off(monkeypatch) -> None:
     assert called == []
 
 
+# ---------------------------------------------------------------------------
+# the node against the REAL initial-state shape — battery #26 measured the
+# node reading an ingress alias the real state never writes (the URL lives
+# on state["target"]) and naming scope_not_declared on every campaign, while
+# the hand-built node states above all passed
+# ---------------------------------------------------------------------------
+def _synthetic_flag_on(monkeypatch) -> None:
+    from webpent.shared import identity_provisioning as ip
+
+    class _Settings:
+        synthetic_identity_acquisition_enabled = True
+        identity_provisioning_enabled = False
+
+    monkeypatch.setattr(ip, "get_settings", lambda: _Settings())
+
+
+def _real_initial_state(url: str) -> dict:
+    from webpent.models.targets import Target
+    from webpent.state.initial_state import build_initial_state
+
+    state = dict(build_initial_state(Target(url=url), thread_id="umdr57-real-shape"))
+    state["crawled_data"] = CRAWL
+    return state
+
+
+def test_identity_node_passes_the_scope_gate_on_the_real_initial_state(monkeypatch) -> None:
+    from webpent.shared import identity_provisioning as ip
+
+    _synthetic_flag_on(monkeypatch)
+    app = MockApp()
+    monkeypatch.setattr("webpent.shared.http.make_safe_httpx_client", app.factory)
+    monkeypatch.setattr("webpent.shared.engagement_scope.is_engagement_target_host",
+                        lambda host: host == "lab.test")
+    state = _real_initial_state(ORIGIN)
+    # the shape the hunt CLI really builds: no top-level alias, the URL on target
+    assert "target_url" not in state and state["target"].url == ORIGIN
+    out = ip.identity_provisioning_node(state)
+    record = out["identity_acquisition"]
+    assert record["target_url"] == ORIGIN
+    assert record["status"] == ia.STATUS_CREATED, record["cause"]
+    assert len(app.registered) == 1
+    _assert_no_secrets(ia.IdentityAcquisition(
+        status=ia.STATUS_CREATED, cause=None, evidence=record, session=None))
+
+
+def test_identity_node_reads_the_mapping_form_of_the_target(monkeypatch) -> None:
+    """After a checkpoint round-trip ``target`` is a plain mapping."""
+    from webpent.shared import identity_provisioning as ip
+
+    _synthetic_flag_on(monkeypatch)
+    seen: dict = {}
+
+    def fake_acquire(**kwargs):
+        seen.update(kwargs)
+        return ia.IdentityAcquisition(
+            status=ia.STATUS_BLOCKED, cause="registration_endpoint_not_discovered",
+            evidence={"target_url": kwargs["target_url"]}, session=None)
+
+    monkeypatch.setattr(ia, "acquire_synthetic_identity", fake_acquire)
+    out = ip.identity_provisioning_node({"target": {"url": ORIGIN}, "crawled_data": CRAWL})
+    assert seen["target_url"] == ORIGIN
+    assert out["identity_acquisition"]["target_url"] == ORIGIN
+
+
+def test_identity_node_keeps_the_honest_cause_without_any_declared_url(
+        monkeypatch) -> None:
+    from webpent.shared import identity_provisioning as ip
+
+    _synthetic_flag_on(monkeypatch)
+    app = MockApp()
+    monkeypatch.setattr("webpent.shared.http.make_safe_httpx_client", app.factory)
+    out = ip.identity_provisioning_node({"crawled_data": CRAWL})
+    record = out["identity_acquisition"]
+    assert record["target_url"] == "" and record["cause"] == "scope_not_declared"
+    assert out["identity_provisioning_status"] == "blocked"
+    assert app.requests == []
+
+
 def test_redaction_touches_only_the_threaded_values() -> None:
     text = (f"header 'Authorization: Bearer {TOKEN}' cookie 'token=cookie-fixture-0123456789' "
             "and the tool's own words: all tested parameters do not appear to be injectable")

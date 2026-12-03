@@ -22,6 +22,9 @@ new transport-agnostic identity module):
      and src/webpent/cli/unified_hunt.py — the declared seat of the
      acquisition record and its carry in the hunt summary: line-number
      shifts only.
+  6. (round 3, field-measured after battery #26) src/webpent/shared/
+     identity_provisioning.py — the node resolves the target URL by the
+     declared key ladder (_declared_target_url): line-number shifts only.
 
 Gates (fail-closed, nothing written unless ALL pass): no removal or
 arrival outside the window's files; no new transport site (a raw
@@ -48,10 +51,11 @@ ARTIFACT = ROOT / "docs" / "direct_io_inventory.json"
 SRC = ROOT / "src"
 WINDOW = "UM-DR-57 (2026-12-03)"
 REGEN_REASON = (
-    "UM-DR-57 W1 round 2 (field-measured after battery #25): the declared "
-    "state seat of the synthetic-identity acquisition record and its "
-    "carry in the hunt summary — line-number drift of already-approved "
-    "sites only. Unapproved pin UNCHANGED."
+    "UM-DR-57 W1 round 3 (field-measured after battery #26): the identity "
+    "node resolves the target URL by the declared key ladder (the real "
+    "initial state writes the URL on target, never a top-level target_url) "
+    "— line-number drift of already-approved sites only. Unapproved pin "
+    "UNCHANGED."
 )
 
 WINDOW_MODIFIED_FILES = {
