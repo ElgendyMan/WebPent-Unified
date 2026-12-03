@@ -65,6 +65,9 @@ UMDR57_REPINNED_FILES = (
     # round 2 (field-measured after battery #25)
     "src/webpent/state/state.py",
     "src/webpent/cli/unified_hunt.py",
+    # W2 (declared thaw, register W2/E1-b): the chain node resolves the
+    # target URL by the declared-key ladder, not the never-written alias
+    "src/webpent/production/attack_chains_node.py",
 )
 
 UMDR57_NEW_PINS: tuple[str, ...] = (

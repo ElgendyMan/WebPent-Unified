@@ -56,8 +56,19 @@ def attack_chain_node(state: Any) -> dict[str, Any]:
     # form (same deterministic ids as Phase D, so re-emission dedupes);
     # the evidence contract carries the per-step preconditions,
     # principals, discriminating experiments and the composite criterion
+    # UM-DR-57 (W2, declared thaw): the real initial state writes the URL
+    # on the declared ``target`` object, never a top-level ``target_url``
+    # (battery #26's measurement, L22) — resolve it by the declared-key
+    # ladder the spine already owns (reuse, not a second ladder), so the
+    # emitted chains carry the scope the planner's scope check needs.
+    from webpent.production.modern_spine_integration import (
+        _derive_target_url,  # noqa: SLF001 — the sibling's own ladder
+    )
+
+    state_map = state if isinstance(state, dict) else {
+        key: _get(state, key) for key in ("target_url", "target", "url")}
     hypotheses = composite_chain_hypotheses(
-        model, str(_get(state, "target_url") or ""))
+        model, _derive_target_url(state_map))
     summary = summarize_chains(model)
     summary.update({
         "built": True,

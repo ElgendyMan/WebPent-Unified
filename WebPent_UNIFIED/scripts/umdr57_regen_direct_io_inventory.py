@@ -54,11 +54,10 @@ ARTIFACT = ROOT / "docs" / "direct_io_inventory.json"
 SRC = ROOT / "src"
 WINDOW = "UM-DR-57 (2026-12-03)"
 REGEN_REASON = (
-    "UM-DR-57 W1 round 4 (field-measured after battery #27): the sqlmap "
-    "confirmation parser's 'appears to be' pattern requires 'injectable' on "
-    "the same line (two false deterministic markers measured on runs sqlmap "
-    "had literally closed as not injectable) — line-number drift of "
-    "already-approved sites only. Unapproved pin UNCHANGED."
+    "UM-DR-57 W2 (declared thaw of the chain node): the node resolves the "
+    "target URL by the declared-key ladder (the real initial state writes "
+    "the URL on target, never a top-level target_url) — line-number drift "
+    "of already-approved sites only. Unapproved pin UNCHANGED."
 )
 
 WINDOW_MODIFIED_FILES = {
@@ -73,6 +72,8 @@ WINDOW_MODIFIED_FILES = {
     # round 2 (field-measured after battery #25)
     "src/webpent/state/state.py",
     "src/webpent/cli/unified_hunt.py",
+    # W2 (declared thaw, register W2/E1-b): the chain node's target ladder
+    "src/webpent/production/attack_chains_node.py",
 }
 FORBIDDEN_NEW_FAMILIES = {"raw_transport", "http", "raw_tcp_dns", "browser"}
 FORBIDDEN_NEW_KINDS = {"httpx", "socket", "dynamic_import"}

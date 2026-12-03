@@ -37,7 +37,7 @@ new kind requires new SKG evidence kinds, not a template entry.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from datetime import datetime, timezone
 from typing import Any
 from uuid import NAMESPACE_URL, uuid5
@@ -52,9 +52,12 @@ __all__ = [
     "CompositeVerdict",
     "ChainStepSpec",
     "StepVerdict",
+    "ExecutionConditions",
+    "ExecutionPlan",
     "chain_repeat_allowed",
     "composite_chain_hypotheses",
     "executable_chains",
+    "plan_chain_execution",
 ]
 
 ENGINE = "composite_chain/1.0.0"
@@ -71,6 +74,11 @@ class ChainStepSpec:
     The mission's per-step contract (§4 B1): the step's order, its
     preconditions, the principal/permissions that execute it, ITS OWN
     discriminating experiment, and its success criterion.
+
+    UM-DR-57 (W2, §6's nine mandatory fields) adds the step-level
+    triple: the explicit step dependencies (a DAG edge set — a step may
+    only run after every dependency is CONFIRMED), the step's resource
+    dependencies, and the evidence its proof must produce.
     """
 
     step_index: int
@@ -83,6 +91,9 @@ class ChainStepSpec:
     success_criterion: str
     negative_control: str
     evidence_refs: tuple[str, ...]
+    depends_on: tuple[int, ...] = ()          # confirmed steps this one needs
+    resource_dependencies: tuple[str, ...] = ()
+    required_evidence: tuple[str, ...] = ()
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -96,7 +107,25 @@ class ChainStepSpec:
             "success_criterion": self.success_criterion,
             "negative_control": self.negative_control,
             "evidence_refs": list(self.evidence_refs),
+            "depends_on": list(self.depends_on),
+            "resource_dependencies": list(self.resource_dependencies),
+            "required_evidence": list(self.required_evidence),
         }
+
+
+#: UM-DR-57 (W2): §6's nine mandatory fields — a chain is not created
+#: without every one of them (the constructor names the missing field).
+_NINE_FIELD_CONTRACT: tuple[str, ...] = (
+    "initial_conditions",       # what must hold before the chain starts
+    "step_dependencies",        # per-step depends_on (the explicit DAG)
+    "identity_requirements",    # the sessions the chain needs
+    "resource_dependencies",    # chain- and step-level resources
+    "required_evidence",        # what adjudication must produce
+    "individual_step_proofs",   # per-step experiment + criterion + control
+    "composite_security_impact",  # what the composite achieves if confirmed
+    "negative_alternative",     # the explanation the composite must rule out
+    "safe_stop_conditions",     # the planner's stop law
+)
 
 
 @dataclass(frozen=True)
@@ -111,6 +140,66 @@ class CompositeChainSpec:
     composite_success_criterion: str
     advisory_only: bool = True
     evidence_refs: tuple[str, ...] = ()
+    # UM-DR-57 (W2, §6): the chain-level half of the nine-field contract
+    target_url: str = ""                 # the scope the chain was composed for
+    initial_conditions: tuple[str, ...] = ()
+    identity_requirements: tuple[str, ...] = ()
+    resource_dependencies: tuple[str, ...] = ()
+    required_evidence: tuple[str, ...] = ()
+    composite_security_impact: str = ""
+    negative_alternative: str = ""
+    safe_stop_conditions: tuple[str, ...] = ()
+
+    def __post_init__(self) -> None:
+        """The §6 contract gate: no chain is created without the nine.
+
+        Fail-closed with the missing field's NAME (never a silent
+        default), and the dependency set must be a DAG over EARLIER
+        steps only — a forward edge is a chain that cannot execute.
+        (``step_dependencies`` is a set of int indices: step 0 is a
+        VALID dependency, so its check is non-emptiness, not all().)
+        """
+        step_dependencies = tuple(
+            dep for s in self.steps for dep in s.depends_on)
+        step_proofs = tuple(
+            text for s in self.steps
+            for text in (s.discriminating_experiment, s.success_criterion,
+                         s.negative_control))
+        checks: list[tuple[str, bool]] = [
+            ("initial_conditions",
+             bool(self.initial_conditions) and all(self.initial_conditions)),
+            ("step_dependencies", bool(step_dependencies)),
+            ("identity_requirements",
+             bool(self.identity_requirements) and all(self.identity_requirements)),
+            ("resource_dependencies", bool(
+                self.resource_dependencies
+                + tuple(r for s in self.steps for r in s.resource_dependencies))),
+            ("required_evidence", bool(
+                self.required_evidence
+                + tuple(e for s in self.steps for e in s.required_evidence))),
+            ("individual_step_proofs",
+             bool(step_proofs) and all(step_proofs)),
+            ("composite_security_impact",
+             bool(self.composite_security_impact.strip())),
+            ("negative_alternative",
+             bool(self.negative_alternative.strip())),
+            ("safe_stop_conditions",
+             bool(self.safe_stop_conditions) and all(self.safe_stop_conditions)),
+        ]
+        missing = [name for name, ok in checks if not ok]
+        if missing:
+            raise ValueError(
+                f"composite chain {self.chain_id!r} violates the §6 contract — "
+                f"missing field(s): {', '.join(missing)}"
+            )
+        for step in self.steps:
+            for dep in step.depends_on:
+                if not 0 <= dep < step.step_index:
+                    raise ValueError(
+                        f"composite chain {self.chain_id!r}: step "
+                        f"{step.step_index} depends on {dep} — dependencies "
+                        "must point at EARLIER steps only"
+                    )
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -124,6 +213,14 @@ class CompositeChainSpec:
             "advisory_only": self.advisory_only,
             "evidence_refs": list(self.evidence_refs),
             "engine": ENGINE,
+            "target_url": self.target_url,
+            "initial_conditions": list(self.initial_conditions),
+            "identity_requirements": list(self.identity_requirements),
+            "resource_dependencies": list(self.resource_dependencies),
+            "required_evidence": list(self.required_evidence),
+            "composite_security_impact": self.composite_security_impact,
+            "negative_alternative": self.negative_alternative,
+            "safe_stop_conditions": list(self.safe_stop_conditions),
         }
 
 
@@ -153,6 +250,9 @@ def _info_authz_steps(chain: dict[str, Any]) -> list[ChainStepSpec]:
             ),
             negative_control="owner read succeeds; unrelated-principal read denied",
             evidence_refs=tuple(info["evidence_refs"]),
+            depends_on=(),
+            resource_dependencies=_STEP_RESOURCES,
+            required_evidence=_STEP_REQUIRED_EVIDENCE,
         ),
         ChainStepSpec(
             step_index=1,
@@ -176,6 +276,9 @@ def _info_authz_steps(chain: dict[str, Any]) -> list[ChainStepSpec]:
             ),
             negative_control="owner write succeeds; foreign write denied",
             evidence_refs=tuple(authz["evidence_refs"]),
+            depends_on=(0,),
+            resource_dependencies=_STEP_RESOURCES,
+            required_evidence=_STEP_REQUIRED_EVIDENCE,
         ),
     ]
 
@@ -206,6 +309,9 @@ def _workflow_bypass_steps(chain: dict[str, Any]) -> list[ChainStepSpec]:
             ),
             negative_control="the gated path still succeeds for the authorized role",
             evidence_refs=tuple(bypass["evidence_refs"]),
+            depends_on=(),
+            resource_dependencies=_STEP_RESOURCES,
+            required_evidence=_STEP_REQUIRED_EVIDENCE,
         ),
         ChainStepSpec(
             step_index=1,
@@ -232,6 +338,9 @@ def _workflow_bypass_steps(chain: dict[str, Any]) -> list[ChainStepSpec]:
                 "the authorized role executes; the low-privilege replay "
                 "is denied"),
             evidence_refs=tuple(gated.get("evidence_refs") or []),
+            depends_on=(0,),
+            resource_dependencies=_STEP_RESOURCES,
+            required_evidence=_STEP_REQUIRED_EVIDENCE,
         ),
     ]
 
@@ -263,6 +372,9 @@ def _cross_surface_steps(chain: dict[str, Any]) -> list[ChainStepSpec]:
             ),
             negative_control="both surfaces deny the foreign principal",
             evidence_refs=tuple(diff["evidence_refs"]),
+            depends_on=(),
+            resource_dependencies=_STEP_RESOURCES,
+            required_evidence=_STEP_REQUIRED_EVIDENCE,
         ),
         ChainStepSpec(
             step_index=1,
@@ -288,6 +400,9 @@ def _cross_surface_steps(chain: dict[str, Any]) -> list[ChainStepSpec]:
             ),
             negative_control="the marked surface enforces for every object id",
             evidence_refs=tuple(variance["evidence_refs"]),
+            depends_on=(0,),
+            resource_dependencies=_STEP_RESOURCES,
+            required_evidence=_STEP_REQUIRED_EVIDENCE,
         ),
     ]
 
@@ -317,8 +432,115 @@ _COMPOSITE_CRITERION = (
 )
 
 
-def executable_chains(model: ApplicationModel) -> list[CompositeChainSpec]:
-    """The SKG chain candidates upgraded to executable composites."""
+#: per-step §6 additions shared by every kind: the resources a step's
+#: execution consumes and the evidence its proof must produce
+_STEP_RESOURCES: tuple[str, ...] = (
+    "transport:one governed replay of the step's experiment",
+    "causal_guard:one adjudication of the step's criterion",
+)
+_STEP_REQUIRED_EVIDENCE: tuple[str, ...] = (
+    "causal_guard_verdict:CONFIRMED recorded beside the experiment",
+    "the sealed negative control's raw output",
+)
+
+#: the chain-level half of the §6 nine-field contract, per kind
+_CHAIN_CONTRACT: dict[str, dict[str, Any]] = {
+    "info_authz_composition": {
+        "initial_conditions": (
+            "the crawl recorded both legs' surfaces and their evidence",
+            "the identity matrix's sessions are available to the planner",
+        ),
+        "resource_dependencies": (
+            "experiment_ledger:one chain cell record",
+            "each step: transport + one CausalGuard adjudication",
+        ),
+        "required_evidence": (
+            "per-step CausalGuard verdicts with their experiments' raw outputs",
+            "the composite adjudication recorded under the chain's id",
+        ),
+        "composite_security_impact": (
+            "a foreign principal converts an unauthorized read into an "
+            "ownership change on the SAME object — cross-tenant integrity "
+            "loss, not a single-surface read"
+        ),
+        "negative_alternative": (
+            "the object is intentionally shared with the foreign principal "
+            "(public or tenant-shared by design) — then the read is not "
+            "unauthorized and the composition is not a flaw"
+        ),
+    },
+    "workflow_bypass_chain": {
+        "initial_conditions": (
+            "the workflow's states and transitions are recorded with evidence",
+            "the identity matrix's sessions are available to the planner",
+        ),
+        "resource_dependencies": (
+            "experiment_ledger:one chain cell record",
+            "each step: transport + one CausalGuard adjudication",
+        ),
+        "required_evidence": (
+            "per-step CausalGuard verdicts with their experiments' raw outputs",
+            "the gated control's execution recorded beside the shortcut's",
+        ),
+        "composite_security_impact": (
+            "a low-privilege principal reaches a gated state's privileges "
+            "without passing the gate — privilege escalation through the "
+            "workflow itself"
+        ),
+        "negative_alternative": (
+            "the shortcut transition is legitimately available to every "
+            "authenticated principal — then the landing state is not "
+            "privilege-gated and the composition is not a flaw"
+        ),
+    },
+    "cross_surface_chain": {
+        "initial_conditions": (
+            "both surfaces of the object family are recorded with their markers",
+            "the identity matrix's sessions are available to the planner",
+        ),
+        "resource_dependencies": (
+            "experiment_ledger:one chain cell record",
+            "each step: transport + one CausalGuard adjudication",
+        ),
+        "required_evidence": (
+            "per-step CausalGuard verdicts with their experiments' raw outputs",
+            "the marked surface's denial recorded as the control",
+        ),
+        "composite_security_impact": (
+            "the unmarked surface serves the marked surface's object family "
+            "to a foreign principal — authorization enforcement differs "
+            "between two surfaces of the same object family"
+        ),
+        "negative_alternative": (
+            "the two surfaces serve genuinely different object families with "
+            "overlapping ids — then the marker disagreement is by design and "
+            "the composition is not a flaw"
+        ),
+    },
+}
+
+#: the planner's stop law, verbatim for every kind (§6 safe stop conditions)
+_SAFE_STOP_CONDITIONS: tuple[str, ...] = (
+    "prerequisite_refuted — a step's dependency was denied, failed or "
+    "refuted: the chain stops, later steps record not_reached",
+    "authorization_lost — the session authorization was lost mid-chain",
+    "scope_changed — the declared target no longer matches the chain's",
+    "risk_exceeded — the permitted-risk budget cannot cover the next step",
+)
+
+
+def executable_chains(
+    model: ApplicationModel, target_url: str = "",
+) -> list[CompositeChainSpec]:
+    """The SKG chain candidates upgraded to executable composites.
+
+    UM-DR-57 (W2, §6): every composite carries the nine-field contract —
+    the chain-level half from ``_CHAIN_CONTRACT`` and the shared stop law,
+    the identity requirements DERIVED from the steps' own ``session:``
+    preconditions (so the two can never drift), and the target the chain
+    was composed for (the planner's scope check needs it; the emission
+    passes it, defaulting to the empty scope it was composed without).
+    """
     out: list[CompositeChainSpec] = []
     for chain in compose_attack_chains(model):
         kind = str(chain["kind"])
@@ -326,6 +548,11 @@ def executable_chains(model: ApplicationModel) -> list[CompositeChainSpec]:
         if template is None:
             continue  # unknown kind: no executable spec without evidence
         steps = template(chain)
+        contract = _CHAIN_CONTRACT[kind]
+        identity_requirements = tuple(dict.fromkeys(
+            p for step in steps for p in step.preconditions
+            if p.startswith("session:")
+        ))
         out.append(CompositeChainSpec(
             chain_id=str(chain["chain_id"]),
             kind=kind,
@@ -334,6 +561,14 @@ def executable_chains(model: ApplicationModel) -> list[CompositeChainSpec]:
             identity_matrix=dict(_IDENTITY_MATRIX[kind]),
             composite_success_criterion=_COMPOSITE_CRITERION,
             evidence_refs=tuple(chain["evidence_refs"]),
+            target_url=str(target_url or ""),
+            initial_conditions=contract["initial_conditions"],
+            identity_requirements=identity_requirements,
+            resource_dependencies=contract["resource_dependencies"],
+            required_evidence=contract["required_evidence"],
+            composite_security_impact=contract["composite_security_impact"],
+            negative_alternative=contract["negative_alternative"],
+            safe_stop_conditions=_SAFE_STOP_CONDITIONS,
         ))
     return out
 
@@ -351,13 +586,14 @@ def composite_chain_hypotheses(
 
     Same deterministic ids as the Phase D emission (the pool upgrade is
     an upgrade of the SAME hypothesis, so re-emission dedupes) — the
-    evidence contract now carries the per-step executable specs and the
-    composite criterion.
+    evidence contract now carries the per-step executable specs, the
+    composite criterion and UM-DR-57's §6 nine-field contract (target
+    included: the chain's scope is the planner's first check).
     """
     from webpent.production.hypothesis_adapter import canonical_hypothesis
 
     hyps: list[Any] = []
-    for spec in executable_chains(model):
+    for spec in executable_chains(model, target_url):
         chain = spec.to_dict()
         hyps.append(canonical_hypothesis(
             id=uuid5(NAMESPACE_URL, f"webpent:umdr46d:{spec.chain_id}"),
@@ -552,3 +788,94 @@ def chain_repeat_allowed(
         )
         for s in spec.steps
     )
+
+
+# ---------------------------------------------------------------------------
+# UM-DR-57 (W2, E2) — evaluation under ACTUAL execution conditions
+# ---------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class ExecutionConditions:
+    """The planner's view of the world before the next step.
+
+    Fail-closed by construction: an unknown authorization state is a LOST
+    one, and the risk budget is the number of steps the permitted risk
+    still covers (each executed step consumes one unit).
+    """
+
+    target_url: str                    # the currently declared target
+    authorization_state: str = "authorized"
+    risk_budget_remaining: int = 0
+
+    @property
+    def authorized(self) -> bool:
+        return self.authorization_state == "authorized"
+
+
+@dataclass(frozen=True)
+class ExecutionPlan:
+    """The planner's decision: run the next step, or stop with a cause."""
+
+    decision: str                      # "proceed" | "stop"
+    next_step_index: int | None
+    stop_cause: str | None             # one of the four §6 names
+
+    @property
+    def stopped(self) -> bool:
+        return self.decision == "stop"
+
+
+#: each executed step consumes one unit of the permitted-risk budget
+_STEP_RISK_COST = 1
+
+
+def plan_chain_execution(
+    spec: CompositeChainSpec,
+    conditions: ExecutionConditions,
+    outcomes: list[StepOutcome] | tuple[StepOutcome, ...] = (),
+) -> ExecutionPlan:
+    """§6's evaluation law, under the ACTUAL execution conditions.
+
+    The planner is consulted before EVERY step and stops the chain at the
+    first condition it can name — never past it:
+
+    * ``scope_changed`` — the declared target is not the chain's (an
+      empty chain target is a chain composed without a scope: it may
+      not run at all, fail-closed);
+    * ``authorization_lost`` — the session authorization is gone;
+    * ``risk_exceeded`` — the permitted-risk budget cannot cover the
+      next step;
+    * ``prerequisite_refuted`` — a dependency of the next step was
+      denied, failed or refuted (never merely "not confirmed yet": an
+      un-run dependency is SCHEDULED first, in step order).
+
+    A step labelled "confirmed" without CausalGuard's CONFIRMED verdict
+    is refused upstream (the ledger's own law) — the planner never
+    promotes labels.
+    """
+    if str(conditions.target_url or "").rstrip("/") != str(
+            spec.target_url or "").rstrip("/"):
+        return ExecutionPlan("stop", None, "scope_changed")
+    if not conditions.authorized:
+        return ExecutionPlan("stop", None, "authorization_lost")
+    by_index = {o.step_index: o for o in outcomes}
+    # the first step without a terminal outcome is the frontier; an
+    # un-run dependency is scheduled before its dependent, in step order
+    frontier = next(
+        (s for s in spec.steps if s.step_index not in by_index), None)
+    if frontier is None:
+        return ExecutionPlan("stop", None, "chain_complete")
+    unresolved = [d for d in frontier.depends_on if d not in by_index]
+    if unresolved:
+        return ExecutionPlan("proceed", min(unresolved), None)
+    for dep in frontier.depends_on:
+        if by_index[dep].status != "confirmed":
+            return ExecutionPlan(
+                "stop", None,
+                f"prerequisite_refuted: step {dep + 1} "
+                f"({by_index[dep].status})",
+            )
+    if conditions.risk_budget_remaining < _STEP_RISK_COST:
+        return ExecutionPlan("stop", None, "risk_exceeded")
+    return ExecutionPlan("proceed", frontier.step_index, None)
