@@ -1,6 +1,6 @@
 {
  "schema": "umdr53-lessons-ledger/2.0.0",
- "measured_at_utc": "2026-12-03T01:11:19Z",
+ "measured_at_utc": "2026-12-03T05:57:50.729587+00:00",
  "separation_law": "public knowledge only; target data, credentials and session material never cross campaigns (§5 C2)",
  "derived_from": "the window's raw records only: FIELD_CAMPAIGN_RECORDS/pipeline_tools_run14/ + battery 15's run_files + the CI job logs (runs 135–142) + the local battery logs (worklogs/umdr53_w2_battery_*.log)",
  "lessons": [
@@ -162,6 +162,56 @@
     "run 46713610006 (#23, event=schedule, success, head 0a426e1, created 2026-12-01T18:20:39Z — absent at the 16:37Z opening check)",
     "run 46996076025 (#24, event=schedule, success, head 0a426e1, created 2026-12-02T23:35:56Z — absent at every poll 09:34:12Z-10:39:57Z)",
     "deliverables/umdr56/DRIFT_REGISTER.md (E0 and the closeout section) and deliverables/umdr56/WINDOW_CLOSEOUT.md"
+   ]
+  },
+  {
+   "id": "L21",
+   "window": "UM-DR-57",
+   "lesson": "LangGraph (measured on 1.2.10) ACCEPTS a node update whose key the state schema does not declare and silently DROPS that key from the final state. A node writing 'identity_acquisition' without a declared seat produced no record at all, and the unit tests of the node could not see it because they call the node directly, not through the graph. Every new state key needs: a declared seat in the schema (the reducer's annotation), a test that compiles a StateGraph with the schema and asserts the key SURVIVES an invoke, and a carry in the fixed projection the CLI summary exports.",
+   "evidence": [
+    "scripts/umdr57_langgraph_extra_key_probe.py (1.2.10): 'ACCEPTED; final keys: [identity_provisioning_status, values]; identity_acquisition present: False'",
+    "battery 25 (run 47036009386): no identity_acquisition record in the run file while the node ran",
+    "commit 62533e8: the declared seat (state.py identity_acquisition: Annotated[dict, merge_dicts]) + tests/test_umdr57_identity_record.py (the graph-invoke test)"
+   ]
+  },
+  {
+   "id": "L22",
+   "window": "UM-DR-57",
+   "lesson": "A unit test that feeds a node a hand-built state dict can pass while the real graph fails, when the hand-built shape is not the shape the real initial-state builder produces. The W1 node read state['target_url'] — an ingress alias — and every test passed, while the real build_initial_state writes the URL on the declared target object and never a top-level target_url, so the field measured status=BLOCKED cause=scope_not_declared with target_url=''. Node tests must be run against the REAL shape: build the state with build_initial_state and assert the node's behavior on it (the test that would have caught this).",
+   "evidence": [
+    "battery 26 (run 47039587331): identity_acquisition = {status: BLOCKED, cause: scope_not_declared, target_url: '', requests: all 0}",
+    "scripts/umdr57_state_url_probe.py: build_initial_state(Target(url=...)) -> 'target_url' present: False; state['target'].url carries it; the node's old read produced {target_url: '', status: BLOCKED, cause: scope_not_declared}",
+    "commit e9b39f5: _declared_target_url (the declared-key ladder: target_url -> target.url via model_get -> url) + three node tests on the real initial-state shape, each failing on the unfixed node with the battery's own measurement"
+   ]
+  },
+  {
+   "id": "L23",
+   "window": "UM-DR-57",
+   "lesson": "A pipeline step of the form 'python verifier.py | tee -a log.txt' without pipefail masks the verifier's exit code: battery 25's preflight printed 'lab pins: GATE FAILURE (3)' (Docker Hub returned HTTP 400 on three docker.io refs) yet the step passed and the run stayed green, because tee's exit code is the pipeline's. A gate whose failure does not fail its step is a fail-open gate. Fix: set -o pipefail (or check PIPESTATUS) wherever a verifier is piped.",
+   "evidence": [
+    "battery 25 job log: step 2 printed 'lab pins: GATE FAILURE (3)' and the step still ended success (the battery pipeline pipes the verifier through tee)",
+    "scripts/umdr57_registry_probe.py: re-reading the same refs from the sandbox returned HTTP 200 with bytes hashing to the pins (transient/runner-side), so the byte pins themselves were not in drift",
+    "deliverables/umdr57/DRIFT_REGISTER.md, the W1/E4 addendum (recorded as an observation outside W1's scope)"
+   ]
+  },
+  {
+   "id": "L24",
+   "window": "UM-DR-57",
+   "lesson": "Python's re module does NOT support POSIX character classes: '[[:space:]]*' is parsed as a character class of the literal characters [ : s p a c e followed by ']*', so a mask built with it almost never fires. The log redactor's mask matched nothing ('password: hunter2' -> unmasked) while reporting success, and its '[^ ]*' variant ate line breaks (1263 -> 1257 lines). Regex masks must be smoke-tested against a real positive AND a real negative, and line counts must be asserted to survive.",
+   "evidence": [
+    "scripts/umdr53_redact_log.py: the mask '[[:space:]]*[^ ]*' -> fixed to '\\\\s*[^\\s]*' (battery 25 log: 6 lines masked, 0 survivors, 1263 lines preserved)",
+    "scripts/umdr57_mask_delta.py: re-check of the committed battery 22 log with the fixed mask — 6 more lines masked, 0 survivors, none a credential",
+    "battery 27/28 job logs: 6 lines masked, 0 survivors, 1784 lines preserved"
+   ]
+  },
+  {
+   "id": "L25",
+   "window": "UM-DR-57",
+   "lesson": "A confirmation parser pattern built from a bare substring ('appears to be') will match the tool's UNRELATED lines of the same shape — an ORDER BY technique-usable INFO line and a dynamic-content warning — and when the negative guard asks for 'another positive marker', that bare pattern is the impostor that defeats the guard. The V9 P0-A lesson ('no unguarded substrings') extends to EVERY pattern: a confirmation marker must be the tool's literal statement of the fact (here: 'appears to be' WITH 'injectable' on the same line), and the regression test must pin the tool's real negative-close lines.",
+   "evidence": [
+    "battery 27 (run 47042155292): two tool_verdicts with deterministic_marker=true on runs sqlmap closed with 'all tested parameters do not appear to be injectable' — scripts/umdr57_sqlmap_marker_lines.py names the matched lines",
+    "commit d50b794: the narrowed pattern 'appears to be[^\\\\n]*injectable' + tests/test_umdr57_sqlmap_marker_guard.py (the battery's literal lines); re-parsing battery 27's own seven sqlmap blocks returns False on all seven",
+    "battery 28 (run 47045230327): all ten verdicts deterministic=false, the tools' literal words unchanged"
    ]
   }
  ]
