@@ -163,13 +163,26 @@ def login(
     redirects to the landing page while issuing the session cookie);
     failure is landing back on the login form — with or without an
     error status — or a response that set no session at all.
+
+    UM-DR-57 (W3, round 2, battery #30): the lab issues the session at
+    REGISTRATION (``request.login()`` inside the controller), so a
+    successful login POST reuses the carried session and issues NO new
+    cookie — landing past the form with the transport's jar already
+    holding the session is the same legal success. The carried names
+    arrive through the transport's optional ``session_cookie_names()``
+    (names only; the values never leave the transport).
     """
     result = http.post_form(
         f"{base}/WebGoat/login",
         {"username": username, "password": password},
     )
     monitor.note("login", "POST", f"{base}/WebGoat/login", result, ())
-    session = dict.fromkeys(result.set_cookie_names, "")
+    carried: tuple[str, ...] = ()
+    accessor = getattr(http, "session_cookie_names", None)
+    if callable(accessor):
+        carried = tuple(accessor())
+    session = dict.fromkeys(
+        tuple(result.set_cookie_names) or carried, "")
     landed_on_login_form = bool(
         re.search(r"/WebGoat/login\b", result.final_url))
     if not session or landed_on_login_form or result.status >= 400:

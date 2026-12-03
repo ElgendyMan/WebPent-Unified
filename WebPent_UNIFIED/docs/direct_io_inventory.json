@@ -627,8 +627,8 @@
     "not_applicable": 1077,
     "unapproved_raw_transport": 27,
     "total_records": 1226,
-    "files_scanned": 292,
-    "records": 1313
+    "files_scanned": 293,
+    "records": 1314
   },
   "dynamic_import_allowlist": [
     {
@@ -681,8 +681,8 @@
       ]
     }
   ],
-  "generated_at": "2026-12-03T17:12:05Z",
-  "generated_from": "canonical AST scan of src \u2014 regenerated UM-DR-49 W2.1 (2026-11-25, real-ground window) (DR-009 protocol) \u2014 regenerated UM-DR-49 W2.1 (2026-11-25, real-ground window) (DR-009 protocol) \u2014 regenerated UM-DR-50 W1 (2026-11-26) (DR-009 protocol) \u2014 regenerated UM-DR-51 v0.49.0-window (2026-11-26) \u2014 regenerated UM-DR-52 v0.50.0-window (2026-11-28) \u2014 regenerated UM-DR-53 W2 2026-11-29 (\u00a74 B1 composite chain engine + B2.1 auth-wall measurement) (DR-009 protocol) \u2014 regenerated UM-DR-53 W2 2026-11-29 (\u00a74 B1 composite chain engine + B2.1 auth-wall measurement) (DR-009 protocol) \u2014 regenerated UM-DR-54 2026-11-29 (E1 the api-class transformer + E2 the phase meter) (DR-009 protocol) \u2014 regenerated UM-DR-55 2026-11-30 (E1-E4 the candidate-supply ledger + JSON body path) (DR-009 protocol) \u2014 regenerated UM-DR-56 (2026-12-01) \u2014 regenerated UM-DR-57 (2026-12-03) \u2014 regenerated UM-DR-57 (2026-12-03) \u2014 regenerated UM-DR-57 (2026-12-03) \u2014 regenerated UM-DR-57 (2026-12-03) \u2014 regenerated UM-DR-57 (2026-12-03)",
+  "generated_at": "2026-12-03T18:24:12Z",
+  "generated_from": "canonical AST scan of src \u2014 regenerated UM-DR-49 W2.1 (2026-11-25, real-ground window) (DR-009 protocol) \u2014 regenerated UM-DR-49 W2.1 (2026-11-25, real-ground window) (DR-009 protocol) \u2014 regenerated UM-DR-50 W1 (2026-11-26) (DR-009 protocol) \u2014 regenerated UM-DR-51 v0.49.0-window (2026-11-26) \u2014 regenerated UM-DR-52 v0.50.0-window (2026-11-28) \u2014 regenerated UM-DR-53 W2 2026-11-29 (\u00a74 B1 composite chain engine + B2.1 auth-wall measurement) (DR-009 protocol) \u2014 regenerated UM-DR-53 W2 2026-11-29 (\u00a74 B1 composite chain engine + B2.1 auth-wall measurement) (DR-009 protocol) \u2014 regenerated UM-DR-54 2026-11-29 (E1 the api-class transformer + E2 the phase meter) (DR-009 protocol) \u2014 regenerated UM-DR-55 2026-11-30 (E1-E4 the candidate-supply ledger + JSON body path) (DR-009 protocol) \u2014 regenerated UM-DR-56 (2026-12-01) \u2014 regenerated UM-DR-57 (2026-12-03) \u2014 regenerated UM-DR-57 (2026-12-03) \u2014 regenerated UM-DR-57 (2026-12-03) \u2014 regenerated UM-DR-57 (2026-12-03) \u2014 regenerated UM-DR-57 (2026-12-03) \u2014 regenerated UM-DR-57 (2026-12-03)",
   "logical_transports": {
     "api": {
       "authority": "API testing action family and target-origin scope",
@@ -740,7 +740,7 @@
       "proof": "bounded handshake/response observation plus strict verifier"
     }
   },
-  "record_count": 1313,
+  "record_count": 1314,
   "regen_history": [
     {
       "added": [
@@ -1323,6 +1323,17 @@
       "removed_unique": 0,
       "unapproved_pin_before": 29,
       "unapproved_pin_after": 29
+    },
+    {
+      "at": "2026-12-03T18:24:12Z",
+      "window": "UM-DR-57 (2026-12-03)",
+      "reason": "UM-DR-57 W3 (free-file edits, no thaws): the authwall transport's cookiejar-protocol fix + the login predicate's carried session (adapters/webgoat/auth_wall.py) and the authwall script's accessor \u2014 line-number drift of already-approved sites plus ONE benign non-transport dynamic_resolution (the optional session_cookie_names accessor getattr). Unapproved pin UNCHANGED.",
+      "records_before": 1313,
+      "records_after": 1314,
+      "added_unique": 1,
+      "removed_unique": 0,
+      "unapproved_pin_before": 29,
+      "unapproved_pin_after": 29
     }
   ],
   "regen_reason": "umdr44 window regen: B6(b) added the fail-closed verify_target_tls getattr read in shared/h2_race.py and the B2 identity-thread state work carried getattr(record, ...) reads in state/reducers.py \u2014 both dynamic_resolution (non-transport) additions only; ZERO removals",
@@ -1395,6 +1406,19 @@
       "classification": "http_sync",
       "approval_status": "approved",
       "reason": "central hardened wrapper call"
+    },
+    {
+      "file": "src/webpent/adapters/webgoat/auth_wall.py",
+      "line": 181,
+      "column": 16,
+      "kind": "dynamic_resolution",
+      "symbol": "getattr",
+      "normalized_symbol": "getattr(http, ... )",
+      "transport": "dynamic_resolution",
+      "transport_family": "non_transport",
+      "classification": "dynamic_resolution",
+      "approval_status": "not_applicable",
+      "reason": "dynamic attribute access observed without a transport signal"
     },
     {
       "file": "src/webpent/adaptive/defense_emulator.py",

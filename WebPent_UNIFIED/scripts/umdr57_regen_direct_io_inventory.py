@@ -54,10 +54,12 @@ ARTIFACT = ROOT / "docs" / "direct_io_inventory.json"
 SRC = ROOT / "src"
 WINDOW = "UM-DR-57 (2026-12-03)"
 REGEN_REASON = (
-    "UM-DR-57 W2 (declared thaw of the chain node): the node resolves the "
-    "target URL by the declared-key ladder (the real initial state writes "
-    "the URL on target, never a top-level target_url) — line-number drift "
-    "of already-approved sites only. Unapproved pin UNCHANGED."
+    "UM-DR-57 W3 (free-file edits, no thaws): the authwall transport's "
+    "cookiejar-protocol fix + the login predicate's carried session "
+    "(adapters/webgoat/auth_wall.py) and the authwall script's accessor — "
+    "line-number drift of already-approved sites plus ONE benign "
+    "non-transport dynamic_resolution (the optional session_cookie_names "
+    "accessor getattr). Unapproved pin UNCHANGED."
 )
 
 WINDOW_MODIFIED_FILES = {
@@ -74,6 +76,8 @@ WINDOW_MODIFIED_FILES = {
     "src/webpent/cli/unified_hunt.py",
     # W2 (declared thaw, register W2/E1-b): the chain node's target ladder
     "src/webpent/production/attack_chains_node.py",
+    # W3 (round 2, free file): the login predicate's carried session
+    "src/webpent/adapters/webgoat/auth_wall.py",
 }
 FORBIDDEN_NEW_FAMILIES = {"raw_transport", "http", "raw_tcp_dns", "browser"}
 FORBIDDEN_NEW_KINDS = {"httpx", "socket", "dynamic_import"}

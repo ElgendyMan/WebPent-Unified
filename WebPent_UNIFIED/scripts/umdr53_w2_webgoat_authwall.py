@@ -92,6 +92,16 @@ class UrllibHttp:
     def _cookie_header(self) -> str:
         return "; ".join(f"{c.name}={c.value}" for c in self._jar)
 
+    def session_cookie_names(self) -> tuple[str, ...]:
+        """The jar's session cookie NAMES — never the values.
+
+        UM-DR-57 (W3, round 2): the lab issues the session at
+        REGISTRATION (request.login() inside the controller), so a
+        successful login POST reuses it and issues nothing — the login
+        predicate needs to see the carried session by name, while the
+        values stay inside this class (the record's own law)."""
+        return tuple(sorted({c.name for c in self._jar}))
+
     def _open_manual(
         self, req: urllib.request.Request,
     ) -> tuple[int, str, str, tuple[str, ...]]:
