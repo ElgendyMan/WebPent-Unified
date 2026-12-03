@@ -38,6 +38,11 @@ UMDR56_REPINNED_FILES = (
     "src/webpent/agents/validator/api_class_transformer.py",
     "src/webpent/agents/validator/agent.py",
     "src/webpent/shared/candidate_supply.py",
+    # v0.54.0 re-bind (the release SSOT bump): __init__.py carries
+    # __version__ and is pinned — re-pinned byte-verified in the same
+    # declared release commit (the 740b2f5 pattern; declared in the
+    # register's closeout section before execution).
+    "src/webpent/__init__.py",
 )
 
 UMDR56_NEW_PINS: tuple[str, ...] = ()

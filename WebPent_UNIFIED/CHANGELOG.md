@@ -1,3 +1,50 @@
+## [0.54.0] — UM-DR-56 (2026-12-03)
+
+The L14/L15 closure window on the green v0.53.0 base: the two causes
+window 55 named are closed by measurement — and the measurement kept the
+field's verdict honest.
+
+- L15 (dalfox actually fires): the xss twin was built with
+  ``model_copy(update=...)``, which does not run pydantic validators, so
+  it stored the raw enum member and the campaign's tool lookup returned
+  None ("No automated validation tool available for VulnClass.XSS"). The
+  twin now stores the plain string ``"xss"`` like every constructor-built
+  finding; dalfox reaches the derived candidate with its parameter, its
+  recorded reflection and the canonical canary payload. Measured on the
+  ground (battery 22, run 46705037610): dalfox 0x → 1x, raw verdict
+  preserved literally (findings [], clean).
+- L14 (the observed session reaches the tools): the candidate-supply
+  ledger records the session cookies the safe transport actually sent per
+  path — values in-process only, never in the snapshot (the zero-knowledge
+  gate stays CLEAN) — and the validator threads the observed session
+  first, the campaign state's session as the fallback. Every
+  ``auth_required`` verdict now carries a named ``auth_cause``
+  (``no_observed_session`` or ``session_threaded_server_rejected``). On
+  the blind juice-shop campaign the two 401s are named
+  ``no_observed_session``: the server's true answer to an anonymous
+  request, not a threading failure.
+- The tool verdict as an independent field: the not-confirmed branch
+  records ``validator_tool`` and ``deterministic_marker=False`` with the
+  failure reason, so ``tool_verdicts`` went from empty to 5 (4 sqlmap +
+  1 dalfox), each with its literal adjudication preserved in the raw
+  output.
+- Measured (battery 21 → battery 22): requests 222 → 225 — the +3 is
+  Stage 0's differential for the xss candidate (baseline + payload +
+  negative control) through the safe transport; requests_used =
+  requests_outbound and compute_isolation_violations = 0 (G7 preserved).
+- The honest field verdict: juice_shop_tool_confirmed stays
+  NOT_VERIFIED — by the tools' literal verdicts this time (dalfox
+  adjudicated the reflection clean; sqlmap adjudicated its parameters
+  not injectable or behind authentication). The remaining gap is named
+  for the test surface, not the supply. G8 stays NOT GRANTED by the
+  letter of §6.
+- The two scheduled waves were read from the API as they were (#23
+  16h20m39s and #24 21h35m56s after the 02:00 UTC cron, both green on
+  the evidence head). Lessons L17-L20 appended (``model_copy`` bypasses
+  validators — assert on the stored representation; read the disk before
+  every full wing; a raw log needs its allowlist entry in the same
+  commit; a wait ceiling is a reporting deadline).
+
 ## [0.53.0] — UM-DR-55 (2026-12-01)
 
 The candidate-supply window on the green v0.52.0 base: what the campaign
