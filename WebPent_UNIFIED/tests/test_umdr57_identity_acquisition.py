@@ -34,7 +34,9 @@ from webpent.shared import identity_acquisition as ia
 
 REPO = Path(__file__).resolve().parents[1]
 ORIGIN = "http://lab.test"
-TOKEN = "eyJhbGciOiJSUzI1NiJ9.eyJkYXRhIjp7ImlkIjo3fX0.c2lnbmF0dXJlLXNpZ25hdHVyZQ"
+# a JWT-shaped fixture (three base64url segments); the scanner's own
+# fixture marker keeps it out of the secret detections
+TOKEN = "eyJhbGciOiJSUzI1NiJ9.eyJkYXRhIjp7ImlkIjo3fX0.fixture-signature-0123456789"
 SQLMAP_401 = (
     "[CRITICAL] not authorized, try to provide right HTTP "
     "authentication type and valid credentials (401).\n"
@@ -68,7 +70,7 @@ class MockApp:
         self.registered: list[dict] = []
         self.created_on: list[str] = []
         self.requests: list[httpx.Request] = []
-        self.token = "session-value-0123456789abcdef" if cookie_session else TOKEN
+        self.token = "session-fixture-0123456789" if cookie_session else TOKEN
 
     def __call__(self, request: httpx.Request) -> httpx.Response:
         self.requests.append(request)
@@ -156,7 +158,7 @@ def _acquire(app: MockApp, crawled=CRAWL, **kwargs):
 def _assert_no_secrets(result, app: MockApp | None = None) -> None:
     flat = json.dumps(result.evidence)
     assert TOKEN not in flat
-    assert "session-value-0123456789abcdef" not in flat
+    assert "session-fixture-0123456789" not in flat
     assert "@example.invalid" not in flat, "the identity's address is never recorded"
 
 
@@ -490,17 +492,17 @@ def test_sqlmap_raw_output_never_carries_a_session_value(monkeypatch, in_scope) 
     def fake_run_command(cmd, timeout=None):
         captured["cmd"] = cmd
         return (f"[INFO] fetched HTTP header 'Authorization: Bearer {TOKEN}'\n"
-                f"[INFO] fetched HTTP cookie 'token=cookie-value-0123456789'\n"
+                f"[INFO] fetched HTTP cookie 'token=cookie-fixture-0123456789'\n"
                 "all tested parameters do not appear to be injectable")
 
     monkeypatch.setattr(sqlmap, "run_command", fake_run_command)
     output = sqlmap.run_sqlmap(
         "http://t.test/api/Orders?item=1",
-        session_cookies={"token": "cookie-value-0123456789"},
+        session_cookies={"token": "cookie-fixture-0123456789"},
         extra_headers={"Authorization": f"Bearer {TOKEN}"},
     )
     assert TOKEN not in output
-    assert "cookie-value-0123456789" not in output
+    assert "cookie-fixture-0123456789" not in output
     assert "<redacted-session-value>" in output
     assert "do not appear to be injectable" in output
     # the argv itself carried the material to the tool
@@ -591,12 +593,12 @@ def test_identity_node_is_untouched_when_the_flag_is_off(monkeypatch) -> None:
 
 
 def test_redaction_touches_only_the_threaded_values() -> None:
-    text = (f"header 'Authorization: Bearer {TOKEN}' cookie 'token=cookie-value-0123456789' "
+    text = (f"header 'Authorization: Bearer {TOKEN}' cookie 'token=cookie-fixture-0123456789' "
             "and the tool's own words: all tested parameters do not appear to be injectable")
     out = ia.redact_session_material(
-        text, cookies={"token": "cookie-value-0123456789"},
+        text, cookies={"token": "cookie-fixture-0123456789"},
         headers={"Authorization": f"Bearer {TOKEN}"})
-    assert TOKEN not in out and "cookie-value-0123456789" not in out
+    assert TOKEN not in out and "cookie-fixture-0123456789" not in out
     assert out.count("<redacted-session-value>") == 2
     assert out.endswith("all tested parameters do not appear to be injectable")
     assert ia.redact_session_material(text) == text

@@ -12,7 +12,7 @@ tests/test_umdr56_l14_l15_closure.py (the 56 contract on the widened
 validator and ledger) + tests/test_umdr55_candidate_supply.py.
 
 Declared by this window (deliverables/umdr57/DRIFT_REGISTER.md, W1):
-  RE-PINNED (7, the declared thaws):
+  RE-PINNED (9 — 7 in round 1, 2 in the field-measured round 2):
     1. src/webpent/config/settings.py — the synthetic_identity_acquisition_enabled
        opt-in (default OFF).
     2. src/webpent/graph/builder.py — the post-crawler route passes through the
@@ -29,8 +29,13 @@ Declared by this window (deliverables/umdr57/DRIFT_REGISTER.md, W1):
     7. src/webpent/agents/validator/agent.py — the header threading, the
        session_headers_threaded evidence flag (P1-critical: no broad except
        added).
+    9. src/webpent/state/state.py — round 2 (battery #25 measured that an
+       undeclared update key is dropped silently): the declared seat of the
+       acquisition record (paths, field names, status codes, counts only).
+    10. src/webpent/cli/unified_hunt.py — round 2: the hunt summary carries
+       the acquisition record so a campaign script can write it.
   NEW PIN (1 — a scope completion, NOT a thaw; never frozen before):
-    8. src/webpent/shared/identity_acquisition.py — the transport-boundary
+    11. src/webpent/shared/identity_acquisition.py — the transport-boundary
        handlers (each names its outcome) join the hash-pinned set: the
        reviewed-handler mechanism the ACCEPTED_EXCEPTIONS_REGISTER gate
        itself names (never a register widening).
@@ -52,6 +57,9 @@ UMDR57_REPINNED_FILES = (
     "src/webpent/tools/exploitation/sqlmap.py",
     "src/webpent/tools/exploitation/dalfox.py",
     "src/webpent/agents/validator/agent.py",
+    # round 2 (field-measured after battery #25)
+    "src/webpent/state/state.py",
+    "src/webpent/cli/unified_hunt.py",
 )
 
 UMDR57_NEW_PINS: tuple[str, ...] = (

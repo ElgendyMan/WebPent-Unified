@@ -18,6 +18,10 @@ new transport-agnostic identity module):
      src/webpent/tools/exploitation/dalfox.py — line-number shifts of
      already-approved sites (and the wrappers' lazy import of the
      redaction helper).
+  5. (round 2, field-measured after battery #25) src/webpent/state/state.py
+     and src/webpent/cli/unified_hunt.py — the declared seat of the
+     acquisition record and its carry in the hunt summary: line-number
+     shifts only.
 
 Gates (fail-closed, nothing written unless ALL pass): no removal or
 arrival outside the window's files; no new transport site (a raw
@@ -44,11 +48,10 @@ ARTIFACT = ROOT / "docs" / "direct_io_inventory.json"
 SRC = ROOT / "src"
 WINDOW = "UM-DR-57 (2026-12-03)"
 REGEN_REASON = (
-    "UM-DR-57 W1: the synthetic-identity seam (the identity node's one "
-    "approved safe-boundary call, the validator's header threading and "
-    "its ledger accessor import, the ledger's in-process authorization "
-    "map) and the line-number drift it and the wrapper/flag edits cause "
-    "in already-approved sites. Unapproved pin UNCHANGED."
+    "UM-DR-57 W1 round 2 (field-measured after battery #25): the declared "
+    "state seat of the synthetic-identity acquisition record and its "
+    "carry in the hunt summary — line-number drift of already-approved "
+    "sites only. Unapproved pin UNCHANGED."
 )
 
 WINDOW_MODIFIED_FILES = {
@@ -60,6 +63,9 @@ WINDOW_MODIFIED_FILES = {
     "src/webpent/graph/builder.py",
     "src/webpent/tools/exploitation/sqlmap.py",
     "src/webpent/tools/exploitation/dalfox.py",
+    # round 2 (field-measured after battery #25)
+    "src/webpent/state/state.py",
+    "src/webpent/cli/unified_hunt.py",
 }
 FORBIDDEN_NEW_FAMILIES = {"raw_transport", "http", "raw_tcp_dns", "browser"}
 FORBIDDEN_NEW_KINDS = {"httpx", "socket", "dynamic_import"}

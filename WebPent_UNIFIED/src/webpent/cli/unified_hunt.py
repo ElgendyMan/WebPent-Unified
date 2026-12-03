@@ -408,6 +408,10 @@ def run_unified_hunt(
             "consulted_lessons": bool(final_state.get("consulted_lessons")),
             "extracted_lessons": final_state.get("extracted_lessons") or [],
             "detector_results": len(final_state.get("detector_results") or []),
+            # UM-DR-57 (W1): the synthetic-identity acquisition record (paths,
+            # field names, status codes, request counts — never the identity
+            # or a session value) so a campaign script can write it.
+            "identity_acquisition": final_state.get("identity_acquisition") or {},
         }
     )
     # UM-DR-36.1 §5.3: expose the ACTUAL returned artifacts so a

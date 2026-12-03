@@ -329,10 +329,11 @@ def test_campaign_record_carries_requests_used_and_phase_costs(
     record = json.loads(
         (out_dir / "testapp_run1.json").read_text(encoding="utf-8")
     )
-    # UM-DR-55 widened the record to 1.2.0 (supply + tool_verdicts); the
-    # 54 contract (requests_used + phase_costs at the record's top level)
-    # is unchanged and still asserted below.
-    assert record["schema"] == "umdr49-real-campaign/1.2.0"
+    # UM-DR-55 widened the record to 1.2.0 (supply + tool_verdicts) and
+    # UM-DR-57 to 1.3.0 (identity_acquisition); the 54 contract
+    # (requests_used + phase_costs at the record's top level) is unchanged
+    # and still asserted below.
+    assert record["schema"] == "umdr49-real-campaign/1.3.0"
     assert record["requests_used"] == 7
     assert record["phase_costs"]["requests_used"] == 7
     assert record["phase_costs"]["phases"]["network"]["requests"] == 5

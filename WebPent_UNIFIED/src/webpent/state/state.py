@@ -257,6 +257,12 @@ class PentestState(TypedDict, total=False):
     execution_observations: Annotated[list[dict[str, Any]], merge_lists]
     identity_records: Annotated[dict[str, Any], merge_dicts]
     identity_provisioning_status: str
+    # UM-DR-57 (W1): the synthetic-identity acquisition record — discovered
+    # paths, field names, status codes and request counts only; the identity,
+    # its password and the session artifact never enter it. A declared seat
+    # is required: LangGraph silently drops an update key the schema does
+    # not declare (measured on 1.2.10).
+    identity_acquisition: Annotated[dict[str, Any], merge_dicts]
 
     # V11 BAC/IDOR evidence-first multi-identity context.  These fields are
     # additive and optional so old checkpoints remain loadable.  Identity

@@ -82,6 +82,10 @@ def main() -> int:
     supply = candidate_supply.snapshot()
     tool_verdicts = list(supply.get("tool_verdicts") or [])
     candidates = dict(supply.get("candidates") or {})
+    # UM-DR-57 (W1): what the application's own registration function
+    # answered (paths, field names, status codes, request counts — never
+    # the identity or a session value); None = no acquisition ran.
+    identity_acquisition = summary.get("identity_acquisition") or None
 
     findings = summary.get("findings_detail") or []
     confirmed = [f for f in findings
@@ -95,7 +99,7 @@ def main() -> int:
     requests_used = summary.get("requests_used")
     phase_costs = summary.get("phase_costs")
     record = {
-        "schema": "umdr49-real-campaign/1.2.0",
+        "schema": "umdr49-real-campaign/1.3.0",
         "app": args.app,
         "target_url": args.url,
         "run": args.run,
@@ -115,6 +119,8 @@ def main() -> int:
         # candidates counted with/without a derivable injection point,
         # the real tool invocations) and the tools' verdicts per finding.
         "supply": supply,
+        # UM-DR-57: the identity-acquisition record (schema 1.3.0)
+        "identity_acquisition": identity_acquisition,
         "candidates_with_injection_points": candidates.get("with_injection_points", 0),
         "injection_points_recorded": supply.get("injection_points_recorded", 0),
         "tool_invocations": dict(supply.get("tool_invocations") or {}),
@@ -163,6 +169,13 @@ def main() -> int:
           f"injection_points={record['injection_points_recorded']} "
           f"tool_invocations={record['tool_invocations']} "
           f"verdicts={len(tool_verdicts)}")
+    if isinstance(identity_acquisition, dict):
+        print(f"[real] identity_acquisition (UM-DR-57): "
+              f"status={identity_acquisition.get('status')} "
+              f"cause={identity_acquisition.get('cause')} "
+              f"requests={identity_acquisition.get('requests')}")
+    else:
+        print("[real] identity_acquisition (UM-DR-57): not recorded")
     return 0
 
 
