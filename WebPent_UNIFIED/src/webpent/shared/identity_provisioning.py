@@ -357,6 +357,67 @@ def _aggregate_identity_status(statuses: list[str]) -> str:
     return IdentityProvisioningStatus.INCONCLUSIVE.value
 
 
+def _acquire_synthetic_identity(state: dict[str, Any]) -> dict[str, Any] | None:
+    """UM-DR-57 (W1/E1): one synthetic test identity through the target
+    application's own public registration function, discovered from the
+    crawl's recorded surface.
+
+    The session material lives in the campaign state in memory only (the
+    seat the operator-configured sessions already use); the written record
+    carries discovered paths, field names and status codes — never the
+    identity, its password or the session artifact. Every request rides
+    the safe transport on the declared target host, so the campaign's own
+    meter counts it (G7). ``None`` = no crawl to work from: the mailbox
+    path below continues unchanged.
+    """
+    from webpent.shared.http import make_safe_httpx_client
+    from webpent.shared.identity_acquisition import (
+        SCHEMA,
+        STATUS_CREATED,
+        acquire_synthetic_identity,
+    )
+
+    crawled = state.get("crawled_data")
+    if not isinstance(crawled, Mapping):
+        return None
+    target_url = str(state.get("target_url") or "").strip()
+    try:
+        result = acquire_synthetic_identity(
+            target_url=target_url,
+            crawled_data=dict(crawled),
+            client_factory=make_safe_httpx_client,
+        )
+    except (AttributeError, KeyError, OSError, RuntimeError, TypeError, ValueError) as exc:
+        return {
+            "identity_provisioning_status": IdentityProvisioningStatus.BLOCKED.value,
+            "identity_acquisition": {
+                "schema": SCHEMA,
+                "status": "blocked",
+                "cause": f"acquisition_error:{type(exc).__name__}",
+            },
+            "errors": [f"identity_acquisition:acquisition_error:{type(exc).__name__}"],
+        }
+    record: dict[str, Any] = {**result.evidence, "schema": SCHEMA}
+    record["status"] = result.status
+    record["cause"] = result.cause
+    session = result.session
+    if result.status != STATUS_CREATED or session is None:
+        return {
+            "identity_provisioning_status": IdentityProvisioningStatus.BLOCKED.value,
+            "identity_acquisition": record,
+            "errors": [f"identity_acquisition:{result.cause}"],
+        }
+    output: dict[str, Any] = {
+        "identity_provisioning_status": IdentityProvisioningStatus.VERIFIED.value,
+        "identity_acquisition": record,
+    }
+    if session.headers:
+        output["session_headers"] = dict(session.headers)
+    if session.cookies:
+        output["session_cookies"] = dict(session.cookies)
+    return output
+
+
 def identity_provisioning_node(state: dict[str, Any]) -> dict[str, Any]:
     """Run optional bounded provisioning for crawler-discovered signup forms.
 
@@ -365,6 +426,10 @@ def identity_provisioning_node(state: dict[str, Any]) -> dict[str, Any]:
     input never falls through to a submission; they produce an explicit result.
     """
     settings = get_settings()
+    if getattr(settings, "synthetic_identity_acquisition_enabled", False):
+        acquired = _acquire_synthetic_identity(state)
+        if acquired is not None:
+            return acquired
     if not getattr(settings, "identity_provisioning_enabled", False):
         return {"identity_provisioning_status": IdentityProvisioningStatus.DISABLED.value}
 

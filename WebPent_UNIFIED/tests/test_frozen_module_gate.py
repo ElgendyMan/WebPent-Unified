@@ -1572,6 +1572,11 @@ def test_baseline_disagrees_only_on_documented_unfreeze_paths() -> None:
         | RESIDUAL_CLOSURE_20261029_THAW_PATHS
         | AB_LAB_20261029_THAW_PATHS
         | ALIAS_REMOVAL_20261101_THAW_PATHS
+        # UM-DR-57 W1 (2026-12-03): the identity node's declared thaw (the
+        # synthetic-identity seam runs before the mailbox path). Re-pin:
+        # scripts/refreeze_manifest_umdr57.py; regression proof:
+        # tests/test_umdr57_identity_acquisition.py.
+        | {"src/webpent/shared/identity_provisioning.py"}
         | HARDENING_20261101_THAW_PATHS
         | REDTEAM_R2_20261102_THAW_PATHS
         | UNIFIED_MERGE_PHASE12_THAW_PATHS
@@ -1765,6 +1770,13 @@ def test_baseline_disagrees_only_on_documented_unfreeze_paths() -> None:
         # thaw (never frozen before). Regression proof:
         # tests/test_umdr55_candidate_supply.py.
         | {"src/webpent/shared/candidate_supply.py"}
+        # UM-DR-57 W1 (2026-12-03): one NEW trust-chain file pinned by
+        # scripts/refreeze_manifest_umdr57.py — the transport-agnostic
+        # synthetic-identity acquisition engine (its transport-boundary
+        # handlers are the hash-pinned, reviewed kind). Scope completion,
+        # NOT a thaw (never frozen before). Regression proof:
+        # tests/test_umdr57_identity_acquisition.py.
+        | {"src/webpent/shared/identity_acquisition.py"}
     )
     assert not undocumented_current, (
         f"undocumented paths only in current manifest: {sorted(undocumented_current)}"

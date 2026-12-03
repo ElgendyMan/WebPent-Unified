@@ -286,6 +286,7 @@ jobs:
       - name: Blind campaigns (zero prior knowledge)
         env:
           LLM_ENABLED: "false"
+          WEBPENT_SYNTHETIC_IDENTITY_ACQUISITION_ENABLED: "true"
         run: |
           uv sync --frozen --extra dev
           {

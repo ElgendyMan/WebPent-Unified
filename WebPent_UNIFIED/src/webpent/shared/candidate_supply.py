@@ -167,6 +167,14 @@ _TOOL_VERDICTS: dict[str, dict[str, Any]] = {}
 #: record (zero-knowledge law). Keyed by normalized path; the LAST
 #: observed exchange for a path wins (the freshest session truth).
 _OBSERVED_SESSIONS: dict[str, dict[str, str]] = {}
+# UM-DR-57 (W1/E2): the authorization material the safe transport sent on
+# the exchanges observed for a path (bearer token, API key) — the same
+# in-process-only law as the cookies: never in the snapshot, never in a
+# committed record.
+_OBSERVED_SESSION_HEADERS: dict[str, dict[str, str]] = {}
+_AUTHORIZATION_HEADER_NAMES = frozenset(
+    {"authorization", "proxy-authorization", "x-api-key", "api-key", "x-auth-token"}
+)
 
 
 # ---------------------------------------------------------------------------
@@ -432,6 +440,7 @@ def reset() -> None:
         _TOOL_INVOCATIONS.clear()
         _TOOL_VERDICTS.clear()
         _OBSERVED_SESSIONS.clear()
+        _OBSERVED_SESSION_HEADERS.clear()
         _CANDIDATES.update(seen=0, with_injection_points=0, without_injection_point=0)
         _EXCHANGES = 0
         _UNCOUNTED_EXCHANGES = 0
@@ -452,6 +461,41 @@ def observed_session_cookies(path: str) -> dict[str, str] | None:
     with _LOCK:
         session = _OBSERVED_SESSIONS.get(key)
         return dict(session) if session else None
+
+
+def _authorization_headers(items: list[tuple[str, str]]) -> dict[str, str]:
+    """The authorization headers among ``(lowercased name, value)`` items.
+
+    ``Authorization`` is stored under its wire name (the tools and the
+    state's ``session_headers`` use it); every other recognized name keeps
+    its lowercased form. Values are kept verbatim — in-process only.
+    """
+    pairs: dict[str, str] = {}
+    for name, value in items:
+        text = str(value or "").strip()
+        if not text:
+            continue
+        if name == "authorization":
+            pairs["Authorization"] = text
+        elif name in _AUTHORIZATION_HEADER_NAMES:
+            pairs[name] = text
+    return pairs
+
+
+def observed_session_headers(path: str) -> dict[str, str] | None:
+    """UM-DR-57 (W1/E2): the authorization material the safe transport
+    itself sent on the exchanges observed for ``path``.
+
+    Returns ``None`` when no observed exchange for the path carried an
+    authorization header (an anonymous campaign): the caller falls back
+    to the campaign state's session and never invents a third source.
+    Values are a copy — the in-process map stays the single holder; the
+    snapshot never exports it (zero-knowledge law).
+    """
+    key = normalize_path(urlsplit(str(path or "")).path or "/")
+    with _LOCK:
+        headers = _OBSERVED_SESSION_HEADERS.get(key)
+        return dict(headers) if headers else None
 
 
 def _record(
@@ -567,6 +611,12 @@ def observe_exchange(
                 _header_value(req_items, "cookie"))
             if _session_pairs:
                 _OBSERVED_SESSIONS[path] = _session_pairs
+            # UM-DR-57 (W1/E2): the authorization material this very
+            # exchange carried — per path, last observed wins, and an
+            # anonymous exchange never erases the freshest material.
+            _auth_headers = _authorization_headers(req_items)
+            if _auth_headers:
+                _OBSERVED_SESSION_HEADERS[path] = _auth_headers
             for name, value in parse_qsl(parts.query, keep_blank_values=True):
                 if name:
                     reflected = reflection_context(text, value, json_response=json_response)
@@ -1014,6 +1064,7 @@ __all__ = [
     "note_tool_verdict",
     "normalize_path",
     "observed_session_cookies",
+    "observed_session_headers",
     "observe_exchange",
     "observe_response",
     "parse_request_body",

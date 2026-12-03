@@ -1199,9 +1199,17 @@ def route_after_crawler(state: PentestState) -> str:
     return NODE_JAVASCRIPT_INTELLIGENCE if _js_intelligence_enabled() else NODE_SUBDOMAIN_TAKEOVER
 
 
+def _synthetic_identity_acquisition_enabled() -> bool:
+    """UM-DR-57 (W1): the synthetic-identity opt-in; config errors fail closed."""
+    try:
+        return bool(get_settings().synthetic_identity_acquisition_enabled)
+    except (AttributeError, ImportError, KeyError, OSError, RuntimeError, TypeError, ValueError):
+        return False
+
+
 def route_after_crawler_with_identity(state: PentestState) -> str:
     """Insert optional identity provisioning without changing the legacy route."""
-    if _identity_provisioning_enabled():
+    if _identity_provisioning_enabled() or _synthetic_identity_acquisition_enabled():
         return NODE_IDENTITY_PROVISIONING
     return route_after_crawler(state)
 

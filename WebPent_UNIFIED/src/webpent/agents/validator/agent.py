@@ -2384,6 +2384,30 @@ def _strict_replay_observation(
     return observation
 
 
+_THREADABLE_HEADER_NAMES = frozenset(
+    {"authorization", "proxy-authorization", "x-api-key", "api-key", "x-auth-token"}
+)
+
+
+def _threadable_session_headers(session_headers: dict[str, str] | None) -> dict[str, str]:
+    """UM-DR-57 (W1/E2): the campaign state's authorization material, filtered
+    to authorization header names only — no tracing or custom header rides
+    along to the pinned tools."""
+    kept: dict[str, str] = {}
+    for name, value in (session_headers or {}).items():
+        text = str(value or "").strip()
+        if str(name).lower() in _THREADABLE_HEADER_NAMES and text:
+            kept[str(name)] = text
+    return kept
+
+
+def _extra_header_kwargs(headers: dict[str, str] | None) -> dict[str, Any]:
+    """UM-DR-57 (W1/E2): authorization headers reach a wrapper only when
+    there is something to thread — an anonymous campaign keeps the exact
+    call shape it had (custom wrappers never see the new keyword)."""
+    return {"extra_headers": dict(headers)} if headers else {}
+
+
 def _validate_with_tool(
     finding: Finding,
     vuln_class: str,
@@ -2392,6 +2416,7 @@ def _validate_with_tool(
     playwright_enabled: bool = False,
     auth_state: dict[str, Any] | None = None,
     session_cookies: dict[str, str] | None = None,
+    session_headers: dict[str, str] | None = None,
     credentials: dict[str, str] | None = None,
     target_url: str | None = None,
     thread_id: str | None = None,
@@ -3308,7 +3333,20 @@ def _validate_with_tool(
         pass
     # the named 401 cause (E1): whether a session rode the tool's
     # requests decides what an auth_required failure MEANS.
-    _session_threaded = bool(threaded_cookies)
+    # UM-DR-57 (W1/E2): the authorization material the safe transport sent
+    # on the observed exchanges for this path (the ledger first), then the
+    # campaign state's session headers — the same two-source law as the
+    # cookies, filtered to authorization header names, never a third source.
+    threaded_headers = _threadable_session_headers(session_headers)
+    try:
+        from webpent.shared.candidate_supply import observed_session_headers
+
+        _observed_headers = observed_session_headers(finding.url)
+        if _observed_headers:
+            threaded_headers = _observed_headers
+    except (ImportError, AttributeError):  # pragma: no cover — the ledger is optional
+        pass
+    _session_threaded = bool(threaded_cookies) or bool(threaded_headers)
 
     try:
         request_method = str(getattr(finding, "request_method", "GET") or "GET").upper()
@@ -3326,6 +3364,7 @@ def _validate_with_tool(
                     finding.url,
                     stealth_mode=stealth_mode,
                     session_cookies=threaded_cookies,
+                    **_extra_header_kwargs(threaded_headers),
                     request_data=request_data,
                     target_param=target_param,
                     body_is_json=body_is_json,
@@ -3351,6 +3390,7 @@ def _validate_with_tool(
                     finding.url,
                     stealth_mode=stealth_mode,
                     session_cookies=threaded_cookies,
+                    **_extra_header_kwargs(threaded_headers),
                 )
         else:
             # E2E WAVE R-4 (runtime-discovered 2026-09-15): the GET branch
@@ -3365,6 +3405,7 @@ def _validate_with_tool(
                     finding.url,
                     stealth_mode=stealth_mode,
                     session_cookies=threaded_cookies,
+                    **_extra_header_kwargs(threaded_headers),
                     target_param=getattr(finding, "target_param", None),
                 )
             except TypeError as exc:
@@ -3384,6 +3425,7 @@ def _validate_with_tool(
                     finding.url,
                     stealth_mode=stealth_mode,
                     session_cookies=threaded_cookies,
+                    **_extra_header_kwargs(threaded_headers),
                 )
     except ToolNotFoundError as exc:
         logger.error(
@@ -3580,7 +3622,8 @@ def _validate_with_tool(
                     "deterministic_marker": False,
                     "validation_failure_reason": failure_reason,
                     "auth_401_cause": auth_401_cause,
-                    "session_cookies_threaded": _session_threaded,
+                    "session_cookies_threaded": bool(threaded_cookies),
+                    "session_headers_threaded": bool(threaded_headers),
                 },
             }
         )
@@ -4474,6 +4517,7 @@ def validator_node(state: PentestState) -> dict:
             playwright_enabled=playwright_enabled,
             auth_state=auth_state,
             session_cookies=session_cookies,
+            session_headers=_threadable_session_headers(state.get("session_headers")),
             credentials=credentials,
             target_url=target_url,
             thread_id=thread_id,

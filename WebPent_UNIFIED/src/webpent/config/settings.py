@@ -387,6 +387,20 @@ class Settings(BaseSettings):
         ),
         description="Enable dedicated test-mailbox identity provisioning; default OFF.",
     )
+    # UM-DR-57 (W1): a synthetic test identity acquired through the target
+    # application's own public registration function is opt-in; default OFF.
+    synthetic_identity_acquisition_enabled: bool = Field(
+        default=False,
+        validation_alias=AliasChoices(
+            "synthetic_identity_acquisition_enabled",
+            "SYNTHETIC_IDENTITY_ACQUISITION_ENABLED",
+            "WEBPENT_SYNTHETIC_IDENTITY_ACQUISITION_ENABLED",
+        ),
+        description=(
+            "Acquire a synthetic test identity through the application's own public "
+            "registration function; default OFF."
+        ),
+    )
     identity_mailbox_provider: str = Field(
         default="gmail_api",
         validation_alias=AliasChoices(
