@@ -1,0 +1,20 @@
+{
+  "title": "[broken_access_control (verification, not a vulnerability claim)] webgoat-authwall-b2_1-battery33 on http://127.0.0.1:8080/WebGoat (the pinned image)",
+  "type_root_cause": "broken_access_control (verification, not a vulnerability claim)",
+  "affected_asset": "http://127.0.0.1:8080/WebGoat (the pinned image)",
+  "preconditions": "the pinned WebGoat image (digest-verified by the battery), the engagement's sealed Scope Manifest, and the lab's own register+login features (no bypass)",
+  "identity_role": "the lab's own synthetic identity, created through the public registration feature (owner-controlled; the session values never leave the transport)",
+  "steps_to_reproduce": "see the bundle's recorded request/response digests and evidence references — replay stays within the engagement's authorization (the sealed Scope Manifest)",
+  "expected_vs_actual": "expected: the access control holds for this identity; actual as adjudicated: MEASURED (not a CausalGuard confirmation)",
+  "baseline_negative_control": "baseline digest not_recorded; negative control digest not_recorded",
+  "evidence_references": "- `deliverables/umdr57/FIELD_CAMPAIGN_RECORDS/battery_run33/run_files/webgoat_authwall.json`\n- `deliverables/umdr57/FIELD_CAMPAIGN_RECORDS/battery_run33/run_files/juiceshop_run1.json`",
+  "impact": "NOT proven by the current evidence: the bundle's adjudication records CausalGuard decision 'not_recorded' and validator verdict 'MEASURED (not a CausalGuard confirmation)' — the impact is stated as measured, never assumed",
+  "severity": "MEASURED (not a CausalGuard confirmation) — justified by the measured evidence alone; CVSS not computed by policy — severity is justified by the measured evidence alone",
+  "remediation": "remediation guidance follows the confirmed root cause — see the type field; guidance is advisory until the vendor confirms",
+  "limitations_unknowns": "limitations: the evidence is scoped to the engagement's declared assets and identity; unknowns: replay fidelity outside the recorded digests",
+  "replay_status": "deterministic_replay_ready",
+  "bundle_id": "proof_bundle_62516bb5d5be4d5792e5244243314d67",
+  "engagement_id": "umdr57-lab-closing",
+  "bundle_seal_digest": "sha256:17d286127bd5ee1e603917c6b1e832e6aa57ac8f14f799ee9a5291059b95512b",
+  "export_note": "this export is a file on disk, produced with default redaction; it is NOT an approval and nothing was sent anywhere — the human alone decides what happens next (section 18)"
+}
