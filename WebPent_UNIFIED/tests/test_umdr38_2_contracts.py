@@ -77,19 +77,29 @@ def test_clean_record_with_zero_collection_reports_validates() -> None:
     assert not _evaluate(_synthetic_record())
 
 
-def test_collection_skip_is_explained_only_with_green_v3() -> None:
+def test_collection_skip_is_never_explained_umdr58() -> None:
+    """UM-DR-58 law 8 supersedes the UM-DR-38 §3.6 "explained" acceptance.
+
+    A collection-phase skip is a disqualifying state on its own: a green
+    v3 block and an agreeing cross-check do not excuse it, and neither do
+    they excuse the terminal equation's disagreement. (Window 57's
+    10,206/10,207 record is the named case.)
+    """
     record = _synthetic_record()
     record["accounting"].update({"collected": 9, "executed": 10})
     record["accounting_v3"]["collection_skips"] = 1
     record["accounting_v3"]["collected_items"] = 9
-    # green v3 + cross-check -> the v2 equation disagreement is EXPLAINED
-    assert not _evaluate(record)
-    # but with violated v3 invariants the same disagreement FAILS
+    failures = _evaluate(record)
+    assert any("collection-phase report" in f for f in failures)
+    assert any("collected" in f and "executed+deselected" in f
+               for f in failures)
+    # with violated v3 invariants the same record fails for that too
     broken = json.loads(json.dumps(record))
     broken["accounting_v3"]["invariants_all_true"] = False
     failures = _evaluate(broken)
     assert any("collected" in f and "executed+deselected" in f
                for f in failures)
+    assert any("invariants violated" in f for f in failures)
 
 
 def test_collection_error_must_be_recorded_in_v3() -> None:

@@ -272,10 +272,27 @@ def _gate(v2_consistent: int, **v3_overrides) -> tuple[bool, str]:
         {"all_agree": True, "disagreements": {}})
 
 
-def test_gate_v2_disagreement_explained_by_collection_reports() -> None:
+def test_gate_v2_disagreement_is_never_explained_umdr58() -> None:
+    """UM-DR-58 law 8 (supersedes the UM-DR-36.2 "explained" acceptance):
+    a v2 disagreement is never explained away — a collection-phase
+    report is itself a disqualifying state, and so is the bare
+    disagreement. Window 57's 10,206/10,207 is the named case."""
     ok, reason = _gate(0, collection_skips=1)
-    assert ok, reason
-    assert "explained by 1 collection-phase report" in reason
+    assert not ok
+    assert "collection-phase report" in reason
+    assert "hard gate" in reason
+    ok, reason = _gate(0, collection_errors=1)
+    assert not ok and "collection-phase report" in reason
+    # a v2 disagreement WITHOUT any collection-phase report fails too
+    ok, reason = _gate(0)
+    assert not ok and "unexplained accounting inconsistency" in reason
+
+
+def test_gate_collection_phase_report_fails_even_when_v2_agrees() -> None:
+    """The runner's own record of a module-level skip disqualifies the
+    record even if the terminal equation were to agree."""
+    ok, reason = _gate(1, collection_skips=1)
+    assert not ok and "collection-phase report" in reason
 
 
 def test_gate_v2_disagreement_without_collection_reports_fails() -> None:
@@ -352,16 +369,39 @@ def _evidence_record(collection_skips: int, *, v3_invariants: bool = True,
     }
 
 
-def test_checker_accepts_v2_disagreement_explained_by_collection_skip() -> None:
-    """§3.6 on the checker side: with green v3 invariants, an agreeing
-    cross-check and a recorded collection-phase skip, the legacy v2
-    terminal equation's disagreement does NOT fail the evidence."""
+def test_checker_rejects_v2_disagreement_with_collection_skip_umdr58() -> None:
+    """UM-DR-58 law 8 on the checker side (supersedes the UM-DR-36.2
+    acceptance): green v3 invariants and an agreeing cross-check do NOT
+    excuse a collection-phase skip or the terminal equation's
+    disagreement — every one of the three is its own failure."""
     checker = _load_checker()
     failures = checker.evaluate(
         _evidence_record(collection_skips=1),
         head="", env={})
-    assert not any("executed+deselected" in f for f in failures), failures
-    assert not any("runner could not verify" in f for f in failures)
+    assert any("executed+deselected" in f for f in failures), failures
+    assert any("runner could not verify" in f for f in failures)
+    assert any("collection-phase report" in f for f in failures)
+
+
+def test_checker_compares_collected_with_started_directly_umdr58() -> None:
+    """The two accounting models are compared directly: a collected item
+    that never started is its own failure, named with both numbers."""
+    checker = _load_checker()
+    record = _v3_record()
+    record["accounting_v3"]["started_items"] = 9
+    record["accounting_v3"]["invariants_all_true"] = False
+    failures = checker.evaluate(record, head=HEAD, env={})
+    assert any("collected_items 10 != started_items 9" in f for f in failures), failures
+
+
+def test_checker_rejects_a_wellformed_v3_that_hides_a_collection_skip() -> None:
+    """The exact window-57 shape: v2 equation consistent on paper, v3
+    invariants true, but one collection-phase skip recorded."""
+    checker = _load_checker()
+    record = _v3_record()
+    record["accounting_v3"]["collection_skips"] = 1
+    failures = checker.evaluate(record, head=HEAD, env={})
+    assert any("collection-phase reports" in f for f in failures), failures
 
 
 def test_checker_fails_unexplained_v2_disagreement_or_degraded_v3() -> None:

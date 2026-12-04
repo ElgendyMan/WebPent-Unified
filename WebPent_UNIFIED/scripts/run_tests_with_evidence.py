@@ -183,18 +183,20 @@ def evidence_gate_ok(
     accounting_v3: dict | None,
     cross_check: dict | None,
 ) -> tuple[bool, str]:
-    """The fail-closed evidence gate (UM-DR-36.2 §3.6, contract level).
+    """The fail-closed evidence gate (UM-DR-36.2 §3.6; UM-DR-58 law 8).
 
-    The hook-level v3 accounting is the AUTHORITATIVE model. The legacy
-    v2 terminal equation (collected == executed + deselected, where
-    "executed" conflates item outcomes with collection-phase reports)
-    is only well-formed when NO collection-phase reports exist; when
-    collection errors/skips are present the v2 equation is EXPECTED to
-    disagree, and the v3 invariants + terminal cross-check decide.
+    The hook-level v3 accounting is the AUTHORITATIVE model AND the
+    legacy terminal equation must hold: collected == executed + deselected
+    with ``accounting_consistent`` true. UM-DR-36.2 accepted a v2
+    disagreement when the v3 block recorded collection-phase reports
+    ("explained"); UM-DR-58 removes that acceptance — the owner's law 8
+    makes the arithmetic a HARD gate, and the 10,206/10,207 record of
+    window 57 (one module-level collection skip folded into "skipped" by
+    the terminal summary) is the named case. A qualifying record has no
+    collection-phase report at all; a skip belongs to a collected item.
 
-    Never bypassed: a v2 disagreement WITHOUT collection-phase reports
-    still fails, and a missing / invariant-violating / disagreeing v3
-    always fails.
+    Never bypassed: a missing / invariant-violating / disagreeing v3,
+    any collection-phase report, or a v2 disagreement always fails.
     """
     if accounting_v3 is None:
         return False, ("hook-level accounting (pytest_accounting_plugin) "
@@ -208,14 +210,16 @@ def evidence_gate_ok(
         int(accounting_v3.get("collection_errors") or 0)
         + int(accounting_v3.get("collection_skips") or 0)
     )
-    if not terminal_accounting.get("accounting_consistent") \
-            and not collection_phase_reports:
-        return False, ("the v2 terminal equation disagrees while the v3 "
-                       "model records NO collection-phase reports — "
+    if collection_phase_reports:
+        return False, (f"the v3 model records {collection_phase_reports} "
+                       "collection-phase report(s) — a module-level skip or "
+                       "collection error is not a coherent full-suite "
+                       "accounting (UM-DR-58 law 8: hard gate)")
+    if not terminal_accounting.get("accounting_consistent"):
+        return False, ("the terminal accounting equation disagrees "
+                       "(collected != executed + deselected) — "
                        "unexplained accounting inconsistency")
-    return True, ("" if terminal_accounting.get("accounting_consistent")
-                  else f"v2 equation explained by {collection_phase_reports} "
-                       f"collection-phase report(s); v3 invariants hold")
+    return True, ""
 
 
 def main() -> int:

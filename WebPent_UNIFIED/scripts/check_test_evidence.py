@@ -184,29 +184,25 @@ def evaluate(record: dict, *, head: str, env: dict[str, str],
         failures.append(f"accounting missing integer counts: {missing}")
     else:
         a = accounting
-        # §3.6 contract (same as the runner's evidence_gate_ok): the
-        # hook-level v3 accounting is AUTHORITATIVE. The legacy v2
-        # terminal equation (collected == executed + deselected) is
-        # only well-formed with ZERO collection-phase reports; when the
-        # v3 block records collection errors/skips, its disagreement
-        # (and the runner's accounting_consistent=False) is EXPLAINED —
-        # provided the v3 invariants hold and the terminal cross-check
-        # agrees. Never bypassed: an UNEXPLAINED v2 disagreement, a
-        # missing/violated v3, or a disagreeing cross-check still
-        # fails.
+        # UM-DR-58 law 8 (supersedes the UM-DR-36.2 §3.6 "explained"
+        # acceptance): the arithmetic is a HARD gate. The hook-level v3
+        # accounting is AUTHORITATIVE and the legacy terminal equation
+        # (collected == executed + deselected) must hold with the
+        # runner's accounting_consistent true. A record carrying
+        # collection-phase reports (a module-level skip, a collection
+        # error) is not a coherent full-suite accounting — window 57's
+        # 10,206/10,207 is the named case.
         v3 = record.get("accounting_v3")
         v3 = v3 if isinstance(v3, dict) else {}
         collection_phase_reports = (
             int(v3.get("collection_errors") or 0)
             + int(v3.get("collection_skips") or 0)
         )
-        v3_green = (
-            bool(v3)
-            and bool(v3.get("invariants_all_true"))
-            and bool((record.get("accounting_cross_check") or {}).get(
-                "all_agree"))
-        )
-        v2_explained = v3_green and collection_phase_reports > 0
+        if collection_phase_reports:
+            failures.append(
+                f"the v3 model records {collection_phase_reports} "
+                "collection-phase report(s) — not a coherent full-suite "
+                "accounting (UM-DR-58 law 8: hard gate)")
 
         total = (a["passed"] + a["failed"] + a["errors"] + a["skipped"]
                  + a["xfailed"] + a["xpassed"])
@@ -214,15 +210,11 @@ def evaluate(record: dict, *, head: str, env: dict[str, str],
             failures.append(
                 f"executed {a['executed']} != passed+failed+errors+skipped"
                 f"+xfailed+xpassed {total}")
-        if a["collected"] != a["executed"] + a["deselected"] \
-                and not v2_explained:
+        if a["collected"] != a["executed"] + a["deselected"]:
             failures.append(
                 f"collected {a['collected']} != executed+deselected "
-                f"{a['executed'] + a['deselected']}"
-                + ("" if not v2_explained else
-                   " (explained by collection-phase reports; v3 governs)"))
-        if not accounting.get("accounting_consistent") \
-                and not v2_explained:
+                f"{a['executed'] + a['deselected']}")
+        if not accounting.get("accounting_consistent"):
             failures.append("runner could not verify the accounting against "
                             "the pytest session summary")
     if not accounting.get("summary_found"):
@@ -277,6 +269,18 @@ def evaluate(record: dict, *, head: str, env: dict[str, str],
             if v3.get("started_items") != (
                     sum(outcomes.values()) + v3.get("setup_errors", -1)):
                 failures.append("v3 started_items != outcomes + setup_errors")
+            # UM-DR-58 law 8: the two models are compared DIRECTLY — every
+            # collected item started, and no collection-phase report.
+            if v3.get("collected_items") != v3.get("started_items"):
+                failures.append(
+                    f"collected_items {v3.get('collected_items')} != "
+                    f"started_items {v3.get('started_items')}")
+            if v3.get("collection_errors") or v3.get("collection_skips"):
+                failures.append(
+                    "v3 accounting records collection-phase reports "
+                    f"(errors={v3.get('collection_errors')}, "
+                    f"skips={v3.get('collection_skips')}) — a qualifying "
+                    "record has none (UM-DR-58 law 8)")
         cross = record.get("accounting_cross_check")
         if not isinstance(cross, dict) or not cross.get("plugin_available"):
             failures.append("v3 evidence missing the hook-level/terminal "

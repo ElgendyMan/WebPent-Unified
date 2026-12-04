@@ -23,13 +23,6 @@ class LessonsLedger:
         if not l: return False
         if l.scope=="beyond-lab" and approver!="owner": return False
         l.approved_by=approver; return True
-    def retrieve_lessons(self,*,tech_stack="",family="",run_number=0):
-        self._current_run=run_number; results=[]
-        for l in self._lessons.values():
-            if not l.is_approved(): continue
-            if family and family.lower() not in l.statement.lower(): continue
-            results.append(l)
-        return results
     def get_influence(self, lesson, current_run):
         if not lesson.is_approved(): return 0.0
         runs_since=current_run-lesson.last_applied_run
