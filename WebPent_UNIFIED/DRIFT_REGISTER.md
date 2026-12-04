@@ -2051,3 +2051,51 @@ GRANTED by the letter of §6. The durable record:
 deliverables/umdr54/ — WINDOW_CLOSEOUT, FINAL_ACCEPTANCE_MATRIX,
 FIELD_CAMPAIGN_RECORDS/battery_run20, DRIFT_REGISTER (E1–E6); L9/L10/
 L11 appended to the lessons ledger.
+
+## UM-DR-57 — the closing window (2026-12-03, over v0.54.0): the authorized surface, the composite chain, WebGoat behind the wall, the bug-bounty report path, and the final verdict
+
+The window's determinism + drift decisions are registered BEFORE
+implementation in `WebPent_UNIFIED/deliverables/umdr57/DRIFT_REGISTER.md`
+(the ladder W1→W4 as one owner-authorized sequence of four atomic
+windows, each opened by a declared register entry before its code and
+closed by its measured verdict). Declared thaws, all re-pinned in the
+code commits that touched them (protocol 53 verbatim):
+src/webpent/production/attack_chains_node.py (W2 — the chain node's
+target ladder); free files edited without thaws: the researcher's
+composite_chain_engine.py (W2 — section 6's nine-field contract),
+scripts/umdr53_w2_webgoat_authwall.py + adapters/webgoat/auth_wall.py
+(W3 — the cookiejar protocol and the login predicate), with the
+window's manifest re-pins at 664 entries and DR-009 regenerated
+(1314 records, one benign getattr addition, unapproved pin 29
+unchanged). BUILD_INFO re-frozen from the W2 full-suite record
+(10206 collected / 10206 started / 10195 passed / 2 failed — both the
+re-bind gates themselves, coverage 77.94% over the 72% floor), the
+durable record riding both deliverables layouts at
+umdr57_closure, and the honesty gate's durable-evidence resolution
+following the latest window.
+
+**The window's verdicts (each by its two hypotheses, measured):**
+W1 (the authorized surface, batteries 25-28): the campaign carries a
+legal synthetic identity created through the lab's own public
+registration (acquisition CREATED 1/1/3, G7 236=236 with zero
+requests out of sequence), the tools adjudicate the AUTHENTICATED
+surface, and the verdict is hypothesis 2 — the tested surface is
+clean by the tools' literal words on the current supply's candidates
+(dalfox "clean" x3, sqlmap "not injectable" x6, one named 401). W2
+(the composite chain, battery 29): the engine implements and tests
+section 6's nine-field contract and the four-name planner stop law
+(17 contract tests, the full suite green on a clean tree), and
+multi_step_chain_confirmed stays NOT_VERIFIED with its named cause —
+no CausalGuard-confirmed anchor exists in any field record across
+every window. W3 (WebGoat behind the wall, batteries 30-31): the
+BLOCKED measured since window 53 was the measurement transport's own
+cookiejar-protocol defect (two declared rounds fixed it — the register
+carries the W3 round-2 note); battery 31 measured login_workflow
+registered+logged_in and b2_1 VERIFIED behind the wall with the lab's
+own legal session (wall_enforced=true re-measured for anonymous,
+zero-knowledge CLEAN). W4 (this window's close): the bug-bounty
+report path — the engagement profile with a sealed Scope Manifest,
+the ProofBundle-generated report template with its fourteen mandatory
+fields, the human-approved export with default redaction, the sample
+report from the closing battery's own evidence, the G8 decision, the
+final ultimate verdict, and the v0.55.0 publication.
