@@ -190,6 +190,20 @@ def main() -> int:
                     default=f"umdr53-scout-{uuid.uuid4().hex[:8]}")
     args = ap.parse_args()
 
+    # UM-DR-57 (W4/E1): the sealed Scope Manifest is read BEFORE this
+    # measurement launches anything at the target — an out-of-scope
+    # target is refused by name and a manifest whose seal does not
+    # verify authorizes nothing (fail-closed twice). The engine-level
+    # wiring (the frozen shared transport) is a declared thaw away —
+    # named in the W4 verdict's limitations, not silently skipped.
+    from webpent.engagement import (
+        UMDR57_LAB_PROFILE,
+        ScopeManifest,
+        require_in_scope,
+    )
+    require_in_scope(args.url, ScopeManifest.seal(UMDR57_LAB_PROFILE))
+
+
     from webpent.adapters.webgoat.auth_wall import measure_auth_wall
 
     started = time.monotonic()

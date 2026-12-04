@@ -10,6 +10,26 @@ non_claim the payload carries is carried through verbatim.
 
 from __future__ import annotations
 
+from webpent.reporting.bounty_report import (
+    MANDATORY_FIELDS,
+    BountyReport,
+    from_bundle,
+)
 from webpent.reporting.engagement_report import build_engagement_report
+from webpent.reporting.export import (
+    build_evidence_pack,
+    export_html,
+    export_json,
+    export_markdown,
+)
 
-__all__ = ["build_engagement_report"]
+__all__ = [
+    "build_engagement_report",
+    "MANDATORY_FIELDS",
+    "BountyReport",
+    "from_bundle",
+    "build_evidence_pack",
+    "export_html",
+    "export_json",
+    "export_markdown",
+]

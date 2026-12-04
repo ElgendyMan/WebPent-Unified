@@ -54,12 +54,10 @@ ARTIFACT = ROOT / "docs" / "direct_io_inventory.json"
 SRC = ROOT / "src"
 WINDOW = "UM-DR-57 (2026-12-03)"
 REGEN_REASON = (
-    "UM-DR-57 W3 (free-file edits, no thaws): the authwall transport's "
-    "cookiejar-protocol fix + the login predicate's carried session "
-    "(adapters/webgoat/auth_wall.py) and the authwall script's accessor — "
-    "line-number drift of already-approved sites plus ONE benign "
-    "non-transport dynamic_resolution (the optional session_cookie_names "
-    "accessor getattr). Unapproved pin UNCHANGED."
+    "UM-DR-57 W4 (new free files, no thaws): the engagement scope seal + "
+    "the ProofBundle bounty report + the export redaction layer — two "
+    "benign non-transport dynamic_resolution additions (getattr); "
+    "unapproved pin UNCHANGED."
 )
 
 WINDOW_MODIFIED_FILES = {
@@ -78,6 +76,13 @@ WINDOW_MODIFIED_FILES = {
     "src/webpent/production/attack_chains_node.py",
     # W3 (round 2, free file): the login predicate's carried session
     "src/webpent/adapters/webgoat/auth_wall.py",
+    # W4 (new free files): the engagement scope seal + the bounty
+    # report + the export redaction layer
+    "src/webpent/engagement/scope.py",
+    "src/webpent/engagement/__init__.py",
+    "src/webpent/reporting/bounty_report.py",
+    "src/webpent/reporting/export.py",
+    "src/webpent/reporting/__init__.py",
 }
 FORBIDDEN_NEW_FAMILIES = {"raw_transport", "http", "raw_tcp_dns", "browser"}
 FORBIDDEN_NEW_KINDS = {"httpx", "socket", "dynamic_import"}
