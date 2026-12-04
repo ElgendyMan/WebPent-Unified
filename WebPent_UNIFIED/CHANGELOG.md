@@ -1,3 +1,37 @@
+## [0.55.0] — UM-DR-57 (2026-12-04)
+
+The closing window on the green v0.54.0 base: the authorized surface,
+the composite chain, WebGoat behind the wall, the bug-bounty report
+path — and the final ultimate verdict, written by measurement.
+
+- **W1 (the authorized surface):** the campaign carries a legal
+  synthetic identity created through the lab's own public registration
+  (acquisition CREATED 1/1/3, zero requests out of sequence, G7
+  236=236); the tools adjudicate the AUTHENTICATED surface, and their
+  literal verdicts are recorded: dalfox "clean", sqlmap "not
+  injectable" — the tested surface is clean by the tools' words on the
+  current supply's candidates.
+- **W2 (the composite chain):** section 6's nine-field contract is
+  mandatory (no chain without all nine, the constructor names the
+  missing field), the planner's four-name stop law is consulted before
+  every step, and a labelled 'confirmed' step without CausalGuard is
+  refused by name; multi_step_chain_confirmed stays NOT_VERIFIED with
+  its named cause — no confirmed anchor exists in any field record.
+- **W3 (WebGoat behind the wall):** the BLOCKED measured since window
+  53 was the measurement transport's own cookiejar-protocol defect,
+  fixed across two declared rounds; behind the wall VERIFIED with the
+  lab's own legal session and wall_enforced re-measured true.
+- **W4 (the report path):** the sealed Scope Manifest with the
+  fail-closed scope guard, the fourteen-field bounty report generated
+  from sealed ProofBundles only, the redact-by-default export with the
+  evidence pack (nothing sent anywhere — section 18), and the full
+  sample report generated from the closing battery's own evidence.
+- **The final verdict:** G8 NOT GRANTED with the remaining named —
+  one G6 item VERIFIED, four NOT_VERIFIED with literal honest causes;
+  G7 VERIFIED re-measured; zero-knowledge CLEAN throughout. See
+  deliverables/umdr57/FINAL_ULTIMATE_VERDICT.md and the eight unified
+  closing documents under deliverables/umdr57/closing/.
+
 ## [0.54.0] — UM-DR-56 (2026-12-03)
 
 The L14/L15 closure window on the green v0.53.0 base: the two causes

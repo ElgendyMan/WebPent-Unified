@@ -68,6 +68,9 @@ UMDR57_REPINNED_FILES = (
     # W2 (declared thaw, register W2/E1-b): the chain node resolves the
     # target URL by the declared-key ladder, not the never-written alias
     "src/webpent/production/attack_chains_node.py",
+    # E6 (declared thaw, the v0.55.0 SSOT re-bind): __init__.py carries
+    # __version__ and is pinned — re-pinned in the release commit itself
+    "src/webpent/__init__.py",
 )
 
 UMDR57_NEW_PINS: tuple[str, ...] = (
