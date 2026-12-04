@@ -1,0 +1,89 @@
+# UM-DR-58 → UM-DR-65 — PROGRAM STATE (the single program-state record)
+
+**Read this first.** It is updated at each window close and pushed with
+each close. It is the reference the owner and every later directive read.
+Last updated: 2026-12-04 — UM-DR-58 opened (Phase 0 complete).
+
+## The program
+
+- Directive: `UMDR58_PROMPT.md` (the owner's decisions + the execution
+  law). Governing precedence on conflict: (1) the program document
+  `UMDR58_PROGRAM_ULTIMATE_COMPLETION.md`, (2) the master plan
+  `WEBPENT_ULTIMATE_AUTONOMOUS_BUG_HUNTER_MASTER_PLAN.md`, (3) the
+  directive. Any earlier draft named UM-DR-58 is void.
+- Shape: Phase 1 engineering (UM-DR-58 → 59 → 60 → 61 → 62 → 63) → the
+  feature-freeze gate (v0.60.0 "Capability-Complete") → Phase 2 field
+  (UM-DR-64A, 64B, 64C) → UM-DR-65: the single G8 verdict on the ten
+  qualification dimensions, v1.0.0, `FINAL_ULTIMATE_VERDICT.md`. The
+  project closes either way: "Ultimate" is granted by measurement or
+  stays NOT GRANTED with the remainder named.
+
+## Start state — facts read from the API on 2026-12-04 (not assumed)
+
+| Fact | Value |
+| --- | --- |
+| main head | `8313497` (the v0.55.0 publication record) |
+| tag `v0.55.0` | commit `9ac2faf2eafd43ae3e1f7ace0c5a4e82e5443266` |
+| Release | `468915166` — https://github.com/ElgendyMan/WebPent-Unified/releases/tag/v0.55.0 |
+| CI on the release head | run `47299553462` — completed / success |
+| CI on the record head | run `47304876729` — completed / success |
+| frozen manifest | 664 entries |
+| DR-009 inventory | 1316 records, unapproved pin 29 |
+| window 57's verdict | G8 NOT GRANTED (one VERIFIED G6 item, four NOT_VERIFIED with literal causes; G7 VERIFIED; zero-knowledge CLEAN) |
+
+## Windows
+
+| Window | State | Opened / closed | Head at close | Release | Measured verdict |
+| --- | --- | --- | --- | --- | --- |
+| UM-DR-58 — trust boundaries + reconciliation | **OPEN** (Phase 0 done) | opened 2026-12-04 | — | v0.56.0 at close | — |
+| UM-DR-59 — deterministic validators, discovery coverage | not opened | | | | |
+| UM-DR-60 — research autonomy (adaptive scheduler, composite chains) | not opened | | | | |
+| UM-DR-61 — blind families over the existing OAST | not opened | | | | |
+| UM-DR-62 — protocol depth | not opened | | | | |
+| UM-DR-63 — economics and types | not opened | | | | |
+| Feature-freeze gate | not reached — after UM-DR-63 | | | v0.60.0 | |
+| UM-DR-64A — frozen field measurement | not opened | | | | |
+| UM-DR-64B — agentic safety assurance (ASI01–ASI10) | not opened | | | | |
+| UM-DR-64C — XBOW/XBEN (conditional authorization) | not opened — stop gate 2 before it | | | | |
+| UM-DR-65 — qualification, the G8 verdict, closure | not opened | | | v1.0.0 | |
+
+## Feature-freeze gate (program §4)
+
+Not reached. After the freeze: no new family, vector, integration or
+refactor — only experiment-revealed defect fixes in short declared
+windows; opening a feature is a new owner decision.
+
+## Batteries (one per tree when the campaign path is touched)
+
+| Battery | Run id | Window | Result |
+| --- | --- | --- | --- |
+| 33 | `47295504121` | UM-DR-57 W4 | no regression on every measured field (the closing battery) |
+
+The next battery number is read from the API at dispatch — never assumed.
+
+## Full-suite evidence
+
+| Record | Head | collected / started / passed | accounting_consistent |
+| --- | --- | --- | --- |
+| `deliverables/umdr57_closure/FULL_SUITE_EVIDENCE.json` | `81a0d5d` | 10206 / 10206 / 10195 (2 failed — both re-bind gates) | **false** (10,206 vs 10,207: the legacy terminal summary folds one module-level collection skip into "skipped") |
+
+Law 8: any full-suite record without `accounting_consistent = true` on
+the exact tested head blocks qualification. The fix starts in UM-DR-58.
+
+## Evidence links
+
+- Window 57 closing documents: `deliverables/umdr57/closing/` and
+  `deliverables/umdr57/FINAL_ULTIMATE_VERDICT.md`.
+- UM-DR-58 window register: `deliverables/umdr58/DRIFT_REGISTER.md`;
+  the MAIN lineage register: `WebPent_UNIFIED/DRIFT_REGISTER.md`.
+
+## The two owner-return gates (the only ones)
+
+1. A window's exit gate fails twice in a row with the same root cause →
+   return to the owner with the root diagnosis and decision options.
+2. Before UM-DR-64C, if the named authorization constraints (pinned repo
+   commit, challenge ids and image digests; black-box primary; pinned
+   model/budgets/retry policy; raw logs per challenge; no hardcode after
+   seeing results) cannot be satisfied → return with a decision package.
+
+Otherwise: a continuous run to v1.0.0 and the final verdict.

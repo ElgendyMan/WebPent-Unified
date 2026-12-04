@@ -2114,3 +2114,95 @@ VERIFIED re-measured; zero-knowledge CLEAN throughout. The final
 verdict: `deliverables/umdr57/FINAL_ULTIMATE_VERDICT.md`; the eight
 unified closing documents: `deliverables/umdr57/closing/`; v0.55.0
 published from a green head with CI green on both publish heads.
+
+## UM-DR-58 — the trust-boundary + reconciliation window (2026-12-04, over v0.55.0): the program's first engineering window
+
+Opened BEFORE any code, per the owner's termination directive
+(`UMDR58_PROMPT.md`), the program
+(`UMDR58_PROGRAM_ULTIMATE_COMPLETION.md`) and the master plan
+(`WEBPENT_ULTIMATE_AUTONOMOUS_BUG_HUNTER_MASTER_PLAN.md`) — precedence on
+conflict in that order; any earlier draft named UM-DR-58 is void. The
+program's single state record is `deliverables/umdr58/PROGRAM_STATE.md`
+(updated at every window close, pushed with every close); the window's
+own determinism + drift decisions are in
+`deliverables/umdr58/DRIFT_REGISTER.md`.
+
+**The owner's documented decision, transferred verbatim:**
+
+هذا **موجّه إنهاء المشروع**. المالك يأذن بتنفيذ البرنامج كاملًا — **المرحلة الهندسية ثم بوابة تجميد المميزات ثم المرحلة الميدانية حتى حكم G8 النهائي وإصدار v1.0.0** — بنوافذ ذرية متتالية داخل دور تشغيل متواصل، دون عودة إلى المالك بين النوافذ إلا في نقطتي التوقف المسمّاتين في وثيقة البرنامج §10. كل نافذة تُفتح بإعلان في DRIFT_REGISTER قبل كودها، وتُغلق بحكمها المقيس، وتُدفع عبر الطقس في دور خضرتها نفسه. **بعد بوابة التجميد لا مميزات — إصلاح عيوب التجريب فقط** بنوافذ قصيرة معلنة، وفتح أي مميزات قرار مالك جديد. المهمة تُقفل بحكمها النهائي في كلتا الحالتين، و«Ultimate» يُمنح بالقياس أو يبقى NOT GRANTED بمسمّى ما تبقى.
+
+**قرارات المالك الأربعة المسمّاة:**
+
+1. **تفويض الاختبار الميداني المجمد:** مجموعات الحقيقة الأرضية = المعامل بإصدارات وdigests مثبتة (Juice Shop / WebGoat / DVWA) + حالات نظيفة معلنة + fixtures مزرعة حيث لا يوفر المعمل حالة قانونية. تغيير الحقيقة بعد رؤية النتائج **خرق نهائي**.
+2. **تفويض معيار XBOW/XBEN المشروط (UM-DR-64C):** يُفتح بـROE جديد وScope Manifest جديد (لا يورَّث مانيفست 57)، بشرط: تثبيت commit المستودع ومعرّفات التحديات و**digests الصور** محليًا، النتيجة الأساسية black-box، نموذج/ميزانيات/سياسة إعادة محاولة مثبتة، سجلات خام لكل تحدٍّ، ولا hardcode بعد رؤية النتائج. تعذر الاستيفاء = عودة للمالك (نقطة التوقف 2).
+3. **تجميد مميزات صارم بعد v0.60.0** كما في وثيقة البرنامج §4 — بلا استثناءات هندسية.
+4. **G8 بالقياس وحده** على أبعاد التأهيل العشرة في الخطة الأم §UM-DR-65 — والمنح قرار الأدلة لا قرار الطموح.
+
+**ما ليس في البرنامج (مسمّى، لا يُفتح):**
+
+لا MCP (مؤجل) · لا auto-submission لأي منصة bug bounty · لا حملة على منصة حقيقية دون أداة تفويض جديدة · لا افتعال اكتشاف على سطح نظيف (clean نتيجة صادقة تُسجَّل) · لا اختبار يُضعف أو حقيقة تُغيَّر بعد النتائج · لا استبدال LangGraph/SKG/CausalGuard/ProofBundle · لا محرك سياسات نطاق موازٍ ولا خادم OAST ثانٍ ولا مجدول ثانٍ (إعادة الاستخدام قبل الإنشاء في كل شيء).
+
+**Phase 0, read from the API on 2026-12-04 (not assumed):** main head
+`8313497` (the v0.55.0 publication record); tag `v0.55.0` → commit
+`9ac2faf2eafd43ae3e1f7ace0c5a4e82e5443266`; Release `468915166`; CI
+run `47299553462` on `9ac2faf` and run `47304876729` on `8313497` both
+completed/success. The baseline room on the fresh tree before the first
+line: 812 contract/manifest/inventory-bound tests passed, the honesty
+gate, the test-count floor, the four ratchets and the byte-for-byte
+frozen-manifest verify green (868M disk free; `df -h /` first, L18).
+
+**Expected thaws — named before any code** (each re-pinned in the code
+commit that touches it, DR-009 regenerated, declared re-freeze,
+`manifest_digest` re-bound — protocol 53):
+`src/webpent/models/proof_bundle.py` (the authenticity key lifecycle
+at the canonical seal), `src/webpent/shared/engagement_scope.py` (the
+ONE transport decision point every transport already calls — the bound
+operator authorization, exclusions on every entry, validity, lost or
+stale context denies), `src/webpent/workers/pentest_worker.py` (the
+launch binding), `src/webpent/shared/llm.py` (the cumulative token
+ceiling and strict-cost mode before provider I/O),
+`src/webpent/config/settings.py` (the new ceiling / strict-cost /
+authorization settings), `src/webpent/auth/reauth_vault.py` (bound
+session records), `src/webpent/shared/identity_provisioning.py` (seal
+the acquired session at acquisition), `src/webpent/graph/checkpoints.py`
+(restore the bound session on resume),
+`src/webpent/tools/utils/subprocess.py` (a default hard subprocess
+timeout), `src/webpent/tools/exploitation/sqlmap.py`,
+`src/webpent/tools/exploitation/dalfox.py`, `src/webpent/tools/recon/ffuf.py`,
+`src/webpent/tools/recon/nuclei.py` (the request-level transport decision
+at tool preflight), `src/webpent/shared/http.py` (the response-byte
+ceiling, only if the existing read path admits it), and at close the
+v0.56.0 SSOT set (`pyproject.toml`, `src/webpent/__init__.py`,
+`Dockerfile`, `uv.lock`, `CHANGELOG.md`). A thaw the window does not
+need is recorded as "named, not used" at close — never silently taken.
+
+**Free files edited without thaws:** `src/webpent/reporting/`
+(`bounty_report.py`, `export.py`, the new `proof_trust.py`),
+`src/webpent/engagement/scope.py`, `src/webpent/scope/authority.py`,
+`scripts/*`, `tests/*`, `deliverables/umdr58/*`, both READMEs.
+
+**Scope — the master plan's §UM-DR-58 work packages 1–10:** the
+release/document reconciliation; the v0.43 audit revalidation register;
+the report-trust repair (P0-1: `validate_proof_bundle()`/`verify_seal()`
+at the report, the OR removed, a typed CausalGuard CONFIRMED bound to
+the same evidence and identity, real replay verification, fail-closed,
+key lifecycle, a detached Ed25519 attestation, semantic validation, the
+`evidence_complete` / `human_review_required` / `submission_ready`
+distinction); the scope-to-transport integration (P0-2); the operator
+authorization authenticity; the identity vault and resume (P1-3);
+`canonical_target_key`; the raw transport audit; the minimum hard
+guardrails (the cumulative LLM token ceiling stopping before I/O, and
+strict-cost mode); the type-check baseline (non-blocking); and the
+evidence-accounting root fix (P1-5) with accounting as a hard CI gate.
+
+**Acceptance — the program's exit gate:** the report-trust suites, the
+transport conformance suite per means and the identity-resume suite
+green on a clean head; no v0.43 item ambiguous; the minimum ceilings
+enforced; README and release identity match; full tests, lint and build
+green on the exact commit (CI, read from the API); the full-suite
+evidence record carries `accounting_consistent = true`.
+
+**Not opened here (named):** P1-4 Adaptive/Chain in production →
+UM-DR-60; MCP; auto-submission; any real-platform campaign without a
+new authorization instrument; a parallel scope engine, a second OAST
+server, a second scheduler.
