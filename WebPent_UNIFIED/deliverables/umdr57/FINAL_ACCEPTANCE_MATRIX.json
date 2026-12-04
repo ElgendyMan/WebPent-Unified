@@ -1,0 +1,78 @@
+{
+  "schema": "umdr57-final-acceptance-matrix/1.0.0",
+  "measured_at_utc": "2026-12-04T08:40:00Z",
+  "closed": "2026-12-04",
+  "law": "كل حكم بالقياس حرفًا؛ ما أُغلق يوثق بدليله وما بقي يسمّى بسببه — مصفوفات 54/55/56 تبقى كما قُيستت في لحظاتها؛ هذه توثق إغلاق الختامية W1→W4 فوقها",
+  "baseline": {
+    "inherited": "v0.54.0 on 700f14f (tag object c9adc866a127, Release 467141139); the window opened at the W1 closeout 3163c4c (CI #180 green); the frozen manifest 664 entries after the W2 node re-pin; DR-009 1316 records"
+  },
+  "window_heads": {
+    "w1_close": "3163c4c",
+    "w2_code": "81a0d5d",
+    "w2_refreeze": "4009aa9",
+    "w2_close": "6eec095",
+    "w3_r1": "cd4fae1",
+    "w3_r2": "5787dc1",
+    "w3_close": "740f73a",
+    "w4_open": "3d27f86",
+    "w4_code": "09143a8",
+    "w4_evidence": "a66820b",
+    "note": "the full suite ran on the clean W2 code tip 81a0d5d (10206/10206, 10195 passed, 2 failed = the re-bind gates themselves, satisfied by the 4009aa9 re-freeze; coverage 77.94% over the 72% floor, durable at umdr57_closure in both layouts); every push through the local ritual (15 PASS runs); battery #33 measured the W4 code head with no regression"
+  },
+  "batteries": {
+    "25": "47036009386",
+    "26": "47039587331",
+    "27": "47042155292",
+    "28": "47045230327",
+    "29": "47167427216",
+    "30": "47170352834",
+    "31": "47175116787",
+    "33": "47295504121"
+  },
+  "gates": {
+    "G6_field": {
+      "verdict": "PARTIAL — one item VERIFIED by measurement (the wall), the others honest literal verdicts with their causes named; nothing invented, nothing hidden",
+      "items": {
+        "juice_shop_tool_confirmed": {
+          "verdict": "NOT_VERIFIED (by the tools' LITERAL verdicts on the AUTHENTICATED surface — the tested surface is clean on the current supply's candidates)",
+          "basis": "batteries 25-29 and 33: dalfox 'clean' x3, sqlmap 'all tested parameters do not appear to be injectable' x6, one named 401 (session_threaded_server_rejected); acquisition CREATED 1/1/3; G7 236=236",
+          "evidence": "FIELD_CAMPAIGN_RECORDS/battery_run33/run_files/juiceshop_run1.json (10 tool verdicts, 0 markers)"
+        },
+        "multi_step_chain_confirmed": {
+          "verdict": "NOT_VERIFIED — named cause: NO CONFIRMED ANCHOR (no CausalGuard confirmation in any field record across every window)",
+          "basis": "W2: the engine implements and tests section 6's nine-field contract (17 contract tests + the full suite green on a clean tree); no chain is composed on unconfirmed ground",
+          "evidence": "the W2 register verdict + tests/test_umdr57_w2_chain_contract.py (17) + umdr57_closure/FULL_SUITE_EVIDENCE.json"
+        },
+        "webgoat_behind_auth_wall": {
+          "verdict": "VERIFIED — behind the wall measured with the lab's own legal session; wall_enforced RE-MEASURED true for anonymous",
+          "basis": "batteries 30/31/33: login_workflow registered+logged_in; b2_1 VERIFIED; anonymous 4/4 denied; authenticated 3/4 served; the wall never legally blocked — the BLOCKED since window 53 was the transport's own cookiejar-protocol defect, fixed across two declared rounds",
+          "evidence": "FIELD_CAMPAIGN_RECORDS/battery_run33/run_files/webgoat_authwall.json"
+        },
+        "dvwa": {
+          "verdict": "NOT_VERIFIED — named cause: registration_endpoint_not_discovered",
+          "basis": "the crawl sees no registration function (91=91 outbound requests in every battery); a legal identity is not created where no public function exists",
+          "evidence": "FIELD_CAMPAIGN_RECORDS/battery_run33/run_files/dvwa_run1.json"
+        },
+        "redirect_scope_bypass_2of2": {
+          "verdict": "NOT_VERIFIED — not measured in this window (outside the declared closing path; named, not ignored)",
+          "basis": "out of the window's declared scope",
+          "evidence": "—"
+        }
+      }
+    },
+    "G7_measurement": {
+      "verdict": "VERIFIED (re-measured in every battery)",
+      "items": {
+        "requests_used_equals_outbound": "236=236 (juice-shop), 115/91 (DVWA/WebGoat) in every battery 25-33",
+        "compute_isolation_violations": "0 in every battery 25-33"
+      }
+    },
+    "G8_ultimate": {
+      "verdict": "NOT GRANTED",
+      "basis": "the grant needs the measured gates; G6 carries one VERIFIED item and four NOT_VERIFIED (two by the tools' literal clean verdicts on the authenticated surface, one by the named missing anchor, one by the named missing registration function, one unmeasured) — 'Ultimate' is not granted while the tools themselves say clean and no CausalGuard-confirmed finding exists; the capability built by this closing window is complete and measured on the authorized lab, and every remaining opening is named with its evidence"
+    },
+    "zero_knowledge": {
+      "verdict": "CLEAN in every window (24 forbidden literals across the tree; battery #33: 1165 files)"
+    }
+  }
+}

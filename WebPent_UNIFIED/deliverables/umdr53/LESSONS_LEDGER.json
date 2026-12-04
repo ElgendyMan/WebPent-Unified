@@ -1,218 +1,233 @@
 {
- "schema": "umdr53-lessons-ledger/2.0.0",
- "measured_at_utc": "2026-12-03T05:57:50.729587+00:00",
- "separation_law": "public knowledge only; target data, credentials and session material never cross campaigns (§5 C2)",
- "derived_from": "the window's raw records only: FIELD_CAMPAIGN_RECORDS/pipeline_tools_run14/ + battery 15's run_files + the CI job logs (runs 135–142) + the local battery logs (worklogs/umdr53_w2_battery_*.log)",
- "lessons": [
-  {
-   "id": "L1",
-   "family": "test-infrastructure",
-   "lesson": "two concurrent pytest sessions in ONE tree corrupt shared state silently — the first parallel battery recorded 6239 setup errors + an INTERNALERROR in the coverage report (both .coverage writers), while every affected test passes alone; one battery per tree, and no other command in that tree while it runs",
-   "evidence": "worklogs/umdr53_w2_battery_b1.log (corrupted run) vs umdr53_w2_battery_try3.log; CI runs 132/133 green on the same code",
-   "scope": "general"
-  },
-  {
-   "id": "L2",
-   "family": "host-capacity",
-   "lesson": "a 9.9G disk cannot host the 6.1G locked venv (ML wheels, hardlinked with the uv cache) plus the full suite's tmp needs — the ENOSPC arrived at the evidence-file write; the battery's home is CI's runner (14G free), not the local disk",
-   "evidence": "worklogs/umdr53_w2_battery_b1_clean.log (OSError Errno 28); df 97% at battery start; uv cache clean freed 7.8MiB only (inodes live in the venv)",
-   "scope": "general"
-  },
-  {
-   "id": "L3",
-   "family": "environment-recycling",
-   "lesson": "the sandbox recycles between operator messages and dropped the uncommitted worktree twice (wt53 vanished; committed work survived on the remote) — commit immediately after green, never park uncommitted work in a worktree across turns",
-   "evidence": "git log: the B1 files were rewritten twice from context (f29207b, then the identical content re-committed after the recycle); origin/main unharmed throughout",
-   "scope": "general"
-  },
-  {
-   "id": "L4",
-   "family": "tooling-contracts",
-   "lesson": "dalfox v3.3.0 parses 'dalfox version' as a SCAN TARGET (UNREACHABLE http://version/, exit 2) — the flag is '--version' (measured locally against the sha256-verified binary: prints 'dalfox 3.3.0', exit 0); and the release tarball is NOT flat (dalfox-v3.3.0-linux-x86_64/dalfox) — locate the binary after extraction",
-   "evidence": "battery run 12 job log (exit 2, 'UNREACHABLE http://version/'); battery run 13 job log (binary located via find, banner printed, then exit 2 on 'version'); local /tmp/dalfox probe (--version exit 0)",
-   "scope": "general"
-  },
-  {
-   "id": "L5",
-   "family": "lab-contracts",
-   "lesson": "the WebGoat registration validator's real contract: username ^[a-z0-9-]*$ 6..45, password AND matchingPassword @Size(min=6, max=10), agree @NotNull (checkbox value 'agree') — a 34-char generated password was the measured rejection cause across two batteries; the contract is verified field-by-field from the pinned image's UserForm source, not guessed",
-   "evidence": "battery 14+15 pipeline/webgoat_authwall.txt ('re-landed on register.mvc (HTTP 200)'); the pinned image's UserForm.java + bytecode constants (username pattern/size match); fix fcf44d5",
-   "scope": "general"
-  },
-  {
-   "id": "L6",
-   "family": "confirmation-authority",
-   "lesson": "the standard-mode campaign's candidates on juice-shop are ALL 'api_issue' class and the deterministic validator registry covers sqli/xss only — the tools being installed changes nothing: 0 Tool-Confirmed is the honest coverage-gap downgrade, and the gap is named (a class gap, not a tool absence)",
-   "evidence": "pipeline_tools_run14/run_files/juiceshop_run1.json (6 candidates, all api_issue, zero sqlmap/dalfox invocations in campaigns.txt)",
-   "scope": "general"
-  },
-  {
-   "id": "L7",
-   "family": "ratchet-gates",
-   "lesson": "three gates bit this window, each with its own law: an import-list edit shifts a recorded direct-I/O site's LINE (regenerate via DR-009, never hand-edit); a defined-but-unreferenced public def trips the dead-code ratchet (wire it or delete it — not re-baseline); C408-style findings trip the ruff ratchet before CI does — run the three local gates (regen script, dead-code scan, check_ruff_ratchet) BEFORE the push, every time",
-   "evidence": "CI runs 135/136/137/138 job logs; b081ca1 + d8e9818 fix commits with root causes in their messages",
-   "scope": "general"
-  },
-  {
-   "id": "L8",
-   "family": "measurement-design",
-   "lesson": "a transport-level request counter must be a deterministic function of the request sequence (a lock-guarded int, never a clock and never a shared iterator that reading advances) — determinism batteries re-run identical campaigns and must see identical deltas",
-   "evidence": "src/webpent/shared/http.py (outbound_request_count) + tests/test_umdr53_w3_request_counter.py; the first design (itertools.count shared iterator) was caught and rewritten before commit",
-   "scope": "general"
-  },
-  {
-   "id": "L9",
-   "family": "scheduled-run-calibration",
-   "lesson": "GitHub's scheduled-workflow launch delay is a MEASURED daily distribution, not an assumption: across four consecutive days the umdr49-real-ground-battery scheduled run fired 8h19m31s (11-27, run 45981128276), 7h37m01s (11-28, run 46131305102), 7h39m07s (11-29, run 46248452839), and 8h48m55s (11-30, run 46403489651) after the 02:00 UTC cron — the actual wave lands 09:37-10:49 UTC. Any wait ceiling for a scheduled run must be derived from the measured distribution, never from the cron expression: the window's 04:00 UTC ceiling was a calibration error (the honest monitors 3/4 and 4/4 correctly refused to claim, and the ruling evidence arrived later the same day at 10:48:55Z). Future scheduled-proof monitors wait until 12:00 UTC. Corollary: a green scheduled run on a head that was RED at its own launch (run #18 on ae136ab) is not letter-proof — the head must be the accounting head that carries the fixes",
-   "evidence": "gh53.py runs umdr49_real_battery.yml (scheduled-only: 45981128276/46131305102/46248452839/46403489651 created 10:19:31Z/09:37:01Z/09:39:07Z/10:48:55Z); nightly canary scheduled #20 (46403140150) 10:46:36Z green on 096e8a5; W1_CLOSEOUT A1(b) closure record",
-   "scope": "general"
-  },
-  {
-   "id": "L10",
-   "family": "verification-coverage",
-   "lesson": "targeted local suites do not substitute for the full battery: the branch battery (run 46277000645) caught two broad 'except Exception' guards in registered/critical modules (builder.py named-critical, detection_lanes_48.py a registered 7-handler file) that every locally-green targeted wing had missed — measurement guards need only ImportError/AttributeError; the next window adds the two exception gates to the pre-push manual checks (the E5 promise, kept)",
-   "evidence": "branch battery run 46277000645 (10111/10124) vs the locally-green targeted suites; fix commit e96b5f2 (all five guards narrowed, both gates green, three frozen files re-pinned)",
-   "scope": "general"
-  },
-  {
-   "id": "L11",
-   "family": "generated-artifacts",
-   "lesson": "a generated record must be committed in the SAME commit as the rewrite of its generator — the E5 census rewrite changed the audit findings' shape (108->107, tooling->lint category, alphabetical ordering) and the stale pre-rewrite record stayed committed until the ritual's clean-tree check surfaced it on the next run",
-   "evidence": "the ritual's dead-code gate regenerated deliverables/umdr42_audit/UMDR42_AUDIT_FINDINGS.{json,md} during the pre-push check; commit 3fb7bf5 recorded the regenerated state (the ratchet judgment unchanged: 149<=149, baseline byte-identical)",
-   "scope": "general"
-  },
-  {
-   "id": "L12",
-   "window": "UM-DR-55",
-   "lesson": "A measurement field that does not exist cannot be argued about. Window 54 debated 'only 1/6 candidates carry an injection point' from a record that had no supply field at all; window 55 built the field (the ledger) and the debate ended: 54 points existed on those paths all along.",
-   "evidence": [
-    "battery_run21/run_files/juiceshop_run1.json supply block"
-   ]
-  },
-  {
-   "id": "L13",
-   "window": "UM-DR-55",
-   "lesson": "Dedup by bullet identity must include the vuln CLASS. (class, method, path, param, body) — without the class, an xss candidate is silently swallowed by the sqli candidate of the same parameter. Caught by the local contract test.",
-   "evidence": [
-    "tests/test_umdr55_candidate_supply.py::test_bullet_identity_is_class_method_path_param_body"
-   ]
-  },
-  {
-   "id": "L14",
-   "window": "UM-DR-55",
-   "lesson": "Sending the JSON body is necessary but not sufficient: two of the four field sqlmap invocations hit AUTH-401 because the JSON branch does not thread the campaign's session cookies. The next window's named gap: cookies into the JSON POST lane.",
-   "evidence": [
-    "battery 21 log: 'not authorized ... (401)' on both JSON POST blocks"
-   ]
-  },
-  {
-   "id": "L15",
-   "window": "UM-DR-55",
-   "lesson": "Supply without a firing lane is theater: the derived xss candidate reached the validator and died at 'No automated validation tool available for VulnClass.XSS' — the get_tool lookup for the xss lane failed in the campaign process. dalfox=0 in the record is the honest witness. Named for the next window: the xss dispatch registration.",
-   "evidence": [
-    "battery 21 log line: 'No automated validation tool available for VulnClass.XSS — finding d565ac10 ... marked as Needs Human Review'"
-   ]
-  },
-  {
-   "id": "L16",
-   "window": "UM-DR-55",
-   "lesson": "The sandbox recycles between messages; an uncommitted working tree is a temporary artifact. Everything of value lives on origin/main within the same turn it is produced, or it must be rebuilt. This window's code was rebuilt once from the pushed register + commits after a wipe.",
-   "evidence": [
-    "DRIFT_REGISTER.md (pushed 540f178) carried enough declared detail to rebuild the implementation exactly"
-   ]
-  },
-  {
-   "id": "L17",
-   "window": "UM-DR-56",
-   "lesson": "pydantic's model_copy(update=...) does NOT run validators or type coercion: a derived object can carry a representation no constructor ever produces (the raw enum member instead of the plain string). Value equality cannot catch it — VulnClass is a str, Enum, so VulnClass.XSS == 'xss' is True while str(VulnClass.XSS) is 'VulnClass.XSS' — and a dispatch keyed on str(value) then silently misses its lane. Assert on the STORED representation (type and str()) and on REACHABILITY (the registry lookup the runtime actually performs), never on equality alone.",
-   "evidence": [
-    "battery-21 campaigns.txt:323 — 'No automated validation tool available for VulnClass.XSS' (dalfox never invoked)",
-    "src/webpent/agents/validator/api_class_transformer.py:355-358 (model_copy and the L15 comment)",
-    "tests/test_umdr56_l14_l15_closure.py::test_derived_xss_class_is_stored_as_the_plain_string_and_reaches_dalfox (asserts type(...) is str, str(...) == 'xss', the registry lookup and the dalfox call)",
-    "measured in the tree: VulnClass bases [str, Enum]; VulnClass.XSS == 'xss' -> True; str(VulnClass.XSS) -> 'VulnClass.XSS'",
-    "battery 22 (run 46705037610): tool_invocations dalfox 0 -> 1"
-   ]
-  },
-  {
-   "id": "L18",
-   "window": "UM-DR-56",
-   "lesson": "The sandbox disk is small (9.9G) and fills without warning: it reached 100% during this window's environment restore. The recovery is to delete only what can be re-built or re-downloaded (the uv cache, the lab archives) — after which the baseline full suite ran 10134/7/3 in 17m28s. A fresh clone plus the CI sync command alone takes the disk to 93% (677M free), and a full wing needs temp space. Read `df -h /` before every full suite or battery, and free the re-buildable artifacts first.",
-   "evidence": [
-    "the window's session note: the disk was at 100% and was cleaned (uv cache + re-downloadable lab archives)",
-    "the kept baseline log: 10134 passed, 7 skipped, 3 xfailed in 1048.16s, FULL_SUITE_EXIT=0 at 2026-12-01T17:21:26Z",
-    "df after the sandbox recycle, right after `uv sync --locked --extra dev`: 9.9G size / 8.7G used / 677M available (93%)",
-    "no log of this window carries an ENOSPC line (grep over the kept logs: the only hits are older windows' logs) — the event is recorded as 'disk observed at 100%', not as a specific errno"
-   ]
-  },
-  {
-   "id": "L19",
-   "window": "UM-DR-56",
-   "lesson": "A raw evidence log (a tracked *.log / *.jsonl) is admissible only together with its evidence_allowlist entry in scripts/r3_residue_classification.json, and the entry must land in the SAME commit as the log. Three times a raw log was committed without its entry and CI's tests job went red until a follow-up fix; battery 22's entry rode with its log and the allowlist test was green at the commit.",
-   "evidence": [
-    "git log -- scripts/r3_residue_classification.json: 3dbde82 and 2eae6ee (umdr53 fix-ups: 'the CI tests job was red ... the hygiene gate was never told', 'dispatch #5's raw log was committed without its allowlist entry')",
-    "umdr55: battery21_job.log was added in 3630e22 and its allowlist entry only in 29153c0 ('CI runs 164-166's tests-job red closed at the source')",
-    "umdr56: battery22_job.log and its entry in the same commit 0a426e1; tests/test_umdr53_evidence_allowlist.py"
-   ]
-  },
-  {
-   "id": "L20",
-   "window": "UM-DR-56",
-   "lesson": "A scheduled-workflow wait ceiling is a reporting deadline for the monitor, never proof that the wave will not land. The four-day delay distribution L9 measured (7h37m-8h49m) did not hold: the next two waves landed 16h20m39s and 21h35m56s after the 02:00 UTC cron, both far past the 12:00 UTC ceiling. The honest closeout reads the wave's state from the API at closeout time, whatever it is, and records when it looked; an absent state is only ever 'not landed as of <timestamp>'.",
-   "evidence": [
-    "run 46713610006 (#23, event=schedule, success, head 0a426e1, created 2026-12-01T18:20:39Z — absent at the 16:37Z opening check)",
-    "run 46996076025 (#24, event=schedule, success, head 0a426e1, created 2026-12-02T23:35:56Z — absent at every poll 09:34:12Z-10:39:57Z)",
-    "deliverables/umdr56/DRIFT_REGISTER.md (E0 and the closeout section) and deliverables/umdr56/WINDOW_CLOSEOUT.md"
-   ]
-  },
-  {
-   "id": "L21",
-   "window": "UM-DR-57",
-   "lesson": "LangGraph (measured on 1.2.10) ACCEPTS a node update whose key the state schema does not declare and silently DROPS that key from the final state. A node writing 'identity_acquisition' without a declared seat produced no record at all, and the unit tests of the node could not see it because they call the node directly, not through the graph. Every new state key needs: a declared seat in the schema (the reducer's annotation), a test that compiles a StateGraph with the schema and asserts the key SURVIVES an invoke, and a carry in the fixed projection the CLI summary exports.",
-   "evidence": [
-    "scripts/umdr57_langgraph_extra_key_probe.py (1.2.10): 'ACCEPTED; final keys: [identity_provisioning_status, values]; identity_acquisition present: False'",
-    "battery 25 (run 47036009386): no identity_acquisition record in the run file while the node ran",
-    "commit 62533e8: the declared seat (state.py identity_acquisition: Annotated[dict, merge_dicts]) + tests/test_umdr57_identity_record.py (the graph-invoke test)"
-   ]
-  },
-  {
-   "id": "L22",
-   "window": "UM-DR-57",
-   "lesson": "A unit test that feeds a node a hand-built state dict can pass while the real graph fails, when the hand-built shape is not the shape the real initial-state builder produces. The W1 node read state['target_url'] — an ingress alias — and every test passed, while the real build_initial_state writes the URL on the declared target object and never a top-level target_url, so the field measured status=BLOCKED cause=scope_not_declared with target_url=''. Node tests must be run against the REAL shape: build the state with build_initial_state and assert the node's behavior on it (the test that would have caught this).",
-   "evidence": [
-    "battery 26 (run 47039587331): identity_acquisition = {status: BLOCKED, cause: scope_not_declared, target_url: '', requests: all 0}",
-    "scripts/umdr57_state_url_probe.py: build_initial_state(Target(url=...)) -> 'target_url' present: False; state['target'].url carries it; the node's old read produced {target_url: '', status: BLOCKED, cause: scope_not_declared}",
-    "commit e9b39f5: _declared_target_url (the declared-key ladder: target_url -> target.url via model_get -> url) + three node tests on the real initial-state shape, each failing on the unfixed node with the battery's own measurement"
-   ]
-  },
-  {
-   "id": "L23",
-   "window": "UM-DR-57",
-   "lesson": "A pipeline step of the form 'python verifier.py | tee -a log.txt' without pipefail masks the verifier's exit code: battery 25's preflight printed 'lab pins: GATE FAILURE (3)' (Docker Hub returned HTTP 400 on three docker.io refs) yet the step passed and the run stayed green, because tee's exit code is the pipeline's. A gate whose failure does not fail its step is a fail-open gate. Fix: set -o pipefail (or check PIPESTATUS) wherever a verifier is piped.",
-   "evidence": [
-    "battery 25 job log: step 2 printed 'lab pins: GATE FAILURE (3)' and the step still ended success (the battery pipeline pipes the verifier through tee)",
-    "scripts/umdr57_registry_probe.py: re-reading the same refs from the sandbox returned HTTP 200 with bytes hashing to the pins (transient/runner-side), so the byte pins themselves were not in drift",
-    "deliverables/umdr57/DRIFT_REGISTER.md, the W1/E4 addendum (recorded as an observation outside W1's scope)"
-   ]
-  },
-  {
-   "id": "L24",
-   "window": "UM-DR-57",
-   "lesson": "Python's re module does NOT support POSIX character classes: '[[:space:]]*' is parsed as a character class of the literal characters [ : s p a c e followed by ']*', so a mask built with it almost never fires. The log redactor's mask matched nothing ('password: hunter2' -> unmasked) while reporting success, and its '[^ ]*' variant ate line breaks (1263 -> 1257 lines). Regex masks must be smoke-tested against a real positive AND a real negative, and line counts must be asserted to survive.",
-   "evidence": [
-    "scripts/umdr53_redact_log.py: the mask '[[:space:]]*[^ ]*' -> fixed to '\\\\s*[^\\s]*' (battery 25 log: 6 lines masked, 0 survivors, 1263 lines preserved)",
-    "scripts/umdr57_mask_delta.py: re-check of the committed battery 22 log with the fixed mask — 6 more lines masked, 0 survivors, none a credential",
-    "battery 27/28 job logs: 6 lines masked, 0 survivors, 1784 lines preserved"
-   ]
-  },
-  {
-   "id": "L25",
-   "window": "UM-DR-57",
-   "lesson": "A confirmation parser pattern built from a bare substring ('appears to be') will match the tool's UNRELATED lines of the same shape — an ORDER BY technique-usable INFO line and a dynamic-content warning — and when the negative guard asks for 'another positive marker', that bare pattern is the impostor that defeats the guard. The V9 P0-A lesson ('no unguarded substrings') extends to EVERY pattern: a confirmation marker must be the tool's literal statement of the fact (here: 'appears to be' WITH 'injectable' on the same line), and the regression test must pin the tool's real negative-close lines.",
-   "evidence": [
-    "battery 27 (run 47042155292): two tool_verdicts with deterministic_marker=true on runs sqlmap closed with 'all tested parameters do not appear to be injectable' — scripts/umdr57_sqlmap_marker_lines.py names the matched lines",
-    "commit d50b794: the narrowed pattern 'appears to be[^\\\\n]*injectable' + tests/test_umdr57_sqlmap_marker_guard.py (the battery's literal lines); re-parsing battery 27's own seven sqlmap blocks returns False on all seven",
-    "battery 28 (run 47045230327): all ten verdicts deterministic=false, the tools' literal words unchanged"
-   ]
-  }
- ]
+  "schema": "umdr53-lessons-ledger/2.0.0",
+  "measured_at_utc": "2026-12-03T05:57:50.729587+00:00",
+  "separation_law": "public knowledge only; target data, credentials and session material never cross campaigns (§5 C2)",
+  "derived_from": "the window's raw records only: FIELD_CAMPAIGN_RECORDS/pipeline_tools_run14/ + battery 15's run_files + the CI job logs (runs 135–142) + the local battery logs (worklogs/umdr53_w2_battery_*.log)",
+  "lessons": [
+    {
+      "id": "L1",
+      "family": "test-infrastructure",
+      "lesson": "two concurrent pytest sessions in ONE tree corrupt shared state silently — the first parallel battery recorded 6239 setup errors + an INTERNALERROR in the coverage report (both .coverage writers), while every affected test passes alone; one battery per tree, and no other command in that tree while it runs",
+      "evidence": "worklogs/umdr53_w2_battery_b1.log (corrupted run) vs umdr53_w2_battery_try3.log; CI runs 132/133 green on the same code",
+      "scope": "general"
+    },
+    {
+      "id": "L2",
+      "family": "host-capacity",
+      "lesson": "a 9.9G disk cannot host the 6.1G locked venv (ML wheels, hardlinked with the uv cache) plus the full suite's tmp needs — the ENOSPC arrived at the evidence-file write; the battery's home is CI's runner (14G free), not the local disk",
+      "evidence": "worklogs/umdr53_w2_battery_b1_clean.log (OSError Errno 28); df 97% at battery start; uv cache clean freed 7.8MiB only (inodes live in the venv)",
+      "scope": "general"
+    },
+    {
+      "id": "L3",
+      "family": "environment-recycling",
+      "lesson": "the sandbox recycles between operator messages and dropped the uncommitted worktree twice (wt53 vanished; committed work survived on the remote) — commit immediately after green, never park uncommitted work in a worktree across turns",
+      "evidence": "git log: the B1 files were rewritten twice from context (f29207b, then the identical content re-committed after the recycle); origin/main unharmed throughout",
+      "scope": "general"
+    },
+    {
+      "id": "L4",
+      "family": "tooling-contracts",
+      "lesson": "dalfox v3.3.0 parses 'dalfox version' as a SCAN TARGET (UNREACHABLE http://version/, exit 2) — the flag is '--version' (measured locally against the sha256-verified binary: prints 'dalfox 3.3.0', exit 0); and the release tarball is NOT flat (dalfox-v3.3.0-linux-x86_64/dalfox) — locate the binary after extraction",
+      "evidence": "battery run 12 job log (exit 2, 'UNREACHABLE http://version/'); battery run 13 job log (binary located via find, banner printed, then exit 2 on 'version'); local /tmp/dalfox probe (--version exit 0)",
+      "scope": "general"
+    },
+    {
+      "id": "L5",
+      "family": "lab-contracts",
+      "lesson": "the WebGoat registration validator's real contract: username ^[a-z0-9-]*$ 6..45, password AND matchingPassword @Size(min=6, max=10), agree @NotNull (checkbox value 'agree') — a 34-char generated password was the measured rejection cause across two batteries; the contract is verified field-by-field from the pinned image's UserForm source, not guessed",
+      "evidence": "battery 14+15 pipeline/webgoat_authwall.txt ('re-landed on register.mvc (HTTP 200)'); the pinned image's UserForm.java + bytecode constants (username pattern/size match); fix fcf44d5",
+      "scope": "general"
+    },
+    {
+      "id": "L6",
+      "family": "confirmation-authority",
+      "lesson": "the standard-mode campaign's candidates on juice-shop are ALL 'api_issue' class and the deterministic validator registry covers sqli/xss only — the tools being installed changes nothing: 0 Tool-Confirmed is the honest coverage-gap downgrade, and the gap is named (a class gap, not a tool absence)",
+      "evidence": "pipeline_tools_run14/run_files/juiceshop_run1.json (6 candidates, all api_issue, zero sqlmap/dalfox invocations in campaigns.txt)",
+      "scope": "general"
+    },
+    {
+      "id": "L7",
+      "family": "ratchet-gates",
+      "lesson": "three gates bit this window, each with its own law: an import-list edit shifts a recorded direct-I/O site's LINE (regenerate via DR-009, never hand-edit); a defined-but-unreferenced public def trips the dead-code ratchet (wire it or delete it — not re-baseline); C408-style findings trip the ruff ratchet before CI does — run the three local gates (regen script, dead-code scan, check_ruff_ratchet) BEFORE the push, every time",
+      "evidence": "CI runs 135/136/137/138 job logs; b081ca1 + d8e9818 fix commits with root causes in their messages",
+      "scope": "general"
+    },
+    {
+      "id": "L8",
+      "family": "measurement-design",
+      "lesson": "a transport-level request counter must be a deterministic function of the request sequence (a lock-guarded int, never a clock and never a shared iterator that reading advances) — determinism batteries re-run identical campaigns and must see identical deltas",
+      "evidence": "src/webpent/shared/http.py (outbound_request_count) + tests/test_umdr53_w3_request_counter.py; the first design (itertools.count shared iterator) was caught and rewritten before commit",
+      "scope": "general"
+    },
+    {
+      "id": "L9",
+      "family": "scheduled-run-calibration",
+      "lesson": "GitHub's scheduled-workflow launch delay is a MEASURED daily distribution, not an assumption: across four consecutive days the umdr49-real-ground-battery scheduled run fired 8h19m31s (11-27, run 45981128276), 7h37m01s (11-28, run 46131305102), 7h39m07s (11-29, run 46248452839), and 8h48m55s (11-30, run 46403489651) after the 02:00 UTC cron — the actual wave lands 09:37-10:49 UTC. Any wait ceiling for a scheduled run must be derived from the measured distribution, never from the cron expression: the window's 04:00 UTC ceiling was a calibration error (the honest monitors 3/4 and 4/4 correctly refused to claim, and the ruling evidence arrived later the same day at 10:48:55Z). Future scheduled-proof monitors wait until 12:00 UTC. Corollary: a green scheduled run on a head that was RED at its own launch (run #18 on ae136ab) is not letter-proof — the head must be the accounting head that carries the fixes",
+      "evidence": "gh53.py runs umdr49_real_battery.yml (scheduled-only: 45981128276/46131305102/46248452839/46403489651 created 10:19:31Z/09:37:01Z/09:39:07Z/10:48:55Z); nightly canary scheduled #20 (46403140150) 10:46:36Z green on 096e8a5; W1_CLOSEOUT A1(b) closure record",
+      "scope": "general"
+    },
+    {
+      "id": "L10",
+      "family": "verification-coverage",
+      "lesson": "targeted local suites do not substitute for the full battery: the branch battery (run 46277000645) caught two broad 'except Exception' guards in registered/critical modules (builder.py named-critical, detection_lanes_48.py a registered 7-handler file) that every locally-green targeted wing had missed — measurement guards need only ImportError/AttributeError; the next window adds the two exception gates to the pre-push manual checks (the E5 promise, kept)",
+      "evidence": "branch battery run 46277000645 (10111/10124) vs the locally-green targeted suites; fix commit e96b5f2 (all five guards narrowed, both gates green, three frozen files re-pinned)",
+      "scope": "general"
+    },
+    {
+      "id": "L11",
+      "family": "generated-artifacts",
+      "lesson": "a generated record must be committed in the SAME commit as the rewrite of its generator — the E5 census rewrite changed the audit findings' shape (108->107, tooling->lint category, alphabetical ordering) and the stale pre-rewrite record stayed committed until the ritual's clean-tree check surfaced it on the next run",
+      "evidence": "the ritual's dead-code gate regenerated deliverables/umdr42_audit/UMDR42_AUDIT_FINDINGS.{json,md} during the pre-push check; commit 3fb7bf5 recorded the regenerated state (the ratchet judgment unchanged: 149<=149, baseline byte-identical)",
+      "scope": "general"
+    },
+    {
+      "id": "L12",
+      "window": "UM-DR-55",
+      "lesson": "A measurement field that does not exist cannot be argued about. Window 54 debated 'only 1/6 candidates carry an injection point' from a record that had no supply field at all; window 55 built the field (the ledger) and the debate ended: 54 points existed on those paths all along.",
+      "evidence": [
+        "battery_run21/run_files/juiceshop_run1.json supply block"
+      ]
+    },
+    {
+      "id": "L13",
+      "window": "UM-DR-55",
+      "lesson": "Dedup by bullet identity must include the vuln CLASS. (class, method, path, param, body) — without the class, an xss candidate is silently swallowed by the sqli candidate of the same parameter. Caught by the local contract test.",
+      "evidence": [
+        "tests/test_umdr55_candidate_supply.py::test_bullet_identity_is_class_method_path_param_body"
+      ]
+    },
+    {
+      "id": "L14",
+      "window": "UM-DR-55",
+      "lesson": "Sending the JSON body is necessary but not sufficient: two of the four field sqlmap invocations hit AUTH-401 because the JSON branch does not thread the campaign's session cookies. The next window's named gap: cookies into the JSON POST lane.",
+      "evidence": [
+        "battery 21 log: 'not authorized ... (401)' on both JSON POST blocks"
+      ]
+    },
+    {
+      "id": "L15",
+      "window": "UM-DR-55",
+      "lesson": "Supply without a firing lane is theater: the derived xss candidate reached the validator and died at 'No automated validation tool available for VulnClass.XSS' — the get_tool lookup for the xss lane failed in the campaign process. dalfox=0 in the record is the honest witness. Named for the next window: the xss dispatch registration.",
+      "evidence": [
+        "battery 21 log line: 'No automated validation tool available for VulnClass.XSS — finding d565ac10 ... marked as Needs Human Review'"
+      ]
+    },
+    {
+      "id": "L16",
+      "window": "UM-DR-55",
+      "lesson": "The sandbox recycles between messages; an uncommitted working tree is a temporary artifact. Everything of value lives on origin/main within the same turn it is produced, or it must be rebuilt. This window's code was rebuilt once from the pushed register + commits after a wipe.",
+      "evidence": [
+        "DRIFT_REGISTER.md (pushed 540f178) carried enough declared detail to rebuild the implementation exactly"
+      ]
+    },
+    {
+      "id": "L17",
+      "window": "UM-DR-56",
+      "lesson": "pydantic's model_copy(update=...) does NOT run validators or type coercion: a derived object can carry a representation no constructor ever produces (the raw enum member instead of the plain string). Value equality cannot catch it — VulnClass is a str, Enum, so VulnClass.XSS == 'xss' is True while str(VulnClass.XSS) is 'VulnClass.XSS' — and a dispatch keyed on str(value) then silently misses its lane. Assert on the STORED representation (type and str()) and on REACHABILITY (the registry lookup the runtime actually performs), never on equality alone.",
+      "evidence": [
+        "battery-21 campaigns.txt:323 — 'No automated validation tool available for VulnClass.XSS' (dalfox never invoked)",
+        "src/webpent/agents/validator/api_class_transformer.py:355-358 (model_copy and the L15 comment)",
+        "tests/test_umdr56_l14_l15_closure.py::test_derived_xss_class_is_stored_as_the_plain_string_and_reaches_dalfox (asserts type(...) is str, str(...) == 'xss', the registry lookup and the dalfox call)",
+        "measured in the tree: VulnClass bases [str, Enum]; VulnClass.XSS == 'xss' -> True; str(VulnClass.XSS) -> 'VulnClass.XSS'",
+        "battery 22 (run 46705037610): tool_invocations dalfox 0 -> 1"
+      ]
+    },
+    {
+      "id": "L18",
+      "window": "UM-DR-56",
+      "lesson": "The sandbox disk is small (9.9G) and fills without warning: it reached 100% during this window's environment restore. The recovery is to delete only what can be re-built or re-downloaded (the uv cache, the lab archives) — after which the baseline full suite ran 10134/7/3 in 17m28s. A fresh clone plus the CI sync command alone takes the disk to 93% (677M free), and a full wing needs temp space. Read `df -h /` before every full suite or battery, and free the re-buildable artifacts first.",
+      "evidence": [
+        "the window's session note: the disk was at 100% and was cleaned (uv cache + re-downloadable lab archives)",
+        "the kept baseline log: 10134 passed, 7 skipped, 3 xfailed in 1048.16s, FULL_SUITE_EXIT=0 at 2026-12-01T17:21:26Z",
+        "df after the sandbox recycle, right after `uv sync --locked --extra dev`: 9.9G size / 8.7G used / 677M available (93%)",
+        "no log of this window carries an ENOSPC line (grep over the kept logs: the only hits are older windows' logs) — the event is recorded as 'disk observed at 100%', not as a specific errno"
+      ]
+    },
+    {
+      "id": "L19",
+      "window": "UM-DR-56",
+      "lesson": "A raw evidence log (a tracked *.log / *.jsonl) is admissible only together with its evidence_allowlist entry in scripts/r3_residue_classification.json, and the entry must land in the SAME commit as the log. Three times a raw log was committed without its entry and CI's tests job went red until a follow-up fix; battery 22's entry rode with its log and the allowlist test was green at the commit.",
+      "evidence": [
+        "git log -- scripts/r3_residue_classification.json: 3dbde82 and 2eae6ee (umdr53 fix-ups: 'the CI tests job was red ... the hygiene gate was never told', 'dispatch #5's raw log was committed without its allowlist entry')",
+        "umdr55: battery21_job.log was added in 3630e22 and its allowlist entry only in 29153c0 ('CI runs 164-166's tests-job red closed at the source')",
+        "umdr56: battery22_job.log and its entry in the same commit 0a426e1; tests/test_umdr53_evidence_allowlist.py"
+      ]
+    },
+    {
+      "id": "L20",
+      "window": "UM-DR-56",
+      "lesson": "A scheduled-workflow wait ceiling is a reporting deadline for the monitor, never proof that the wave will not land. The four-day delay distribution L9 measured (7h37m-8h49m) did not hold: the next two waves landed 16h20m39s and 21h35m56s after the 02:00 UTC cron, both far past the 12:00 UTC ceiling. The honest closeout reads the wave's state from the API at closeout time, whatever it is, and records when it looked; an absent state is only ever 'not landed as of <timestamp>'.",
+      "evidence": [
+        "run 46713610006 (#23, event=schedule, success, head 0a426e1, created 2026-12-01T18:20:39Z — absent at the 16:37Z opening check)",
+        "run 46996076025 (#24, event=schedule, success, head 0a426e1, created 2026-12-02T23:35:56Z — absent at every poll 09:34:12Z-10:39:57Z)",
+        "deliverables/umdr56/DRIFT_REGISTER.md (E0 and the closeout section) and deliverables/umdr56/WINDOW_CLOSEOUT.md"
+      ]
+    },
+    {
+      "id": "L21",
+      "window": "UM-DR-57",
+      "lesson": "LangGraph (measured on 1.2.10) ACCEPTS a node update whose key the state schema does not declare and silently DROPS that key from the final state. A node writing 'identity_acquisition' without a declared seat produced no record at all, and the unit tests of the node could not see it because they call the node directly, not through the graph. Every new state key needs: a declared seat in the schema (the reducer's annotation), a test that compiles a StateGraph with the schema and asserts the key SURVIVES an invoke, and a carry in the fixed projection the CLI summary exports.",
+      "evidence": [
+        "scripts/umdr57_langgraph_extra_key_probe.py (1.2.10): 'ACCEPTED; final keys: [identity_provisioning_status, values]; identity_acquisition present: False'",
+        "battery 25 (run 47036009386): no identity_acquisition record in the run file while the node ran",
+        "commit 62533e8: the declared seat (state.py identity_acquisition: Annotated[dict, merge_dicts]) + tests/test_umdr57_identity_record.py (the graph-invoke test)"
+      ]
+    },
+    {
+      "id": "L22",
+      "window": "UM-DR-57",
+      "lesson": "A unit test that feeds a node a hand-built state dict can pass while the real graph fails, when the hand-built shape is not the shape the real initial-state builder produces. The W1 node read state['target_url'] — an ingress alias — and every test passed, while the real build_initial_state writes the URL on the declared target object and never a top-level target_url, so the field measured status=BLOCKED cause=scope_not_declared with target_url=''. Node tests must be run against the REAL shape: build the state with build_initial_state and assert the node's behavior on it (the test that would have caught this).",
+      "evidence": [
+        "battery 26 (run 47039587331): identity_acquisition = {status: BLOCKED, cause: scope_not_declared, target_url: '', requests: all 0}",
+        "scripts/umdr57_state_url_probe.py: build_initial_state(Target(url=...)) -> 'target_url' present: False; state['target'].url carries it; the node's old read produced {target_url: '', status: BLOCKED, cause: scope_not_declared}",
+        "commit e9b39f5: _declared_target_url (the declared-key ladder: target_url -> target.url via model_get -> url) + three node tests on the real initial-state shape, each failing on the unfixed node with the battery's own measurement"
+      ]
+    },
+    {
+      "id": "L23",
+      "window": "UM-DR-57",
+      "lesson": "A pipeline step of the form 'python verifier.py | tee -a log.txt' without pipefail masks the verifier's exit code: battery 25's preflight printed 'lab pins: GATE FAILURE (3)' (Docker Hub returned HTTP 400 on three docker.io refs) yet the step passed and the run stayed green, because tee's exit code is the pipeline's. A gate whose failure does not fail its step is a fail-open gate. Fix: set -o pipefail (or check PIPESTATUS) wherever a verifier is piped.",
+      "evidence": [
+        "battery 25 job log: step 2 printed 'lab pins: GATE FAILURE (3)' and the step still ended success (the battery pipeline pipes the verifier through tee)",
+        "scripts/umdr57_registry_probe.py: re-reading the same refs from the sandbox returned HTTP 200 with bytes hashing to the pins (transient/runner-side), so the byte pins themselves were not in drift",
+        "deliverables/umdr57/DRIFT_REGISTER.md, the W1/E4 addendum (recorded as an observation outside W1's scope)"
+      ]
+    },
+    {
+      "id": "L24",
+      "window": "UM-DR-57",
+      "lesson": "Python's re module does NOT support POSIX character classes: '[[:space:]]*' is parsed as a character class of the literal characters [ : s p a c e followed by ']*', so a mask built with it almost never fires. The log redactor's mask matched nothing ('password: hunter2' -> unmasked) while reporting success, and its '[^ ]*' variant ate line breaks (1263 -> 1257 lines). Regex masks must be smoke-tested against a real positive AND a real negative, and line counts must be asserted to survive.",
+      "evidence": [
+        "scripts/umdr53_redact_log.py: the mask '[[:space:]]*[^ ]*' -> fixed to '\\\\s*[^\\s]*' (battery 25 log: 6 lines masked, 0 survivors, 1263 lines preserved)",
+        "scripts/umdr57_mask_delta.py: re-check of the committed battery 22 log with the fixed mask — 6 more lines masked, 0 survivors, none a credential",
+        "battery 27/28 job logs: 6 lines masked, 0 survivors, 1784 lines preserved"
+      ]
+    },
+    {
+      "id": "L25",
+      "window": "UM-DR-57",
+      "lesson": "A confirmation parser pattern built from a bare substring ('appears to be') will match the tool's UNRELATED lines of the same shape — an ORDER BY technique-usable INFO line and a dynamic-content warning — and when the negative guard asks for 'another positive marker', that bare pattern is the impostor that defeats the guard. The V9 P0-A lesson ('no unguarded substrings') extends to EVERY pattern: a confirmation marker must be the tool's literal statement of the fact (here: 'appears to be' WITH 'injectable' on the same line), and the regression test must pin the tool's real negative-close lines.",
+      "evidence": [
+        "battery 27 (run 47042155292): two tool_verdicts with deterministic_marker=true on runs sqlmap closed with 'all tested parameters do not appear to be injectable' — scripts/umdr57_sqlmap_marker_lines.py names the matched lines",
+        "commit d50b794: the narrowed pattern 'appears to be[^\\\\n]*injectable' + tests/test_umdr57_sqlmap_marker_guard.py (the battery's literal lines); re-parsing battery 27's own seven sqlmap blocks returns False on all seven",
+        "battery 28 (run 47045230327): all ten verdicts deterministic=false, the tools' literal words unchanged"
+      ]
+    },
+    {
+      "id": "L26",
+      "lesson": "إعادة تدوير الرملbox لا تخيف من دفع كود: كل التزام يُدفع في دور خضرته نفسه؛ ما لم يُدفع يُبنى من جديد. استرداد W2 كاملًا من سياق الإعلان والملفات المرحلية (إعادة التثبيت والـdigest تطابقتا بايت-ببايت) لأن كل تغيير معلن قبل كوده ومخزن خارج الشجرة",
+      "source": "المعامل بين الرسائل 2026-12-03/04"
+    },
+    {
+      "id": "L27",
+      "lesson": "بواباتك المحلية ليست CI: اختبار umdr24 (نافذة السجل الرئيسي) لم يكن في قائمة الأجنحة المحلية، ففشلت CI خمس مرات قبل أن يُقرأ السبب. القاعدة: أي حقل في BUILD_INFO يسمّي نافذة، يلزم مدخل السجل الرئيسي في نفس الالتزام — والفحص الموضعي لأي اختبار يلمس BUILD_INFO قبل الدفع",
+      "source": "CI #181-#185 failure root cause"
+    },
+    {
+      "id": "L28",
+      "lesson": "الحارس عند مدخل سكربت الحملة يكسر اختبارات البنية القائمة (أهداف ميتة) — فوضع الحراس في مسارات الإطلاق التي تملكها لا في مدخل السكربت، وسمِّ دمج المحرك إذابة معلنة في حدود الحكم بدل تجاوز صامت أو كسر اختبار",
+      "source": "W4/E1 integration"
+    }
+  ]
 }

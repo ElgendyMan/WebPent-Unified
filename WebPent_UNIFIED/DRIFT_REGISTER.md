@@ -2099,3 +2099,18 @@ the ProofBundle-generated report template with its fourteen mandatory
 fields, the human-approved export with default redaction, the sample
 report from the closing battery's own evidence, the G8 decision, the
 final ultimate verdict, and the v0.55.0 publication.
+
+**UM-DR-57's own closing verdict (W4, 2026-12-04):** the four windows
+closed by measurement in the declared order — W1 the authorized
+surface (clean by the tools' literal verdicts), W2 the composite chain
+(engine complete with the nine-field contract, no anchor), W3 the wall
+(the transport's own cookiejar defect found and fixed, behind-the-wall
+VERIFIED with the lab's legal session), W4 the bounty-report path
+(the sealed Scope Manifest, the fourteen-field ProofBundle report, the
+redact-by-default export, the sample report from the closing battery's
+own evidence). **G8: NOT GRANTED with the remaining named** — one
+VERIFIED G6 item, four NOT_VERIFIED with literal honest causes; G7
+VERIFIED re-measured; zero-knowledge CLEAN throughout. The final
+verdict: `deliverables/umdr57/FINAL_ULTIMATE_VERDICT.md`; the eight
+unified closing documents: `deliverables/umdr57/closing/`; v0.55.0
+published from a green head with CI green on both publish heads.
