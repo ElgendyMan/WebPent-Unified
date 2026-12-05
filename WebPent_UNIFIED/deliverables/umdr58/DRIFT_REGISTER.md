@@ -638,3 +638,36 @@ honesty gate red against a record this window has not yet replaced).
   password/email literals ALL ZERO — and the
   `scripts/r3_residue_classification.json` allowlist entry for the
   tracked job log lands in THIS commit.
+
+## D18 — the v0.56.0 publication record (the window CLOSES)
+
+- CI #198 (run `47537033365`) on the release head `f4137cb` — the
+  version SSOT re-bind commit — read from the API: **completed /
+  success** (the full suite + the honesty gate + every ratchet on the
+  exact head).
+- Published, in the 0.55.0 shape exactly: the annotated tag `v0.56.0`
+  on the green head `f4137cb` -> the Release `470452441` ->
+  `PUBLICATION.json` (schema `webpent.publication.v1`, bound to the
+  same run/head) -> this record commit (PUBLICATION.json + BUILD_INFO's
+  publication block and git_head — pure bookkeeping, no code delta).
+  The honesty gate re-measured on the record state: PASS.
+- The window's acceptance inventory (all measured): the report proof
+  gate 147 + the re-bound W4 20 + the authority suites 62; the
+  transport conformance 63 + the 39 scope-dependent suites; the
+  identity resume 13 + the checkpoint suites 38; the guardrails 13;
+  the v0.43 revalidation MET (28/28, byte-identical); the type-check
+  baseline frozen (total 1); the release chain reconciled end to end
+  and now re-bound to v0.56.0; the ruff ratchet improved and frozen
+  (8125); the full-suite record 10459/10448/2 (both re-bind gates,
+  satisfied); the battery #34 green through the new campaign path;
+  CI green read from the API at every push (#193, #195, #196, #197,
+  #198).
+- The named residuals carried forward: the bound session's
+  shared-store persistence (a restart reports not_found explicitly);
+  the CLI/spine/lane launch paths' adoption of the authorization
+  binding (strict mode fails them closed meanwhile); the
+  response-byte ceiling (not admissible on the hook-based read path);
+  the authority-manifest checklist (D5) and the three-records law
+  (L29) for every later thaw.
+- The next window per the master plan: UM-DR-59 (deterministic
+  validators, discovery coverage).

@@ -8,8 +8,8 @@ Categories: dead-code, error, lint, markers, weak-code
 
 ## UMDR42-001 [MEDIUM] (dead-code) — 3 unreferenced public symbol(s)
 
-- **File:** `src/webpent/adapters/controlled_target/adapter.py` (line 136))
-- **Detail:** do_DELETE (FunctionDef, line 136); bind_target_spec (FunctionDef, line 233); supports_operation (FunctionDef, line 598)
+- **File:** `src/webpent/adapters/controlled_target/adapter.py` (line 598))
+- **Detail:** supports_operation (FunctionDef, line 598); do_DELETE (FunctionDef, line 136); bind_target_spec (FunctionDef, line 233)
 
 ## UMDR42-002 [MEDIUM] (dead-code) — 2 unreferenced public symbol(s)
 

@@ -2,7 +2,7 @@
 
 **Read this first.** It is updated at each window close and pushed with
 each close. It is the reference the owner and every later directive read.
-Last updated: 2026-12-05 — UM-DR-58's engineering packages (WP-a … WP-h) complete and green; the v0.56.0 release instrument follows at the close.
+Last updated: 2026-12-05 — UM-DR-58 CLOSED: v0.56.0 published (tag/Release 470452441 on the green head f4137cb, CI run 47537033365, PUBLICATION.json bound).
 
 ## The program
 
@@ -35,7 +35,7 @@ Last updated: 2026-12-05 — UM-DR-58's engineering packages (WP-a … WP-h) com
 
 | Window | State | Opened / closed | Head at close | Release | Measured verdict |
 | --- | --- | --- | --- | --- | --- |
-| UM-DR-58 — trust boundaries + reconciliation | **WORK COMPLETE** (WP-a…WP-h green; the battery + v0.56.0 publication at close) | opened 2026-12-04 | this window's last code head | v0.56.0 at close | trust-boundary suites green: proof gate 147 + conformance 63 + identity resume 13 + guardrails 13; the full-suite record 10459/10448/2-re-bind-gates; honesty PASS |
+| UM-DR-58 — trust boundaries + reconciliation | **CLOSED** | opened 2026-12-04, closed 2026-12-05 | the publication record head (this commit, on the green release head f4137cb) | v0.56.0 = tag + Release 470452441 + PUBLICATION.json (CI run 47537033365 green on the exact published head) | the acceptance inventory: proof gate 147 + conformance 63 + identity resume 13 + guardrails 13 all green; the full-suite record 10459/10448/2-re-bind-gates (honesty PASS); the battery #34 green through the new campaign path; the v0.43 revalidation MET 28/28; no v0.43 item ambiguous |
 | UM-DR-59 — deterministic validators, discovery coverage | not opened | | | | |
 | UM-DR-60 — research autonomy (adaptive scheduler, composite chains) | not opened | | | | |
 | UM-DR-61 — blind families over the existing OAST | not opened | | | | |
