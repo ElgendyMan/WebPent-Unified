@@ -89,8 +89,16 @@ UMDR58_REPINNED_ROUND_4 = (
     "src/webpent/shared/llm.py",
     "src/webpent/config/settings.py",
 )
+UMDR58_REPINNED_ROUND_5 = (
+    # round 5 (the v0.56.0 publication, the 57 E6 precedent): the
+    # version SSOT re-bind thaws __init__.py (it carries __version__ and
+    # is manifest-pinned) — re-pinned in the release commit itself.
+    # Proof: the version-ssot gate + tests/test_umdr38_1_acceptance.py +
+    # tests/test_umdr53_publication_coherence.py.
+    "src/webpent/__init__.py",
+)
 UMDR58_REPINNED_FILES = UMDR58_REPINNED_FILES + UMDR58_REPINNED_ROUND_3 \
-    + UMDR58_REPINNED_ROUND_4
+    + UMDR58_REPINNED_ROUND_4 + UMDR58_REPINNED_ROUND_5
 
 
 def _sha256(path: Path) -> str:

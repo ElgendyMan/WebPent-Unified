@@ -1,3 +1,57 @@
+## [0.56.0] — UM-DR-58 (2026-12-05)
+
+The trust-boundary window on the green v0.55.0 base: report trust,
+operator authorization, the identity session vault, the minimum hard
+guardrails — and the release/document reconciliation, all written by
+measurement.
+
+- **WP-b (P0-1, report trust):** the report proof gate — a finding
+  claim reaches a report only through the named readiness ladder
+  (evidence_complete / human_review_required / submission_ready) and
+  thirteen gate steps measured at compose time: the seal, the replay
+  digests and the CausalGuard verdict are RE-VERIFIED, a stale human
+  review cannot approve an edited claim, and the report carries a
+  detached Ed25519 attestation signed with a key SEPARATE from the
+  HMAC secret (the published public key verifies; a forged report that
+  ships its own key fails). The authenticity key lifecycle moved into
+  the canonical seal: a versioned key ring (`WEBPENT_AUDIT_KEYRING`)
+  with ids, rotation, historical verification, revocation and
+  validity windows — the ring-less path byte-for-byte unchanged.
+- **WP-c (P0-2, scope-to-transport):** the engagement scope is granted
+  by a SIGNED operator authorization manifest
+  (`webpent.authorization.v1`: origins + per-entry exclusions +
+  methods + strict-UTC windows, a detached Ed25519 attestation over the
+  canonical core digest, NO unsigned field may ride along) bound at
+  the ONE chokepoint every transport already consults; strict mode
+  (`WEBPENT_AUTHORIZATION_REQUIRED`) makes the bare-URL grant
+  impossible; the launch path (run + resume) binds the verified
+  manifest fail-closed; sqlmap and dalfox preflight the FULL origin
+  decision before any subprocess.
+- **WP-d (P1-3, identity session vault + resume):** the acquired
+  session is sealed into the worker vault bound to its engagement,
+  client and origin (TTL-bounded, revoked with the engagement); the
+  resume restores it through the binding or reports
+  `session_unavailable` with a named reason (expired, revoked,
+  cross-engagement, origin-mismatch, not-found) — never a silent
+  unauthenticated continuation, never an automatic re-login.
+- **WP-e (the minimum hard guardrails):** the cumulative reported-token
+  ceiling and strict-cost mode stop BEFORE provider I/O; two D0 rows
+  measured named-not-used and recorded (the subprocess default timeout
+  already existed; the response-byte ceiling not admissible on the
+  hook-based read path).
+- **WP-f/g/h:** the strict-mypy baseline on the critical trust modules
+  (total 1 — this window's modules are clean at birth), the v0.43
+  identity audit revalidated (28/28 cases, the regenerated matrices
+  byte-identical), and the release-evidence chain reconciled end to
+  end (tag = release = PUBLICATION = BUILD_INFO = CHANGELOG = the
+  version SSOT).
+- **The measured close:** the full suite on a clean tree — 10459
+  collected / 10459 started / 10448 passed / 2 failed (both the
+  re-bind gates themselves, satisfied by the BUILD_INFO re-freeze
+  commit) — coverage 78.09% over the 72% floor; the honesty gate PASS;
+  CI green read from the API at every push; the batteries and the
+  closing documents under `deliverables/umdr58/`.
+
 ## [0.55.0] — UM-DR-57 (2026-12-04)
 
 The closing window on the green v0.54.0 base: the authorized surface,
