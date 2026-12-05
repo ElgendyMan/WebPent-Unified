@@ -579,3 +579,32 @@ honesty gate red against a record this window has not yet replaced).
   chain table + the 58 window's own release state (named, not yet
   published — the v0.56.0 instrument comes at the close).
 - No frozen file touched — no re-pin, no digest change.
+
+## D16 — the closing entry (the engineering packages complete)
+
+- WP-a…WP-h all executed and measured (D1, D3/D4, D6/D7, D10/D11,
+  D12, D13, D14, D15). The acceptance inventory at this point: the
+  report-trust suites green (147 + the re-bound W4 20 + the authority
+  suites 62), the transport conformance suite green (63 + the 39
+  scope-dependent suites), the identity-resume suite green (13 + the
+  checkpoint suites), the guardrails green (13), the v0.43
+  revalidation MET (28/28, byte-identical), the type-check baseline
+  frozen (total 1), the release-evidence chain reconciled, the ruff
+  ratchet improved and frozen (8147 -> 8125, E402 181).
+- CI read from the API at every push: #193 success (WP-a), #194 one
+  red — the TEAM-1 tripwire (D8, fixed before the next push), #195
+  SUCCESS on the WP-c head `2b63881` (the full suite + the honesty
+  gate on the re-bound head).
+- The full-suite record of this window: 10459 collected / 10448
+  passed / 2 failed (both the re-bind gates, satisfied by the re-freeze
+  commit) — `deliverables/umdr58/FULL_SUITE_EVIDENCE.json` (both
+  layouts), suite_count 10459, honesty PASS.
+- The lessons ledger gains L29–L34 (the authority-manifest checklist,
+  the local-gates-are-a-subset law, the parametrize-id entropy, the
+  read-don't-type hash law, the sweep-before-lookup collapse, the
+  suite_count threshold arithmetic).
+- Remaining at close (named): the campaign-path battery (dispatch +
+  run id from the API + evidence + the allowlist entry, one commit)
+  and the v0.56.0 publication instrument (the SSOT re-bind, tag,
+  Release, PUBLICATION.json, the record commit, CI green on the
+  record head).

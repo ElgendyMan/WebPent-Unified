@@ -2,7 +2,7 @@
 
 **Read this first.** It is updated at each window close and pushed with
 each close. It is the reference the owner and every later directive read.
-Last updated: 2026-12-04 — UM-DR-58 opened (Phase 0 complete).
+Last updated: 2026-12-05 — UM-DR-58's engineering packages (WP-a … WP-h) complete and green; the v0.56.0 release instrument follows at the close.
 
 ## The program
 
@@ -35,7 +35,7 @@ Last updated: 2026-12-04 — UM-DR-58 opened (Phase 0 complete).
 
 | Window | State | Opened / closed | Head at close | Release | Measured verdict |
 | --- | --- | --- | --- | --- | --- |
-| UM-DR-58 — trust boundaries + reconciliation | **OPEN** (Phase 0 done) | opened 2026-12-04 | — | v0.56.0 at close | — |
+| UM-DR-58 — trust boundaries + reconciliation | **WORK COMPLETE** (WP-a…WP-h green; the battery + v0.56.0 publication at close) | opened 2026-12-04 | this window's last code head | v0.56.0 at close | trust-boundary suites green: proof gate 147 + conformance 63 + identity resume 13 + guardrails 13; the full-suite record 10459/10448/2-re-bind-gates; honesty PASS |
 | UM-DR-59 — deterministic validators, discovery coverage | not opened | | | | |
 | UM-DR-60 — research autonomy (adaptive scheduler, composite chains) | not opened | | | | |
 | UM-DR-61 — blind families over the existing OAST | not opened | | | | |
