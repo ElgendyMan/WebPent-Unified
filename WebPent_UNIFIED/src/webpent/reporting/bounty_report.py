@@ -10,18 +10,32 @@ Remediation, Limitations/Unknowns, Replay Status.
 
 Law: the report is generated ONLY from a sealed ProofBundle with at
 least one evidence reference — an unsealed bundle or an evidence-less
-one is refused by name (``ValueError``), because a report whose claims
-are not bound to sealed evidence is exactly the fabricated-report
-failure this contract exists to prevent. Impact is DERIVED from the
-bundle's validator result and CausalGuard decision — never assumed
-from the vulnerability class.
+one is refused by name, because a report whose claims are not bound to
+sealed evidence is exactly the fabricated-report failure this contract
+exists to prevent. Impact is DERIVED from the bundle's validator result
+and CausalGuard decision — never assumed from the vulnerability class.
+
+UM-DR-58 (P0-1) — the trust repair. ``from_bundle`` no longer reads the
+bundle's prose: it goes through the proof gate
+(``webpent.reporting.proof_trust``), which verifies the seal with a
+trusted key, executes the replay under the engagement-side binding,
+RE-ADJUDICATES the replayed evidence through CausalGuard and requires
+the recomputed CONFIRMED verdict to be bound to the sealed digests. A
+validator word can no longer make an impact "proven" on its own (the
+old OR), the replay status is measured, and anything that fails is
+refused by reason code (``ReportRefusedError``) — never rendered.
 """
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from webpent.models.proof_bundle import ProofBundle
+
+if TYPE_CHECKING:
+    from collections.abc import Mapping, Sequence
+
+    from webpent.reporting.proof_trust import HumanReview, ReportClaim, TrustedReport
 
 #: the fourteen mandatory fields, in template order — every one must be
 #: non-empty in a generated report (the constructor gate enforces it)
@@ -141,95 +155,33 @@ class BountyReport:
         return "\n".join(lines)
 
 
-def _validator_words(bundle: ProofBundle) -> dict[str, Any]:
-    return dict(bundle.validator_result or {})
+def from_bundle(
+    bundle: ProofBundle,
+    evidence: Sequence[Mapping[str, Any]],
+    *,
+    negative_control: Any,
+    claim: ReportClaim,
+    replay_binding: Mapping[str, Any],
+    review: HumanReview | None = None,
+) -> TrustedReport:
+    """Build the report THROUGH the proof gate and return the trusted report.
 
+    ``evidence`` is the recorded triple (baseline, candidate, negative
+    control) the bundle's digests were computed from and
+    ``negative_control`` the independent control payload; ``claim`` is
+    what the report will say (every field is checked against the
+    evidence); ``replay_binding`` is what the ENGAGEMENT holds — never
+    copied back from the bundle.
 
-def from_bundle(bundle: ProofBundle) -> BountyReport:
-    """Generate the report from a sealed, evidence-carrying ProofBundle.
-
-    The impact is DERIVED from the bundle's validator result and causal
-    oracle decision — a bundle with no validator decision yields the
-    honest limitation line, never an assumed impact.
+    Raises ``ReportRefusedError`` (a ``ValueError``) with a reason code
+    for every failure: an unsealed or unverifiable bundle, an
+    untrusted authenticity key, a replay that does not reproduce the
+    sealed digests, a CausalGuard verdict that is not CONFIRMED or is not
+    bound to the same digests, a validator decision in conflict with
+    CausalGuard, or a claim the evidence does not ground.
     """
-    if not bundle.sealed or not bundle.seal_digest:
-        raise ValueError(
-            f"bundle {bundle.bundle_id!r} is NOT sealed — a bounty report "
-            "is generated only from sealed evidence")
-    if not bundle.evidence_refs:
-        raise ValueError(
-            f"bundle {bundle.bundle_id!r} carries no evidence references "
-            "— a report without evidence references is exactly the "
-            "fabrication this contract forbids")
-    validator = _validator_words(bundle)
-    oracle_decision = str(
-        (bundle.causal_oracle or {}).get("decision")
-        or bundle.oracle_decision or "").strip()
-    validator_words = str(
-        validator.get("verdict") or validator.get("decision")
-        or validator.get("status") or "").strip()
-    proven = bool(oracle_decision.upper() == "CONFIRMED"
-                  or validator_words.upper() == "CONFIRMED")
-    impact = (
-        f"proven by the adjudicated evidence: CausalGuard decision "
-        f"'{oracle_decision or 'not_recorded'}', validator verdict "
-        f"'{validator_words or 'not_recorded'}'"
-        if proven else
-        "NOT proven by the current evidence: the bundle's adjudication "
-        f"records CausalGuard decision '{oracle_decision or 'not_recorded'}' "
-        f"and validator verdict '{validator_words or 'not_recorded'}' — "
-        "the impact is stated as measured, never assumed")
-    replay = str(
-        (bundle.replay_metadata or {}).get("status") or "not_recorded")
-    replay_status = replay if replay in REPLAY_STATUSES else (
-        "deterministic_replay_ready" if (
-            (bundle.replay_metadata or {}).get("deterministic")
-            is True) else "needs_human_review")
-    target_name = str(
-        bundle.target_identity or bundle.target_fingerprint
-        or "the declared target").replace("\n", " ")
-    vuln_class = str(
-        bundle.vulnerability_class or "unclassified").replace("\n", " ")
-    return BountyReport(
-        title=(f"[{vuln_class}] {bundle.finding_id} on {target_name}"),
-        type_root_cause=str(
-            bundle.vulnerability_class or "unclassified"),
-        affected_asset=str(
-            bundle.target_identity or bundle.target_fingerprint
-            or "the declared target"),
-        preconditions=str(
-            (bundle.scope_context or {}).get("preconditions")
-            or "the engagement's declared preconditions "
-            "(see the sealed Scope Manifest)"),
-        identity_role=str(
-            (bundle.identity_context or {}).get("role")
-            or "the engagement's declared synthetic identity "
-            "(owner-controlled, created through the target's own "
-            "public features)"),
-        steps_to_reproduce="see the bundle's recorded request/response "
-        "digests and evidence references — replay stays within the "
-        "engagement's authorization (the sealed Scope Manifest)",
-        expected_vs_actual=str(
-            f"expected: the access control holds for this identity; "
-            f"actual as adjudicated: {validator_words or 'not_recorded'}"),
-        baseline_negative_control=str(
-            f"baseline digest {bundle.baseline_digest or 'not_recorded'}; "
-            f"negative control digest "
-            f"{bundle.negative_control_digest or 'not_recorded'}"),
-        evidence_references="\n".join(
-            f"- `{ref}`" for ref in bundle.evidence_refs),
-        impact=impact,
-        severity=str(
-            f"{validator_words or 'unadjudicated'} — justified by the "
-            f"measured evidence alone; {NO_CVSS_NOTE}"),
-        remediation="remediation guidance follows the confirmed root "
-        "cause — see the type field; guidance is advisory until the "
-        "vendor confirms",
-        limitations_unknowns=("limitations: the evidence is scoped to the engagement's "
-            "declared assets and identity; unknowns: replay fidelity "
-            "outside the recorded digests"),
-        replay_status=replay_status,
-        bundle_id=bundle.bundle_id,
-        engagement_id=bundle.engagement_id,
-        bundle_seal_digest=str(bundle.seal_digest or ""),
-    )
+    from webpent.reporting.proof_trust import build_trusted_report
+
+    return build_trusted_report(
+        bundle, evidence, negative_control=negative_control, claim=claim,
+        replay_binding=replay_binding, review=review)

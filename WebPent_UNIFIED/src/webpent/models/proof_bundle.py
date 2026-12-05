@@ -44,6 +44,12 @@ def _compute_authenticity_tag(seal_digest: str) -> tuple[str | None, str | None,
     """Compute HMAC-SHA256 authenticity tag over seal_digest using trusted secret.
 
     Trust boundary (explicit, ordered):
+      0. WEBPENT_AUDIT_KEYRING (UM-DR-58) — the key LIFECYCLE ring. The ring's
+         active key signs and its key id is written into
+         authenticity_key_version, so a key can be rotated and revoked while a
+         bundle stays verifiable with the key it names. A configured but
+         malformed ring fails closed here — it never degrades silently to the
+         keys below (a broken rotation must be loud, not a downgrade).
       1. WEBPENT_AUDIT_SECRET_KEY env var — explicit runtime override (dev/test).
          Visible in code; cannot silently become production (requires explicit set).
       2. Settings.audit_secret_key — production trusted configuration.
@@ -51,26 +57,26 @@ def _compute_authenticity_tag(seal_digest: str) -> tuple[str | None, str | None,
     If secret unavailable/weak (<32 chars) → (None, None, None) — fail-closed.
     """
     import os as _os
-    key: bytes | None = None
-    key_ver = "env_override_v1"
-    env_key = _os.environ.get("WEBPENT_AUDIT_SECRET_KEY")
-    if env_key and len(env_key) >= 32:
-        key = env_key.encode("utf-8")
-    else:
-        try:
-            from webpent.utils.crypto import _get_audit_key
-            k = _get_audit_key()
-            if k and len(k) >= 32:
-                key = k
-                key_ver = "settings_audit_key_v1"
-        except Exception:
-            key = None
-    if not key or len(key) < 32:
-        return None, None, None  # fail-closed: weak/missing key
+
+    from webpent.utils.audit_keys import (
+        AuditKeyringError,
+        legacy_seal_tag,
+        load_keyring,
+        seal_tag,
+    )
     try:
-        from webpent.utils.crypto import _compute_hmac
-        tag = _compute_hmac(key, seal_digest.encode("utf-8"))
-        return f"hmac_sha256:{tag}", "hmac_sha256_v1", key_ver
+        keyring = load_keyring()
+    except AuditKeyringError:
+        return None, None, None  # fail-closed: broken key lifecycle config
+    if keyring is not None:
+        return seal_tag(seal_digest, keyring=keyring)
+    try:
+        from webpent.utils.crypto import _get_audit_key
+        return legacy_seal_tag(
+            seal_digest,
+            env_key=_os.environ.get("WEBPENT_AUDIT_SECRET_KEY"),
+            settings_key=_get_audit_key,
+        )
     except Exception:
         return None, None, None  # fail-closed on any HMAC error
 
@@ -299,6 +305,22 @@ class ProofBundle(BaseModel):
         # Authenticity check: HMAC(secret, recomputed seal_digest) must match stored tag.
         if not self.authenticity_tag or not self.authenticity_algorithm:
             return False  # no authenticity tag → not authentic
+        # Authenticity check: the key the bundle NAMES must reproduce the tag.
+        # With a keyring configured only the ring's keys are honored (an
+        # unknown, revoked, not-yet-valid or expired key id is not authentic).
+        from webpent.utils.audit_keys import (
+            AuditKeyringError,
+            load_keyring,
+            verify_tag,
+        )
+        try:
+            keyring = load_keyring()
+        except AuditKeyringError:
+            return False  # malformed key lifecycle config → fail closed
+        if keyring is not None:
+            return verify_tag(
+                expected, self.authenticity_tag, self.authenticity_key_version,
+                keyring=keyring)
         recomputed_tag, _, _ = _compute_authenticity_tag(expected)
         if not recomputed_tag:
             return False  # secret unavailable → fail closed

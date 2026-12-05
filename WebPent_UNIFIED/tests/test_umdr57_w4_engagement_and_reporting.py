@@ -7,13 +7,21 @@ The three laws under test:
       tampered or unsealed manifest authorizes nothing, and a target
       outside the manifest is refused BY NAME (ScopeViolation);
   E2  the report carries its fourteen mandatory fields, refuses an
-      unsealed or evidence-less bundle by name, states severity with
-      the no-CVSS policy, and derives impact from the adjudicated
-      evidence (never assumed);
+      unsealed, self-declared-sealed, evidence-less or refuted bundle by
+      name, states severity with the no-CVSS policy, and derives impact
+      from the ADJUDICATED evidence (never assumed);
   E3  the export redacts BY DEFAULT (a session cookie riding in the
       evidence text is masked in Markdown, HTML and JSON alike), never
       sends anything (files only), and the evidence pack manifests
       every file's SHA-256.
+
+UM-DR-58 (P0-1) re-bound E2 — strengthened, not weakened. The W4 fixture
+was a bundle that merely SAID ``sealed=True`` with a made-up digest, and
+the builder printed "proven" from the bundle's own ``CONFIRMED`` words:
+the exact hole the proof gate closes. Every W4 assertion now runs on a
+REAL confirmed proof (``tests.umdr58_proof_fixture``: CausalGuard-adjudicated,
+verifier-sealed), and the old "NOT proven" rendering is gone by law — a
+refuted or conflicting bundle is refused by reason code, never rendered.
 """
 from __future__ import annotations
 
@@ -22,6 +30,13 @@ from pathlib import Path
 
 import pytest
 
+from tests.umdr58_proof_fixture import (
+    ConfirmedCase,
+    binding_for,
+    confirmed_case,
+    rebuilt,
+    valid_claim,
+)
 from webpent.engagement import (
     UMDR57_LAB_PROFILE,
     EngagementProfile,
@@ -33,6 +48,8 @@ from webpent.models.proof_bundle import ProofBundle
 from webpent.reporting import (
     MANDATORY_FIELDS,
     BountyReport,
+    ReportRefusedError,
+    TrustedReport,
     build_evidence_pack,
     export_html,
     export_json,
@@ -40,15 +57,43 @@ from webpent.reporting import (
     from_bundle,
 )
 from webpent.reporting.bounty_report import NO_CVSS_NOTE
+from webpent.utils import audit_keys
 
 A_COOKIE = "JSESSIONID=fixture-0123456789abcdef"
+
+
+@pytest.fixture(autouse=True)
+def _one_trusted_audit_key(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A named, trusted audit key (no keyring) — the gate refuses the public development key."""
+    monkeypatch.setenv(
+        audit_keys.LEGACY_ENV, "test-only-umdr57-w4-report-gate-audit-key-0123456789")
+    monkeypatch.delenv(audit_keys.KEYRING_ENV, raising=False)
 
 
 def _manifest() -> ScopeManifest:
     return ScopeManifest.seal(UMDR57_LAB_PROFILE)
 
 
-def _bundle(**overrides: object) -> ProofBundle:
+def _case() -> ConfirmedCase:
+    return confirmed_case()
+
+
+def _gate(case: ConfirmedCase) -> TrustedReport:
+    return from_bundle(case.bundle, case.evidence, claim=valid_claim(case), **case.gate_kwargs)
+
+
+def _gate_any(
+    bundle: ProofBundle, evidence: object = (), replay_binding: dict[str, object] | None = None,
+) -> TrustedReport:
+    """Hand the gate an arbitrary bundle (what it must refuse) with real claim/control arguments."""
+    case = _case()
+    return from_bundle(
+        bundle, evidence, negative_control=case.negative_control, claim=valid_claim(case),
+        replay_binding={} if replay_binding is None else replay_binding)
+
+
+def _self_declared_bundle(**overrides: object) -> ProofBundle:
+    """The pre-UM-DR-58 W4 fixture: a bundle that only SAYS it is sealed and confirmed."""
     fields: dict[str, object] = {
         "engagement_id": "umdr57-lab-closing",
         "finding_id": "finding-fixture-0001",
@@ -57,8 +102,8 @@ def _bundle(**overrides: object) -> ProofBundle:
         "seal_digest": "sha256:" + "a" * 64,
         "vulnerability_class": "broken_access_control",
         "target_identity": "http://127.0.0.1:8080/WebGoat",
-        "validator_result": {"verdict": "REFUTED"},
-        "causal_oracle": {"decision": "REFUTED"},
+        "validator_result": {"verdict": "CONFIRMED"},
+        "causal_oracle": {"decision": "CONFIRMED"},
         "replay_metadata": {"status": "deterministic_replay_ready"},
     }
     fields.update(overrides)
@@ -108,31 +153,63 @@ class TestTheSealedScopeManifest:
 
 class TestTheBountyReportContract:
     def test_the_report_carries_its_fourteen_mandatory_fields(self) -> None:
-        report = from_bundle(_bundle())
+        case = _case()
+        report = _gate(case).report
         for name in MANDATORY_FIELDS:
             assert str(getattr(report, name)).strip(), f"missing {name}"
-        assert report.bundle_seal_digest == "sha256:" + "a" * 64
+        assert report.bundle_seal_digest == case.bundle.seal_digest
+        assert report.engagement_id == case.bundle.engagement_id
 
     def test_an_unsealed_bundle_is_refused_by_name(self) -> None:
-        with pytest.raises(ValueError, match="NOT sealed"):
-            from_bundle(_bundle(sealed=False, seal_digest=None))
+        with pytest.raises(ReportRefusedError) as info:
+            _gate_any(_self_declared_bundle(sealed=False, seal_digest=None))
+        assert info.value.reason == "bundle_not_sealed"
+
+    def test_a_self_declared_seal_is_refused_by_name(self) -> None:
+        # sealed=True with a made-up digest and CONFIRMED words: the W4
+        # fixture built a "proven" report from this — the gate verifies
+        # the seal instead of reading the flag
+        with pytest.raises(ReportRefusedError) as info:
+            _gate_any(_self_declared_bundle())
+        assert info.value.reason == "seal_verification_failed"
 
     def test_an_evidence_less_bundle_is_refused_by_name(self) -> None:
-        with pytest.raises(ValueError, match="no evidence references"):
-            from_bundle(_bundle(evidence_refs=()))
+        case = _case()
+        evidence_less = rebuilt(case, evidence_refs=())
+        assert evidence_less.verify_seal() is True
+        with pytest.raises(ReportRefusedError) as info:
+            _gate_any(evidence_less, case.evidence,
+                      binding_for(evidence_less, case.replay_binding))
+        assert info.value.reason == "bundle_not_usable"
+        assert "no evidence references" in info.value.detail
 
     def test_severity_names_the_no_cvss_policy(self) -> None:
-        report = from_bundle(_bundle())
+        report = _gate(_case()).report
         assert NO_CVSS_NOTE in report.severity
 
     def test_impact_is_derived_not_assumed(self) -> None:
-        refuted = from_bundle(_bundle(validator_result={"verdict": "REFUTED"},
-                                      causal_oracle={"decision": "REFUTED"}))
-        assert "NOT proven" in refuted.impact
-        confirmed = from_bundle(_bundle(
-            validator_result={"verdict": "CONFIRMED"},
-            causal_oracle={"decision": "CONFIRMED"}))
+        case = _case()
+        confirmed = _gate(case).report
         assert "proven by the adjudicated evidence" in confirmed.impact
+        # a REFUTED validator word is not rendered as "NOT proven" any more:
+        # it conflicts with the adjudicated CONFIRMED digests and refuses
+        refuted = rebuilt(case, validator_result={"decision": "REFUTED"})
+        with pytest.raises(ReportRefusedError) as info:
+            _gate_any(refuted, case.evidence, binding_for(refuted, case.replay_binding))
+        assert info.value.reason == "validator_conflicts_with_causal_guard"
+
+    def test_the_word_proven_never_comes_from_the_bundle_prose(self) -> None:
+        # the exact W4 shape — validator word CONFIRMED, CausalGuard word
+        # REFUTED — used to print "proven" through an OR
+        case = _case()
+        guard = dict(case.bundle.causal_oracle["causal_guard"])
+        oracle = {**case.bundle.causal_oracle, "decision": "CONFIRMED",
+                  "causal_guard": {**guard, "verdict": "REFUTED", "causal_signal": False}}
+        forged = rebuilt(case, validator_result={"decision": "CONFIRMED"},
+                         oracle_decision="CONFIRMED", causal_oracle=oracle)
+        with pytest.raises(ReportRefusedError) as info:
+            _gate_any(forged, case.evidence, binding_for(forged, case.replay_binding))
+        assert info.value.reason == "causal_guard_not_confirmed"
 
     def test_the_constructor_refuses_any_missing_field_by_name(self) -> None:
         kwargs = dict.fromkeys(MANDATORY_FIELDS, "x")
@@ -143,7 +220,7 @@ class TestTheBountyReportContract:
                 BountyReport(**{**kwargs, missing: ""})
 
     def test_the_markdown_renders_every_section(self) -> None:
-        text = from_bundle(_bundle()).to_markdown()
+        text = _gate(_case()).report.to_markdown()
         for heading in ("Type / Root Cause", "Affected Asset",
                         "Preconditions", "Identity / Role",
                         "Steps to Reproduce", "Expected vs Actual",
@@ -178,12 +255,21 @@ class TestTheExportRedactsByDefault:
 
     def test_every_export_names_export_is_not_approval(
             self, tmp_path: Path) -> None:
-        report = from_bundle(_bundle())
+        report = self._leaky_report()
         md = export_markdown(report, tmp_path / "r.md")
         html = export_html(report, tmp_path / "r.html")
         js = export_json(report, tmp_path / "r.json")
         for path in (md, html, js):
             assert "NOT an approval" in path.read_text(encoding="utf-8")
+
+    def test_a_gate_built_report_is_exported_with_its_trust_facts(
+            self, tmp_path: Path) -> None:
+        trust = _gate(_case())
+        path = export_json(trust.report, tmp_path / "trusted.json", trust)
+        payload = json.loads(path.read_text(encoding="utf-8"))
+        assert payload["trust"]["gate"] == "webpent.reporting.proof_trust.build_trusted_report"
+        assert payload["trust"]["checks"]["seal_verified"] is True
+        assert "NOT an approval" in payload["export_note"]
 
     def test_the_evidence_pack_manifests_every_file_hash(
             self, tmp_path: Path) -> None:

@@ -22,6 +22,14 @@ from webpent.reporting.export import (
     export_json,
     export_markdown,
 )
+from webpent.reporting.proof_trust import (
+    HumanReview,
+    ReplayStep,
+    ReportClaim,
+    ReportRefusedError,
+    TrustedReport,
+    build_trusted_report,
+)
 
 __all__ = [
     "build_engagement_report",
@@ -32,4 +40,10 @@ __all__ = [
     "export_html",
     "export_json",
     "export_markdown",
+    "HumanReview",
+    "ReportClaim",
+    "ReportRefusedError",
+    "ReplayStep",
+    "TrustedReport",
+    "build_trusted_report",
 ]

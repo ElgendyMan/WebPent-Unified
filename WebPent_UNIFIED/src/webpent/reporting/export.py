@@ -19,16 +19,20 @@ import hashlib
 import json
 import re
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from webpent.models.evidence import redact_sensitive
 from webpent.reporting.bounty_report import BountyReport
+
+if TYPE_CHECKING:
+    from webpent.reporting.proof_trust import TrustedReport
 
 __all__ = [
     "export_markdown",
     "export_html",
     "export_json",
     "build_evidence_pack",
+    "trust_block",
     "EXPORT_IS_NOT_APPROVAL",
 ]
 
@@ -58,7 +62,68 @@ def _redact(text: str) -> str:
     return _BEARER_SHAPE.sub(r"\1 [REDACTED]", clean)
 
 
-def _payload(report: BountyReport) -> dict[str, Any]:
+def trust_block(trust: TrustedReport) -> dict[str, Any]:
+    """The measured trust facts of a gate-built report (UM-DR-58, P0-1).
+
+    Readiness, the reasons that hold it back, the claim's content digest,
+    the trust label of the authenticity key and the detached Ed25519
+    attestation travel WITH the exported report, so the receiving human
+    sees what the gate measured instead of taking "proven" on trust.
+    The block holds digests, labels, a signature and a PUBLIC key only.
+    """
+    attestation = dict(trust.attestation) if trust.attestation else None
+    return {
+        "gate": "webpent.reporting.proof_trust.build_trusted_report",
+        "readiness": trust.readiness,
+        "reasons": list(trust.reasons),
+        "checks": dict(trust.checks),
+        "claim_digest": trust.claim_digest,
+        "authenticity_key_source": trust.key_source,
+        "validator_decision": trust.validator_decision,
+        "attestation": attestation,
+    }
+
+
+def _trust_lines(trust: TrustedReport) -> str:
+    block = trust_block(trust)
+    attestation = block["attestation"] or {}
+    if attestation:
+        attested = (
+            f"Ed25519, key `{attestation.get('key_id')}`, binding digest "
+            f"`{attestation.get('binding_digest')}` — verify against the "
+            "PUBLISHED public key, never against a key shipped with the report")
+    else:
+        attested = "not signed (no report-signing key configured)"
+    held = f" — held back by: {', '.join(block['reasons'])}" if block["reasons"] else ""
+    lines = [
+        "## Trust (measured by the proof gate, UM-DR-58)",
+        f"- **Readiness:** `{block['readiness']}`{held}",
+        f"- **Claim digest:** `{block['claim_digest']}`",
+        f"- **Authenticity key:** `{block['authenticity_key_source']}`",
+        f"- **Class-validator decision:** `{block['validator_decision']}`",
+        f"- **Attestation:** {attested}",
+        "- **Checks:** "
+        + ", ".join(f"{name}={'pass' if passed else 'absent'}"
+                    for name, passed in block["checks"].items()),
+    ]
+    if attestation:
+        # the detached attestation itself, so a reader of the Markdown alone
+        # can verify it against the published public key
+        lines += [
+            "",
+            "Attestation (verify the signature against the PUBLISHED public key;",
+            "the public key printed here is informational):",
+            "",
+            "```json",
+            json.dumps(attestation, indent=2, sort_keys=True),
+            "```",
+        ]
+    return "\n".join(lines)
+
+
+def _payload(
+    report: BountyReport, trust: TrustedReport | None = None,
+) -> dict[str, Any]:
     """The report's fields, redacted by default before any format."""
     fields = {
         name: _redact(getattr(report, name))
@@ -72,27 +137,44 @@ def _payload(report: BountyReport) -> dict[str, Any]:
         )}
     fields["bundle_seal_digest"] = report.bundle_seal_digest
     fields["export_note"] = EXPORT_IS_NOT_APPROVAL
+    if trust is not None:
+        fields["trust"] = trust_block(trust)
     return fields
 
 
-def export_markdown(report: BountyReport, path: Path) -> Path:
+def export_markdown(
+    report: BountyReport, path: Path, trust: TrustedReport | None = None,
+) -> Path:
     """Write the redacted report as Markdown (the submission shape)."""
-    body = report.to_markdown()
-    text = _redact(body) + (
-        "\n---\n\n> " + EXPORT_IS_NOT_APPROVAL + "\n")
+    body = _redact(report.to_markdown())
+    if trust is not None:
+        # the trust block is digests, labels, a signature and a public key
+        # by construction — appended after redaction so the attestation an
+        # outside party must verify survives byte-for-byte
+        body += "\n" + _trust_lines(trust) + "\n"
+    text = body + "\n---\n\n> " + EXPORT_IS_NOT_APPROVAL + "\n"
     path = Path(path)
     path.write_text(text, encoding="utf-8")
     return path
 
 
-def export_html(report: BountyReport, path: Path) -> Path:
+def export_html(
+    report: BountyReport, path: Path, trust: TrustedReport | None = None,
+) -> Path:
     """Write the redacted report as a minimal standalone HTML page."""
-    data = _payload(report)
+    data = _payload(report, trust)
+
     def esc(s: str) -> str:
         return (str(s).replace("&", "&amp;").replace("<", "&lt;")
                 .replace(">", "&gt;"))
+
+    def cell(value: Any) -> str:
+        if isinstance(value, dict):
+            return esc(json.dumps(value, indent=2, ensure_ascii=False))
+        return esc(value)
+
     rows = "\n".join(
-        f"  <dt>{esc(k)}</dt><dd>{esc(v)}</dd>" for k, v in data.items())
+        f"  <dt>{esc(k)}</dt><dd><pre>{cell(v)}</pre></dd>" for k, v in data.items())
     html = (
         "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n"
         "<meta charset=\"utf-8\">\n"
@@ -112,11 +194,13 @@ def export_html(report: BountyReport, path: Path) -> Path:
     return path
 
 
-def export_json(report: BountyReport, path: Path) -> Path:
+def export_json(
+    report: BountyReport, path: Path, trust: TrustedReport | None = None,
+) -> Path:
     """Write the redacted report as JSON (the machine-readable shape)."""
     path = Path(path)
     path.write_text(
-        json.dumps(_payload(report), indent=2, ensure_ascii=False) + "\n",
+        json.dumps(_payload(report, trust), indent=2, ensure_ascii=False) + "\n",
         encoding="utf-8")
     return path
 

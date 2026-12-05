@@ -1577,6 +1577,11 @@ def test_baseline_disagrees_only_on_documented_unfreeze_paths() -> None:
         # scripts/refreeze_manifest_umdr57.py; regression proof:
         # tests/test_umdr57_identity_acquisition.py.
         | {"src/webpent/shared/identity_provisioning.py"}
+        # UM-DR-58 WP-b (2026-12-05): the canonical seal's declared thaw (the
+        # authenticity key lifecycle: the ring-aware seal and verify). Re-pin:
+        # scripts/refreeze_manifest_umdr58.py; regression proof:
+        # tests/test_umdr58_report_proof_gate.py.
+        | {"src/webpent/models/proof_bundle.py"}
         | HARDENING_20261101_THAW_PATHS
         | REDTEAM_R2_20261102_THAW_PATHS
         | UNIFIED_MERGE_PHASE12_THAW_PATHS
@@ -1777,6 +1782,12 @@ def test_baseline_disagrees_only_on_documented_unfreeze_paths() -> None:
         # NOT a thaw (never frozen before). Regression proof:
         # tests/test_umdr57_identity_acquisition.py.
         | {"src/webpent/shared/identity_acquisition.py"}
+        # UM-DR-58 WP-b (2026-12-05): one NEW trust-chain file pinned by
+        # scripts/refreeze_manifest_umdr58.py — the audit key-ring module
+        # (parsing, seal/verify, trust labels; environment only, no file or
+        # network I/O). Scope completion, NOT a thaw (never frozen before).
+        # Regression proof: tests/test_umdr58_report_proof_gate.py.
+        | {"src/webpent/utils/audit_keys.py"}
     )
     assert not undocumented_current, (
         f"undocumented paths only in current manifest: {sorted(undocumented_current)}"

@@ -1,0 +1,120 @@
+#!/usr/bin/env python3
+"""UM-DR-58 window — re-freeze the manifest (the declared thaws).
+
+Follows the declared-refreeze convention (refreeze_manifest_umdr57.py and
+its 50+ precedents): every thawed file's change was verified BEFORE this
+re-pin — the window's own contract suites, named per round below.
+
+Declared by this window (deliverables/umdr58/DRIFT_REGISTER.md, D0/D2/D3):
+  RE-PINNED:
+    1. src/webpent/models/proof_bundle.py — round 1 (WP-b, P0-1 report
+       trust): the authenticity key LIFECYCLE belongs to the canonical seal
+       (`_compute_authenticity_tag` consults the key ring first and
+       `verify_seal` verifies with the key the bundle NAMES; the ring-less
+       path is byte-for-byte the old behavior). Proof:
+       tests/test_umdr58_report_proof_gate.py (the key-lifecycle class and
+       the seal class) + tests/team1_acceptance/test_hmac_proof_authority.py
+       + tests/test_umdr35_confirmation_authority.py.
+  NEW PIN (a scope completion, NOT a thaw; never frozen before):
+    2. src/webpent/utils/audit_keys.py — the key-ring parsing, seal/verify
+       and trust-label module (environment only; no file or network I/O).
+       Proof: tests/test_umdr58_report_proof_gate.py.
+  REMOVED STALE ENTRIES: NONE.
+"""
+from __future__ import annotations
+
+import hashlib
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[1]
+MANIFEST = REPO / "frozen_modules.sha256"
+
+UMDR58_REPINNED_FILES = (
+    # round 1 (WP-b, report trust): the authenticity key lifecycle
+    "src/webpent/models/proof_bundle.py",
+)
+
+UMDR58_NEW_PINS: tuple[str, ...] = (
+    # round 1 (WP-b, report trust): the key-ring module
+    "src/webpent/utils/audit_keys.py",
+)
+
+
+def _sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def _load(path: Path) -> dict[str, str]:
+    return {
+        parts[1]: parts[0]
+        for parts in (line.split(maxsplit=1)
+                      for line in path.read_text(encoding="utf-8").splitlines() if line.strip())
+    }
+
+
+def main() -> int:
+    if not MANIFEST.exists():
+        print(f"[refreeze-umdr58] manifest missing: {MANIFEST}")
+        return 1
+    lines = MANIFEST.read_text(encoding="utf-8").splitlines()
+    pinned = _load(MANIFEST)
+    nonempty = [line for line in lines if line.strip()]
+    if len(pinned) != len(nonempty):
+        print("[refreeze-umdr58] duplicate manifest entries — abort")
+        return 1
+
+    changes: list[tuple[str, str, str]] = []
+    new_pins: list[tuple[str, str]] = []
+
+    for relpath in UMDR58_REPINNED_FILES:
+        absolute = REPO / relpath
+        if not absolute.is_file():
+            print(f"[refreeze-umdr58] MISSING file: {relpath}")
+            return 1
+        new_hash = _sha256(absolute)
+        old_hash = pinned.get(relpath)
+        if old_hash is None:
+            print(f"[refreeze-umdr58] NOT IN MANIFEST: {relpath}")
+            return 1
+        if old_hash == new_hash:
+            print(f"[refreeze-umdr58] UNCHANGED (already pinned): {relpath}")
+            continue
+        pinned[relpath] = new_hash
+        changes.append((relpath, old_hash, new_hash))
+
+    for relpath in UMDR58_NEW_PINS:
+        absolute = REPO / relpath
+        if not absolute.is_file():
+            print(f"[refreeze-umdr58] MISSING file: {relpath}")
+            return 1
+        new_hash = _sha256(absolute)
+        old_hash = pinned.get(relpath)
+        if old_hash is None:
+            pinned[relpath] = new_hash
+            new_pins.append((relpath, new_hash))
+        elif old_hash != new_hash:
+            print(f"[refreeze-umdr58] NEW PIN ALREADY DRIFTED: {relpath}")
+            return 1
+
+    if not changes and not new_pins:
+        print("[refreeze-umdr58] nothing to do — manifest already current")
+        return 0
+
+    out_lines = [f"{digest}  {relpath}" for relpath, digest in pinned.items()]
+    MANIFEST.write_text("\n".join(out_lines) + "\n", encoding="utf-8")
+
+    verify = _load(MANIFEST)
+    touched = {rel for rel, _, _ in changes} | {rel for rel, _ in new_pins}
+    ok = all(verify[rel] == _sha256(REPO / rel) for rel in touched)
+    for relpath, old, new in changes:
+        print(f"[refreeze-umdr58] RE-PINNED {relpath}: {old[:12]} -> {new[:12]}")
+    for relpath, digest in new_pins:
+        print(f"[refreeze-umdr58] NEW PIN {relpath}: {digest}")
+    print(f"[refreeze-umdr58] {len(changes)} re-pin(s) + {len(new_pins)} new "
+          f"pin(s); entries {len(lines)} -> {len(out_lines)}; "
+          f"verify={'OK' if ok else 'FAIL'}")
+    return 0 if ok else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
