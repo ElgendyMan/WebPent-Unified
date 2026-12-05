@@ -49,7 +49,8 @@
     "deliverables/umdr57/FIELD_CAMPAIGN_RECORDS/battery_run29/battery29_job.log",
     "deliverables/umdr57/FIELD_CAMPAIGN_RECORDS/battery_run30/battery30_job.log",
     "deliverables/umdr57/FIELD_CAMPAIGN_RECORDS/battery_run31/battery31_job.log",
-    "deliverables/umdr57/FIELD_CAMPAIGN_RECORDS/battery_run33/battery33_job.log"
+    "deliverables/umdr57/FIELD_CAMPAIGN_RECORDS/battery_run33/battery33_job.log",
+    "deliverables/umdr58/FIELD_CAMPAIGN_RECORDS/battery_run34/battery34_job.log"
   ],
   "purge": {
     "C1_hunt_artifacts": [
@@ -157,11 +158,12 @@
   },
   "counts": {
     "C1_hunt_artifacts": 1,
-    "C6_jsonl_log": 97
+    "C6_jsonl_log": 97,
+    "evidence_allowlist": 50
   },
   "audit_jsonl_note": "the 11 runtime audit JSONLs (10 validation-runtime/* + 1 hunt_artifacts/eng_poc_integration_test) are individually enumerated in purge lists above; disposition = purged from v7 (recoverable from R3 git history).",
   "untracked_runtime_purge_at_build": [
-    "memory/global/chroma_db/chroma.sqlite3 (chromadb runtime recreation \u2014 suite/battery/smoke runs)",
+    "memory/global/chroma_db/chroma.sqlite3 (chromadb runtime recreation — suite/battery/smoke runs)",
     "hunt_artifacts/poc_smoke/* (G1 real-browser smoke runtime outputs, 5 files)",
     "webpent.db / webpent.db.migration.lock (suite runtime DB)",
     "any output/ or WAL/SHM sidecars if present at build time (none in v6 baseline)"
@@ -174,7 +176,7 @@
       "paths": [
         "hunt_artifacts/eng_poc_integration_test/audit/eng_poc_integration_test.audit.jsonl"
       ],
-      "note": "R3 classification ruled this path purge (runtime residue); the v7 ZIP still shipped it \u2014 removed from the v8 tree and index (delivery hygiene, R2-class disposition)"
+      "note": "R3 classification ruled this path purge (runtime residue); the v7 ZIP still shipped it — removed from the v8 tree and index (delivery hygiene, R2-class disposition)"
     }
   ],
   "team_merge_addendum_20261022": [
@@ -195,7 +197,7 @@
         "deliverables/m2a_evidence/p7/*.log",
         "deliverables/m2a_evidence/p7/p7_hunt_campaign_summary_excerpt.json"
       ],
-      "note": "Dispatch #009-A WP-J evidence: local P7 reproduction logs (exit codes, stdout/stderr, campaign_summary trace excerpt) are DELIVERABLE EVIDENCE for D-J, not run residue \u2014 referenced by deliverables/DJ_P7_ROOT_CAUSE_20261006.md \u00a78 and deliverables/m2a_evidence_index.md"
+      "note": "Dispatch #009-A WP-J evidence: local P7 reproduction logs (exit codes, stdout/stderr, campaign_summary trace excerpt) are DELIVERABLE EVIDENCE for D-J, not run residue — referenced by deliverables/DJ_P7_ROOT_CAUSE_20261006.md §8 and deliverables/m2a_evidence_index.md"
     }
   ],
   "merge_addendum_20261026": [
@@ -209,12 +211,12 @@
       "note": "MERGE 2026-10-26: both files ship with the l6 release tree (webpent_l6.zip) as authored evidence - the econ engine's portfolio-transition trace (docs/econ + config/econ report references) and the Round-3 PoC run log referenced by docs/reviews/round3*. They are NOT runtime residue of this merge; the merged tree preserves them and classifies them as evidence per rider R2. See MERGE_20261026.md."
     }
   ],
-  "ultimate_plan_addendum_20261027": "ULTIMATE PLAN 2026-10-27, proposal 11: .env.minimal.example added to the C4 evidence allowlist \u2014 it is a deliberately shipped minimal environment template (10 lines) for the quickstart path, the same exempt-by-design class as .env.example / .env.llm.example. Referenced by README (\u0627\u0628\u062f\u0623 \u0641\u064a 3 \u062f\u0642\u0627\u0626\u0642), install.sh, and tests/test_ultimate_plan_delivery.py.",
-  "umdr26_note": "UM-DR-26 (2026-11-06): the eight committed gate-log evidence files under docs/l7..l10_gate_logs recorded per rider R2 (evidence allowlist with report reference) \u2014 they are deliberate documentation artifacts, not run residue; they were committed by earlier windows without extending this allowlist.",
-  "umdr53_note": "UM-DR-53 (2026-11-29): the six committed raw GitHub Actions job logs under deliverables/umdr53/FIELD_CAMPAIGN_RECORDS/pipeline_failures/ are DELIBERATE EVIDENCE for the real-ground pipeline report (deliverables/umdr53/REAL_GROUND_PIPELINE_REPORT.md \u2014 each run's root-cause section cites its log by name) and are redacted (no lab credential; the redaction refuses to write if a value survives). They were committed by this window without extending this allowlist, which turned the CI tests job red on runs 46207429042+ (hygiene gate C6_jsonl_log). Classified per rider R2: evidence allowlist with report reference. A seventh raw log (run 46213134374) joined the same class after the note was written \u2014 same report, same rule. An eighth raw log (run 46212435382, dispatch #5) was committed without its allowlist entry and turned CI red again (runs 46213580721+); the tracked-log inventory test now catches this class pre-push.",
-  "umdr55_note": "UM-DR-55 (2026-12-01): battery-21 field evidence added to the allowlist \u2014 the window's artifact download carries the umdr53-era pipeline_failures logs verbatim under battery_run21/FIELD_CAMPAIGN_RECORDS/ plus the battery-21 job log itself (raw sqlmap/dalfox verdicts, step 11). Report reference: deliverables/umdr55/WINDOW_CLOSEOUT.md (the before/after measurement) and deliverables/umdr55/FINAL_ACCEPTANCE_MATRIX.json.",
-  "umdr56_note": "UM-DR-56 (2026-12-01): battery-22 field evidence \u2014 the run's job log (the L14/L15 closure measurement: dalfox 0->1 invoked on the derived xss candidate with its raw JSON verdict preserved, tool_verdicts []->5 with the named 401 causes, requests 222->225, compute_isolation_violations=0). Report reference: deliverables/umdr56/DRIFT_REGISTER.md and the window closeout. The umdr53-era pipeline_failures logs inside the downloaded artifact are byte-identical to the battery_run21-committed copies and are NOT re-committed here.",
-  "umdr57_note": "UM-DR-57 (2026-12-03): W1/E4 field evidence \u2014 battery-25 (run 47036009386 on 4e1c26b), battery-26 (run 47039587331 on 37dfa6c), battery-27 (run 47042155292 on 8a57031), battery-28 (run 47045230327 on 6b45f95), battery-29 (run 47167427216 on 4009aa9), battery-30 (run 47170352834 on cd4fae1), battery-31 (run 47175116787 on 5787dc1), battery-33 (run 47295504121 on 09143a8): the three blind campaigns, the labs pulled by their pinned digests, sqlmap 1.10.11 + dalfox 3.3.0, the WebGoat wall measurement, the zero-knowledge gate and each run's job log. Report reference: deliverables/umdr57/DRIFT_REGISTER.md (the W1/E4 addenda). The umdr53-era history directories inside the downloaded artifacts are NOT re-committed here.",
+  "ultimate_plan_addendum_20261027": "ULTIMATE PLAN 2026-10-27, proposal 11: .env.minimal.example added to the C4 evidence allowlist — it is a deliberately shipped minimal environment template (10 lines) for the quickstart path, the same exempt-by-design class as .env.example / .env.llm.example. Referenced by README (ابدأ في 3 دقائق), install.sh, and tests/test_ultimate_plan_delivery.py.",
+  "umdr26_note": "UM-DR-26 (2026-11-06): the eight committed gate-log evidence files under docs/l7..l10_gate_logs recorded per rider R2 (evidence allowlist with report reference) — they are deliberate documentation artifacts, not run residue; they were committed by earlier windows without extending this allowlist.",
+  "umdr53_note": "UM-DR-53 (2026-11-29): the six committed raw GitHub Actions job logs under deliverables/umdr53/FIELD_CAMPAIGN_RECORDS/pipeline_failures/ are DELIBERATE EVIDENCE for the real-ground pipeline report (deliverables/umdr53/REAL_GROUND_PIPELINE_REPORT.md — each run's root-cause section cites its log by name) and are redacted (no lab credential; the redaction refuses to write if a value survives). They were committed by this window without extending this allowlist, which turned the CI tests job red on runs 46207429042+ (hygiene gate C6_jsonl_log). Classified per rider R2: evidence allowlist with report reference. A seventh raw log (run 46213134374) joined the same class after the note was written — same report, same rule. An eighth raw log (run 46212435382, dispatch #5) was committed without its allowlist entry and turned CI red again (runs 46213580721+); the tracked-log inventory test now catches this class pre-push.",
+  "umdr55_note": "UM-DR-55 (2026-12-01): battery-21 field evidence added to the allowlist — the window's artifact download carries the umdr53-era pipeline_failures logs verbatim under battery_run21/FIELD_CAMPAIGN_RECORDS/ plus the battery-21 job log itself (raw sqlmap/dalfox verdicts, step 11). Report reference: deliverables/umdr55/WINDOW_CLOSEOUT.md (the before/after measurement) and deliverables/umdr55/FINAL_ACCEPTANCE_MATRIX.json.",
+  "umdr56_note": "UM-DR-56 (2026-12-01): battery-22 field evidence — the run's job log (the L14/L15 closure measurement: dalfox 0->1 invoked on the derived xss candidate with its raw JSON verdict preserved, tool_verdicts []->5 with the named 401 causes, requests 222->225, compute_isolation_violations=0). Report reference: deliverables/umdr56/DRIFT_REGISTER.md and the window closeout. The umdr53-era pipeline_failures logs inside the downloaded artifact are byte-identical to the battery_run21-committed copies and are NOT re-committed here.",
+  "umdr57_note": "UM-DR-57 (2026-12-03): W1/E4 field evidence — battery-25 (run 47036009386 on 4e1c26b), battery-26 (run 47039587331 on 37dfa6c), battery-27 (run 47042155292 on 8a57031), battery-28 (run 47045230327 on 6b45f95), battery-29 (run 47167427216 on 4009aa9), battery-30 (run 47170352834 on cd4fae1), battery-31 (run 47175116787 on 5787dc1), battery-33 (run 47295504121 on 09143a8): the three blind campaigns, the labs pulled by their pinned digests, sqlmap 1.10.11 + dalfox 3.3.0, the WebGoat wall measurement, the zero-knowledge gate and each run's job log. Report reference: deliverables/umdr57/DRIFT_REGISTER.md (the W1/E4 addenda). The umdr53-era history directories inside the downloaded artifacts are NOT re-committed here.",
   "umdr57_batteries": [
     {
       "battery": 25,

@@ -1,0 +1,138 @@
+{
+ "schema": "umdr49-real-campaign/1.3.0",
+ "app": "dvwa",
+ "target_url": "http://127.0.0.1",
+ "run": 1,
+ "campaign_id": "umdr49-dvwa-run1-0d0c2a",
+ "lanes": "ON",
+ "llm": "OFF",
+ "zero_prior_knowledge": true,
+ "measured_at_utc": "2026-12-05T06:50:19.288611+00:00",
+ "elapsed_s": 5.819,
+ "findings_total": 0,
+ "findings_confirmed": 0,
+ "requests_outbound": 115,
+ "requests_used": 115,
+ "phase_costs": {
+  "schema": "umdr54-phase-costs/1.0.0",
+  "armed": true,
+  "phases": {
+   "network": {
+    "requests": 115,
+    "duration_s": 2.958
+   },
+   "validator": {
+    "requests": 0,
+    "duration_s": 0.009
+   },
+   "replay": {
+    "requests": 0,
+    "duration_s": 0.0
+   },
+   "compute": {
+    "requests": 0,
+    "duration_s": 0.245
+   }
+  },
+  "requests_used": 115,
+  "compute_isolation_violations": 0,
+  "determinism": "requests are a function of the request sequence (L8); durations are auxiliary and may overlap"
+ },
+ "supply": {
+  "schema": "umdr55-candidate-supply/1.0.0",
+  "exchanges_observed": 112,
+  "exchanges_outside_target": 0,
+  "injection_points_recorded": 48,
+  "observations_recorded": 207,
+  "by_location": {
+   "query": 39,
+   "body": 162,
+   "cookie": 6,
+   "header": 0,
+   "path": 0
+  },
+  "by_source": {
+   "exposed_by_app": 39,
+   "request_body": 9
+  },
+  "reflections_recorded": 0,
+  "unacknowledged_observations": 0,
+  "excluded_fields_recorded": 153,
+  "candidates": {
+   "seen": 0,
+   "with_injection_points": 0,
+   "without_injection_point": 0
+  },
+  "tool_invocations": {
+   "sqlmap": 0,
+   "dalfox": 0
+  },
+  "tool_verdicts": [],
+  "determinism": "every count is a function of the request sequence and the recorded evidence (L8) \u2014 never of a clock"
+ },
+ "identity_acquisition": {
+  "schema": "umdr57-identity-acquisition/1.0.0",
+  "target_url": "http://127.0.0.1",
+  "identity_label": "synthetic-account",
+  "identity_domain": "example.invalid",
+  "discovery": {
+   "endpoints_scanned": 3,
+   "registration_candidates": [],
+   "login_candidates": [
+    "/login.php",
+    "/dvwa/css/login.css"
+   ],
+   "identity_candidates": []
+  },
+  "registration": {
+   "attempts": []
+  },
+  "login": {},
+  "verification": {},
+  "requests": {
+   "registration": 0,
+   "login": 0,
+   "verification": 0
+  },
+  "status": "BLOCKED",
+  "cause": "registration_endpoint_not_discovered"
+ },
+ "candidates_with_injection_points": 0,
+ "injection_points_recorded": 48,
+ "tool_invocations": {
+  "sqlmap": 0,
+  "dalfox": 0
+ },
+ "tool_verdicts": [],
+ "field_economics": {
+  "requests_outbound": 115,
+  "confirmed_total": 0,
+  "requests_per_confirmed": null,
+  "per_family": []
+ },
+ "confirmed_detail": [],
+ "findings_detail": [],
+ "summary_keys": {
+  "url": "http://127.0.0.1",
+  "mode": "standard",
+  "authorization": "umdr49-owner-approved-local-lab",
+  "time_budget_s": 3600,
+  "request_budget": 1000,
+  "llm_budget_usd": 5.0,
+  "max_hypotheses": 12,
+  "recursion_limit": 260,
+  "engine": "unified_hunt",
+  "graph_invoked": true,
+  "elapsed_s": 4.5,
+  "requests_used": 115,
+  "llm_calls": 0,
+  "llm_tokens_used": 0,
+  "thread_id": "f868b64c-9f13-432e-a5f8-79af52d40b9d",
+  "engagement_id": "umdr49-dvwa-run1-0d0c2a",
+  "findings_total": 0,
+  "findings_confirmed": 0,
+  "dynamic_step_budget": 55,
+  "consulted_lessons": true,
+  "detector_results": 0
+ }
+}

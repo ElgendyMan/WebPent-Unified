@@ -1,0 +1,138 @@
+{
+ "schema": "umdr53-authwall/1.0.0",
+ "measured_at_utc": "2026-12-05T06:50:20.696145+00:00",
+ "base_url": "http://127.0.0.1:8080",
+ "authorization": "legal workflow only — the lab's own registration + login features; no wall bypass",
+ "login_workflow": "registered+logged_in",
+ "wall_enforced": true,
+ "coverage": {
+  "anonymous": {
+   "probed": 4,
+   "denied": 4,
+   "served": 0
+  },
+  "authenticated": {
+   "probed": 4,
+   "served": 3,
+   "denied": 1,
+   "lesson_paths_enumerated": 0
+  }
+ },
+ "b2_1_verdict": "VERIFIED (behind the wall measured with the lab's own legal session)",
+ "requests": [
+  {
+   "phase": "anonymous_probe",
+   "method": "GET",
+   "url": "http://127.0.0.1:8080/WebGoat/start.mvc",
+   "status": 200,
+   "final_url": "http://127.0.0.1:8080/WebGoat/login",
+   "body_length": 1929,
+   "cookies_used": [],
+   "set_cookie_names": []
+  },
+  {
+   "phase": "anonymous_probe",
+   "method": "GET",
+   "url": "http://127.0.0.1:8080/WebGoat/welcome.mvc",
+   "status": 200,
+   "final_url": "http://127.0.0.1:8080/WebGoat/login",
+   "body_length": 1929,
+   "cookies_used": [],
+   "set_cookie_names": []
+  },
+  {
+   "phase": "anonymous_probe",
+   "method": "GET",
+   "url": "http://127.0.0.1:8080/WebGoat/service/lessonmenu.mvc",
+   "status": 200,
+   "final_url": "http://127.0.0.1:8080/WebGoat/login",
+   "body_length": 1929,
+   "cookies_used": [],
+   "set_cookie_names": []
+  },
+  {
+   "phase": "anonymous_probe",
+   "method": "GET",
+   "url": "http://127.0.0.1:8080/WebGoat/service/lessonoverview.mvc/",
+   "status": 200,
+   "final_url": "http://127.0.0.1:8080/WebGoat/login",
+   "body_length": 1929,
+   "cookies_used": [],
+   "set_cookie_names": []
+  },
+  {
+   "phase": "register",
+   "method": "POST",
+   "url": "http://127.0.0.1:8080/WebGoat/register.mvc",
+   "status": 200,
+   "final_url": "http://127.0.0.1:8080/WebGoat/start.mvc?username=umdr53-scout-cdfcb473#lesson/WebGoatIntroduction.lesson",
+   "body_length": 17258,
+   "cookies_used": [],
+   "set_cookie_names": [
+    "JSESSIONID"
+   ]
+  },
+  {
+   "phase": "login",
+   "method": "POST",
+   "url": "http://127.0.0.1:8080/WebGoat/login",
+   "status": 200,
+   "final_url": "http://127.0.0.1:8080/WebGoat/start.mvc?username=umdr53-scout-cdfcb473#lesson/WebGoatIntroduction.lesson",
+   "body_length": 17258,
+   "cookies_used": [],
+   "set_cookie_names": []
+  },
+  {
+   "phase": "authenticated_probe",
+   "method": "GET",
+   "url": "http://127.0.0.1:8080/WebGoat/start.mvc",
+   "status": 200,
+   "final_url": "http://127.0.0.1:8080/WebGoat/start.mvc",
+   "body_length": 17258,
+   "cookies_used": [
+    "JSESSIONID"
+   ],
+   "set_cookie_names": []
+  },
+  {
+   "phase": "authenticated_probe",
+   "method": "GET",
+   "url": "http://127.0.0.1:8080/WebGoat/welcome.mvc",
+   "status": 200,
+   "final_url": "http://127.0.0.1:8080/WebGoat/start.mvc?username=umdr53-scout-cdfcb473#lesson/WebGoatIntroduction.lesson",
+   "body_length": 17258,
+   "cookies_used": [
+    "JSESSIONID"
+   ],
+   "set_cookie_names": []
+  },
+  {
+   "phase": "authenticated_probe",
+   "method": "GET",
+   "url": "http://127.0.0.1:8080/WebGoat/service/lessonmenu.mvc",
+   "status": 200,
+   "final_url": "http://127.0.0.1:8080/WebGoat/service/lessonmenu.mvc",
+   "body_length": 9602,
+   "cookies_used": [
+    "JSESSIONID"
+   ],
+   "set_cookie_names": []
+  },
+  {
+   "phase": "authenticated_probe",
+   "method": "GET",
+   "url": "http://127.0.0.1:8080/WebGoat/service/lessonoverview.mvc/",
+   "status": 404,
+   "final_url": "http://127.0.0.1:8080/WebGoat/service/lessonoverview.mvc/",
+   "body_length": 13938,
+   "cookies_used": [
+    "JSESSIONID"
+   ],
+   "set_cookie_names": []
+  }
+ ],
+ "lesson_paths_sample": [],
+ "measured_by": "scripts/umdr53_w2_webgoat_authwall.py",
+ "elapsed_s": 1.06,
+ "username_shape": "umdr53-scout-<hex>"
+}

@@ -608,3 +608,33 @@ honesty gate red against a record this window has not yet replaced).
   and the v0.56.0 publication instrument (the SSOT re-bind, tag,
   Release, PUBLICATION.json, the record commit, CI green on the
   record head).
+
+## D17 — the campaign-path battery (run #34) on the window's code
+
+- Dispatched manually (`workflow_dispatch`, main = `6611505`, run
+  `47490349056`, job `145581424426`) — the FIRST field battery through
+  this window's campaign path: the sqlmap/dalfox subprocess preflights
+  (the full origin decision), the worker's `_bind_launch_engagement`
+  seam, and the acquisition node's vault wiring. **Conclusion:
+  completed / success** (read from the API).
+- The measured campaigns (records under
+  `deliverables/umdr58/FIELD_CAMPAIGN_RECORDS/battery_run34/`):
+  - Juice Shop: 236 requests (0 outside the target — the WP-c scope
+    code measured in the field), 16 findings / 0 confirmed, the tools
+    invoked THROUGH the new preflights (sqlmap×7, dalfox×3) with
+    honest verdicts (`tool_no_marker` — no confirmation the tools did
+    not literally make);
+  - DVWA: 115 requests, 0/0, the identity acquisition BLOCKED with its
+    named cause (`registration_endpoint_not_discovered` — DVWA has no
+    public registration; the honest refusal, not a silent skip);
+  - WebGoat: 91 requests, 0/0;
+  - zero-knowledge gate CLEAN (24 forbidden literals, 1168 files);
+    smoke all three labs OK; the pinned digests and the tools validated
+    (sqlmap 1.10.11, dalfox 3.3.0); DVWA provisioned (4 tables, 5
+    users).
+- The evidence hygiene (L19, the same-commit law): the job log
+  redacted (6 lines masked, 0 credential survivors), the
+  session-shape audit over every record file — jwt/bearer/cookie/
+  password/email literals ALL ZERO — and the
+  `scripts/r3_residue_classification.json` allowlist entry for the
+  tracked job log lands in THIS commit.
