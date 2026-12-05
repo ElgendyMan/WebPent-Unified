@@ -88,8 +88,8 @@ Categories: dead-code, error, lint, markers, weak-code
 
 ## UMDR42-017 [MEDIUM] (dead-code) — 1 unreferenced public symbol(s)
 
-- **File:** `src/webpent/config/settings.py` (line 3342))
-- **Detail:** api_key_for (FunctionDef, line 3342)
+- **File:** `src/webpent/config/settings.py` (line 3356))
+- **Detail:** api_key_for (FunctionDef, line 3356)
 
 ## UMDR42-018 [MEDIUM] (dead-code) — 1 unreferenced public symbol(s)
 
@@ -289,7 +289,7 @@ Categories: dead-code, error, lint, markers, weak-code
 ## UMDR42-057 [MEDIUM] (dead-code) — 3 unreferenced public symbol(s)
 
 - **File:** `src/webpent/recon/autonomous_crawler.py` (line 228))
-- **Detail:** handle_starttag (FunctionDef, line 228); handle_data (FunctionDef, line 265); handle_endtag (FunctionDef, line 261)
+- **Detail:** handle_starttag (FunctionDef, line 228); handle_endtag (FunctionDef, line 261); handle_data (FunctionDef, line 265)
 
 ## UMDR42-058 [MEDIUM] (dead-code) — 1 unreferenced public symbol(s)
 
@@ -399,7 +399,7 @@ Categories: dead-code, error, lint, markers, weak-code
 ## UMDR42-079 [MEDIUM] (dead-code) — 3 unreferenced public symbol(s)
 
 - **File:** `src/webpent/shared/http_discovery.py` (line 140))
-- **Detail:** handle_starttag (FunctionDef, line 140); handle_data (FunctionDef, line 182); handle_endtag (FunctionDef, line 186)
+- **Detail:** handle_starttag (FunctionDef, line 140); handle_endtag (FunctionDef, line 186); handle_data (FunctionDef, line 182)
 
 ## UMDR42-080 [MEDIUM] (dead-code) — 1 unreferenced public symbol(s)
 
@@ -536,8 +536,8 @@ Categories: dead-code, error, lint, markers, weak-code
 - **File:** `src/`
 - **Detail:** all modules compile
 
-## UMDR42-107 [INFO] (lint) — ruff findings: 3347
+## UMDR42-107 [INFO] (lint) — ruff findings: 3342
 
 - **File:** `src/`
-- **Detail:** Full list in ruff output; categorized counts in detail. This is pre-existing tracked debt (ruff ratchet baseline in scripts/quality/ruff_baseline.json governs CI); recorded for the audit, fix handled via the ratchet, not one-by-one here. | top codes: E501=2205, E702=302, E701=168, UP037=86, I001=81, B008=32, `Mapping`=31, F401=31, UP045=30, `Iterable`,=26
+- **Detail:** Full list in ruff output; categorized counts in detail. This is pre-existing tracked debt (ruff ratchet baseline in scripts/quality/ruff_baseline.json governs CI); recorded for the audit, fix handled via the ratchet, not one-by-one here. | top codes: E501=2205, E702=301, E701=166, UP037=86, I001=81, B008=32, `Mapping`=31, F401=30, UP045=30, `Iterable`,=26
 

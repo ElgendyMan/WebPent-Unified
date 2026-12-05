@@ -207,3 +207,33 @@ honesty gate red against a record this window has not yet replaced).
   `verify_attestation` clause carries the exact tuple. DR-009 re-ran with
   the narrower handler: 1317 -> 1317, 0 added / 0 removed (the edit sits
   below the one recorded identity).
+
+## D5 — the ritual's catch: the authority manifest joins the re-freeze checklist
+
+- Measured: the first ritual run of this round (fail-closed, nothing
+  pushed) failed its frozen-files check on ONE authority-manifest entry:
+  `docs/integration/WEBPENT_AUTHORITY_MANIFEST.json` held
+  `models/proof_bundle.py` = `2f429b3c` while the reviewed WP-b bytes
+  hash `4dea7b57`. Protocol 53 as written in D0 re-pinned
+  `frozen_modules.sha256` (the manifest CI verifies) but did not name the
+  AUTHORITY manifest — the 13-file trust core that only the ritual
+  verifies (`scripts/verify_frozen_manifest.py`; no CI gate runs it, the
+  exact gap UM-DR-54's first catch documented).
+- Fix (the `2c61dc6` precedent exactly):
+  `scripts/umdr58_authority_manifest_repin.py` — the one entry re-pinned
+  to the reviewed bytes (`2f429b3c` -> `4dea7b57`), a provenance note
+  appended; measured after: `FROZEN MANIFEST: OK (13 files)`.
+- Protocol 53, amended for every later round of this window and recorded
+  here as the checklist: a thaw of an authority-listed file re-pins BOTH
+  manifests in the same round (`frozen_modules.sha256` AND the authority
+  manifest) and re-binds `provenance.manifest_digest`. The
+  authority-listed set (the manifest's `files`, sorted, all under
+  `src/webpent/`): `agents/validator/active_checks.py`,
+  `cqa_v2/causal_guard.py`, `cqa_v2/replay_verifier.py`,
+  `irta/v3/proof.py`, `live_hunter/profile.py`,
+  `live_hunter/tool_scope.py`, `llm_researcher/tool_boundary.py`,
+  `llm_researcher/world_model.py`, `models/proof_bundle.py`,
+  `models/workflow_replay.py`, `shared/governed_artifacts.py`,
+  `shared/proof_bundle_store.py`, `shared/workflow_replay.py` — any D0
+  expected thaw that appears in this set carries the BOTH-manifests
+  checklist entry automatically.
