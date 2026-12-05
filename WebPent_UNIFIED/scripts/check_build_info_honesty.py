@@ -125,10 +125,20 @@ _PUB_LAYOUT = (ROOT.parent / "deliverables").is_dir()
 # commit), then the umdr52_closure record, then the umdr51_closure
 # record, then the umdr50_closure record, then the umdr42_closure
 # record, then the umdr38 fallback.
+# UM-DR-58 (2026-12-05): the durable record follows the LATEST window —
+# umdr58 (the WP-c full-suite run on a clean tree at b38171f, 10459
+# collected / 10459 started / 10448 passed / 2 failed — both the
+# re-bind gates themselves, the same two the 57 W2 record named: the
+# stale suite_count the gate named (10206 vs the 10459 collected
+# reality, lag 253 > 200) and the release-coherence binding, satisfied
+# by the WP-c BUILD_INFO re-freeze commit), then the umdr57_closure
+# record, then the umdr52_closure record, then the umdr51_closure
+# record, then the umdr50_closure record, then the umdr42_closure
+# record, then the umdr38 fallback.
 _LATEST_CLOSURE = ((ROOT.parent if _PUB_LAYOUT else ROOT) / "deliverables"
-                   / "umdr57_closure" / "FULL_SUITE_EVIDENCE.json")
+                   / "umdr58" / "FULL_SUITE_EVIDENCE.json")
 _LATEST_CLOSURE_FALLBACK = ((ROOT.parent if _PUB_LAYOUT else ROOT) / "deliverables"
-                            / "umdr52_closure" / "FULL_SUITE_EVIDENCE.json")
+                            / "umdr57_closure" / "FULL_SUITE_EVIDENCE.json")
 _CLOSURE_EVIDENCE = (_LATEST_CLOSURE if _LATEST_CLOSURE.is_file() else (
     _LATEST_CLOSURE_FALLBACK if _LATEST_CLOSURE_FALLBACK.is_file() else (
         (ROOT.parent if _PUB_LAYOUT else ROOT) / "deliverables"

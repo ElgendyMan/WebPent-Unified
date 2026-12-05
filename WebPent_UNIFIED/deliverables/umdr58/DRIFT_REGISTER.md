@@ -372,3 +372,41 @@ honesty gate red against a record this window has not yet replaced).
   missed this tripwire. The full suite runs in CI — which is exactly
   why CI's read is a mandatory step per push, and why the WP-c push
   carries this fix.
+
+## D9 — the WP-c BUILD_INFO re-freeze from the fresh full-suite record
+
+- The full suite ran LOCALLY on the clean WP-c tip `b38171f`
+  (`scripts/run_tests_with_evidence.py`): 10459 collected / 10459 started
+  (v3 invariants all true, cross-check all_agree) / 10448 passed /
+  6 skipped / 3 xfailed / **2 failed — both the re-bind gates themselves,
+  the same two the 57 W2 record named**: the stale suite_count
+  (`test_umdr24_release_gate_compliance`'s coherence) and the
+  release-record binding (`test_umdr53_publication_coherence`'s real
+  record), satisfied BY THIS re-freeze commit. Coverage 78.09% over the
+  72% floor. 23:00 wall. The record + transcript ride both deliverables
+  layouts (`deliverables/umdr58/`).
+- BUILD_INFO re-frozen from the record (the 57 W2 pattern, every value
+  read from the machine record, never typed): suite_count 10206 ->
+  10459, test_accounting, the provenance source/tested/evidence
+  revisions bound to `b38171f`, the evidence block
+  (lockfile_sha256/coverage_percent/tree_clean), build_date, and
+  `manifest_digest` re-bound by `scripts/umdr55_bind_manifest_digest.py`
+  (`510c2918` -> `da400e54`, only the digest byte). The honesty gate:
+  PASS ("suite_count 10459 vs collected 10459"). The durable-evidence
+  resolution in `scripts/check_build_info_honesty.py` follows the
+  latest window (`deliverables/umdr58/`, with `umdr57_closure` the
+  fallback) — the same 12-line pointer change 57 W2 made.
+- Two measured side conditions, both handled by the documented paths:
+  (1) the transcript carries pytest's auto-generated parametrize ids,
+  and the WP-b keyring tests' ids expand to test-only ring JSON the
+  secret scanner's generic-assignment rule matches — 2 allowlist
+  entries (fingerprints computed by the scanner itself), reason
+  recorded; the SOURCE passes because the ring literals are assigned
+  to constants. (2) a full-suite run mutates the tracked
+  `.webpent-research-memory/` revision counter (16 -> 20) — test
+  residue, reverted before the commit.
+- CI #194 (the WP-b head `3ae195c`) was read from the API and closed
+  RED on exactly one test (D8) — its fix (`b38171f`) rides in this same
+  push; the WP-c push therefore carries three commits
+  (`53b955c` + `b38171f` + this re-freeze) so CI's honesty gate runs on
+  the re-bound head.
