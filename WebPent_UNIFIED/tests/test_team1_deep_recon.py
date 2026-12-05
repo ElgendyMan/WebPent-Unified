@@ -216,9 +216,14 @@ class TestAuthorityUnchanged:
     # The frozen manifest is authoritative for these trust-spine files. This
     # test must agree with that manifest rather than with a stale ZIP-local
     # hash from an earlier remediation attempt.
+    # UM-DR-58 WP-b (2026-12-05): proof_bundle.py was re-pinned by the
+    # declared thaw for the authenticity key lifecycle
+    # (scripts/refreeze_manifest_umdr58.py, 664 -> 665 entries; the
+    # register's D2/D4 and the frozen-gate thaw sets) — the tripwire
+    # follows the manifest, CI #194's only red (everything else green).
     def test_proof_bundle_unchanged(self):
         h = self._repo_file("src/webpent/models/proof_bundle.py")
-        assert h == "2f429b3c4c3ef205f471d53163ccee89a773bcd8fe7154f02b6e2eca0f513110"
+        assert h == "4dea7b578e057eece5eb4ac3dbc1ded836a918181f629b994e2f24a482bb7707"
 
     def test_replay_verifier_unchanged(self):
         h = self._repo_file("src/webpent/validators/replay_validator.py")

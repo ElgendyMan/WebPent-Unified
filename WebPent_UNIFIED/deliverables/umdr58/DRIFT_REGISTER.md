@@ -347,3 +347,28 @@ honesty gate red against a record this window has not yet replaced).
   re-freeze commit (suite_count, build_date, suite_evidence, the
   provenance revisions, the durable record copies) — both commits
   pushed together, because CI runs the honesty gate on the pushed head.
+
+## D8 — CI #194's only red: the TEAM-1 authority tripwire follows the thaw
+
+- Measured (read from the API, jobs of run 47481990576): the WP-b head
+  `3ae195c` failed exactly ONE test —
+  `tests/test_team1_deep_recon.py::TestAuthorityUnchanged::test_proof_bundle_unchanged`
+  asserted the OLD pin `2f429b3c…` for `models/proof_bundle.py`. Every
+  other gate was green (the honesty gate included: the lag at that head
+  was 190 <= 200). The class tripwires three trust-spine files; the
+  other two (`validators/replay_validator.py`,
+  `llm_researcher/tool_boundary.py`) are untouched by this window.
+- Fix: the tripwire now asserts the manifest's pin
+  `4dea7b578e057eece5eb4ac3dbc1ded836a918181f629b994e2f24a482bb7707`
+  (read from `frozen_modules.sha256`, never typed — the first edit of
+  this fix WAS typed and wrong, caught by the test itself before any
+  commit). 22 passed.
+- The D5 checklist grows by one entry for every later round of this
+  window: a thaw of a trust-spine file re-pins BOTH manifests AND any
+  TEAM-1 tripwire that pins it; the tripwire suite
+  (`test_team1_deep_recon.py`) joins the local gates' first step.
+- Root cause (named): the local gates are a subset by design (the
+  sandbox cannot afford the full 10k suite per round); the subset
+  missed this tripwire. The full suite runs in CI — which is exactly
+  why CI's read is a mandatory step per push, and why the WP-c push
+  carries this fix.
