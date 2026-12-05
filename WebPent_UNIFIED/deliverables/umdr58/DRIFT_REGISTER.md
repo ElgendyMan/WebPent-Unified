@@ -519,3 +519,25 @@ honesty gate red against a record this window has not yet replaced).
   llm.py findings are pre-existing line shifts).
 - RESOURCE_GUARDRAIL_EVIDENCE.md records all four rows with their
   measured outcomes.
+
+## D13 — WP-f (the type-check baseline) executed and measured
+
+- `scripts/run_type_check.py` + `scripts/type_check_baseline.json`:
+  strict mypy (`--follow-imports=silent`, only the LISTED modules
+  count — site-packages stub noise never enters the baseline) over the
+  8 trust-critical modules; the counts may only go DOWN (a regression
+  reports, an improvement asks to be frozen — the ruff-ratchet law).
+- The measured baseline (mypy 2.3.1): **total = 1** — one
+  `import-not-found` in `shared/llm.py` (the OPTIONAL
+  `langchain_community...cloudflare_workersai` library stub absence, a
+  missing-library finding, not a type defect). The window's own modules
+  (audit_keys, proof_trust, operator_authorization, engagement_scope,
+  reauth_vault, checkpoints) are strict-mypy-clean at birth — the trust
+  chain carries zero strict-mode type debt.
+- The CI step ("Type-check baseline (UM-DR-58, non-blocking)" in
+  ci.yml) runs with `continue-on-error: true` — a regression reports
+  red but NEVER blocks; enforcement lands when a later window ratchets
+  the total to zero.
+- `deliverables/umdr58/TYPE_CHECK_BASELINE.md` records the table and
+  the ratchet law; `tests/test_umdr58_type_check.py` (3 tests) pins the
+  baseline's shape and scope.

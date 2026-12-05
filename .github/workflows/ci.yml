@@ -220,6 +220,15 @@ jobs:
       - name: Ruff ratchet (no new findings)
         run: uv run python scripts/check_ruff_ratchet.py
 
+      # UM-DR-58 (WP-f): the mypy type-check baseline on the critical
+      # trust modules — NON-BLOCKING by design (continue-on-error): the
+      # baseline (scripts/type_check_baseline.json) freezes the current
+      # counts; regressions report red but never block, enforcement
+      # arrives when a later window ratchets the counts to zero.
+      - name: Type-check baseline (UM-DR-58, non-blocking)
+        run: uv run python scripts/run_type_check.py
+        continue-on-error: true
+
       # --- UMDR42 audit ratchets (2026-11-19) ------------------------
       # Dead-code ratchet: blocks new unreferenced public symbols over the
       # frozen baseline (scripts/quality/dead_code_baseline.json).
