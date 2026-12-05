@@ -1601,6 +1601,15 @@ def test_baseline_disagrees_only_on_documented_unfreeze_paths() -> None:
         | {"src/webpent/auth/reauth_vault.py",
            "src/webpent/shared/identity_provisioning.py",
            "src/webpent/graph/checkpoints.py"}
+        # UM-DR-58 WP-e (2026-12-05): the minimum hard guardrails — the
+        # cumulative reported-token ceiling + strict-cost mode in the
+        # budget check, and their settings knobs. The D0's subprocess.py
+        # and http.py rows measured NOT needed / not admissible
+        # ("named, not used", register D12) — neither is re-pinned.
+        # Re-pin: scripts/refreeze_manifest_umdr58.py; regression proof:
+        # tests/test_umdr58_resource_guardrails.py.
+        | {"src/webpent/shared/llm.py",
+           "src/webpent/config/settings.py"}
         | HARDENING_20261101_THAW_PATHS
         | REDTEAM_R2_20261102_THAW_PATHS
         | UNIFIED_MERGE_PHASE12_THAW_PATHS

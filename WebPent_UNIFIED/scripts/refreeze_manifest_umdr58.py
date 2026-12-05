@@ -78,7 +78,19 @@ UMDR58_REPINNED_ROUND_3 = (
     "src/webpent/shared/identity_provisioning.py",
     "src/webpent/graph/checkpoints.py",
 )
-UMDR58_REPINNED_FILES = UMDR58_REPINNED_FILES + UMDR58_REPINNED_ROUND_3
+UMDR58_REPINNED_ROUND_4 = (
+    # round 4 (WP-e, the minimum hard guardrails): the cumulative
+    # reported-token ceiling + strict-cost mode, both enforced before
+    # provider I/O. Proof: tests/test_umdr58_resource_guardrails.py
+    # (13) + test_hunt_budget + test_umdr33_hard_budget_and_creds.
+    # The D0's subprocess.py and http.py rows measured NOT needed /
+    # not admissible — recorded "named, not used" (register D12), so
+    # neither file is re-pinned here.
+    "src/webpent/shared/llm.py",
+    "src/webpent/config/settings.py",
+)
+UMDR58_REPINNED_FILES = UMDR58_REPINNED_FILES + UMDR58_REPINNED_ROUND_3 \
+    + UMDR58_REPINNED_ROUND_4
 
 
 def _sha256(path: Path) -> str:

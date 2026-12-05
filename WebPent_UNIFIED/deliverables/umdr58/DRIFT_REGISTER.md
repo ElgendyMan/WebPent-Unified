@@ -491,3 +491,31 @@ honesty gate red against a record this window has not yet replaced).
   1317, 4 added / 4 removed — all line shifts in
   `identity_provisioning.py`, 0 genuinely new identities; unapproved
   pin 29 -> 29. `manifest_digest` re-bound (`da400e54` -> `53b65f41`).
+
+## D12 — WP-e (the minimum hard guardrails) executed and measured
+
+- Landed (both declared thaws): `shared/llm.py` — the cumulative
+  reported-token ceiling (`llm_max_tokens_per_run`, default 0 = OFF)
+  and strict-cost mode (`llm_strict_cost_mode`, default OFF) are
+  enforced in `_consume_llm_call_budget` BEFORE any provider I/O (the
+  attempt counter does not advance past the stop); both ride the
+  existing budget context and summary, raise the existing
+  `LLMBudgetExhaustedError` with named messages, and keep today's
+  advisory behavior byte-for-byte until an operator opts in.
+  `config/settings.py` — the two knobs with their documented env
+  aliases.
+- NAMED, NOT USED (measured, per the D0's own escape hatch):
+  `tools/utils/subprocess.py` — the D0 row claimed `timeout=None`
+  reaches the child; the file has had `_DEFAULT_TIMEOUT = 300` with the
+  `None` fallback since its TEAM-1 hardening. No thaw taken; a
+  tripwire pins the default. `shared/http.py` — the D0's own condition
+  ("only if the read path admits it without a second transport")
+  measured FALSE: the body-read sites are the response hooks that must
+  preserve the exact body; a bounded read needs httpx's private
+  content buffer. Recorded, not forced.
+- Measured: tests/test_umdr58_resource_guardrails.py 13 passed;
+  test_hunt_budget + test_umdr33_hard_budget_and_creds re-run green
+  (38 with the new suite); ruff clean on every touched file (the 7
+  llm.py findings are pre-existing line shifts).
+- RESOURCE_GUARDRAIL_EVIDENCE.md records all four rows with their
+  measured outcomes.

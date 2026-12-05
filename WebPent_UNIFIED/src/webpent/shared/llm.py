@@ -115,6 +115,11 @@ def llm_usage_scope(settings: Settings | None = None) -> Iterator[list[dict[str,
     attempts count as calls, and once exhausted no wrapped provider receives
     an invocation. Token warnings are advisory only and are emitted only when
     a provider reports token usage; unknown pricing is never estimated.
+
+    UM-DR-58 (WP-e): ``llm_max_tokens_per_run`` (0 = off) adds a
+    CUMULATIVE reported-token ceiling, and ``llm_strict_cost_mode``
+    turns the advisory warning threshold into a hard stop — both
+    enforced before provider I/O, never after the spend.
     """
     settings = settings or get_settings()
     bucket: list[dict[str, object]] = []
@@ -123,6 +128,8 @@ def llm_usage_scope(settings: Settings | None = None) -> Iterator[list[dict[str,
         "reported_tokens": 0,
         "max_calls": int(settings.llm_max_calls_per_run),
         "warning_tokens": int(settings.llm_warning_tokens_per_run),
+        "max_tokens": int(getattr(settings, "llm_max_tokens_per_run", 0) or 0),
+        "strict_cost": bool(getattr(settings, "llm_strict_cost_mode", False)),
         "warning_emitted": False,
         "blocked": False,
     }
@@ -136,7 +143,13 @@ def llm_usage_scope(settings: Settings | None = None) -> Iterator[list[dict[str,
 
 
 def _consume_llm_call_budget() -> None:
-    """Reserve one provider attempt or fail closed before provider I/O."""
+    """Reserve one provider attempt or fail closed before provider I/O.
+
+    UM-DR-58 (WP-e, the minimum hard guardrails): the cumulative
+    reported-token ceiling and strict-cost mode stop HERE too — before
+    any provider I/O — never after the spend. Both default OFF (0 /
+    False), so today's behavior is unchanged until an operator opts in.
+    """
     state = _LLM_BUDGET_CONTEXT.get()
     if state is None:
         # Direct library use outside a managed graph remains backwards
@@ -158,6 +171,40 @@ def _consume_llm_call_budget() -> None:
                 f"LLM call budget exhausted ({calls}/{maximum}); "
                 "caller must use deterministic fallback."
             )
+        reported = _budget_state_value(state, "reported_tokens")
+        max_tokens = _budget_state_value(state, "max_tokens")
+        if max_tokens and reported >= max_tokens:
+            state["blocked"] = True
+            if not state.get("token_ceiling_logged"):
+                state["token_ceiling_logged"] = True
+                logger.warning(
+                    "LLM cumulative token ceiling reached before provider "
+                    "I/O: tokens=%d max_tokens=%d",
+                    reported,
+                    max_tokens,
+                )
+            raise LLMBudgetExhaustedError(
+                f"LLM cumulative token ceiling reached ({reported}/"
+                f"{max_tokens}); caller must use deterministic fallback."
+            )
+        if state.get("strict_cost"):
+            threshold = _budget_state_value(state, "warning_tokens")
+            if threshold and reported >= threshold:
+                state["blocked"] = True
+                if not state.get("strict_cost_logged"):
+                    state["strict_cost_logged"] = True
+                    logger.warning(
+                        "LLM strict-cost mode: the warning threshold is a "
+                        "HARD stop before provider I/O: tokens=%d "
+                        "threshold=%d",
+                        reported,
+                        threshold,
+                    )
+                raise LLMBudgetExhaustedError(
+                    f"LLM strict-cost mode stopped the run at the cost "
+                    f"threshold ({reported}/{threshold}); caller must use "
+                    "deterministic fallback."
+                )
         state["calls"] = calls + 1
 
 
@@ -191,6 +238,8 @@ def get_llm_budget_summary() -> dict[str, object]:
             "reported_tokens": 0,
             "max_calls": None,
             "warning_tokens": None,
+            "max_tokens": None,
+            "strict_cost": False,
             "warning_emitted": False,
             "blocked": False,
         }
@@ -201,6 +250,8 @@ def get_llm_budget_summary() -> dict[str, object]:
             "reported_tokens": _budget_state_value(state, "reported_tokens"),
             "max_calls": _budget_state_value(state, "max_calls"),
             "warning_tokens": _budget_state_value(state, "warning_tokens"),
+            "max_tokens": _budget_state_value(state, "max_tokens"),
+            "strict_cost": bool(state.get("strict_cost")),
             "warning_emitted": bool(state.get("warning_emitted")),
             "blocked": bool(state.get("blocked")),
         }

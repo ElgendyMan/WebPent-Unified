@@ -305,6 +305,33 @@ class Settings(BaseSettings):
             "It is not a price estimate and never guesses provider pricing."
         ),
     )
+    llm_max_tokens_per_run: int = Field(
+        default=0,
+        ge=0,
+        le=100000000,
+        validation_alias=AliasChoices(
+            "LLM_MAX_TOKENS_PER_RUN", "WEBPENT_LLM_MAX_TOKENS_PER_RUN"
+        ),
+        description=(
+            "UM-DR-58 (WP-e): cumulative HARD ceiling on reported tokens in "
+            "one managed run, enforced BEFORE provider I/O (never after the "
+            "spend). 0 = off (the default: today's advisory-warning behavior "
+            "is unchanged). Provider pricing is never estimated — only "
+            "tokens a provider actually reports are counted."
+        ),
+    )
+    llm_strict_cost_mode: bool = Field(
+        default=False,
+        validation_alias=AliasChoices(
+            "LLM_STRICT_COST_MODE", "WEBPENT_LLM_STRICT_COST_MODE"
+        ),
+        description=(
+            "UM-DR-58 (WP-e): strict-cost mode — the advisory warning "
+            "threshold becomes a HARD stop enforced before provider I/O. "
+            "For operators who must not exceed a run's cost ceiling; the "
+            "default (off) keeps the advisory warning."
+        ),
+    )
     llm_enabled: bool = Field(
         default=True,
         validation_alias=AliasChoices("LLM_ENABLED", "WEBPENT_LLM_ENABLED"),

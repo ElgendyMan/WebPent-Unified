@@ -81,6 +81,9 @@ WINDOW_MODIFIED_FILES = {
     "src/webpent/auth/reauth_vault.py",
     "src/webpent/shared/identity_provisioning.py",
     "src/webpent/graph/checkpoints.py",
+    # WP-e (the minimum hard guardrails)
+    "src/webpent/shared/llm.py",
+    "src/webpent/config/settings.py",
 }
 FORBIDDEN_NEW_FAMILIES = {"raw_transport", "http", "raw_tcp_dns", "browser"}
 FORBIDDEN_NEW_KINDS = {"httpx", "socket", "dynamic_import"}
