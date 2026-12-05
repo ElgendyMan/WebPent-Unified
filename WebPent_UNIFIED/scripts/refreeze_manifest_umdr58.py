@@ -68,6 +68,17 @@ UMDR58_NEW_PINS: tuple[str, ...] = (
     # manifest layer (parse/verify/env; one manifest file read, no network)
     "src/webpent/shared/operator_authorization.py",
 )
+UMDR58_REPINNED_ROUND_3 = (
+    # round 3 (WP-d, identity session vault + resume): the declared
+    # thaws — the bound-session records in the vault, the seal +
+    # descriptor at acquisition, and the explicit restore-or-name on
+    # resume. Proof: tests/test_umdr58_identity_resume.py (13) + the
+    # checkpoint-safety / redaction / acquisition suites (38).
+    "src/webpent/auth/reauth_vault.py",
+    "src/webpent/shared/identity_provisioning.py",
+    "src/webpent/graph/checkpoints.py",
+)
+UMDR58_REPINNED_FILES = UMDR58_REPINNED_FILES + UMDR58_REPINNED_ROUND_3
 
 
 def _sha256(path: Path) -> str:

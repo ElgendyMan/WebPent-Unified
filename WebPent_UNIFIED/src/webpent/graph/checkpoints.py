@@ -279,6 +279,66 @@ def _restore_runtime_secrets(checkpoint_tuple: Any) -> Any:
             if client_id and engagement_id
             else thread_id
         )
+        # UM-DR-58 (P1-3): the acquired session's binding. The descriptor
+        # is checkpoint-safe metadata; the artifact lives only in the
+        # worker vault. Restore it when the binding holds (engagement +
+        # origin + freshness), or NAME its unavailability — the silent
+        # no-session resume becomes impossible. Re-acquisition stays the
+        # acquisition node's decision, never automatic here.
+        acquisition = channels.get("identity_acquisition")
+        if isinstance(acquisition, dict) and str(
+                acquisition.get("status") or "") == "CREATED":
+            binding = acquisition.get("session_vault_binding")
+            if isinstance(binding, dict) and binding.get("sealed"):
+                from webpent.auth.reauth_vault import lookup_bound_session
+
+                lookup = lookup_bound_session(
+                    str(binding.get("vault_key") or ""),
+                    engagement_id=engagement_id,
+                    origin=str(binding.get("origin") or ""),
+                )
+                if lookup.available:
+                    if lookup.headers:
+                        channels["session_headers"] = dict(lookup.headers)
+                    if lookup.cookies:
+                        channels["session_cookies"] = dict(lookup.cookies)
+                    logger.info(
+                        "Checkpoint restore: bound session available for "
+                        "thread_id=%s (origin=%s)",
+                        thread_id, binding.get("origin"))
+                else:
+                    channels["identity_acquisition"] = {
+                        **acquisition,
+                        "session_status": {
+                            "status": "session_unavailable",
+                            "reason": lookup.reason,
+                        },
+                    }
+                    logger.warning(
+                        "Checkpoint restore: session_unavailable (%s) for "
+                        "thread_id=%s — the resume continues WITHOUT the "
+                        "acquired session; re-acquisition is the "
+                        "acquisition node's decision, never automatic.",
+                        lookup.reason, thread_id)
+            else:
+                # a session WAS acquired but no bound record exists — an
+                # unsealable vault at acquisition time, or a worker
+                # restart (the vault is worker-memory this round). Name
+                # it; never resume as though the session were live.
+                channels["identity_acquisition"] = {
+                    **acquisition,
+                    "session_status": {
+                        "status": "session_unavailable",
+                        "reason": "not_found",
+                    },
+                }
+                logger.warning(
+                    "Checkpoint restore: session_unavailable (not_found) "
+                    "for thread_id=%s — the acquisition record has no "
+                    "sealed session binding (unsealable vault or a worker "
+                    "restart); the resume continues WITHOUT the acquired "
+                    "session.", thread_id)
+
         password = unseal_reauth_secret(thread_id)
         if password:
             credentials = dict(channels.get("credentials") or {})

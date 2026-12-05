@@ -1592,6 +1592,15 @@ def test_baseline_disagrees_only_on_documented_unfreeze_paths() -> None:
            "src/webpent/workers/pentest_worker.py",
            "src/webpent/tools/exploitation/sqlmap.py",
            "src/webpent/tools/exploitation/dalfox.py"}
+        # UM-DR-58 WP-d (2026-12-05): the identity session vault + the
+        # explicit resume — the bound-session records in the vault, the
+        # seal + descriptor at acquisition, and the
+        # restore-or-name-on-resume. Re-pin:
+        # scripts/refreeze_manifest_umdr58.py; regression proof:
+        # tests/test_umdr58_identity_resume.py.
+        | {"src/webpent/auth/reauth_vault.py",
+           "src/webpent/shared/identity_provisioning.py",
+           "src/webpent/graph/checkpoints.py"}
         | HARDENING_20261101_THAW_PATHS
         | REDTEAM_R2_20261102_THAW_PATHS
         | UNIFIED_MERGE_PHASE12_THAW_PATHS

@@ -77,6 +77,10 @@ WINDOW_MODIFIED_FILES = {
     "src/webpent/workers/pentest_worker.py",
     "src/webpent/tools/exploitation/sqlmap.py",
     "src/webpent/tools/exploitation/dalfox.py",
+    # WP-d (P1-3 identity session vault + resume)
+    "src/webpent/auth/reauth_vault.py",
+    "src/webpent/shared/identity_provisioning.py",
+    "src/webpent/graph/checkpoints.py",
 }
 FORBIDDEN_NEW_FAMILIES = {"raw_transport", "http", "raw_tcp_dns", "browser"}
 FORBIDDEN_NEW_KINDS = {"httpx", "socket", "dynamic_import"}

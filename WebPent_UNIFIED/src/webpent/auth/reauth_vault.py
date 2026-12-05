@@ -16,6 +16,7 @@ import logging
 import os
 import threading
 import time
+from dataclasses import asdict, dataclass, field
 from typing import Any
 
 from cryptography.fernet import InvalidToken
@@ -26,6 +27,9 @@ _LOCK = threading.Lock()
 _PASSWORD_VAULT: dict[str, tuple[str, float]] = {}
 _COOKIE_VAULT: dict[str, tuple[str, float]] = {}
 _IDENTITY_VAULT: dict[str, tuple[str, float]] = {}
+#: UM-DR-58 (P1-3): the BOUND acquired-session records — worker memory only
+#: this round (a restart reports session_unavailable: not_found, explicitly).
+_BOUND_SESSION_VAULT: dict[str, tuple[str, float]] = {}
 _DEFAULT_TTL_SECONDS = 7_200
 _MIN_TTL_SECONDS = 60
 _MAX_TTL_SECONDS = 86_400
@@ -49,6 +53,160 @@ def identity_vault_key(client_id: str, engagement_id: str) -> str:
     if not client or not engagement:
         return engagement or client
     return f"{client}:{engagement}:identity"
+
+
+# --- UM-DR-58 (P1-3): the BOUND session record ----------------------------
+
+
+@dataclass(frozen=True)
+class BoundSessionRecord:
+    """An acquired session bound to its engagement, client and origin.
+
+    The binding metadata is what the resume path checks BEFORE the artifact
+    is released; the artifact itself is sealed under the vault envelope and
+    expires with it (``not_after`` equals the envelope expiry — one TTL
+    authority, ``WEBPENT_REAUTH_VAULT_TTL_SECONDS``).
+    """
+
+    engagement_id: str
+    client_id: str
+    origin: str
+    identity_ref: str
+    acquired_at: float
+    not_after: float
+    headers: dict[str, str] = field(default_factory=dict)
+    cookies: dict[str, str] = field(default_factory=dict)
+
+
+@dataclass(frozen=True)
+class SessionLookup:
+    """The NAMED outcome of a bound-session lookup — never silent.
+
+    ``status`` is "session_available" or "session_unavailable"; ``reason``
+    is one of {"", not_found, expired, engagement_mismatch, origin_mismatch,
+    corrupt}. The headers/cookies are empty unless available.
+    """
+
+    status: str
+    reason: str
+    headers: dict[str, str] = field(default_factory=dict)
+    cookies: dict[str, str] = field(default_factory=dict)
+
+    @property
+    def available(self) -> bool:
+        return self.status == "session_available"
+
+
+def bound_session_vault_key(client_id: str, engagement_id: str) -> str:
+    """The engagement-scoped key for the BOUND session record.
+
+    Same shape and normalization as :func:`identity_vault_key` with the
+    ``:session`` suffix, so cleanup addressing stays one family.
+    """
+    client = str(client_id or "").strip().replace(":", "_")
+    engagement = str(engagement_id or "").strip().replace(":", "_")
+    if not client or not engagement:
+        return engagement or client
+    return f"{client}:{engagement}:session"
+
+
+def seal_bound_session(
+    key: str,
+    *,
+    engagement_id: str,
+    client_id: str,
+    origin: str,
+    headers: dict[str, str] | None,
+    cookies: dict[str, str] | None,
+    identity_ref: str = "",
+) -> BoundSessionRecord | None:
+    """Seal an ACQUIRED session into the vault, bound to its engagement.
+
+    Returns the sealed record (its ``not_after`` feeds the checkpoint-safe
+    binding descriptor) or ``None`` — never a partial or unbound artifact.
+    Worker-memory only this round.
+    """
+    sweep_expired()
+    clean_headers = {str(k): str(v) for k, v in (headers or {}).items()
+                     if k and v}
+    clean_cookies = {str(k): str(v) for k, v in (cookies or {}).items()
+                     if k and v}
+    if not key or not (clean_headers or clean_cookies):
+        return None
+    now = time.time()
+    record = BoundSessionRecord(
+        engagement_id=str(engagement_id or "").strip(),
+        client_id=str(client_id or "").strip(),
+        origin=str(origin or "").strip(),
+        identity_ref=str(identity_ref or "").strip(),
+        acquired_at=now,
+        not_after=now + _ttl_seconds(),
+        headers=clean_headers,
+        cookies=clean_cookies,
+    )
+    sealed = _encrypt(json.dumps(asdict(record), sort_keys=True))
+    if sealed is None:
+        return None
+    with _LOCK:
+        _BOUND_SESSION_VAULT[str(key)] = sealed
+    logger.debug(
+        "Reauth vault: sealed BOUND session for key=%s origin=%s "
+        "(not_after=%.0f)",
+        key, record.origin, record.not_after)
+    return record
+
+
+def lookup_bound_session(
+    key: str,
+    *,
+    engagement_id: str,
+    origin: str,
+) -> SessionLookup:
+    """Look a bound session up and NAME the outcome.
+
+    The binding is checked BEFORE any artifact is released: the record's
+    engagement must equal the CURRENT engagement, and its origin the
+    desired origin. An expired envelope is removed and named. This never
+    raises and never logs artifact material. (No leading sweep here —
+    sweeping first would collapse an expired record into ``not_found``
+    and hide the named reason the resume contract promises.)
+    """
+    unavailable = SessionLookup("session_unavailable", "not_found")
+    if not key:
+        return unavailable
+    with _LOCK:
+        envelope = _BOUND_SESSION_VAULT.get(str(key))
+    if envelope is None:
+        return unavailable
+    value = _decrypt(envelope)
+    if value is None:
+        with _LOCK:
+            _BOUND_SESSION_VAULT.pop(str(key), None)
+        return SessionLookup("session_unavailable", "expired")
+    try:
+        parsed = json.loads(value)
+        record = BoundSessionRecord(
+            engagement_id=str(parsed.get("engagement_id") or ""),
+            client_id=str(parsed.get("client_id") or ""),
+            origin=str(parsed.get("origin") or ""),
+            identity_ref=str(parsed.get("identity_ref") or ""),
+            acquired_at=float(parsed.get("acquired_at") or 0.0),
+            not_after=float(parsed.get("not_after") or 0.0),
+            headers={str(k): str(v) for k, v in
+                     (parsed.get("headers") or {}).items() if k and v},
+            cookies={str(k): str(v) for k, v in
+                     (parsed.get("cookies") or {}).items() if k and v},
+        )
+    except (AttributeError, KeyError, TypeError, ValueError, json.JSONDecodeError):
+        with _LOCK:
+            _BOUND_SESSION_VAULT.pop(str(key), None)
+        return SessionLookup("session_unavailable", "corrupt")
+    if record.engagement_id != str(engagement_id or "").strip():
+        return SessionLookup("session_unavailable", "engagement_mismatch")
+    if record.origin != str(origin or "").strip():
+        return SessionLookup("session_unavailable", "origin_mismatch")
+    return SessionLookup(
+        "session_available", "", record.headers, record.cookies)
 
 
 def _shared_store_enabled() -> bool:
@@ -130,7 +288,8 @@ def sweep_expired(max_items: int = _DEFAULT_SWEEP_LIMIT) -> int:
     now = time.time()
     removed = 0
     with _LOCK:
-        for vault in (_PASSWORD_VAULT, _COOKIE_VAULT, _IDENTITY_VAULT):
+        for vault in (_PASSWORD_VAULT, _COOKIE_VAULT, _IDENTITY_VAULT,
+                      _BOUND_SESSION_VAULT):
             for thread_id, (_token, expires_at) in list(vault.items()):
                 if expires_at <= now:
                     vault.pop(thread_id, None)
@@ -155,6 +314,7 @@ def vault_stats() -> dict[str, int]:
             "password_records": len(_PASSWORD_VAULT),
             "cookie_records": len(_COOKIE_VAULT),
             "identity_records": len(_IDENTITY_VAULT),
+            "bound_session_records": len(_BOUND_SESSION_VAULT),
         }
     manager = _shared_database()
     if manager is not None:
@@ -337,7 +497,12 @@ def unseal_identity_profiles(thread_id: str) -> dict[str, Any]:
 
 
 def clear_reauth_secret(thread_id: str) -> None:
-    """Remove every runtime secret associated with an engagement."""
+    """Remove every runtime secret associated with an engagement.
+
+    UM-DR-58 (P1-3): the BOUND acquired session is revoked with everything
+    else — a later resume reports ``session_unavailable: not_found``
+    explicitly instead of reusing a session whose engagement ended.
+    """
     if not thread_id:
         return
     with _LOCK:
@@ -345,6 +510,7 @@ def clear_reauth_secret(thread_id: str) -> None:
             _PASSWORD_VAULT.pop(thread_id, None) is not None
             or _COOKIE_VAULT.pop(thread_id, None) is not None
             or _IDENTITY_VAULT.pop(thread_id, None) is not None
+            or _BOUND_SESSION_VAULT.pop(thread_id, None) is not None
         )
     shared_removed = _delete_shared_records(thread_id)
     if removed or shared_removed:

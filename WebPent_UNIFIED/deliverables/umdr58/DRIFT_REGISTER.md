@@ -410,3 +410,84 @@ honesty gate red against a record this window has not yet replaced).
   push; the WP-c push therefore carries three commits
   (`53b955c` + `b38171f` + this re-freeze) so CI's honesty gate runs on
   the re-bound head.
+
+## D10 — WP-d (P1-3) declared before the code: the bound session vault + the explicit resume
+
+- The problem (measured on the current tree): the synthetic identity's
+  ACQUIRED session rides `session_headers`/`session_cookies` in campaign
+  state — channels the checkpointer REDACTS
+  (`checkpoints._SECRET_CHANNELS`) — and `_restore_runtime_secrets`
+  restores only the OPERATOR's password, cookies and identity profiles.
+  A resume therefore continues WITHOUT the acquired session, silently:
+  no marker, no reason, no re-login decision — the campaign just
+  degrades to an unauthenticated crawl.
+- The fix (the declared shape):
+  1. DECLARED THAW `src/webpent/auth/reauth_vault.py`: a BOUND session
+     record — `seal_bound_session` stores the artifact encrypted under
+     the vault's existing envelope + TTL
+     (`WEBPENT_REAUTH_VAULT_TTL_SECONDS`), carrying its binding metadata
+     (engagement, client, origin, identity ref, acquired_at,
+     not_after); `lookup_bound_session(key, engagement_id=, origin=)`
+     returns a NAMED outcome — `session_available` (the headers and
+     cookies) or `session_unavailable` with a reason in {not_found,
+     expired, engagement_mismatch, origin_mismatch, corrupt}. The
+     record is worker-memory only this round (the shared-store
+     persistence is a named later round: a restart reports
+     `session_unavailable: not_found` explicitly, the honest outcome).
+     `clear_reauth_secret` revokes it with everything else.
+  2. DECLARED THAW `src/webpent/shared/identity_provisioning.py`: at
+     acquisition time the session is SEALED into the vault bound to
+     (engagement, client, the acquisition origin), and the acquisition
+     RECORD — the checkpoint-safe one — carries a
+     `session_vault_binding` descriptor {vault_key, engagement_id,
+     origin, not_after}: metadata only, the artifact never enters the
+     record (the 57 law).
+  3. DECLARED THAW `src/webpent/graph/checkpoints.py`:
+     `_restore_runtime_secrets` consults the binding on resume — an
+     available record restores `session_headers`/`session_cookies`
+     (after, and so overriding, the operator's launch-time cookies);
+     an unavailable one writes the EXPLICIT marker
+     `identity_acquisition["session_status"] = {"status":
+     "session_unavailable", "reason": ...}`. The silent no-session
+     resume becomes impossible. NO automatic re-login: re-acquisition
+     stays the declared acquisition node's decision.
+- Proof (new): `tests/test_umdr58_identity_resume.py` — the six named
+  tests: (1) bound-at-acquisition, (2) resume-restores, (3) expired ->
+  session_unavailable:expired, (4) revoked -> session_unavailable:
+  not_found, (5) cross-engagement -> session_unavailable:
+  engagement_mismatch, (6) a claimed session with no binding ->
+  session_unavailable (no silent continuation), plus the
+  origin-mismatch case.
+- Spec: `deliverables/umdr58/IDENTITY_RESUME_EVIDENCE.md`.
+
+## D11 — WP-d (P1-3) executed and measured
+
+- Code, exactly as declared in D10: `auth/reauth_vault.py` — the BOUND
+  session record (`seal_bound_session` / `lookup_bound_session`, the
+  `client:engagement:session` key family, the named
+  `session_unavailable` reasons {not_found, expired, engagement_mismatch,
+  origin_mismatch, corrupt}, worker-memory only this round, revoked by
+  `clear_reauth_secret`, covered by `sweep_expired`/`vault_stats`);
+  `shared/identity_provisioning.py` — the seal at acquisition + the
+  checkpoint-safe `session_vault_binding` descriptor (metadata only, the
+  57 law; `sealed: false` when the vault cannot seal, so the resume
+  names it instead of guessing); `graph/checkpoints.py` —
+  `_restore_runtime_secrets` consults the binding BEFORE the operator
+  unseals (an expired record is named "expired" rather than swept into
+  "not_found", and an available acquired session takes precedence over
+  the operator's launch-time cookies), restores the artifact or writes
+  the explicit `identity_acquisition["session_status"]` marker — no new
+  state channel, no `state.py` thaw — and never re-logs-in.
+- Measured: tests/test_umdr58_identity_resume.py 13 passed (the six
+  named tests + the origin case, the BLOCKED no-claim case, the key
+  family, the never-seal-empty rule, the sweep/stats coverage, the
+  corrupt-envelope removal, the no-key lookup); the related suites
+  re-run green (test_umdr34_checkpoint_safety +
+  test_checkpoint_redaction + test_umdr57_identity_acquisition: 38
+  passed); frozen-gate + inventory + identity suites: 718 passed;
+  honesty PASS.
+- Re-freeze round 3: 3 re-pins (the vault, the provisioning, the
+  checkpoints), 666 entries; byte-for-byte verify OK. DR-009: 1317 ->
+  1317, 4 added / 4 removed — all line shifts in
+  `identity_provisioning.py`, 0 genuinely new identities; unapproved
+  pin 29 -> 29. `manifest_digest` re-bound (`da400e54` -> `53b65f41`).

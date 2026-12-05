@@ -443,6 +443,53 @@ def _acquire_synthetic_identity(state: dict[str, Any]) -> dict[str, Any] | None:
         output["session_headers"] = dict(session.headers)
     if session.cookies:
         output["session_cookies"] = dict(session.cookies)
+    # UM-DR-58 (P1-3): the acquired session is SEALED into the worker
+    # vault bound to (engagement, client, the acquisition origin), and the
+    # record — the checkpoint-safe one — carries only a BINDING
+    # DESCRIPTOR (metadata; the artifact never enters it, the 57 law). A
+    # resume restores it via checkpoints._restore_runtime_secrets or
+    # reports session_unavailable explicitly — the silent no-session
+    # resume becomes impossible. When the seal cannot happen (a vault
+    # with no usable key material) the descriptor records that too:
+    # session_unavailable: not_found on resume, never a silent reuse.
+    from urllib.parse import urlsplit
+
+    from webpent.auth.reauth_vault import (
+        bound_session_vault_key,
+        seal_bound_session,
+    )
+
+    engagement_id = str(state.get("engagement_id") or "").strip()
+    client_id = str(state.get("client_id") or "").strip()
+    thread_id = str(state.get("thread_id") or "").strip()
+    vault_key = (
+        bound_session_vault_key(client_id, engagement_id)
+        if client_id and engagement_id
+        else thread_id
+    )
+    parsed_origin = urlsplit(target_url)
+    origin_port = (
+        parsed_origin.port
+        or (443 if parsed_origin.scheme == "https" else 80))
+    origin = f"{parsed_origin.scheme}://{parsed_origin.hostname}:{origin_port}"
+    sealed = seal_bound_session(
+        vault_key,
+        engagement_id=engagement_id,
+        client_id=client_id,
+        origin=origin,
+        headers=dict(session.headers or {}),
+        cookies=dict(session.cookies or {}),
+        identity_ref=str(record.get("identity") or ""),
+    )
+    record["session_vault_binding"] = {
+        "vault_key": vault_key,
+        "engagement_id": engagement_id,
+        "client_id": client_id,
+        "origin": origin,
+        "acquired_at": sealed.acquired_at if sealed else 0.0,
+        "not_after": sealed.not_after if sealed else 0.0,
+        "sealed": sealed is not None,
+    }
     return output
 
 
