@@ -5,7 +5,7 @@ Follows the declared-refreeze convention (refreeze_manifest_umdr57.py and
 its 50+ precedents): every thawed file's change was verified BEFORE this
 re-pin — the window's own contract suites, named per round below.
 
-Declared by this window (deliverables/umdr58/DRIFT_REGISTER.md, D0/D2/D3):
+Declared by this window (deliverables/umdr58/DRIFT_REGISTER.md, D0/D2/D3/D6):
   RE-PINNED:
     1. src/webpent/models/proof_bundle.py — round 1 (WP-b, P0-1 report
        trust): the authenticity key LIFECYCLE belongs to the canonical seal
@@ -15,10 +15,26 @@ Declared by this window (deliverables/umdr58/DRIFT_REGISTER.md, D0/D2/D3):
        tests/test_umdr58_report_proof_gate.py (the key-lifecycle class and
        the seal class) + tests/team1_acceptance/test_hmac_proof_authority.py
        + tests/test_umdr35_confirmation_authority.py.
+    2. src/webpent/shared/engagement_scope.py — round 2 (WP-c, P0-2):
+       OriginPolicy gains per-entry exclusions + the window measured at
+       decision time; bind_operator_authorization fills
+       scope_fingerprint/authorization_context_id; strict mode refuses the
+       bare-URL setter; assert_scope_origin is the tool preflight.
+    3. src/webpent/workers/pentest_worker.py — round 2 (WP-c): the run and
+       resume launch paths bind through _bind_launch_engagement
+       (fail-closed on a configured-but-invalid manifest).
+    4. src/webpent/tools/exploitation/sqlmap.py — round 2 (WP-c): the
+       preflight applies the full origin decision before the subprocess.
+    5. src/webpent/tools/exploitation/dalfox.py — round 2 (WP-c): the
+       same preflight upgrade.
   NEW PIN (a scope completion, NOT a thaw; never frozen before):
-    2. src/webpent/utils/audit_keys.py — the key-ring parsing, seal/verify
-       and trust-label module (environment only; no file or network I/O).
-       Proof: tests/test_umdr58_report_proof_gate.py.
+    6. src/webpent/utils/audit_keys.py — round 1 (WP-b): the key-ring
+       parsing, seal/verify and trust-label module (environment only; no
+       file or network I/O). Proof: tests/test_umdr58_report_proof_gate.py.
+    7. src/webpent/shared/operator_authorization.py — round 2 (WP-c): the
+       operator authorization manifest layer (parse, verify, env loading;
+       one manifest file read; no network). Proof:
+       tests/test_umdr58_scope_transport_conformance.py.
   REMOVED STALE ENTRIES: NONE.
 """
 from __future__ import annotations
@@ -32,11 +48,25 @@ MANIFEST = REPO / "frozen_modules.sha256"
 UMDR58_REPINNED_FILES = (
     # round 1 (WP-b, report trust): the authenticity key lifecycle
     "src/webpent/models/proof_bundle.py",
+    # round 2 (WP-c, scope-to-transport): the declared thaws — the ONE
+    # chokepoint, the worker's launch binding, and the two subprocess
+    # tool preflights. Proof: tests/test_umdr58_scope_transport_conformance.py
+    # (63) + the 39 engagement-scope-dependent suites (1091 after the
+    # three dalfox fixtures were corrected to declare the exact origin
+    # they scan — the transport decision had always denied a bare host
+    # on a non-default port, UM-DR-34 §3.3).
+    "src/webpent/shared/engagement_scope.py",
+    "src/webpent/workers/pentest_worker.py",
+    "src/webpent/tools/exploitation/sqlmap.py",
+    "src/webpent/tools/exploitation/dalfox.py",
 )
 
 UMDR58_NEW_PINS: tuple[str, ...] = (
     # round 1 (WP-b, report trust): the key-ring module
     "src/webpent/utils/audit_keys.py",
+    # round 2 (WP-c, scope-to-transport): the operator authorization
+    # manifest layer (parse/verify/env; one manifest file read, no network)
+    "src/webpent/shared/operator_authorization.py",
 )
 
 

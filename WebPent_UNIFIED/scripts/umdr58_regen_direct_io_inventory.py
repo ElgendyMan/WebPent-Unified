@@ -17,6 +17,17 @@ before the code — deliverables/umdr58/DRIFT_REGISTER.md):
      src/webpent/reporting/__init__.py — the export module keeps exactly
      its file-writing sites (the trust block is appended to the same
      payload); line-number shifts only.
+  2. (WP-c, P0-2 scope-to-transport) src/webpent/shared/
+     operator_authorization.py (NEW) — the manifest layer: environment
+     reads plus ONE manifest file read (the operator's configured JSON);
+     no network, no subprocess. src/webpent/shared/engagement_scope.py —
+     the declared thaw: exclusions/windows in OriginPolicy, the binding,
+     strict mode, the preflight (function-level imports; no new I/O).
+     src/webpent/workers/pentest_worker.py — the launch/resume paths route
+     through _bind_launch_engagement (line-number shifts only).
+     src/webpent/tools/exploitation/sqlmap.py + dalfox.py — the preflight
+     upgrade (a function-level import of the preflight; line-number
+     shifts only).
 
 Gates (fail-closed, nothing written unless ALL pass): no removal or
 arrival outside the window's files; no new transport site (a raw
@@ -42,10 +53,14 @@ ARTIFACT = ROOT / "docs" / "direct_io_inventory.json"
 SRC = ROOT / "src"
 WINDOW = "UM-DR-58 (2026-12-05)"
 REGEN_REASON = (
-    "UM-DR-58 WP-b (P0-1 report trust): the authenticity key lifecycle in "
-    "the canonical seal, the key-ring module, the report proof gate and "
-    "the trust block in every export — line shifts of already-approved "
-    "sites only; unapproved pin UNCHANGED."
+    "UM-DR-58 WP-b + WP-c (P0-1 report trust + P0-2 scope-to-transport): "
+    "the authenticity key lifecycle in the canonical seal, the key-ring "
+    "module, the report proof gate and the trust block in every export; "
+    "the operator authorization manifest layer (environment + one "
+    "operator-configured manifest file read), the engagement-scope "
+    "binding/preflight, the worker launch binding and the two tool "
+    "preflights — line shifts of already-approved sites plus the "
+    "declared new manifest read; unapproved pin UNCHANGED."
 )
 
 WINDOW_MODIFIED_FILES = {
@@ -56,6 +71,12 @@ WINDOW_MODIFIED_FILES = {
     "src/webpent/reporting/bounty_report.py",
     "src/webpent/reporting/export.py",
     "src/webpent/reporting/__init__.py",
+    # WP-c (P0-2 scope-to-transport)
+    "src/webpent/shared/operator_authorization.py",
+    "src/webpent/shared/engagement_scope.py",
+    "src/webpent/workers/pentest_worker.py",
+    "src/webpent/tools/exploitation/sqlmap.py",
+    "src/webpent/tools/exploitation/dalfox.py",
 }
 FORBIDDEN_NEW_FAMILIES = {"raw_transport", "http", "raw_tcp_dns", "browser"}
 FORBIDDEN_NEW_KINDS = {"httpx", "socket", "dynamic_import"}

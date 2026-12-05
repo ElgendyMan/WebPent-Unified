@@ -237,3 +237,113 @@ honesty gate red against a record this window has not yet replaced).
   `shared/proof_bundle_store.py`, `shared/workflow_replay.py` — any D0
   expected thaw that appears in this set carries the BOTH-manifests
   checklist entry automatically.
+
+## D6 — WP-c (P0-2) declared before the code: the operator authorization at the scope chokepoint
+
+- The problem (measured on the current tree): the engagement scope is
+  granted by a BARE URL string at launch
+  (`set_engagement_target_hosts(target.url, ...)` — 11 call sites), so
+  any code path that reaches the chokepoint can widen the campaign's
+  network authority, and the grant carries no operator identity, no
+  methods, no exclusions, no validity window and no authenticity: the
+  transports' `is_engagement_origin_allowed` decision trusts whoever
+  called the setter. `EngagementContext.scope_fingerprint` and
+  `.authorization_context_id` exist but are never written.
+- The fix (the declared shape, each part measured before it is written):
+  1. NEW free module `src/webpent/shared/operator_authorization.py`
+     (scope completion, never frozen before): the canonical operator
+     authorization manifest `webpent.authorization.v1` — engagement id,
+     operator id, entries[] each an origin + methods + path-prefix
+     EXCLUSIONS + a validity window (not_before/not_after, ISO-8601
+     UTC), and a detached Ed25519 `attestation` over the canonical core
+     digest (`canonical_digest` from `utils/audit_keys.py`). Fail-closed
+     parse and verify with stable reason tokens; the public key is an
+     EXPLICIT argument (never read from the manifest — a forged
+     manifest cannot ship its own key); the operator's signing flow is
+     `scripts/sign_operator_authorization.py`.
+  2. DECLARED THAW `src/webpent/shared/engagement_scope.py` (the ONE
+     decision point every transport already calls): `OriginPolicy`
+     gains per-entry exclusions and the validity window, measured at
+     DECISION time (a stale context denies); new
+     `bind_operator_authorization(manifest, public_key_b64=...)` sets
+     the atomic context with `scope_fingerprint` (the manifest digest)
+     and `authorization_context_id` (the engagement id); and STRICT
+     mode (`WEBPENT_AUTHORIZATION_REQUIRED=1`, default OFF, read from
+     the environment — `config.settings` cannot be imported here, it
+     imports this module) makes the legacy bare-URL setter REFUSE
+     (fail-closed), so no launch path can widen authority without a
+     verified manifest.
+  3. DECLARED THAW `src/webpent/workers/pentest_worker.py`: the launch
+     path binds the operator authorization when configured
+     (`WEBPENT_AUTHORIZATION_MANIFEST` = a file path or inline JSON +
+     `WEBPENT_AUTHORIZATION_PUBKEY_B64`): a configured but invalid
+     manifest ABORTS the engagement (fail-closed); none configured
+     keeps today's behavior (or refuses in strict mode).
+  4. DECLARED THAWS `src/webpent/tools/exploitation/sqlmap.py` +
+     `src/webpent/tools/exploitation/dalfox.py`: the subprocess
+     preflight upgrades from the host-level view to the full origin
+     decision (`assert_scope_origin`: method, path prefix, exclusions,
+     window) before the external tool runs.
+- The transports need NO thaw: `shared/http.py` already consults
+  `is_engagement_origin_allowed` at every decision site (measured: 5
+  sites) — the semantics upgrade lands inside the chokepoint.
+- Conformance proof (new):
+  `tests/test_umdr58_scope_transport_conformance.py` — the parse/verify
+  refusals, real Ed25519 sign/verify, a tampered digest and signature,
+  window boundaries, exclusion/method/port/path-prefix decisions, the
+  binding (fingerprint + authorization_context_id), a stale window at
+  decision time, strict-mode refusal, the worker binding helper and
+  both tool preflights.
+- Specs: `deliverables/umdr58/AUTHORIZATION_AUTHENTICITY_SPEC.md` +
+  `deliverables/umdr58/SCOPE_TRANSPORT_CONFORMANCE.md`.
+- NOT in this package (named): the CLI/spine/lane launch paths do not
+  call the binding yet — in strict mode they fail closed AT THE SETTER
+  (the measured behavior, documented in the spec); adopting the binding
+  there is a later round's declared thaw if a battery measures the
+  need.
+
+## D7 — WP-c (P0-2) executed and measured
+
+- Code, exactly as declared in D6: the NEW manifest layer
+  `src/webpent/shared/operator_authorization.py` (422 lines: parse,
+  verify, env loading, strict flag; `AuthorizationRefusedError` with
+  stable tokens; NO unsigned field may ride along; the verify boundary
+  catches exactly `(ValueError, TypeError, binascii.Error,
+  InvalidSignature)` — an unavailable library RAISES, the same law as
+  the proof gate), the declared thaw of
+  `shared/engagement_scope.py` (per-entry exclusions + the window
+  measured at decision time; `bind_operator_authorization` fills
+  `scope_fingerprint`/`authorization_context_id`; strict mode refuses
+  the bare-URL setter; `assert_scope_origin` is the preflight), the
+  worker's `_bind_launch_engagement` (both the run and the resume
+  paths; fail-closed on a configured-but-invalid manifest), the
+  sqlmap/dalfox preflight upgrades, the operator's
+  `scripts/sign_operator_authorization.py` (the seed is read from the
+  environment, never the command line), the 63-test conformance suite
+  and the two specs.
+- Measured: conformance 63 passed; the 39 engagement-scope-dependent
+  suites + the conformance suite: 1162 passed, 1 pre-existing skip;
+  frozen-gate + inventory suites: 672 passed; dead-code 148 <= 149 (an
+  improvement — the window's new code references a previously-dead
+  symbol); secrets 0; markers 0; ruff clean on every touched file.
+- The measured correction (recorded, not silently absorbed): three
+  legacy dalfox fixtures declared a BARE host (`127.0.0.1`) while
+  scanning a non-default port (`http://127.0.0.1:9/x`) — the transport
+  decision would have denied that URL all along (UM-DR-34 §3.3: a bare
+  host binds to the default HTTP(S) ports only); the fixtures now
+  declare the exact origin they scan.
+- Re-freeze round 2: `refreeze_manifest_umdr58.py` — 4 re-pins (the
+  chokepoint, the worker, both tools) + 1 NEW pin
+  (`operator_authorization.py`); 665 -> 666 entries; byte-for-byte
+  verify OK. DR-009: 1316 -> 1317 cumulative (this round: 10 added /
+  10 removed, ALL line shifts, 0 genuinely new identities; unapproved
+  pin 29 -> 29). Thaw sets updated in
+  `tests/test_frozen_module_gate.py`.
+- The honesty gate at the code tip: suite_count 10206 lags the
+  collected reality 10459 by 253 (> 200) — the window's test growth
+  (WP-a + WP-b + WP-c) crossed the tolerance. It closes IN THIS ROUND,
+  the 57 W2 pattern: the code commit first, the full suite on the clean
+  tip (`scripts/run_tests_with_evidence.py`), then the BUILD_INFO
+  re-freeze commit (suite_count, build_date, suite_evidence, the
+  provenance revisions, the durable record copies) — both commits
+  pushed together, because CI runs the honesty gate on the pushed head.

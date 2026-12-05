@@ -1582,6 +1582,16 @@ def test_baseline_disagrees_only_on_documented_unfreeze_paths() -> None:
         # scripts/refreeze_manifest_umdr58.py; regression proof:
         # tests/test_umdr58_report_proof_gate.py.
         | {"src/webpent/models/proof_bundle.py"}
+        # UM-DR-58 WP-c (2026-12-05): the scope-to-transport declared
+        # thaws — the ONE chokepoint (exclusions/windows in OriginPolicy,
+        # the authorization binding, strict mode, the preflight), the
+        # worker's launch binding (run + resume), and the two subprocess
+        # tool preflights. Re-pin: scripts/refreeze_manifest_umdr58.py;
+        # regression proof: tests/test_umdr58_scope_transport_conformance.py.
+        | {"src/webpent/shared/engagement_scope.py",
+           "src/webpent/workers/pentest_worker.py",
+           "src/webpent/tools/exploitation/sqlmap.py",
+           "src/webpent/tools/exploitation/dalfox.py"}
         | HARDENING_20261101_THAW_PATHS
         | REDTEAM_R2_20261102_THAW_PATHS
         | UNIFIED_MERGE_PHASE12_THAW_PATHS
@@ -1788,6 +1798,13 @@ def test_baseline_disagrees_only_on_documented_unfreeze_paths() -> None:
         # network I/O). Scope completion, NOT a thaw (never frozen before).
         # Regression proof: tests/test_umdr58_report_proof_gate.py.
         | {"src/webpent/utils/audit_keys.py"}
+        # UM-DR-58 WP-c (2026-12-05): one NEW trust-chain file pinned by
+        # scripts/refreeze_manifest_umdr58.py — the operator authorization
+        # manifest layer (parse, verify, env loading; environment plus one
+        # operator-configured manifest file read; no network). Scope
+        # completion, NOT a thaw (never frozen before). Regression proof:
+        # tests/test_umdr58_scope_transport_conformance.py.
+        | {"src/webpent/shared/operator_authorization.py"}
     )
     assert not undocumented_current, (
         f"undocumented paths only in current manifest: {sorted(undocumented_current)}"

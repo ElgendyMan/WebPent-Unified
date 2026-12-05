@@ -68,7 +68,15 @@ import logging
 import re
 import threading
 from dataclasses import dataclass, field
+from datetime import datetime, timezone
 from urllib.parse import unquote, urlsplit
+
+from webpent.shared.operator_authorization import (
+    AuthorizationRefusedError,
+    OperatorAuthorization,
+    strict_authorization_required,
+    verify_operator_authorization,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -262,6 +270,14 @@ class OriginPolicy:
     path_prefix: str = "/"
     methods: frozenset[str] = field(default_factory=frozenset)
     protocols: frozenset[str] = field(default_factory=frozenset)
+    #: UM-DR-58 P0-2 (the operator authorization): path prefixes that are
+    #: ALWAYS denied (operator-declared exclusions) and the entry's
+    #: validity window, measured at DECISION time — a stale context
+    #: denies. Both stay empty for every legacy origin policy, so the
+    #: legacy decision path is unchanged.
+    exclusions: tuple[str, ...] = ()
+    valid_from: datetime | None = None
+    valid_until: datetime | None = None
 
     @classmethod
     def from_url(
@@ -270,6 +286,9 @@ class OriginPolicy:
         *,
         methods: frozenset[str] | set[str] | None = None,
         protocols: frozenset[str] | set[str] | None = None,
+        exclusions: tuple[str, ...] | list[str] | None = None,
+        valid_from: datetime | None = None,
+        valid_until: datetime | None = None,
     ) -> OriginPolicy:
         parsed = urlsplit(str(value).strip())
         scheme = parsed.scheme.lower()
@@ -303,6 +322,22 @@ class OriginPolicy:
         normalized_protocols = frozenset(
             str(item).lower() for item in (protocols or _COMPATIBLE_PROTOCOLS[scheme])
         )
+        # UM-DR-58 P0-2: operator exclusions — absolute, unambiguous path
+        # prefixes, segment-boundary matched (an exclusion of "/admin"
+        # never denies "/administrator").
+        normalized_exclusions: list[str] = []
+        for item in (exclusions or ()):
+            text_item = str(item)
+            if not text_item.startswith("/"):
+                raise ValueError("OriginPolicy exclusions must be absolute paths")
+            if _path_is_ambiguous(text_item):
+                raise ValueError("OriginPolicy exclusion is ambiguous")
+            trimmed = text_item.rstrip("/") or "/"
+            if trimmed not in normalized_exclusions:
+                normalized_exclusions.append(trimmed)
+        if (valid_from is not None and valid_until is not None
+                and valid_from >= valid_until):
+            raise ValueError("OriginPolicy window is empty")
         return cls(
             scheme=scheme,
             hostname=hostname,
@@ -310,6 +345,9 @@ class OriginPolicy:
             path_prefix=path,
             methods=normalized_methods,
             protocols=normalized_protocols,
+            exclusions=tuple(normalized_exclusions),
+            valid_from=valid_from,
+            valid_until=valid_until,
         )
 
     def allows(self, value: str, *, method: str | None = None) -> bool:
@@ -335,6 +373,22 @@ class OriginPolicy:
             if self.path_prefix != "/" and not (
                 path == self.path_prefix or path.startswith(f"{self.path_prefix}/")
             ):
+                return False
+            # UM-DR-58 P0-2: the operator's exclusions deny at a segment
+            # boundary ("/admin" never denies "/administrator"; "/" —
+            # the root exclusion — denies the whole origin), and the
+            # entry's window is measured NOW — a stale context denies.
+            if any(
+                excluded == "/"
+                or path == excluded
+                or path.startswith(f"{excluded}/")
+                for excluded in self.exclusions
+            ):
+                return False
+            moment = datetime.now(timezone.utc)
+            if self.valid_from is not None and moment < self.valid_from:
+                return False
+            if self.valid_until is not None and moment > self.valid_until:
                 return False
             return not self.methods or (method or "GET").upper() in self.methods
         except (TypeError, ValueError):
@@ -514,6 +568,17 @@ def set_engagement_target_hosts(*urls_or_hosts: str | None) -> EngagementToken:
     context (correct for nested engagements) via
     :func:`clear_engagement_target_hosts` in a ``finally`` block.
     """
+    if strict_authorization_required():
+        # UM-DR-58 P0-2 strict mode: a bare URL is no longer an authority.
+        # Bind a VERIFIED operator authorization instead
+        # (bind_operator_authorization) — fail-closed at the ONE setter
+        # every launch path already calls.
+        raise ValueError(
+            "engagement_strict_authorization_required: "
+            "WEBPENT_AUTHORIZATION_REQUIRED is set — bind the operator "
+            "authorization (WEBPENT_AUTHORIZATION_MANIFEST + "
+            "WEBPENT_AUTHORIZATION_PUBKEY_B64) instead of declaring a bare URL"
+        )
     hosts: set[str] = set()
     policies: list[OriginPolicy] = []
     saw_url_input = False
@@ -819,3 +884,128 @@ def is_engagement_target_host(host: str | None) -> bool:
     except Exception:
         return False
     return bool(cleaned and cleaned in _current_context().target_hosts)
+
+
+# ===========================================================================
+# UM-DR-58 P0-2 — the operator authorization binding (scope-to-transport)
+# ===========================================================================
+
+def _origin_hint(value: str) -> str:
+    """A query-free, credential-free hint about a refused URL (logging only)."""
+    try:
+        parsed = urlsplit(str(value).strip())
+        return f"{parsed.scheme}://{parsed.hostname}{parsed.path[:60]}"
+    except (TypeError, ValueError):
+        return "<malformed>"
+
+
+def bind_operator_authorization(
+    authorization: OperatorAuthorization,
+    *,
+    public_key_b64: str,
+    now: datetime | None = None,
+) -> EngagementToken:
+    """Bind a VERIFIED operator authorization as the engagement context.
+
+    UM-DR-58 P0-2: the manifest is verified FIRST
+    (:func:`operator_authorization.verify_operator_authorization` — the
+    canonical digest, the Ed25519 signature under the EXPLICIT public key
+    and that at least one entry is currently valid), and only then does
+    the authorization become the engagement:
+
+    * every entry becomes an exact :class:`OriginPolicy` carrying its
+      methods, its exclusions and its window (measured again at every
+      transport decision — a stale context denies);
+    * ``scope_fingerprint`` is the manifest's canonical core digest and
+      ``authorization_context_id`` its engagement id — the two fields
+      ``EngagementContext`` has carried empty since UM-DR-34;
+    * the manifest IS the authority: companion origins and extra hosts
+      are NOT unioned in from the launch call (they belong in the
+      manifest, where the operator signed them).
+
+    Refuses with :class:`AuthorizationRefusedError` (fail-closed) on any
+    verification failure; the caller aborts the engagement. Restore with
+    :func:`clear_engagement_target_hosts` in a ``finally`` block, exactly
+    like the legacy setter.
+    """
+    verify_operator_authorization(
+        authorization, public_key_b64=public_key_b64, now=now)
+    hosts: set[str] = set()
+    policies: list[OriginPolicy] = []
+    for entry in authorization.entries:
+        host = _extract_host(entry.origin)
+        if not host:
+            raise AuthorizationRefusedError(
+                "authorization_origin_host_required", entry.origin[:60])
+        # F-06 defence in depth — identical to the legacy setter.
+        ip = _host_ip_literal(host)
+        if ip is not None and any(ip in network for network in _LINK_LOCAL_NETWORKS):
+            raise AuthorizationRefusedError(
+                "engagement_target_link_local_forbidden", host)
+        policies.append(OriginPolicy.from_url(
+            entry.origin,
+            methods=entry.methods,
+            exclusions=entry.exclusions,
+            valid_from=entry.not_before,
+            valid_until=entry.not_after,
+        ))
+        hosts.add(host)
+    context = EngagementContext(
+        egress_mode="ENGAGEMENT",
+        target_hosts=frozenset(hosts),
+        origin_policies=tuple(policies),
+        scope_fingerprint=authorization.core_digest,
+        authorization_context_id=authorization.engagement_id,
+        invalid_reason="",
+    )
+    previous = _ENGAGEMENT_CONTEXT.get()
+    _ENGAGEMENT_CONTEXT.set(context)
+    _sync_compat_vars(context)
+    _register_active_engagement(context)
+    logger.info(
+        "Operator authorization bound: engagement=%s operator=%s "
+        "entries=%s key_id=%s fingerprint=%s",
+        authorization.engagement_id,
+        authorization.operator_id,
+        len(policies),
+        authorization.key_id,
+        authorization.core_digest[:16],
+    )
+    return EngagementToken(
+        previous=previous, registry_key=_registry_key_of(context))
+
+
+def assert_scope_origin(value: str, *, method: str | None = None) -> None:
+    """Subprocess-tool preflight: the FULL origin decision, or a refusal.
+
+    The host-level view (:func:`is_engagement_target_host`) cannot see an
+    excluded path, a refused method or a stale window. This raises
+    ``ValueError`` with a stable ``scope_origin_refused:*`` token when an
+    engagement (or control-plane egress) is active and the origin
+    decision DENIES this URL; with no engagement anywhere it is the
+    legacy non-campaign posture (the transports' own checks remain
+    authoritative). Call it BEFORE spawning an external tool.
+    """
+    context = _current_context()
+    if context.egress_mode == "ENGAGEMENT":
+        if not context.is_valid_engagement:
+            raise ValueError(
+                "scope_origin_refused:invalid_context:"
+                f"{context.invalid_reason or 'no_valid_policy'}")
+        if not any(
+            policy.allows(value, method=method)
+            for policy in context.origin_policies
+        ):
+            raise ValueError(
+                f"scope_origin_refused:out_of_scope:{_origin_hint(value)}")
+        return
+    if context.egress_mode == "CONTROL_PLANE":
+        if not _control_plane_allows(context, value):
+            raise ValueError(
+                f"scope_origin_refused:control_plane:{_origin_hint(value)}")
+        return
+    # No engagement in THIS context. UM-DR-44 B6(a): an active engagement
+    # anywhere means the campaign context was LOST — deny.
+    if _any_engagement_active():
+        raise ValueError("scope_origin_refused:context_lost")
+    # No engagement anywhere: legacy non-campaign use.

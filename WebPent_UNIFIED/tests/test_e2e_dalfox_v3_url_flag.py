@@ -57,7 +57,11 @@ def _scoped(monkeypatch):
     )
     from webpent.shared.engagement_scope import set_engagement_target_hosts
 
-    set_engagement_target_hosts("127.0.0.1")
+    # UM-DR-58 P0-2: the tool preflight now applies the FULL origin
+    # decision (the one the transports apply), and a BARE host binds to
+    # the default HTTP(S) ports only (UM-DR-34 §3.3) — these fixtures
+    # scan port 9, so they declare the exact origin they scan.
+    set_engagement_target_hosts("http://127.0.0.1:9/x")
 
 
 def test_l1_v3_required_url_flag_retries_with_url_argv(monkeypatch, _scoped):
