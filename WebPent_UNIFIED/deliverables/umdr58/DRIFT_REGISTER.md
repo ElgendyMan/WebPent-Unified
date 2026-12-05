@@ -559,3 +559,23 @@ honesty gate red against a record this window has not yet replaced).
   cross-producer 2, lifecycle 14 — all pass, none drifted). The
   acceptance criterion "no v0.43 item ambiguous" is MET.
 - No frozen file touched — no re-pin, no digest change.
+
+## D15 — WP-h (release/document reconciliation) executed and measured
+
+- The v0.55.0 evidence chain measured END TO END (API + files): the
+  tag `v0.55.0` -> `9ac2faf` = the Release `468915166` target = the
+  PUBLICATION.json's tag_commit/published_from_head/main_head = the
+  BUILD_INFO publication block's tag/url/run — one head, one tag, one
+  release, one CI run (47299553462); the CHANGELOG heading and every
+  version-SSOT source say 0.55.0. The R2 lesson (the 53 review's
+  release_url mismatch) verified FIXED.
+- README reconciled by CONTENT (no version string existed to drift —
+  measured): the capability table gains the window's four measured
+  capability rows (the report proof gate, the operator authorization,
+  the explicit identity-session resume, the resource guardrails +
+  the strict-mypy baseline) and the Resumability row now states the
+  explicit session_unavailable contract.
+- `deliverables/umdr58/RELEASE_EVIDENCE_RECONCILIATION.md` carries the
+  chain table + the 58 window's own release state (named, not yet
+  published — the v0.56.0 instrument comes at the close).
+- No frozen file touched — no re-pin, no digest change.

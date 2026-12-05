@@ -149,7 +149,10 @@ evidence مؤكدة بأداة حتمية أو artifact راجعه إنسان، 
 | LLM safety | محتوى RAG والبيانات الخارجية داخل trust boundary ولا يُعامل كتعليمات تنفيذ. |
 | Memory isolation | عزل lessons حسب `client_id` مع تضييق اختياري حسب `engagement_id`. |
 | Reporting | JSON وHTML وتقرير قابل للتوسعة مع authorization matrix appendix وredaction وملخص تنفيذي في أول التقرير. |
-| Resumability | Checkpoints وthread state لاستكمال الحملات المنظمة. |
+| Resumability | Checkpoints وthread state لاستكمال الحملات المنظمة، مع تقرير صريح عن حالة الجلسة المكتسبة عند الاستئناف (`session_unavailable` بأسباب مسمّاة — لا استئناف صامت بلا جلسة). |
+| سلسلة الثقة في التقرير (UM-DR-58) | بوابة إثبات التقرير: سلّم جاهزية معلَن (`evidence_complete` / `human_review_required` / `submission_ready`) بثلاث عشرة خطوة قياس عند التركيب — إعادة تحقق كاملة من الختم وdigests إعادة التشغيل وحكم CausalGuard، وشهادة Ed25519 منفصلة عن سر الـHMAC، وحلقة مفاتيح مصادقة بإصدارات وتدوير وإبطال ونوافذ صلاحية. |
+| تصريح المشغّل للنطاق (UM-DR-58) | ربط النطاق بمانيفست مصرَّح بـEd25519 من المشغّل (أصول مع الاستثناءات والطرق ونوافذ الصلاحية)، وقرار واحد عند نقطة الختام التي تستهلكها كل وسائل النقل، وpreflight أصل كامل قبل أي أداة subprocess. |
+| حواجز الموارد (UM-DR-58) | سقف رموز تراكمي صلب ووضع تكلفة صارم يتوقفان قبل أي I/O للمزوّد، وخط أساس mypy صارم غير حاجب على الوحدات الحرجة. |
 | فئات ثغرات موسعة (2026-10-27) | GraphQL (introspection/batching/field-suggestion/depth-DoS)، Cache Poisoning وWeb Cache Deception، Prototype Pollution، OAuth/SSO misconfiguration — كلها deterministic. |
 | Recon موسع (2026-10-27) | أرشيف gau + nmap محدود ومصرَّح به + source-leak advisory (لا ينزّل كودًا أبدًا). |
 | توافق قرارات الـLLM | agreement score استشاري للقرارات عالية الخطورة (افتراضيًا معطل). |
