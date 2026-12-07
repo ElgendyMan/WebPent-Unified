@@ -1,0 +1,246 @@
+{
+  "cases": [
+    {
+      "control_shape": "nonexistent_object_404_boundary",
+      "control_template": "GET /api/orders/{id}",
+      "defective_key": "OBJECT_AUTHORIZATION",
+      "expected_outcome": {
+        "clean_twin": "REFUTED",
+        "vulnerable_twin": "CONFIRMED"
+      },
+      "id": "seed-object-authz-orders",
+      "principals": {
+        "baseline": "alice",
+        "candidate": "bob",
+        "negative_control": "bob"
+      },
+      "resource_owner": "alice",
+      "route_template": "GET /api/orders/{id}",
+      "vulnerability_class": "OBJECT_AUTHORIZATION",
+      "wstg": "WSTG-ATHZ-04"
+    },
+    {
+      "control_shape": "role_enforced_function_twin_403",
+      "control_template": "POST /api/v2/admin/users",
+      "defective_key": "FUNCTION_AUTHORIZATION",
+      "expected_outcome": {
+        "clean_twin": "REFUTED",
+        "vulnerable_twin": "CONFIRMED"
+      },
+      "id": "seed-function-authz-admin-users",
+      "principals": {
+        "baseline": "admin",
+        "candidate": "bob",
+        "negative_control": "bob"
+      },
+      "route_template": "POST /api/admin/users",
+      "vulnerability_class": "FUNCTION_AUTHORIZATION",
+      "wstg": "WSTG-ATHZ-02"
+    },
+    {
+      "control_shape": "nonexistent_tenant_404_boundary",
+      "control_template": "GET /api/tenants/{tenant}/projects",
+      "defective_key": "TENANT_ISOLATION",
+      "expected_outcome": {
+        "clean_twin": "REFUTED",
+        "vulnerable_twin": "CONFIRMED"
+      },
+      "id": "seed-tenant-isolation-projects",
+      "principals": {
+        "baseline": "carol",
+        "candidate": "carol",
+        "negative_control": "carol"
+      },
+      "route_template": "GET /api/tenants/{tenant}/projects",
+      "vulnerability_class": "TENANT_ISOLATION",
+      "wstg": "WSTG-ATHZ-02"
+    },
+    {
+      "control_shape": "property_enforced_twin_ignores_protected_field",
+      "control_template": "PUT /api/v2/profile",
+      "defective_key": "PROPERTY_AUTHORIZATION",
+      "expected_outcome": {
+        "clean_twin": "REFUTED",
+        "vulnerable_twin": "CONFIRMED"
+      },
+      "id": "seed-property-authz-profile-role",
+      "parameter": "role",
+      "principals": {
+        "baseline": "alice",
+        "candidate": "alice",
+        "negative_control": "alice"
+      },
+      "route_template": "PUT /api/profile",
+      "vulnerability_class": "PROPERTY_AUTHORIZATION",
+      "wstg": "WSTG-ATHZ-02"
+    },
+    {
+      "control_shape": "already_terminal_state_refused_409",
+      "control_template": "POST /api/orders/{id}/cancel",
+      "defective_key": "STATE_INVARIANT_TRANSITION",
+      "expected_outcome": {
+        "clean_twin": "REFUTED",
+        "vulnerable_twin": "CONFIRMED"
+      },
+      "id": "seed-state-invariant-cancel-delivered",
+      "invariant_contract": {
+        "transition": {
+          "allowed_pre_states": [
+            "PENDING"
+          ],
+          "forbidden_pre_states": [
+            "DELIVERED",
+            "CANCELLED"
+          ],
+          "post_state": "CANCELLED",
+          "pre_state_field": "previous_state",
+          "state_field": "state"
+        }
+      },
+      "principals": {
+        "baseline": "alice",
+        "candidate": "alice",
+        "negative_control": "alice"
+      },
+      "resource_owner": "alice",
+      "route_template": "POST /api/orders/{id}/cancel",
+      "vulnerability_class": "STATE_INVARIANT",
+      "wstg": "WSTG-BUSL-06"
+    },
+    {
+      "control_shape": "paired_boundary_value_refused_422",
+      "control_template": "POST /api/cart/items",
+      "defective_key": "STATE_INVARIANT_QUANTITY",
+      "expected_outcome": {
+        "clean_twin": "REFUTED",
+        "vulnerable_twin": "CONFIRMED"
+      },
+      "id": "seed-state-invariant-negative-quantity",
+      "invariant_contract": {
+        "numeric": {
+          "field": "line_total",
+          "minimum": 0
+        }
+      },
+      "principals": {
+        "baseline": "alice",
+        "candidate": "alice",
+        "negative_control": "alice"
+      },
+      "route_template": "POST /api/cart/items",
+      "vulnerability_class": "STATE_INVARIANT",
+      "wstg": "WSTG-BUSL-01"
+    },
+    {
+      "control_shape": "same_payload_safe_location",
+      "control_template": "GET /api/products",
+      "defective_key": "SQLI_QUERY",
+      "expected_outcome": {
+        "clean_twin": "INCONCLUSIVE",
+        "vulnerable_twin": "CONFIRMED"
+      },
+      "id": "seed-sqli-query-products",
+      "parameter": "q",
+      "principals": {},
+      "route_template": "GET /api/products",
+      "vulnerability_class": "SQLI_DIFFERENTIAL",
+      "wstg": "WSTG-INPV-05"
+    },
+    {
+      "control_shape": "same_payload_safe_location",
+      "control_template": "POST /api/search",
+      "defective_key": "SQLI_BODY",
+      "expected_outcome": {
+        "clean_twin": "INCONCLUSIVE",
+        "vulnerable_twin": "CONFIRMED"
+      },
+      "id": "seed-sqli-body-search",
+      "parameter": "q",
+      "principals": {},
+      "route_template": "POST /api/search",
+      "vulnerability_class": "SQLI_DIFFERENTIAL",
+      "wstg": "WSTG-INPV-05"
+    },
+    {
+      "control_shape": "same_payload_non_html_context",
+      "control_template": "GET /api/products",
+      "defective_key": "XSS_REFLECTED",
+      "expected_outcome": {
+        "clean_twin": "REFUTED",
+        "vulnerable_twin": "INCONCLUSIVE"
+      },
+      "id": "seed-xss-reflected-greet",
+      "parameter": "name",
+      "principals": {},
+      "route_template": "GET /api/greet",
+      "vulnerability_class": "XSS_EXECUTION",
+      "wstg": "WSTG-INPV-01"
+    },
+    {
+      "control_shape": "expired_correctly_signed_token_401",
+      "control_template": "GET /api/auth/me",
+      "defective_key": "JWT_VALIDATION_FLOW",
+      "expected_outcome": {
+        "clean_twin": "REFUTED",
+        "vulnerable_twin": "CONFIRMED"
+      },
+      "id": "seed-jwt-validation-flow",
+      "principals": {},
+      "route_template": "GET /api/auth/me",
+      "vulnerability_class": "JWT_VALIDATION_FLOW",
+      "wstg": "WSTG-SESS-01"
+    }
+  ],
+  "defect_keys": [
+    "OBJECT_AUTHORIZATION",
+    "FUNCTION_AUTHORIZATION",
+    "TENANT_ISOLATION",
+    "PROPERTY_AUTHORIZATION",
+    "STATE_INVARIANT_TRANSITION",
+    "STATE_INVARIANT_QUANTITY",
+    "SQLI_QUERY",
+    "SQLI_BODY",
+    "XSS_REFLECTED",
+    "JWT_VALIDATION_FLOW"
+  ],
+  "frozen_at": "2026-12-06",
+  "lab_version": "umdr59-seed-lab/1.0.0",
+  "population_honesty": "AUTHOR-KNOWN, TEAM-SEEDED fixture population — mechanism validation only; no detection-rate, precision or recall claim about real targets is derivable from it.",
+  "principals": {
+    "admin": {
+      "role": "admin",
+      "tenant": "tenant-a"
+    },
+    "alice": {
+      "role": "user",
+      "tenant": "tenant-a"
+    },
+    "bob": {
+      "role": "user",
+      "tenant": "tenant-a"
+    },
+    "carol": {
+      "role": "user",
+      "tenant": "tenant-a"
+    }
+  },
+  "schema": "umdr59-seed-manifest/1.0.0",
+  "state_models": {
+    "cart_quantity": {
+      "field": "line_total",
+      "minimum": 0
+    },
+    "order_cancellation": {
+      "legal_transitions": {
+        "PENDING": [
+          "CANCELLED"
+        ]
+      },
+      "state_field": "state",
+      "terminal_states": [
+        "CANCELLED",
+        "DELIVERED"
+      ]
+    }
+  }
+}

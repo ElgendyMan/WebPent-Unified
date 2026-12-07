@@ -1,0 +1,263 @@
+{
+  "frozen_at": "2026-12-06",
+  "lab_version": "umdr59-seed-lab/1.0.0",
+  "population_honesty": "TEAM-AUTHORED, author-known fixture surface — mechanism validation only; no generalization claim is derivable.",
+  "route_count": 19,
+  "routes": [
+    {
+      "auth": "public",
+      "key": "GET /",
+      "method": "GET",
+      "parameters": [],
+      "path_template": "/",
+      "response_content_type": "text/html"
+    },
+    {
+      "auth": "public",
+      "key": "GET /openapi.json",
+      "method": "GET",
+      "parameters": [],
+      "path_template": "/openapi.json",
+      "response_content_type": "application/json"
+    },
+    {
+      "auth": "public",
+      "key": "GET /api/health",
+      "method": "GET",
+      "parameters": [],
+      "path_template": "/api/health",
+      "response_content_type": "application/json"
+    },
+    {
+      "auth": "public",
+      "key": "POST /api/auth/login",
+      "method": "POST",
+      "parameters": [
+        {
+          "in": "body",
+          "name": "username"
+        },
+        {
+          "in": "body",
+          "name": "password"
+        }
+      ],
+      "path_template": "/api/auth/login",
+      "response_content_type": "application/json"
+    },
+    {
+      "auth": "public",
+      "key": "GET /api/greet",
+      "method": "GET",
+      "parameters": [
+        {
+          "in": "query",
+          "name": "name"
+        }
+      ],
+      "path_template": "/api/greet",
+      "response_content_type": "text/html"
+    },
+    {
+      "auth": "authenticated",
+      "key": "GET /api/auth/me",
+      "method": "GET",
+      "parameters": [],
+      "path_template": "/api/auth/me",
+      "response_content_type": "application/json"
+    },
+    {
+      "auth": "authenticated",
+      "key": "GET /api/products",
+      "method": "GET",
+      "parameters": [
+        {
+          "in": "query",
+          "name": "q"
+        },
+        {
+          "in": "query",
+          "name": "sort"
+        }
+      ],
+      "path_template": "/api/products",
+      "response_content_type": "application/json"
+    },
+    {
+      "auth": "authenticated",
+      "key": "POST /api/search",
+      "method": "POST",
+      "parameters": [
+        {
+          "in": "body",
+          "name": "q"
+        },
+        {
+          "in": "body",
+          "name": "category"
+        }
+      ],
+      "path_template": "/api/search",
+      "response_content_type": "application/json"
+    },
+    {
+      "auth": "authenticated",
+      "key": "GET /api/orders/{id}",
+      "method": "GET",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id"
+        }
+      ],
+      "path_template": "/api/orders/{id}",
+      "response_content_type": "application/json"
+    },
+    {
+      "auth": "authenticated",
+      "key": "POST /api/orders/{id}/cancel",
+      "method": "POST",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id"
+        }
+      ],
+      "path_template": "/api/orders/{id}/cancel",
+      "response_content_type": "application/json"
+    },
+    {
+      "auth": "authenticated",
+      "key": "GET /api/invoices/{id}",
+      "method": "GET",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id"
+        }
+      ],
+      "path_template": "/api/invoices/{id}",
+      "response_content_type": "application/json"
+    },
+    {
+      "auth": "admin",
+      "key": "POST /api/admin/users",
+      "method": "POST",
+      "parameters": [
+        {
+          "in": "body",
+          "name": "username"
+        },
+        {
+          "in": "body",
+          "name": "role"
+        }
+      ],
+      "path_template": "/api/admin/users",
+      "response_content_type": "application/json"
+    },
+    {
+      "auth": "admin",
+      "key": "POST /api/v2/admin/users",
+      "method": "POST",
+      "parameters": [
+        {
+          "in": "body",
+          "name": "username"
+        },
+        {
+          "in": "body",
+          "name": "role"
+        }
+      ],
+      "path_template": "/api/v2/admin/users",
+      "response_content_type": "application/json"
+    },
+    {
+      "auth": "authenticated",
+      "key": "GET /api/tenants/{tenant}/projects",
+      "method": "GET",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "tenant"
+        }
+      ],
+      "path_template": "/api/tenants/{tenant}/projects",
+      "response_content_type": "application/json"
+    },
+    {
+      "auth": "authenticated",
+      "key": "PUT /api/profile",
+      "method": "PUT",
+      "parameters": [
+        {
+          "in": "body",
+          "name": "email"
+        },
+        {
+          "in": "body",
+          "name": "role"
+        }
+      ],
+      "path_template": "/api/profile",
+      "response_content_type": "application/json"
+    },
+    {
+      "auth": "authenticated",
+      "key": "PUT /api/v2/profile",
+      "method": "PUT",
+      "parameters": [
+        {
+          "in": "body",
+          "name": "email"
+        },
+        {
+          "in": "body",
+          "name": "role"
+        }
+      ],
+      "path_template": "/api/v2/profile",
+      "response_content_type": "application/json"
+    },
+    {
+      "auth": "authenticated",
+      "key": "POST /api/cart/items",
+      "method": "POST",
+      "parameters": [
+        {
+          "in": "body",
+          "name": "sku"
+        },
+        {
+          "in": "body",
+          "name": "quantity"
+        }
+      ],
+      "path_template": "/api/cart/items",
+      "response_content_type": "application/json"
+    },
+    {
+      "auth": "authenticated",
+      "key": "POST /api/comments",
+      "method": "POST",
+      "parameters": [
+        {
+          "in": "body",
+          "name": "text"
+        }
+      ],
+      "path_template": "/api/comments",
+      "response_content_type": "application/json"
+    },
+    {
+      "auth": "authenticated",
+      "key": "GET /api/comments",
+      "method": "GET",
+      "parameters": [],
+      "path_template": "/api/comments",
+      "response_content_type": "text/html"
+    }
+  ],
+  "schema": "umdr59-known-surface/1.0.0"
+}
