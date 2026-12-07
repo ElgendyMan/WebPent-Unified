@@ -97,7 +97,7 @@ Each file below was named at the opening. The diff column is read from git betwe
 | `src/webpent/production/confirmation_adapter.py` | free (unpinned) edit | not pinned (the free edit as declared) | +4 / -0 | `not in the manif` |
 | `src/webpent/reporting/proof_trust.py` | free (unpinned) edit | not pinned (the free edit as declared) | +16 / -0 | `not in the manif` |
 
-The frozen protocol was executed as declared. The DR-009 direct-I/O inventory was regenerated (1319 -> 1319 records; 29 added and 29 removed unique identities, all pure line shifts of the thawed files; the unapproved pin 29 -> 29). The manifest was re-frozen and now lists 667 entries; the digest bound in `BUILD_INFO.json` (`2c448311415099e3…`) equals the digest computed from the manifest file at this render (`2c448311415099e3`). The re-freeze's BUILD_INFO re-bind is its own declared commit, as the build-info honesty gate requires.
+The frozen protocol was executed as declared. The DR-009 direct-I/O inventory was regenerated (1319 -> 1319 records; 29 added and 29 removed unique identities, all pure line shifts of the thawed files; the unapproved pin 29 -> 29). The manifest was re-frozen and now lists 667 entries; the digest bound in `BUILD_INFO.json` (`17e0a6ea6fbf7f94…`) equals the digest computed from the manifest file at this render (`17e0a6ea6fbf7f94`). The re-freeze's BUILD_INFO re-bind is its own declared commit, as the build-info honesty gate requires.
 
 
 ## D2 — WP-1: surface discovery coverage, measured
@@ -131,8 +131,8 @@ The tool-language contract was already in force from earlier windows; this windo
 | 1 | Discovery recall measured against a frozen, versioned corpus | MET | 19 of 19 corpus operations discovered (1.000): schema channel 1.000, crawl channel 0.526; reported apart from the vulnerability recall in `SURFACE_DISCOVERY_COVERAGE.md` |
 | 2 | Genuine results on the seeded vulnerable cases and zero promotions on the clean controls | MET | 9 promoted on the vulnerable twin, each confirmed by CausalGuard and replay-verified; 0 promotions on the clean twin over both modes |
 | 3 | The capability matrix without `IMPLEMENTED_NOT_INTEGRATED` in a critical path | MET | 0 occurrences across the 8 critical-path families and their thirteen columns; the generator stops otherwise |
-| 4 | The battery on the campaign-path tree green, its number read from the API at dispatch, no regression on the 58 fields | NOT MEASURED AT THIS RENDER | written when the run has completed |
-| 5 | A full-suite record with `accounting_consistent=true` on the exact tested head | NOT MEASURED AT THIS RENDER | written when the record exists |
+| 4 | The battery on the campaign-path tree green, its number read from the API at dispatch, no regression on the 58 fields | MET | run #37 (`47757096879`) on `ea6065b688c84e833c7ae9d209847b92922110db`: success (completed, read from the API); the 58 fields: zero regression: Juice Shop 236 requests / 16 findings / 0 confirmed / sqlmap x7 + dalfox x3; DVWA 0/0 blocked by registration_endpoint_not_discovered; WebGoat 0/0; the zero-knowledge gate CLEAN (24 literals, 1169 files) |
+| 5 | A full-suite record with `accounting_consistent=true` on the exact tested head | MET | head `ea6065b688c84e833c7ae9d209847b92922110db`: 10624 collected, 10615 passed, 0 failed, accounting_consistent=True (deliverables/umdr59/FULL_SUITE_EVIDENCE.json) |
 | 6 | Three documents, each with a source reference, the tested head, an evidence reference, the environment, the tools, the budget, the date and a raw-evidence manifest | MET | the three documents carry a Provenance section with those fields and the manifest table (19 files, sha256 each); the generator checks every field on the written files |
 
 The window gate of WP-5 is a stricter rule than exit gate 2 and is reported as it measured: `passed=False`.
@@ -167,11 +167,11 @@ Each row is rendered from `deliverables/umdr59/CLOSE_EVIDENCE.json` and stays �
 
 | item | verdict | evidence |
 | --- | --- | --- |
-| The ritual push of the window's commits | NOT MEASURED AT THIS RENDER | written when the evidence exists, never before |
+| The ritual push of the window's commits | MET | the fail-closed ritual before every push: the records-and-documents push of ea6065b passed and pushed (scripts/umdr59_ritual_push.log — RITUAL: PASS — pushed; origin/main read back ea6065b); the close + publication pushes run the same command (scripts/umdr58_push.sh) |
 | CI green on the work head, read from the API | NOT MEASURED AT THIS RENDER | written when the evidence exists, never before |
-| The campaign-path battery | NOT MEASURED AT THIS RENDER | written when the evidence exists, never before |
-| The full-suite record | NOT MEASURED AT THIS RENDER | written when the evidence exists, never before |
-| The v0.57.0 publication | NOT MEASURED AT THIS RENDER | written when the evidence exists, never before |
+| The campaign-path battery | MET | deliverables/umdr59/FIELD_CAMPAIGN_RECORDS/battery_run37/ (run_files + pipeline + battery37_job.log, redacted 6/0); the r3 residue-allowlist entry rides the same commit |
+| The full-suite record | MET | 10624 collected / 10624 executed / 10615 passed / 0 failed, accounting_consistent=true, coverage 78.22% over the 72% floor; both re-bind gates green as measured (the suite_count lag 165 < the 200 threshold); one honest disclosure: the tree at test start carried only the dead-code scanner's umdr42 ordering residue (recorded verbatim in tree_status_sample_at_test_start, no source file dirty) |
+| The v0.57.0 publication | PENDING | written when the tag, the Release and PUBLICATION.json exist (the record commit finalizes this row) |
 
 ## D11 — residuals carried forward
 
@@ -186,13 +186,13 @@ Each row is rendered from `deliverables/umdr59/CLOSE_EVIDENCE.json` and stays �
 
 | field | value |
 | --- | --- |
-| Source reference | `ElgendyMan/WebPent-Unified`, branch `main`, over the v0.56.0 publication record `3080260`; the window's declared commits `8e58fc26280e`, `651f5c1c2a91`, `7a68b455f821`, `4a9f579c2778`, `cac6dd31027f` (opening, validators, thaws, frozen protocol, re-freeze, lab + drivers + pins, report wording fix) |
+| Source reference | `ElgendyMan/WebPent-Unified`, branch `main`, over the v0.56.0 publication record `3080260`; the window's declared commits `8e58fc26280e`, `651f5c1c2a91`, `7a68b455f821`, `4a9f579c2778`, `cac6dd31027f`, `8e58fc26280e`, `651f5c1c2a91`, `7a68b455f821`, `4a9f579c2778`, `cac6dd31027f`, `ea6065b688c8`, `5a61a4b125db`, `7a07e7b28748`, `e578eb46aa98`, `80dca18cd2df` (opening, validators, thaws, frozen protocol, re-freeze, lab + drivers + pins, report wording fix, the opening (the MAIN register's window decision), the validators, the declared thaws, the frozen protocol (round 1), the BUILD_INFO re-freeze, round 1, the frozen seed lab, the discovery + campaign drivers, the OWASP pins, the gated reports' wording fix (three defects found on review), the WP-2 documents + the official seeded campaign records, the dependency gate's advisories — the filelock locked dep bump, the campaign-path battery #37 evidence + the residue allowlist entry, the WP-5 full-suite record, the v0.57.0 version SSOT re-bind (refreeze round 3)) |
 | Tested head | `cac6dd31027f493c548cf585fa806af2f64ce974` — the seeded verification ran on this commit; the worktree's dirty flag when the measurement started: False (clean) |
 | Evidence reference | `deliverables/umdr59/SEED_CAMPAIGN_RECORDS/seed_campaign_records.json` (schema `webpent.umdr59.seed_campaign.v1`), the per-campaign report folders and `RAW_EVIDENCE_MANIFEST.json` (every file's sha256, listed below) |
 | Environment | Python 3.12.16; Linux-5.10.134-013.15.kangaroo.al8.x86_64-x86_64-with-glibc2.41; package version 0.56.0; the seed lab `umdr59-seed-lab/1.0.0` (design frozen 2026-12-06) on an ephemeral loopback port, one fresh server per campaign |
 | Tools | `deterministic-family-validators/1.0.0` (the deterministic validators); `webpent.shared.http_discovery.discover_http_surface` (the existing read-only discovery module); the production AVI decision path, CausalGuard, the ProofBundle seal, the ReplayVerifier and the UM-DR-58 report gate. No external scanner was invoked (the campaign driver names none) |
 | Budget | 136 HTTP requests received by the lab across the four campaigns (vulnerable_ungated 34 = 4 principal logins + 10 decisions x 3 roles, vulnerable_discovery_gated 34 = 4 principal logins + 10 decisions x 3 roles, clean_ungated 34 = 4 principal logins + 10 decisions x 3 roles, clean_discovery_gated 34 = 4 principal logins + 10 decisions x 3 roles); 104 discovery requests; 23.14 s for the four campaigns |
-| Date | 2026-12-07T03:23:46+00:00 (the record); 2026-12-07T05:23:07+00:00 (this render) |
+| Date | 2026-12-07T03:23:46+00:00 (the record); 2026-12-07T06:05:57+00:00 (this render) |
 | Purpose | the UM-DR-59 window register — its determinism and drift decisions |
 
 Raw-evidence manifest (every file under `SEED_CAMPAIGN_RECORDS/`):

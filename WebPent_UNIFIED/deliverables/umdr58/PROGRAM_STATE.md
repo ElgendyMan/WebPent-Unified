@@ -36,7 +36,7 @@ Last updated: 2026-12-05 — UM-DR-58 CLOSED: v0.56.0 published (tag/Release 470
 | Window | State | Opened / closed | Head at close | Release | Measured verdict |
 | --- | --- | --- | --- | --- | --- |
 | UM-DR-58 — trust boundaries + reconciliation | **CLOSED** | opened 2026-12-04, closed 2026-12-05 | the publication record head (this commit, on the green release head f4137cb) | v0.56.0 = tag + Release 470452441 + PUBLICATION.json (CI run 47537033365 green on the exact published head) | the acceptance inventory: proof gate 147 + conformance 63 + identity resume 13 + guardrails 13 all green; the full-suite record 10459/10448/2-re-bind-gates (honesty PASS); the battery #34 green through the new campaign path; the v0.43 revalidation MET 28/28; no v0.43 item ambiguous |
-| UM-DR-59 — deterministic validators, discovery coverage | not opened | | | | |
+| UM-DR-59 — deterministic validators, discovery coverage | **CLOSED** | opened 2026-12-06, closed 2026-12-07 | the publication record head (on the green CI head, the v0.57.0 release head) | v0.57.0 = tag + Release + PUBLICATION.json (CI green on the exact published head) | the exit gates measured: discovery recall 19/19 through the schema channel apart from the vulnerability recall; the seeded verification 9 true positives through the proof gate and zero promotions on the clean twin (the window gate passed=false by its coded zero-miss rule — the reflected-XSS case, honestly INCONCLUSIVE without a browser-evidence channel); the matrix with no IMPLEMENTED_NOT_INTEGRATED in a critical-path cell; the battery #37 green with zero regression on the 58 fields; the full-suite record 10624/10615/0 accounting_consistent=true |
 | UM-DR-60 — research autonomy (adaptive scheduler, composite chains) | not opened | | | | |
 | UM-DR-61 — blind families over the existing OAST | not opened | | | | |
 | UM-DR-62 — protocol depth | not opened | | | | |
@@ -58,6 +58,8 @@ windows; opening a feature is a new owner decision.
 | Battery | Run id | Window | Result |
 | --- | --- | --- | --- |
 | 33 | `47295504121` | UM-DR-57 W4 | no regression on every measured field (the closing battery) |
+| 34 | `47490349056` | UM-DR-58 | green through the new campaign path (Juice Shop 236 requests, 16 findings / 0 confirmed, sqlmap x7 + dalfox x3; the preflights' full origin decision) — reconciled into this table by UM-DR-59 as the directive asks |
+| 37 | `47757096879` | UM-DR-59 | no regression on the 58 fields (the closing battery, its number read from the API at dispatch; the validator phase 336s -> 213s, the same decisions) |
 
 The next battery number is read from the API at dispatch — never assumed.
 
@@ -66,6 +68,8 @@ The next battery number is read from the API at dispatch — never assumed.
 | Record | Head | collected / started / passed | accounting_consistent |
 | --- | --- | --- | --- |
 | `deliverables/umdr57_closure/FULL_SUITE_EVIDENCE.json` | `81a0d5d` | 10206 / 10206 / 10195 (2 failed — both re-bind gates) | **false** (10,206 vs 10,207: the legacy terminal summary folds one module-level collection skip into "skipped") |
+| `deliverables/umdr58/FULL_SUITE_EVIDENCE.json` | `b38171f` | 10459 / 10459 / 10448 (2 failed — both re-bind gates, satisfied by the re-freeze) | **true** (reconciled into this table by UM-DR-59 as the directive asks) |
+| `deliverables/umdr59/FULL_SUITE_EVIDENCE.json` | `ea6065b` | 10624 / 10624 / 10615 (0 failed; the lag 165 < 200, no re-freeze needed) | **true** |
 
 Law 8: any full-suite record without `accounting_consistent = true` on
 the exact tested head blocks qualification. The fix starts in UM-DR-58.
