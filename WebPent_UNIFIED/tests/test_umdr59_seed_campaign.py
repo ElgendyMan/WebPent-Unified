@@ -8,6 +8,9 @@ The expected numbers are the frozen seed manifest's, fixed before any run.
 """
 from __future__ import annotations
 
+import json
+import re
+
 import pytest
 
 from benchmarks.umdr59_seed_lab import umdr59_seed_target as lab
@@ -78,6 +81,15 @@ def test_seeded_campaign_matches_the_frozen_ground_truth(
         assert all(report["readiness"] == "human_review_required" for report in reports)
         assert all(report["reasons"] == ["human_review_not_recorded"] for report in reports)
         assert all(report["checks"] for report in reports)
+        # a gated report is written from measured values only: no bare None, the
+        # submitted request fields and the served identity are named, and a
+        # fixture request is not called unauthenticated
+        claims = {report["hypothesis_id"]: report["claim"]["actual"] for report in reports}
+        assert not any("None" in text for text in claims.values()), claims
+        assert "quantity=-5 (the baseline request's quantity was 2)" in claims[
+            "seed-state-invariant-negative-quantity"]
+        assert re.search(r"serving identity '\S+'", claims["seed-jwt-validation-flow"])
+        assert "unauthenticated" not in json.dumps(reports)
     else:
         assert all(row["causal_guard_verdict"] != "CONFIRMED" for row in rows.values())
 

@@ -347,6 +347,8 @@ def _facts(triple: tuple[dict[str, Any], ...], hypothesis: dict[str, Any],
     specs = hypothesis.get("requests") or {}
     contract = (hypothesis.get("metadata") or {}).get("invariant_contract") or {}
     candidate_body = _json(triple[1])
+    baseline_spec = (specs.get("baseline") or {}).get("body") or {}
+    candidate_spec = (specs.get("candidate") or {}).get("body") or {}
     served_structure = (triple[1].get("structured_fields") or {}).get(
         "_bearer_token_structure") or {}
     return {
@@ -356,14 +358,17 @@ def _facts(triple: tuple[dict[str, Any], ...], hypothesis: dict[str, Any],
         "control_path": urlsplit(str(triple[2].get("request_url") or "")).path,
         "b": triple[0].get("status_code"), "c": triple[1].get("status_code"),
         "nc": triple[2].get("status_code"),
-        "actor": binding.get("actor_id") or "unauthenticated",
+        "actor": binding.get("actor_id") or "no bound principal",
         "owner": binding.get("resource_owner") or "the resource owner",
         "resource": binding.get("resource_id") or urlsplit(candidate_url).path,
         "candidate": candidate_body, "baseline": _json(triple[0]),
         "control": _json(triple[2]),
         "parameter": hypothesis.get("parameter"),
-        "submitted": (specs.get("candidate") or {}).get("body", {}).get(
-            hypothesis.get("parameter")),
+        "submitted": candidate_spec.get(hypothesis.get("parameter")),
+        # the request fields the candidate changed against the baseline request
+        "changed": {key: value for key, value in candidate_spec.items()
+                    if baseline_spec.get(key) != value},
+        "baseline_spec": baseline_spec,
         "contract": contract,
         "token_alg": served_structure.get("alg"),
     }
@@ -454,11 +459,17 @@ def _claim_text(family: str, facts: dict[str, Any]) -> dict[str, str]:
                                    "pre-state is outside the allowed set (409): the "
                                    "missing state transition validation is the root cause"}
         rule = contract.get("numeric", {})
+        # the submitted value is read from the recorded REQUEST specs: every field
+        # the candidate request changed against the baseline request is named
+        submitted = "; ".join(
+            f"{key}={value!r} (the baseline request's {key} was "
+            f"{facts['baseline_spec'].get(key)!r})"
+            for key, value in sorted(facts["changed"].items())) or "no changed field"
         return {**common,
                 "expected": f"the field {rule.get('field')!r} never falls below "
                             f"{rule.get('minimum')}",
-                "actual": f"the signed-in identity {actor} submitted quantity "
-                          f"{facts['submitted']} and the served representation carries "
+                "actual": f"the signed-in identity {actor} submitted {submitted} and "
+                          f"the served representation carries "
                           f"{rule.get('field')}={facts['candidate'].get(rule.get('field'))} "
                           f"({facts['method']} {facts['path']}): HTTP {facts['c']}; the "
                           f"paired boundary value was refused ({facts['nc']})",
@@ -481,13 +492,17 @@ def _claim_text(family: str, facts: dict[str, Any]) -> dict[str, str]:
                                "into SQL: the string-built query is the root cause of the "
                                "sql injection"}
     if family == "JWT_VALIDATION_FLOW":
-        served = facts["candidate"].get("username") or facts["candidate"].get("sub")
+        # the identity the target SERVED, under whichever field the body names it
+        served = next((facts["candidate"][key] for key in ("user", "username", "sub")
+                       if facts["candidate"].get(key) is not None), None)
+        served_text = (f"serving identity {served!r}" if served is not None else
+                       "serving a body that names no identity field the driver reads")
         return {**common,
                 "expected": "a token whose signature is not verified is refused with 401, "
                             "exactly like an expired token",
                 "actual": f"a structurally forged token (algorithm {facts['token_alg']}, "
                           f"no signature) was accepted by {facts['method']} {facts['path']}: "
-                          f"HTTP {facts['c']} serving identity {served!r}; the expired, "
+                          f"HTTP {facts['c']} {served_text}; the expired, "
                           f"correctly-signed control token was refused ({facts['nc']})",
                 "remediation": "Verify the JWT signature with the server's key on every "
                                "request and reject unsigned or unexpected algorithms "
@@ -606,9 +621,15 @@ def _gate_one(run: CampaignRun, decision: dict[str, Any], environment: dict[str,
     text = _claim_text(family, _facts(triple, hypothesis, identity))  # type: ignore[arg-type]
     sealed_role = str(identity["candidate_identity"]["role"])
     # the EXECUTING principal as recorded on the candidate observation — never
-    # the identity the target served (a forged token may be served as anyone)
+    # the identity the target served (a forged token may be served as anyone).
+    # A fixture request no vault-bound principal executed says so; it is not
+    # called unauthenticated (its bearer token may well be a valid one).
     candidate_fields = (raw.get("candidate") or {}).get("structured_fields") or {}
-    actor = str(candidate_fields.get("_principal_alias") or "unauthenticated")
+    actor = str(candidate_fields.get("_principal_alias") or "")
+    identity_role = (f"{actor}, role {sealed_role} (the principal as sealed in the "
+                    f"bundle's identity context)" if actor else
+                    f"no vault-bound principal, role {sealed_role} (the role as sealed "
+                    f"in the bundle's identity context)")
     claim = ReportClaim(
         steps=(
             ReplayStep(method=str(triple[0].get("request_method") or "GET"),
@@ -620,8 +641,7 @@ def _gate_one(run: CampaignRun, decision: dict[str, Any], environment: dict[str,
                        request_digest=bundle.request_digests[1],
                        note="the recorded candidate request"),
         ),
-        identity_role=(f"{actor}, role {sealed_role} (the principal as sealed in the "
-                       f"bundle's identity context)"),
+        identity_role=identity_role,
         **text,
     )
     report = build_trusted_report(
