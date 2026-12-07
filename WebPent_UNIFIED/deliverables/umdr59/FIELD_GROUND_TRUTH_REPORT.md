@@ -129,9 +129,9 @@ Each family's validator carries its own negative controls: a triple that resembl
 
 | suite | collected | passed | seconds |
 | --- | --- | --- | --- |
-| `tests/test_umdr59_deterministic_family_validators.py` | 123 | 123 | 2.56 |
-| `tests/test_umdr59_seed_lab.py` | 7 | 7 | 2.29 |
-| `tests/test_umdr59_seed_campaign.py` | 5 | 5 | 12.78 |
+| `tests/test_umdr59_deterministic_family_validators.py` | 123 | 123 | 2.26 |
+| `tests/test_umdr59_seed_lab.py` | 7 | 7 | 2.28 |
+| `tests/test_umdr59_seed_campaign.py` | 5 | 5 | 12.84 |
 
 ## The field campaigns of this window
 
@@ -179,13 +179,13 @@ Each family's validator carries its own negative controls: a triple that resembl
 
 | field | value |
 | --- | --- |
-| Source reference | `ElgendyMan/WebPent-Unified`, branch `main`, over the v0.56.0 publication record `3080260`; the window's declared commits `8e58fc26280e`, `651f5c1c2a91`, `7a68b455f821`, `4a9f579c2778`, `cac6dd31027f`, `8e58fc26280e`, `651f5c1c2a91`, `7a68b455f821`, `4a9f579c2778`, `cac6dd31027f`, `ea6065b688c8`, `5a61a4b125db`, `7a07e7b28748`, `e578eb46aa98`, `80dca18cd2df` (opening, validators, thaws, frozen protocol, re-freeze, lab + drivers + pins, report wording fix, the opening (the MAIN register's window decision), the validators, the declared thaws, the frozen protocol (round 1), the BUILD_INFO re-freeze, round 1, the frozen seed lab, the discovery + campaign drivers, the OWASP pins, the gated reports' wording fix (three defects found on review), the WP-2 documents + the official seeded campaign records, the dependency gate's advisories — the filelock locked dep bump, the campaign-path battery #37 evidence + the residue allowlist entry, the WP-5 full-suite record, the v0.57.0 version SSOT re-bind (refreeze round 3)) |
+| Source reference | `ElgendyMan/WebPent-Unified`, branch `main`, over the v0.56.0 publication record `3080260`; the window's declared commits `8e58fc26280e`, `651f5c1c2a91`, `7a68b455f821`, `4a9f579c2778`, `cac6dd31027f`, `8e58fc26280e`, `651f5c1c2a91`, `7a68b455f821`, `4a9f579c2778`, `cac6dd31027f`, `ea6065b688c8`, `5a61a4b125db`, `7a07e7b28748`, `e578eb46aa98`, `80dca18cd2df`, `d2b9db47e166` (opening, validators, thaws, frozen protocol, re-freeze, lab + drivers + pins, report wording fix, the opening (the MAIN register's window decision), the validators, the declared thaws, the frozen protocol (round 1), the BUILD_INFO re-freeze, round 1, the frozen seed lab, the discovery + campaign drivers, the OWASP pins, the gated reports' wording fix (three defects found on review), the WP-2 documents + the official seeded campaign records, the dependency gate's advisories — the filelock locked dep bump, the campaign-path battery #37 evidence + the residue allowlist entry, the WP-5 full-suite record, the v0.57.0 version SSOT re-bind (refreeze round 3), the v0.57.0 publication record (this commit)) |
 | Tested head | `cac6dd31027f493c548cf585fa806af2f64ce974` — the seeded verification ran on this commit; the worktree's dirty flag when the measurement started: False (clean) |
 | Evidence reference | `deliverables/umdr59/SEED_CAMPAIGN_RECORDS/seed_campaign_records.json` (schema `webpent.umdr59.seed_campaign.v1`), the per-campaign report folders and `RAW_EVIDENCE_MANIFEST.json` (every file's sha256, listed below) |
 | Environment | Python 3.12.16; Linux-5.10.134-013.15.kangaroo.al8.x86_64-x86_64-with-glibc2.41; package version 0.56.0; the seed lab `umdr59-seed-lab/1.0.0` (design frozen 2026-12-06) on an ephemeral loopback port, one fresh server per campaign |
 | Tools | `deterministic-family-validators/1.0.0` (the deterministic validators); `webpent.shared.http_discovery.discover_http_surface` (the existing read-only discovery module); the production AVI decision path, CausalGuard, the ProofBundle seal, the ReplayVerifier and the UM-DR-58 report gate. No external scanner was invoked (the campaign driver names none) |
 | Budget | 136 HTTP requests received by the lab across the four campaigns (vulnerable_ungated 34 = 4 principal logins + 10 decisions x 3 roles, vulnerable_discovery_gated 34 = 4 principal logins + 10 decisions x 3 roles, clean_ungated 34 = 4 principal logins + 10 decisions x 3 roles, clean_discovery_gated 34 = 4 principal logins + 10 decisions x 3 roles); 104 discovery requests; 23.14 s for the four campaigns |
-| Date | 2026-12-07T03:23:46+00:00 (the record); 2026-12-07T06:06:27+00:00 (this render) |
+| Date | 2026-12-07T03:23:46+00:00 (the record); 2026-12-07T15:00:29+00:00 (this render) |
 | Purpose | WP-5 — the seeded engineering verification, its gate, its CausalGuard anchor and the field campaigns |
 
 Raw-evidence manifest (every file under `SEED_CAMPAIGN_RECORDS/`):

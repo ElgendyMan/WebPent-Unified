@@ -25,8 +25,8 @@
     "evidence": "10624 collected / 10624 executed / 10615 passed / 0 failed, accounting_consistent=true, coverage 78.22% over the 72% floor; both re-bind gates green as measured (the suite_count lag 165 < the 200 threshold); one honest disclosure: the tree at test start carried only the dead-code scanner's umdr42 ordering residue (recorded verbatim in tree_status_sample_at_test_start, no source file dirty)"
   },
   "publication": {
-    "verdict": "PENDING",
-    "evidence": "written when the tag, the Release and PUBLICATION.json exist (the record commit finalizes this row)"
+    "verdict": "MET",
+    "evidence": "tag v0.57.0 on the green head d2b9db47e166 + Release 472458515 + PUBLICATION.json (schema webpent.publication.v1) bound to CI run 47761495162/head; the publication record commit is pure bookkeeping on the green head (the 58 pattern)"
   },
   "commits": [
     {
@@ -68,6 +68,18 @@
     {
       "sha": "80dca18cd2df43d44031990a2b7950fe460e89dc",
       "role": "the v0.57.0 version SSOT re-bind (refreeze round 3)"
+    },
+    {
+      "sha": "d2b9db47e166ea6e08ca6fd5ec4df1c5e1716520",
+      "role": "the v0.57.0 publication record (this commit)"
     }
-  ]
+  ],
+  "ci": {
+    "run_id": 47761495162,
+    "run_number": 201,
+    "head": "d2b9db47e166ea6e08ca6fd5ec4df1c5e1716520",
+    "conclusion": "success (completed, read from the API)",
+    "verdict": "MET",
+    "evidence": "CI run 47761495162 (201) green on the close head d2b9db47e166 (the records, the battery, the full-suite record, the close and the version re-bind in one push); the publication-CI row below covers the record commit"
+  }
 }
