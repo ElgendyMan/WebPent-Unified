@@ -2206,3 +2206,94 @@ evidence record carries `accounting_consistent = true`.
 UM-DR-60; MCP; auto-submission; any real-platform campaign without a
 new authorization instrument; a parallel scope engine, a second OAST
 server, a second scheduler.
+
+## UM-DR-59 — the deterministic-confirmation + discovery-coverage window (2026-12-06, over v0.56.0)
+
+Opened BEFORE any code, per the owner's window directive
+(`UMDR59_PROMPT.md`), the program
+(`UMDR58_PROGRAM_ULTIMATE_COMPLETION.md`) and the master plan
+(`WEBPENT_ULTIMATE_AUTONOMOUS_BUG_HUNTER_MASTER_PLAN.md`, §UM-DR-59) —
+precedence on conflict in that order. The program's single state record is
+`deliverables/umdr58/PROGRAM_STATE.md` (read first, updated at this window's
+close); the window's own determinism + drift decisions are in
+`deliverables/umdr59/DRIFT_REGISTER.md`.
+
+**The owner's window decision, transferred verbatim:**
+
+UM-DR-59 نافذة **بناء وتحقق هندسي**: تحويل الإمداد عالي الجودة إلى مصادقين حتميين لكل عائلة ذات أولوية، وقياس استرجاع اكتشاف السطح مقابل مخزن مجمّد، وإثبات المسار كاملًا مرشح→مصادق→CausalGuard→ProofBundle→replay→تقرير على حالات مصابة مزروعة معزولة **وصفر ترقيات على الضوابط النظيفة**. القياس الميداني المنشور (بطاقة precision/recall على مجموعات الحقيقة المجمدة والمعامل) يبقى لنافذة UM-DR-64A كما قرر البرنامج — هذه النافذة لا تنشر بطاقة أداء، لكنها تُسلّم القدرة المقيسة التي ستعمل عليها 64A مباشرة. **أول مرساة CausalGuard حقيقية تُكتب بحكمها إن وُجدت حالة صالحة — ولا افتعال أبدًا؛ النظيف نتيجة صادقة تُسجَّل كما هو.**
+
+**Phase 0 — read from the GitHub API, not assumed (re-read at the opening
+commit on 2026-12-07; first read 2026-12-06):** `main` HEAD
+`308026023e75dd4a6b29ce0bcdd5c09bed9fbf51` (the v0.56.0 publication record); tag `v0.56.0` →
+`f4137cb458915b2b2587fb7fd95f2280c44f176a`; Release `470452441`; CI `47537033365` = completed/success on `f4137cb`; `47539854795` = completed/success on `3080260`;
+battery #34 = run `47490349056` (`umdr49-real-ground-battery`) `completed/success`
+on head `6611505`. Gaps found in `PROGRAM_STATE.md` and carried into this
+window's close (to reconcile, not to re-argue): its battery table has no #34
+row and its suite table has no UM-DR-58 full-suite row (`b38171f`,
+10459 = 10459 executed, `accounting_consistent=1`).
+
+**Baseline room before the first line (L18):** `df -h /` at the opening →
+9.9G size, 8.1G used, 1.3G available (88%). Local gates on the untouched head `3080260`
+(`scripts/umdr58_local_gates.sh`): 836 passed, honesty PASS, suite floor
+10488 ≥ 8115, ruff 8125 = the frozen ratchet, dead-code 148 ≤ 149,
+`LOCAL_GATES_EXIT=0`.
+
+**Expected thaws — named before any code (each one = declared thaw + re-pin in
+the code commit that carries the change + DR-009 regen + declared re-freeze +
+`manifest_digest` re-bind, protocol 53):**
+
+- `src/webpent/production/validators.py` — the registration seam: the eight
+  deterministic family validators join `VALIDATORS` and the lazy fallback table
+  (a circular-import-guarded import at the end of the registry block; no
+  existing validator line changes).
+- `src/webpent/production/experiment_fabric.py` — eight new
+  `EXPERIMENT_REGISTRY` entries (the candidate → experiment supply for the new
+  families); no existing entry changes.
+- `src/webpent/production/autonomous_validation_v1.py` — three hunks: the new
+  principal-bound families join `_M4_PRINCIPAL_FAMILIES`; the executor records
+  the vault-bound principal, the submitted parameter, the pre-declared
+  invariant contract and the presented-token structure on the observation (so
+  the ReplayVerifier sees the same evidence); `_compute_identity_binding`
+  delegates the new families to their family identity proof.
+- At the release commit only: the version SSOT files of the round-5 precedent
+  (including the manifest-pinned `src/webpent/__init__.py`).
+
+**New pin (scope completion, never frozen before):**
+`src/webpent/production/deterministic_family_validators.py` — pure functions of
+the recorded triple; no I/O. Expected manifest size after the re-freeze:
+666 → 667 entries (3 re-pins + 1 new pin).
+
+**Free (unpinned) edits:** `src/webpent/production/confirmation_adapter.py`
+(the three new authorization families join its differential and object-control
+sets), `src/webpent/reporting/proof_trust.py` (root-cause terms for the eight
+new report classes), `tests/test_frozen_module_gate.py` (the new pin's
+whitelist entry).
+
+**Announced deliverables under `deliverables/umdr59/`:**
+`DRIFT_REGISTER.md`, `DETECTION_FAMILY_CAPABILITY_MATRIX.md`,
+`SURFACE_DISCOVERY_COVERAGE.md`, `FIELD_GROUND_TRUTH_REPORT.md`,
+`SEED_CAMPAIGN_RECORDS/` (the seeded engineering verification, both twins) and
+`FIELD_CAMPAIGN_RECORDS/battery_run<N>/` (the campaign-path battery; N is read
+from the API at dispatch).
+
+**Target families (eight deterministic validators):** object authorization
+(IDOR/BOLA), function authorization (BFLA), tenant isolation, property
+authorization (mass assignment), business-logic state invariants, SQL injection
+(query + body), reflected XSS (browser-evidence contract), JWT validation
+flow. Stored/DOM XSS, OAuth/OIDC flows, SSRF and file handling are named
+`NOT_IMPLEMENTED` with their cause unless a bounded evidence contract exists.
+
+**Required seeded fixtures (new, versioned, never a change to an existing
+lab):** `benchmarks/umdr59_seed_lab/` — ten named seed cases, each with a
+vulnerable twin and an enforcement (clean) twin, plus a frozen versioned
+known-surface corpus for the discovery-recall measurement.
+
+**Regeneration disclosure (2026-12-07):** the first build attempt's uncommitted
+working tree was lost with a sandbox recycle. Every source was rebuilt from
+the recorded design under `scripts/umdr59_src/` and re-installed with a
+repeatable installer; the lab's design-freeze date stays `2026-12-06`. The
+known-surface corpus is regenerated and its digest compared with the pre-loss
+value before any measurement (the comparison is recorded in the window
+register); the seed manifest digest is pinned before any re-measurement. No
+result measured on the lost tree is reported anywhere in this window — every
+number is re-measured on the regenerated fixture.
