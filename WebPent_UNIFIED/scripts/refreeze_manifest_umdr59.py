@@ -31,6 +31,14 @@ Declared by this window (deliverables/umdr59/DRIFT_REGISTER.md):
        the deterministic priority-family validators (pure computation over
        a recorded triple; no file, network or subprocess I/O — DR-009).
        Proof: tests/test_umdr59_deterministic_family_validators.py.
+  ROUND 3 (the v0.57.0 publication, 2026-12-07):
+    5. src/webpent/__init__.py — the version SSOT re-bind (0.56.0 ->
+       0.57.0), the declared thaw of the one byte the version pins;
+       no I/O, no behaviour. Proof: the three version-pinning tests
+       (tests/test_umdr38_1_acceptance.py,
+       tests/test_umdr36_1_build_info_provenance.py,
+       tests/test_umdr53_publication_coherence.py) + the ritual's
+       version-SSOT check itself.
   REMOVED STALE ENTRIES: NONE.
 """
 from __future__ import annotations
@@ -45,6 +53,8 @@ UMDR59_REPINNED_FILES = (
     "src/webpent/production/autonomous_validation_v1.py",
     "src/webpent/production/experiment_fabric.py",
     "src/webpent/production/validators.py",
+    # round 3 (the v0.57.0 publication): the version SSOT re-bind
+    "src/webpent/__init__.py",
 )
 UMDR59_NEW_PINS: tuple[str, ...] = (
     "src/webpent/production/deterministic_family_validators.py",

@@ -1,3 +1,38 @@
+## [0.57.0] — UM-DR-59 (2026-12-07)
+The deterministic-confirmation + discovery-coverage window on the green
+v0.56.0 base: eight priority-family deterministic validators with their
+negative controls and look-alike rejections, the surface-discovery
+coverage measurement, the seeded engineering verification, and the
+OWASP WSTG v4.2 / ASVS 5.0.0 pins — all written by measurement.
+- **WP-1 (discovery coverage):** the existing read-only discovery
+  module measured against a frozen, versioned corpus: 19 of 19
+  operations discovered (the schema channel 1.000, the crawl channel
+  0.526), every route one measured state, the secondary metrics from
+  the lab's own request log; discovery recall is reported apart from
+  the vulnerability recall.
+- **WP-3/WP-4 (the validators):** deterministic_family_validators.py —
+  eight pure functions over the recorded triple (object, function,
+  tenant and property authorization, state invariants, the SQLi
+  differential, XSS execution, the JWT validation flow), each with its
+  named INCONCLUSIVE signals, family-specific negative controls and
+  look-alike rejections; 55 named signals module-wide.
+- **WP-5 (the seeded verification):** four campaigns on the frozen seed
+  lab's twins: the vulnerable twin 9 true positives promoted and
+  reported through the UM-DR-58 proof gate, 1 honest miss (the
+  reflected-XSS case INCONCLUSIVE — no browser-evidence channel wired);
+  the clean twin 10 true negatives per campaign and ZERO
+  promotions; the first real CausalGuard anchor (seed-tenant-isolation-projects,
+  CONFIRMED).
+- **WP-6/WP-7:** OWASP WSTG stable v4.2 and ASVS stable 5.0.0 pinned
+  to the tagged releases with every identifier verified; the
+  tool-language contract re-checked (observations never results).
+- **The measured close:** the full suite on a clean tree at ea6065b688c8
+  — 10624 collected / 10624 started /
+  10615 passed / 0 failed (the suite all green on this branch tip; the suite_count re-bind keeps the re-bind gates green as measured); battery #37 green
+  through the campaign path with zero regression on the 58 fields; the
+  honesty gate PASS; CI green read from the API at every push; the
+  documents and records under `deliverables/umdr59/`.
+
 ## [0.56.0] — UM-DR-58 (2026-12-05)
 
 The trust-boundary window on the green v0.55.0 base: report trust,
