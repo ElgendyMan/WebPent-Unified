@@ -1318,6 +1318,32 @@ try:  # noqa: SIM105 — circular-import order guard, deliberate
     VALIDATORS["GRAPHQL_FIELD_SUGGESTION_LEAK"] = validate_graphql_field_suggestion_leak
     VALIDATORS["GRAPHQL_BATCHING_ABUSE"] = validate_graphql_batching_abuse
     VALIDATORS["GRAPHQL_DEPTH_COMPLEXITY_DOS"] = validate_graphql_depth_complexity_dos
+    # UM-DR-59 (2026-12-06): the eight deterministic family validators
+    # (production/deterministic_family_validators.py) join the canonical
+    # dispatch table. They import the validator protocol types from THIS
+    # module, so the import waits until those names are bound — the same
+    # circular-import guard this block applies. An ImportError here only
+    # defers the registration: run_validator's lazy fallback imports the
+    # module on first use (see the UM-DR-59 seam below).
+    from webpent.production.deterministic_family_validators import (  # noqa: E402
+        validate_function_authorization,
+        validate_jwt_validation_flow,
+        validate_object_authorization,
+        validate_property_authorization,
+        validate_sqli_differential,
+        validate_state_invariant,
+        validate_tenant_isolation,
+        validate_xss_execution,
+    )
+
+    VALIDATORS["OBJECT_AUTHORIZATION"] = validate_object_authorization
+    VALIDATORS["FUNCTION_AUTHORIZATION"] = validate_function_authorization
+    VALIDATORS["TENANT_ISOLATION"] = validate_tenant_isolation
+    VALIDATORS["PROPERTY_AUTHORIZATION"] = validate_property_authorization
+    VALIDATORS["STATE_INVARIANT"] = validate_state_invariant
+    VALIDATORS["SQLI_DIFFERENTIAL"] = validate_sqli_differential
+    VALIDATORS["XSS_EXECUTION"] = validate_xss_execution
+    VALIDATORS["JWT_VALIDATION_FLOW"] = validate_jwt_validation_flow
 except ImportError:  # pragma: no cover — reverse import order only
     pass
 
@@ -1373,6 +1399,38 @@ def run_validator(vulnerability_class: str, *, baseline: dict, candidate: dict,
         _BLIND_OOB_VALIDATORS["GRAPHQL_FIELD_SUGGESTION_LEAK"] = validate_graphql_field_suggestion_leak
         _BLIND_OOB_VALIDATORS["GRAPHQL_BATCHING_ABUSE"] = validate_graphql_batching_abuse
         _BLIND_OOB_VALIDATORS["GRAPHQL_DEPTH_COMPLEXITY_DOS"] = validate_graphql_depth_complexity_dos
+        # UM-DR-59 (2026-12-06): the deterministic family validators are
+        # registered lazily by the same rule as the families above (they
+        # import the validator protocol types from THIS module).
+        from webpent.production.deterministic_family_validators import (
+            validate_function_authorization,
+            validate_jwt_validation_flow,
+            validate_object_authorization,
+            validate_property_authorization,
+            validate_sqli_differential,
+            validate_state_invariant,
+            validate_tenant_isolation,
+            validate_xss_execution,
+        )
+
+        _BLIND_OOB_VALIDATORS["OBJECT_AUTHORIZATION"] = validate_object_authorization
+        _BLIND_OOB_VALIDATORS["FUNCTION_AUTHORIZATION"] = validate_function_authorization
+        _BLIND_OOB_VALIDATORS["TENANT_ISOLATION"] = validate_tenant_isolation
+        _BLIND_OOB_VALIDATORS["PROPERTY_AUTHORIZATION"] = validate_property_authorization
+        _BLIND_OOB_VALIDATORS["STATE_INVARIANT"] = validate_state_invariant
+        _BLIND_OOB_VALIDATORS["SQLI_DIFFERENTIAL"] = validate_sqli_differential
+        _BLIND_OOB_VALIDATORS["XSS_EXECUTION"] = validate_xss_execution
+        _BLIND_OOB_VALIDATORS["JWT_VALIDATION_FLOW"] = validate_jwt_validation_flow
+        # UM-DR-59 (2026-12-07): a deferred import-time registration is healed here —
+        # the canonical table must not depend on the import order.
+        VALIDATORS["OBJECT_AUTHORIZATION"] = validate_object_authorization
+        VALIDATORS["FUNCTION_AUTHORIZATION"] = validate_function_authorization
+        VALIDATORS["TENANT_ISOLATION"] = validate_tenant_isolation
+        VALIDATORS["PROPERTY_AUTHORIZATION"] = validate_property_authorization
+        VALIDATORS["STATE_INVARIANT"] = validate_state_invariant
+        VALIDATORS["SQLI_DIFFERENTIAL"] = validate_sqli_differential
+        VALIDATORS["XSS_EXECUTION"] = validate_xss_execution
+        VALIDATORS["JWT_VALIDATION_FLOW"] = validate_jwt_validation_flow
         vf = _BLIND_OOB_VALIDATORS.get(vulnerability_class.upper())
     if not vf:
         raise ValidatorError(f"No canonical validator for {vulnerability_class!r}")

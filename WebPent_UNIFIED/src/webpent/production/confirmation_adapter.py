@@ -64,6 +64,8 @@ __all__ = [
 _AUTHORIZATION_DIFFERENTIAL_FAMILIES: frozenset[str] = frozenset({
     "IDOR", "BOLA", "AUTH_BYPASS", "PRIVILEGE_DIFFERENTIAL", "TENANT_ISOLATION",
     "MASS_ASSIGNMENT", "JWT_MANIPULATION", "JWT_KEY_CONFUSION",
+    # UM-DR-59 (2026-12-06): the deterministic authorization families.
+    "OBJECT_AUTHORIZATION", "FUNCTION_AUTHORIZATION", "PROPERTY_AUTHORIZATION",
 })
 
 _ADVISORY = "advisory_only_not_a_confirmation_authority"
@@ -472,6 +474,8 @@ def role_technical_signals(
     _OBJECT_AUTHORIZATION_FAMILIES = {
         "IDOR", "BOLA", "AUTH_BYPASS", "PRIVILEGE_DIFFERENTIAL",
         "TENANT_ISOLATION",
+        # UM-DR-59 (2026-12-06): same-class control, strict refusal required.
+        "OBJECT_AUTHORIZATION", "FUNCTION_AUTHORIZATION",
     }
     if vuln in _OBJECT_AUTHORIZATION_FAMILIES:
         control_expected = _denied(observations["negative_control"]) or (

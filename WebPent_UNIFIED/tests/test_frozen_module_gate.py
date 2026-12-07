@@ -1823,6 +1823,12 @@ def test_baseline_disagrees_only_on_documented_unfreeze_paths() -> None:
         # completion, NOT a thaw (never frozen before). Regression proof:
         # tests/test_umdr58_scope_transport_conformance.py.
         | {"src/webpent/shared/operator_authorization.py"}
+        # UM-DR-59 (2026-12-06): one NEW trust-chain file pinned by
+        # scripts/refreeze_manifest_umdr59.py — the deterministic family
+        # validators (pure functions of the recorded triple; no I/O).
+        # Scope completion, NOT a thaw (never frozen before). Regression
+        # proof: tests/test_umdr59_deterministic_family_validators.py.
+        | {"src/webpent/production/deterministic_family_validators.py"}
     )
     assert not undocumented_current, (
         f"undocumented paths only in current manifest: {sorted(undocumented_current)}"

@@ -116,6 +116,22 @@ _ROOT_CAUSE_TERMS: dict[str, tuple[str, ...]] = {
     "CLOUD_STORAGE_EXPOSURE": ("bucket", "storage", "policy", "public", "access"),
     "MASS_ASSIGNMENT": ("mass assignment", "allowlist", "whitelist", "schema",
                         "property", "field"),
+    # UM-DR-59 (2026-12-06): the deterministic family report classes. Without
+    # an entry the gate falls back to the upper-cased name tokens, which can
+    # never match a lower-cased remediation — so every new class is named.
+    "OBJECT_AUTHORIZATION": ("authorization", "authorisation", "owner", "object",
+                            "access control", "permission"),
+    "FUNCTION_AUTHORIZATION": ("authorization", "authorisation", "role", "privilege",
+                               "permission", "function"),
+    "PROPERTY_AUTHORIZATION": ("allowlist", "whitelist", "schema", "property",
+                               "field", "mass assignment"),
+    "STATE_INVARIANT": ("state", "invariant", "transition", "validation", "quantity",
+                        "price", "balance"),
+    "SQLI_DIFFERENTIAL": ("sql", "injection", "prepared", "parameterized",
+                         "parameterised", "bind"),
+    "XSS_EXECUTION": ("escape", "encode", "encoding", "sanitize", "sanitise", "xss",
+                     "output"),
+    "JWT_VALIDATION_FLOW": ("jwt", "algorithm", "key", "signature", "verification"),
 }
 
 

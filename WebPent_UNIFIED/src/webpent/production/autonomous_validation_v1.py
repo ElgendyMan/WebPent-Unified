@@ -50,6 +50,7 @@ from typing import Any, Final, Literal
 from urllib.parse import parse_qs, quote_plus, urlencode, urlsplit
 
 from webpent.models.evidence import sha256_text
+from webpent.production.deterministic_family_validators import DETERMINISTIC_FAMILY_KEYS
 from webpent.production.experiment_fabric import (
     EXPERIMENT_REGISTRY,
     GenericExperimentRunner,
@@ -944,7 +945,12 @@ class AVICampaignError(RuntimeError):
 # vault-bound X-User overwrite, decision token) applies ONLY to the two-principal
 # comparative-authorization families. Other families' identity binding does not
 # use actor_mismatch (M7 v1.2 per-class table) and run without principal_alias.
-_M4_PRINCIPAL_FAMILIES = frozenset({"IDOR", "BOLA"})
+# UM-DR-59 (2026-12-06): the five authorization/invariant families join the
+# principal-bound perimeter — their explicit request specs carry a mandatory
+# vault-bound principal_alias exactly like IDOR/BOLA.
+_M4_PRINCIPAL_FAMILIES = frozenset(
+    {"IDOR", "BOLA", "OBJECT_AUTHORIZATION", "FUNCTION_AUTHORIZATION",
+     "TENANT_ISOLATION", "PROPERTY_AUTHORIZATION", "STATE_INVARIANT"})
 
 
 class _M4NotApplicable(Exception):
@@ -1257,7 +1263,7 @@ class AutonomousValidationIntelligence:
                 # M4-authorized. For IDOR/BOLA (the B11/B5 perimeter) this is
                 # fail-closed: BLOCK the row. Other vuln classes retain the
                 # historical run_bounded_experiment path (documented exclusion).
-                if str(vuln_class).upper() in ("IDOR", "BOLA"):
+                if str(vuln_class).upper() in _M4_PRINCIPAL_FAMILIES:
                     hypothesis["_m4_block_reason"] = "legacy_path_not_m4_authorized_fail_closed"
                     raw[role] = {
                         "status_code": 0, "response_body": "", "headers": {},
@@ -1295,6 +1301,41 @@ class AutonomousValidationIntelligence:
                 structured_fields["_concurrent_successes"] = obs.get("_concurrent_successes", 0)
                 structured_fields["_concurrent_expected_successes"] = obs.get("_concurrent_expected_successes", 0)
                 structured_fields["_concurrent_statuses"] = obs.get("_concurrent_statuses", [])
+            # UM-DR-59 (2026-12-06): the request facts the deterministic family
+            # validators read are recorded ON the observation, next to the
+            # response — the ReplayVerifier re-derives the same outcome from the
+            # sealed evidence and nothing is re-read from the hypothesis. The
+            # vault-bound principal (the alias the authority attached — never a
+            # caller header), the submitted parameter name, the state model the
+            # experiment declared BEFORE probing, and the STRUCTURE of a
+            # presented bearer token (algorithm, signature presence, fingerprints;
+            # the token itself is never recorded here).
+            if explicit and role in explicit:
+                _spec_evidence = explicit[role]
+                _principal_alias = _spec_evidence.get("principal_alias")
+                if isinstance(_principal_alias, str) and _principal_alias:
+                    structured_fields["_principal_alias"] = _principal_alias
+                    structured_fields["_principal_role"] = str(
+                        _spec_evidence.get("principal_role", "foreign-user"))
+                    structured_fields["_principal_vault_bound"] = bool(
+                        _spec_evidence.get("_m4_vault_bound", False))
+                _parameter = hypothesis.get("parameter")
+                if isinstance(_parameter, str) and _parameter:
+                    structured_fields["_submitted_parameter"] = _parameter
+                _metadata = hypothesis.get("metadata")
+                _contract = _metadata.get("invariant_contract") if isinstance(_metadata, dict) else None
+                if isinstance(_contract, dict) and _contract:
+                    structured_fields["_invariant_contract"] = dict(_contract)
+                if str(vuln_class).upper() == "JWT_VALIDATION_FLOW":
+                    _bearer = next((str(value) for key, value in request_headers.items()
+                                    if str(key).lower() == "authorization"), "")
+                    if _bearer.lower().startswith("bearer "):
+                        from webpent.production.deterministic_family_validators import (  # noqa: PLC0415
+                            bearer_token_structure,
+                        )
+                        _token_structure = bearer_token_structure(_bearer[7:].strip())
+                        if _token_structure is not None:
+                            structured_fields["_bearer_token_structure"] = _token_structure
             raw[role] = {
                 "status_code": obs.get("status_code", obs.get("status", 0)),
                 "response_body": str(obs.get("response_body", obs.get("body", ""))),
@@ -1336,6 +1377,15 @@ class AutonomousValidationIntelligence:
         should not access (proven by actor mismatch + unauthorized success).
         Synthetic observations (no explicit request specs) cannot bind -> False.
         """
+        # UM-DR-59 (2026-12-06): a deterministic family binds identity through its
+        # own validator's evidence contract (the recorded triple alone); the
+        # generic actor-mismatch extraction below does not model those families.
+        if str(vuln_class).upper() in DETERMINISTIC_FAMILY_KEYS:
+            from webpent.production.deterministic_family_validators import (  # noqa: PLC0415
+                family_identity_proof,
+            )
+            return family_identity_proof(
+                str(vuln_class).upper(), hypothesis=hypothesis, raw_triple=raw_triple)
         explicit = hypothesis.get("requests") if isinstance(hypothesis.get("requests"), dict) else None
         cand_spec = explicit.get("candidate", {}) if explicit else {}
         base_spec = explicit.get("baseline", {}) if explicit else {}
