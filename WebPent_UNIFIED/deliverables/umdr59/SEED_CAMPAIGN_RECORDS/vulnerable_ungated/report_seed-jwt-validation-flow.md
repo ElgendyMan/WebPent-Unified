@@ -1,0 +1,52 @@
+# [JWT_VALIDATION_FLOW] 51154bfe-cf4b-5e92-96b4-db144d9906eb on http://127.0.0.1:34787/api/auth/me
+
+- **Bundle:** `proof_bundle_b6eacef8d87d40f7bf41427305676916` (seal `sha256:4bedb956d…`)
+- **Engagement:** `umdr59-seed-vulnerable-ungated-34787`
+
+## Type / Root Cause
+JWT_VALIDATION_FLOW — root cause as adjudicated: True
+
+## Affected Asset
+http://127.0.0.1:34787/api/auth/me
+
+## Preconditions
+the isolated seed lab engagement (200, 200 and 401 are the recorded statuses of the three requests)
+
+## Identity / Role
+no vault-bound principal, role foreign-user (the role as sealed in the bundle's identity context)
+
+## Steps to Reproduce (within authorization)
+1. `GET http://127.0.0.1:34787/api/auth/me` — recorded request digest `sha256:55e72671b505692a…` (the recorded baseline request)
+2. `GET http://127.0.0.1:34787/api/auth/me` — recorded request digest `sha256:a2998581724e5419…` (the recorded candidate request)
+
+Every step is one of the recorded requests and stays within the engagement's authorization (the sealed Scope Manifest).
+
+## Expected vs Actual
+expected: a token whose signature is not verified is refused with 401, exactly like an expired token
+actual: a structurally forged token (algorithm none, no signature) was accepted by GET /api/auth/me: HTTP 200 serving identity 'admin'; the expired, correctly-signed control token was refused (401)
+
+## Baseline / Negative Control
+baseline digest sha256:55e72671b505692a526efd9fa8596dc611738d7fdc232eafbf37d173cfcf7ea3; negative control digest sha256:26cae13b3f0e0db5256a2ca8b17a8a0d25e5d80a143bc00fb91eab332c4c9e48; baseline: status 200, signal True; candidate: status 200, signal True; negative_control: status 401, signal True
+
+## Evidence References
+- `replay:deterministic-family-validator:jwt_validation_flow:baseline`
+- `replay:deterministic-family-validator:jwt_validation_flow:candidate`
+- `replay:deterministic-family-validator:jwt_validation_flow:negative_control`
+- guard observation digest `baseline`: `sha256:7a7312c15c9cd8025ca5fc9a02bc275fc5e829c00e03de632d8466cdb696c15a`
+- guard observation digest `candidate`: `sha256:081e369763cfe9bbfe44de31c5f2c4eefae54d156df9743bfee78d08c0250ca5`
+- guard observation digest `negative_control`: `sha256:117c2132cf4dd8030dbf0687b2cf6e411711d81717bc16d8c53eddef773b2cbd`
+
+## Impact (proven, not assumed)
+proven by the adjudicated evidence: CausalGuard adjudicated the replayed digests CONFIRMED (confidence 0.82); class-validator decision 'CONFIRMED'
+
+## Severity
+high — justified by the measured evidence: jwt_validation_flow adjudicated by CausalGuard on the recorded requests (baseline 200, candidate 200, negative control 401); the severity label is the driver's fixed family policy; CVSS not computed by policy — severity is justified by the measured evidence alone
+
+## Remediation
+Verify the JWT signature with the server's key on every request and reject unsigned or unexpected algorithms (alg none) with 401: the missing signature verification is the root cause
+
+## Limitations / Unknowns
+limitations: one seeded case on one isolated lab twin; no field performance is claimed in this window (the published card belongs to UM-DR-64A); the evidence is scoped to the engagement's declared assets and identity; replay fidelity outside the recorded digests is unknown; severity is justified by the measured evidence alone (no CVSS by policy); unknowns: see the listed limitations
+
+## Replay Status
+`deterministic_replay_ready`
