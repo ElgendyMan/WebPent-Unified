@@ -2297,3 +2297,130 @@ value before any measurement (the comparison is recorded in the window
 register); the seed manifest digest is pinned before any re-measurement. No
 result measured on the lost tree is reported anywhere in this window — every
 number is re-measured on the regenerated fixture.
+
+
+## UM-DR-60 — the research-autonomy wiring window (2026-12-08, over v0.57.0): the adaptive scheduler + the composite chains govern the official path
+
+Opened BEFORE any code, per the owner's window directive (`UMDR60_PROMPT.md`),
+the program (`UMDR58_PROGRAM_ULTIMATE_COMPLETION.md`) and the master plan
+(`WEBPENT_ULTIMATE_AUTONOMOUS_BUG_HUNTER_MASTER_PLAN.md`, §UM-DR-60) —
+precedence on conflict in that order. The program's single state record is
+`deliverables/umdr58/PROGRAM_STATE.md` (read first, updated at this window's
+close); the window's own decisions and measured verdict are in
+`deliverables/umdr60/DRIFT_REGISTER.md`. This is a WIRING-AND-PROOF window, not
+a component-building window: a green test in an isolated unit while the
+official path stays as it was means the window is NOT done.
+
+**The owner's window decision, transferred verbatim:**
+
+UM-DR-60 نافذة **إثبات أن العقل يقود — بالربط لا بالبناء المنفصل**: كل مكونات الاستقلالية موجودة منذ نوافذ 52/53 ومعزولة عن مسار الإنتاج (`select_adaptive()`/`partition_safe_parallel()`/`ExperimentLedger` في `src/webpent/researcher/adaptive_engine.py`، و`CompositeChainLedger`/`plan_chain_execution()` في `src/webpent/researcher/composite_chain_engine.py`، و`_identify_competing_hypotheses` في `llm_researcher/research_loop.py`) — **والفجوة المقيسة أن المجدول الرسمي لمسار الحملة لا يستدعيها إطلاقًا**. هذه النافذة تجعل Adaptive وChain **يحكمان المجدول الرسمي** (حلقة `ResearchControlLoop` داخل `ModernOrchestrator` ومسار `run_autonomous_validation_campaign`) وتثبت ذلك E2E بأثر قطعي يقرؤه الفاحص: الدليل يغيّر القرار، والفاشل لا يتكرر، والمتضارب في الهوية لا يتوازى، والسلسلة لا تتقدم قبل حكم سابقتها. **اختبار أخضر في وحدة معزولة مع بقاء المسار الرسمي كما كان = النافذة لم تُنجز.**
+
+**Phase 0 — read from the GitHub API, not assumed (instant read at the
+opening, 2026-12-08):** `main` HEAD `d182d40c1a90d7dc311103b2b06687c9cee44288` (the v0.57.0 publication record);
+tag `v0.57.0` → `d2b9db47e166ea6e08ca6fd5ec4df1c5e1716520`; Release `472458515`; CI on that head: #202 `47849046290` (WebPent CI) = completed/success; #203 `47897140536` (WebPent CI) = completed/success.
+The working branch is `umdr60-window` (zero commits over `main` at the
+opening; it is advanced by pushes, nothing is cloned from it). The battery
+number is read from the API at dispatch (the next after #37) — never assumed.
+
+**Baseline room before the first line (L18):** `df -h /` at the opening →
+9.9G size, 8.5G used, 874M available (91%) (the first measurement of this round, before the project
+environment was rebuilt, was 7.5G available; the rebuilt `.venv` carries the
+torch/nvidia dependency stack, 6.2G, and is the consumer). Local gates on the
+untouched head `d182d40` (`scripts/umdr60_local_gates.sh`, log
+`scripts/umdr60_baseline_gates.log`): 837 passed, honesty PASS,
+suite floor 10624 ≥ 8115, ruff 8125 = 8125 (the frozen ratchet), dead-code
+148 ≤ 149, `LOCAL_GATES_EXIT=0`.
+
+**The measured gap this window opens on (read from the tree at `d182d40`
+before any edit):**
+
+- `select_adaptive`, `partition_safe_parallel`, `plan_chain_execution`,
+  `CompositeChainLedger` and `ExperimentLedger(` have ZERO call sites in
+  non-test `src` outside their own modules (`adaptive_engine.py`,
+  `composite_chain_engine.py`); `composite_chain_hypotheses` has one caller
+  (`production/attack_chains_node.py`).
+- `ModernOrchestrator.record_outcome` writes only to `OutcomeTracker`;
+  `ResearchControlLoop` owns no experiment ledger, and the AVI campaign
+  registers no candidates in the loop, so its Stage 1 ranks nothing.
+- `canonicalize_campaign_hypothesis` (the graph path's only route into the
+  campaign) drops every `evidence_contract` field except `appmodel_hint`, so a
+  composite chain hypothesis can never reach the campaign as a chain.
+- `ParallelRequestOrchestrator` has no production caller; the campaign is
+  strictly sequential and asks no partition question.
+- `evolution.learn_from_negative_evidence` decays EVERY open hypothesis of the
+  same class on the same target when one is refuted — a family-wide decay, not
+  a cell-scoped one. It is therefore NOT wired into the campaign as-is: WP-7's
+  law (a clean result closes only the tested cell) is carried by the ledger's
+  cell-scoped closure, and a test pins the difference.
+
+**Expected thaws — named before any code (each one = declared thaw + re-pin in
+the code commit that carries the change + DR-009 regen + declared re-freeze +
+`manifest_digest` re-bind, protocol 53):**
+
+- `src/webpent/live_hunter/research_loop.py` — `ResearchControlLoop.__init__`
+  (the campaign ledger is created with the loop), `register_candidate` (the
+  coverage cell, session and principal of a plan), `step()` (`select_adaptive`
+  becomes the hard guard of the real selection; the decision records the
+  legacy order, the adaptive order and every exclusion by name).
+- `src/webpent/production/modern_spine.py` — `ModernOrchestrator.record_outcome`
+  (the lawful feedback port writes the campaign record into the SAME ledger the
+  selection reads; optional keyword arguments only, the existing signature
+  keeps working).
+- `src/webpent/production/autonomous_validation_v1.py` —
+  `AutonomousExperimentSelector` (binds the campaign ledger; `select` routes
+  through `select_adaptive`), `AutonomousValidationIntelligence.__init__` (the
+  selector and the chain ledger are bound to the one campaign ledger),
+  `_run_one_decision` (the feedback record carries the measured plan id, cell,
+  principal, session, resource dependencies, request cost, risk, outcome and
+  failure cause; a pre-selected plan and a pre-fetched triple may be supplied
+  by the scheduler), `run_campaign` (the scheduler-driven rounds: the batch
+  partition, the chain dispatch, the competing-hypothesis planning).
+- `src/webpent/production/advisory_registration.py` —
+  `canonicalize_campaign_hypothesis` preserves a VALIDATED composite chain
+  contract (the nine-field contract re-checked by the engine's own
+  constructor; a declared chain that fails it is rejected, never dispatched as
+  something else).
+- Conditional, only if the SKG model cannot reach the campaign another way:
+  `src/webpent/graph/builder.py` — `_research_campaign_node` hands the SKG
+  model it already builds to the campaign for the competing-hypothesis
+  planning. Recorded here as expected; the close states whether it was
+  touched.
+- At the release commit only: the version SSOT files of the 58/59 precedent
+  (including the manifest-pinned `src/webpent/__init__.py`).
+
+**Free (unpinned) edits:** `src/webpent/researcher/adaptive_engine.py` (the
+experiment record gains optional fields — campaign-scoped plan id, principal,
+session, resource dependencies, risk, resolution, the hypothesis pair a
+discriminating experiment separates — and the ledger gains the cell-scoped
+closure query; every default keeps the UM-DR-52 behavior byte-identical),
+`src/webpent/researcher/composite_chain_engine.py` (the contract
+reconstruction helper and the shared kind → class mapping; no change to the
+nine-field contract), a new glue module
+`src/webpent/production/research_scheduler.py` (campaign rounds, batch
+partition, chain dispatch, competing-hypothesis planning — it calls the
+existing components and owns no execution path, no queue and no ledger of its
+own), and the window's tests under `tests/`.
+
+**Announced at the opening (directive, Phase 0 item 6):**
+
+- The two deliverables under `deliverables/umdr60/`:
+  `ADAPTIVE_SCHEDULER_E2E.md` and `COMPOSITE_CHAIN_EXECUTION_EVIDENCE.md`
+  (each with source ref, tested head, evidence ref, environment, tools,
+  budget, date and raw-evidence manifest), beside the window register
+  `DRIFT_REGISTER.md`, the named legacy-vs-adaptive selection artifact and the
+  raw evidence under `deliverables/umdr60/EVIDENCE/`.
+- The wiring paths by module and function:
+  `live_hunter/research_loop.py::ResearchControlLoop.__init__ /
+  register_candidate / step`;
+  `production/modern_spine.py::ModernOrchestrator.record_outcome`;
+  `production/autonomous_validation_v1.py::AutonomousExperimentSelector.select`
+  and `AutonomousValidationIntelligence.__init__ / _run_one_decision /
+  run_campaign` (reached through
+  `ModernOrchestrator.run_autonomous_validation_campaign` and
+  `run_research_campaign`, the production dispatch entries);
+  `production/advisory_registration.py::canonicalize_campaign_hypothesis`.
+- No second queue, no second ledger, no new graph, no orchestration framework
+  and no second execution path: the campaign ledger is the loop's own
+  `ExperimentLedger`; the chain ledger is a `CompositeChainLedger` bound to
+  that same object; every request still leaves through `execute_real_request`
+  (ToolBoundary → ScopeLaw) and every verdict is still CausalGuard's.
