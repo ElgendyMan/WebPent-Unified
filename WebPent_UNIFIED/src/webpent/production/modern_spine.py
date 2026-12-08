@@ -93,6 +93,27 @@ def _uid(prefix: str) -> str:
     return f"{prefix}_{uuid4().hex[:12]}"
 
 
+def _ledger_outcome_for(
+    outcome_class: str, resolution: str | None,
+) -> tuple[str, str | None]:
+    """The experiment ledger outcome of a lawful-port outcome class.
+
+    UM-DR-60: the class alone discriminates nothing. A ``refuted``
+    experiment (the control held on a fully real triple) is a clean
+    negative; ``confirmed_supported`` is a discriminated positive only
+    when the caller states the confirmation authority confirmed it
+    (``resolution="confirmed"``); ``execution_failed`` is a recorded
+    failure; every other class is inconclusive.
+    """
+    if outcome_class == "execution_failed":
+        return "fail", None
+    if outcome_class == "refuted":
+        return "discriminated", "refuted"
+    if outcome_class == "confirmed_supported" and resolution == "confirmed":
+        return "discriminated", "confirmed"
+    return "inconclusive", None
+
+
 @dataclass(frozen=True)
 class SpineTraceEvent:
     """One immutable event in the modern spine execution trace."""
@@ -436,8 +457,33 @@ class ModernOrchestrator:
 
     def record_outcome(self, *, experiment_signature: str, outcome_class: str,
                        information_value: float, hypothesis_id: str | None = None,
-                       justification: str = "") -> None:
-        """Record experiment outcome. Learning signal for replanning."""
+                       justification: str = "",
+                       plan_id: str | None = None,
+                       coverage_cell: str | None = None,
+                       family: str | None = None,
+                       principal_id: str | None = None,
+                       session_id: str | None = None,
+                       resource_dependencies: tuple[str, ...] = (),
+                       requests: int = 0, risk: float = 0.0,
+                       failure_cause: str | None = None,
+                       resolution: str | None = None,
+                       evidence_refs: tuple[str, ...] = (),
+                       discriminates: tuple[str, ...] = ()) -> None:
+        """Record experiment outcome. Learning signal for replanning.
+
+        UM-DR-60 (WP-1): this lawful feedback port is also the ONE write
+        into the official scheduler's experiment ledger — the same
+        object every selection reads (no second ledger, no second
+        queue). Each call writes exactly one record carrying the
+        campaign binding it was given (plan, cell, family, identity).
+        The ledger outcome follows the port's class: an execution
+        failure is a recorded failure WITH its analyzed cause (the
+        repeat guard bars that design on that cell), a refuted
+        experiment is a discriminated clean negative, a confirmed one
+        is discriminated only when the confirmation authority confirmed
+        it (``resolution="confirmed"``), and everything else is
+        inconclusive — a label alone never discriminates.
+        """
         self.outcome_tracker.record_outcome(
             experiment_signature=experiment_signature,
             outcome_class=outcome_class,
@@ -445,6 +491,57 @@ class ModernOrchestrator:
             hypothesis_id=hypothesis_id,
             justification=justification,
         )
+        self._record_experiment(
+            experiment_signature=experiment_signature,
+            outcome_class=outcome_class,
+            information_value=information_value,
+            plan_id=plan_id, coverage_cell=coverage_cell, family=family,
+            principal_id=principal_id, session_id=session_id,
+            resource_dependencies=resource_dependencies, requests=requests,
+            risk=risk, failure_cause=failure_cause, resolution=resolution,
+            evidence_refs=evidence_refs, discriminates=discriminates,
+        )
+
+    def _record_experiment(self, *, experiment_signature: str,
+                           outcome_class: str, information_value: float,
+                           plan_id: str | None, coverage_cell: str | None,
+                           family: str | None, principal_id: str | None,
+                           session_id: str | None,
+                           resource_dependencies: tuple[str, ...],
+                           requests: int, risk: float,
+                           failure_cause: str | None,
+                           resolution: str | None,
+                           evidence_refs: tuple[str, ...],
+                           discriminates: tuple[str, ...]) -> None:
+        """Write the ONE experiment ledger of the research loop."""
+        from webpent.researcher.adaptive_engine import ExperimentRecord
+        ledger = self.research_loop.experiment_ledger
+        outcome, resolution = _ledger_outcome_for(outcome_class, resolution)
+        if outcome == "fail" and not (failure_cause or "").strip():
+            # fail-closed, like the ledger itself: a failure without an
+            # analyzed cause is not a lesson and is not stored.
+            raise ValueError(
+                f"failure_cause is required for an execution failure "
+                f"(signature={experiment_signature!r})")
+        ledger.record(ExperimentRecord(
+            experiment_sig=experiment_signature,
+            cell=(coverage_cell
+                  or f"{family or 'unscoped'}|{experiment_signature}"),
+            family=family or "unscoped",
+            outcome=outcome,
+            info_gained=float(information_value) if outcome != "fail" else 0.0,
+            requests=int(requests),
+            failure_cause=failure_cause if outcome == "fail" else None,
+            evidence_refs=list(evidence_refs),
+            plan_id=plan_id,
+            resolution=resolution,
+            outcome_class=outcome_class,
+            discriminates=tuple(discriminates),
+            principal_id=principal_id,
+            session_id=session_id,
+            resource_dependencies=tuple(resource_dependencies),
+            risk=float(risk),
+        ))
         self.trace.record(stage="outcome", component="OutcomeTracker",
                           detail={"signature": experiment_signature[:64], "class": outcome_class})
 
@@ -582,10 +679,16 @@ class ModernOrchestrator:
 
         # 5. Outcome recording.
         outcome_class = "high_information" if info_value > 0.7 else "low_information"
+        # UM-DR-60: the probe's outcome reaches the ONE ledger through the
+        # lawful port too, under its own bounded-plan record (the transport
+        # design, the endpoint path it probed, the one request it sent).
         self.record_outcome(
             experiment_signature=f"exp_{candidate_id}",
             outcome_class=outcome_class, information_value=info_value,
             hypothesis_id=hypothesis_id,
+            family=tool_name,
+            coverage_cell=f"{tool_name}|{urlsplit(target_url).path}",
+            requests=1,
         )
         self.trace.record(stage="outcome_recording", component="OutcomeTracker",
                           detail={"outcome_class": outcome_class})
@@ -875,24 +978,33 @@ class ModernOrchestrator:
 
     # -- TEAM-1 AVI V1: Autonomous Validation Intelligence production dispatch
     def run_autonomous_validation_campaign(
-        self, *, target_url: str, hypotheses: list[dict], max_decisions: int = 30,
+            self, *, target_url: str, hypotheses: list[dict], max_decisions: int = 30,
+            application_model: Any = None,
     ) -> dict[str, Any]:
         """PRODUCTION DISPATCH entry for Autonomous Validation Intelligence V1.
 
-        This is the REAL production graph path. It wires the full lifecycle:
-        ResearchLoop → AutonomousExperimentSelector → ExperimentRegistry →
-        GenericExperimentRunner → Real authorized HTTP → ObservationNormalizer →
-        Causal Validator → EvidenceQuality → ProofBundle → Replay →
-        PromotionPipeline → SecurityReport → OutcomeTracker → next decision.
+    This is the REAL production graph path. It wires the full lifecycle:
+    ResearchLoop → AutonomousExperimentSelector → ExperimentRegistry →
+    GenericExperimentRunner → Real authorized HTTP → ObservationNormalizer →
+    Causal Validator → EvidenceQuality → ProofBundle → Replay →
+    PromotionPipeline → SecurityReport → OutcomeTracker → next decision.
 
-        No manual-only execution path. The legacy run_research_campaign fabric
-        branch delegates here. Deterministic runtime trace proves every stage.
+    No manual-only execution path. The legacy run_research_campaign fabric
+    branch delegates here. Deterministic runtime trace proves every stage.
 
-        Round 4 (Accountability Spine): the verdict bridge gates this dispatch.
-        A non-loopback target requires an initialized verdict workspace with a
-        frozen pre-registration; the escape is never silent (recorded in the
-        trace). Loopback targets are exempt. See production/verdict_bridge.py.
-        """
+    Round 4 (Accountability Spine): the verdict bridge gates this dispatch.
+    A non-loopback target requires an initialized verdict workspace with a
+    frozen pre-registration; the escape is never silent (recorded in the
+    trace). Loopback targets are exempt. See production/verdict_bridge.py.
+
+    UM-DR-60: the campaign is scheduled in adaptive rounds over the
+    research loop's ONE experiment ledger, and ``application_model`` (the
+    engagement's own Security Knowledge Graph model, when the caller has
+    one) is what the competing-hypothesis ladder reads its grounded
+    alternatives from. It changes no authority: selection, partition,
+    chain planning and adjudication all stay advisory over the same
+    governed execution ports.
+    """
         from webpent.production.autonomous_validation_v1 import (
             AVI_VERSION,
             AutonomousValidationIntelligence,
@@ -933,7 +1045,8 @@ class ModernOrchestrator:
                                   "hypotheses": len(hypotheses), "manual_path_used": False})
         avi = AutonomousValidationIntelligence(self)
         result = avi.run_campaign(target_url=target_url, hypotheses=hypotheses,
-                                  max_decisions=max_decisions)
+                                  max_decisions=max_decisions,
+                                  application_model=application_model)
         # Backward-compatible fabric dispatch trace (existing acceptance tests
         # assert on this). Populated from AVI decisions — still runtime-derived,
         # no manual path.
@@ -1024,7 +1137,8 @@ class ModernOrchestrator:
         return result
 
     def run_research_campaign(self, *, target_url: str, hypotheses: list[dict],
-                              max_steps: int = 5, stop_on_promotion: bool = True) -> dict[str, Any]:
+                              max_steps: int = 5, stop_on_promotion: bool = True,
+                              application_model: Any = None) -> dict[str, Any]:
         """Bounded multi-step closed-loop research campaign.
 
         inspect → hypothesize → experiment → observe → update → reconsider →
@@ -1044,6 +1158,7 @@ class ModernOrchestrator:
             avi_result = self.run_autonomous_validation_campaign(
                 target_url=target_url, hypotheses=hypotheses,
                 max_decisions=max(3, int(max_steps)),
+                application_model=application_model,
             )
             avi_result["legacy_run_research_campaign_delegated"] = True
             avi_result["manual_path_used"] = False

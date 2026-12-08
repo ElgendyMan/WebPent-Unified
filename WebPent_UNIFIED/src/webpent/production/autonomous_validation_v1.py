@@ -274,16 +274,298 @@ def _brain_priority_from_dict(hypothesis: dict[str, Any]) -> float:
     )
 
 
+#: the roles of the differential triple every AVI experiment sends
+ROLES: tuple[str, ...] = ("baseline", "candidate", "negative_control")
+
+#: UM-DR-60 — the named reasons a plan is left out of the adaptive order
+REASON_REPEAT_GUARD = "repeat_guard_failed_signature_on_cell"
+REASON_CLOSED_CELL = "closed_cell_clean_negative"
+REASON_INVALID_CHAIN = "invalid_composite_chain_contract"
+
+#: how many lower-scored candidates one selection record names (the
+#: UM-DR-46 shape); plans the guards excluded are ALWAYS named
+_MAX_REJECTED_CANDIDATES = 8
+
+
 class AutonomousExperimentSelector:
     """Deterministic hypothesis→experiment selector. Advisory inputs only.
 
     The LLM/ResearchLoop may propose and reorder, but the FINAL selection is
     deterministic scoring here. No LLM confirmation authority.
+
+    UM-DR-60 (WP-2, exit (c)): the real selection runs through
+    ``select_adaptive`` over the research loop's ONE experiment ledger.
+    The legacy score still produces the LEGACY order (named in the
+    record); the adaptive order is that order with every plan the ledger
+    bars removed BY NAME — a design that failed on its cell (the repeat
+    guard) or a cell a clean negative closed. The selected hypothesis is
+    the first ELIGIBLE plan, never merely the best-scored one.
     """
 
-    def __init__(self) -> None:
+    def __init__(self, experiment_ledger: Any = None) -> None:
+        self._ledger = experiment_ledger
         self._selected_signatures: set[str] = set()
         self.selection_count = 0
+
+    def bind_ledger(self, experiment_ledger: Any) -> None:
+        """Bind the ledger the real selection reads (the loop's own)."""
+        self._ledger = experiment_ledger
+
+    def defer(self, hypothesis_id: str) -> None:
+        """Take one hypothesis out of this selector's own pool."""
+        self._selected_signatures.add(str(hypothesis_id))
+
+    # -- UM-DR-60: the plan a hypothesis becomes in the official scheduler
+    @staticmethod
+    def chain_spec(hypothesis: dict[str, Any]) -> tuple[Any | None, str | None]:
+        """The composite chain contract of a hypothesis, re-validated.
+
+        A chain contract is STATE when it reaches the campaign, so it is
+        rebuilt through the engine's own constructor (the nine-field
+        contract, the DAG and the step bindings are checked again). An
+        invalid contract is returned with its cause, never dispatched.
+        """
+        contract = hypothesis.get("evidence_contract")
+        if not isinstance(contract, dict):
+            return None, None
+        from webpent.researcher.composite_chain_engine import (  # noqa: PLC0415
+            ENGINE, chain_spec_from_dict,
+        )
+        if str(contract.get("engine") or "") != ENGINE:
+            return None, None
+        try:
+            return chain_spec_from_dict(contract), None
+        except (AttributeError, TypeError, ValueError) as exc:
+            return None, str(exc)[:200]
+
+    @staticmethod
+    def coverage_cell(hypothesis: dict[str, Any], vuln: str) -> str:
+        """The cell a hypothesis' experiment tests: family|resource|endpoint.
+
+        A GraphQL hypothesis names its operation by query, not by path,
+        so the query's digest is part of its cell — two different
+        operations on ``/graphql`` are two cells, never one.
+        """
+        resource = str(hypothesis.get("resource_owner")
+                       or hypothesis.get("resource") or "")
+        endpoint = str(hypothesis.get("path", hypothesis.get("endpoint", "/api/")))
+        cell = f"{vuln}|{resource}|{endpoint}"
+        if str(hypothesis.get("api_type", "rest")).lower() == "graphql":
+            query = str(hypothesis.get("graphql_query") or "")
+            if query:
+                cell = f"{cell}#op:{hashlib.sha256(query.encode('utf-8')).hexdigest()[:12]}"
+        return cell
+
+    def _plan(self, hypothesis: dict[str, Any], registry: dict[str, Any],
+              plan_id: str | None = None) -> dict[str, Any]:
+        """One campaign plan: what runs, where, under which identity."""
+        hid = str(hypothesis.get("id", ""))
+        vuln = str(hypothesis.get("vulnerability_class", "")).upper()
+        role_specs = hypothesis.get("requests")
+        chain, contract_error = self.chain_spec(hypothesis)
+        if contract_error is not None:
+            experiment_sig, cell = f"chain:invalid:{hid}", f"chain:invalid:{hid}"
+        elif chain is not None:
+            # the CHAIN is one experiment of the scheduler under its own
+            # signature and cell; its steps carry their own records
+            experiment_sig = cell = f"chain:{chain.chain_id}"
+        else:
+            experiment_sig = str(registry.get(vuln, {}).get(
+                "experiment_id", f"exp_unknown_{vuln.lower()}"))
+            cell = self.coverage_cell(hypothesis, vuln)
+        try:
+            risk = float(hypothesis.get("risk", 0.2) or 0.2)
+        except (TypeError, ValueError):
+            risk = 0.2
+        return {
+            "plan_id": plan_id or hid,
+            "hypothesis_id": hid,
+            "experiment_sig": experiment_sig,
+            "coverage_cell": cell,
+            "family": vuln,
+            "principal_id": hypothesis.get("principal_id"),
+            "session_id": hypothesis.get("session_id"),
+            "new_evidence": bool(hypothesis.get("new_evidence", False)),
+            "risk": risk,
+            # the stateless explicit-spec port is the only one a parallel
+            # request phase may use (the legacy bounded port is serial)
+            "explicit_specs": isinstance(role_specs, dict)
+            and any(role in role_specs for role in ROLES),
+            "chain_id": getattr(chain, "chain_id", None),
+            "contract_error": contract_error,
+        }
+
+    def _exclusion(self, plan: dict[str, Any]) -> dict[str, Any]:
+        """The named reason the ledger bars a plan (fail-closed ordering)."""
+        ledger = self._ledger
+        sig, cell = plan["experiment_sig"], plan["coverage_cell"]
+        if plan.get("contract_error") is not None:
+            reason = REASON_INVALID_CHAIN
+        elif ledger is not None and not ledger.repeat_allowed(sig, cell):
+            reason = REASON_REPEAT_GUARD
+        elif ledger is not None and ledger.closed_for(sig, cell):
+            reason = REASON_CLOSED_CELL
+        else:
+            reason = "not_eligible"
+        return {"plan_id": plan["plan_id"], "experiment_sig": sig,
+                "coverage_cell": cell, "reason": reason,
+                **({"cause": plan["contract_error"]}
+                   if plan.get("contract_error") is not None else {})}
+
+    def rank(self, hypotheses: list[dict[str, Any]],
+             registry: dict[str, Any] | None = None,
+             plan_prefix: str | None = None) -> dict[str, Any]:
+        """Rank every hypothesis: the named legacy-vs-adaptive artifact.
+
+        ``plan_prefix`` is the campaign id the plans are scoped under on
+        the official path (``<campaign id>:<hypothesis id>``); without
+        it the plan id is the hypothesis id.
+        """
+        from webpent.researcher.adaptive_engine import (  # noqa: PLC0415
+            ExperimentLedger, select_adaptive,
+        )
+        reg = registry if registry is not None else EXPERIMENT_REGISTRY
+        plans = [
+            self._plan(h, reg, plan_id=f"{plan_prefix}:{h.get('id')}" if plan_prefix else None)
+            for h in hypotheses
+        ]
+        scores = {p["plan_id"]: self._score(h, reg)[0]
+                  for p, h in zip(plans, hypotheses, strict=True)}
+        # the LEGACY order: the deterministic score, ties by id (the
+        # UM-DR-46 sort, unchanged)
+        legacy_order = [p["plan_id"] for p, _ in sorted(
+            zip(plans, hypotheses, strict=True),
+            key=lambda pair: self._score(pair[1], reg), reverse=True)]
+        rank_of = {plan_id: index for index, plan_id in enumerate(legacy_order)}
+        by_id = {p["plan_id"]: (p, h) for p, h in zip(plans, hypotheses, strict=True)}
+        ledger = self._ledger if self._ledger is not None else ExperimentLedger()
+        # THE adaptive selection: the repeat guard and the clean-negative
+        # cell rule over the ONE ledger, ranked by the legacy score order
+        eligible = select_adaptive(
+            plans, ledger,
+            score_fn=lambda plan: float(len(plans) - rank_of[plan["plan_id"]]),
+            k=len(plans))
+        eligible_ids = {p["plan_id"] for p in eligible}
+        adaptive_order = [pid for pid in legacy_order if pid in eligible_ids]
+        excluded = [self._exclusion(by_id[pid][0]) for pid in legacy_order
+                    if pid not in eligible_ids]
+        return {
+            "plans": plans,
+            "by_id": by_id,
+            "scores": scores,
+            "record": {
+                "engine": "select_adaptive",
+                "ledger": ("ResearchControlLoop.experiment_ledger"
+                           if self._ledger is not None else "unbound_empty_ledger"),
+                "legacy_order": legacy_order,
+                "adaptive_order": adaptive_order,
+                "values": scores,
+                "excluded": excluded,
+                "order_changed": legacy_order != adaptive_order,
+                "ledger_records": len(ledger.records),
+            },
+        }
+
+    def _selection_record(self, plan: dict[str, Any], ranking: dict[str, Any],
+                          preselected_by: str | None = None) -> dict[str, Any]:
+        """The selection record of ONE plan (the UM-DR-46 keys plus the
+        named adaptive artifact)."""
+        record = ranking["record"]
+        hypothesis = ranking["by_id"][plan["plan_id"]][1]
+        excluded_by_id = {e["plan_id"]: e for e in record["excluded"]}
+        rejected: list[dict[str, Any]] = []
+        for pid in record["legacy_order"]:
+            if pid == plan["plan_id"]:
+                continue
+            other = ranking["by_id"][pid][1]
+            rejected.append({
+                "hypothesis_id": str(other.get("id", "")),
+                "vulnerability_class": str(other.get("vulnerability_class", "")).upper(),
+                "score": record["values"][pid],
+                "rejected_reason": (excluded_by_id[pid]["reason"] if pid in excluded_by_id
+                                    else "lower_deterministic_score_than_selected"),
+            })
+        # the guards' exclusions are always named; the lower-scored rest
+        # keep the UM-DR-46 cap
+        named = [r for r in rejected
+                 if r["rejected_reason"] != "lower_deterministic_score_than_selected"]
+        others = [r for r in rejected if r not in named]
+        rejected = named + others[:max(0, _MAX_REJECTED_CANDIDATES - len(named))]
+        return {
+            "selected": True,
+            "hypothesis_id": plan["hypothesis_id"],
+            "vulnerability_class": plan["family"],
+            "experiment_id": plan["experiment_sig"],
+            "api_type": str(hypothesis.get("api_type", "rest")).lower(),
+            "target_path": str(hypothesis.get("path", hypothesis.get("endpoint", "/api/"))),
+            "graphql_query": hypothesis.get("graphql_query"),
+            "selection_reason": (
+                "deterministic_score:registry_coverage+information_value+novelty"
+                + ("|select_adaptive:repeat_guard+clean_negative_cell"
+                   if record["order_changed"] else "")),
+            "selector_version": "autonomous_experiment_selector_v2_adaptive",
+            "selected_candidate_score": record["values"][plan["plan_id"]],
+            "rejected_candidates": rejected,
+            # UM-DR-60: the plan this selection executes and the artifact
+            "plan_id": plan["plan_id"],
+            "coverage_cell": plan["coverage_cell"],
+            "adaptive_selection": record,
+            **({"preselected_by": preselected_by} if preselected_by else {}),
+        }
+
+    def selection_for(self, hypothesis: dict[str, Any], *, plan_id: str,
+                      preselected_by: str | None = None) -> dict[str, Any]:
+        """The selection record of ONE plan the campaign already chose
+        (a chain step, or a member of an independent batch). The plan is
+        still ranked against its own guards: a barred plan is refused."""
+        ranking = self.rank([hypothesis])
+        plan = dict(ranking["plans"][0], plan_id=plan_id)
+        bare_id = plan["hypothesis_id"]
+        record = ranking["record"]
+        record["legacy_order"] = [plan_id]
+        record["adaptive_order"] = [plan_id] if record["adaptive_order"] else []
+        record["values"] = {plan_id: ranking["scores"][bare_id]}
+        record["order_changed"] = False
+        for item in record["excluded"]:
+            item["plan_id"] = plan_id
+        if not record["adaptive_order"]:
+            return {"selected": False, "reason": "chosen_plan_not_eligible",
+                    "plan_id": plan_id, "adaptive_selection": record}
+        ranking["by_id"] = {plan_id: (plan, hypothesis)}
+        return self._selection_record(plan, ranking, preselected_by=preselected_by)
+
+    def select(self, hypotheses: list[dict[str, Any]],
+               registry: dict[str, Any] | None = None,
+               chosen_id: str | None = None) -> dict[str, Any]:
+        """Select the next hypothesis + experiment. Deterministic.
+
+        Returns {hypothesis_id, vulnerability_class, experiment_id,
+                 api_type, target_path, selection_reason, adaptive_selection}.
+        The selected hypothesis is the first plan the ledger allows.
+        ``chosen_id`` (a plan id) selects a specific eligible plan when the
+        campaign's round has already chosen it.
+        """
+        reg = registry if registry is not None else EXPERIMENT_REGISTRY
+        available = [h for h in hypotheses
+                     if str(h.get("id", "")) not in self._selected_signatures]
+        ranking = self.rank(available, reg)
+        record = ranking["record"]
+        if not record["adaptive_order"]:
+            return {"selected": False,
+                    "reason": ("no_available_hypotheses" if not available
+                               else "no_eligible_hypothesis"),
+                    "adaptive_selection": record}
+        if chosen_id is not None:
+            if chosen_id not in record["adaptive_order"]:
+                return {"selected": False, "reason": "chosen_plan_not_eligible",
+                        "adaptive_selection": record}
+            plan_id = chosen_id
+        else:
+            plan_id = record["adaptive_order"][0]
+        plan, chosen = ranking["by_id"][plan_id]
+        self._selected_signatures.add(str(chosen["id"]))
+        self.selection_count += 1
+        return self._selection_record(plan, ranking)
 
     @staticmethod
     def _score(hypothesis: dict[str, Any], registry: dict[str, Any]) -> tuple[int, str]:
@@ -330,51 +612,6 @@ class AutonomousExperimentSelector:
             }.get(str(appmodel_hint.get("kind")), 0)
         # tie-break by hypothesis id for full determinism
         return (in_registry + info + api_bonus + semantic_bonus, str(hypothesis.get("id", "")))
-
-    def select(self, hypotheses: list[dict[str, Any]],
-               registry: dict[str, Any] | None = None) -> dict[str, Any]:
-        """Select the next hypothesis + experiment. Deterministic.
-
-        Returns {hypothesis_id, vulnerability_class, experiment_id,
-                 api_type, target_path, selection_reason}.
-        Raises StopIteration-ish (returns None-ish dict) when none remain.
-        """
-        reg = registry if registry is not None else EXPERIMENT_REGISTRY
-        available = [h for h in hypotheses
-                     if str(h.get("id", "")) not in self._selected_signatures]
-        if not available:
-            return {"selected": False, "reason": "no_available_hypotheses"}
-        ranked = sorted(available, key=lambda h: self._score(h, reg), reverse=True)
-        chosen = ranked[0]
-        hid = str(chosen["id"])
-        vuln = str(chosen.get("vulnerability_class", "")).upper()
-        exp = reg.get(vuln, {}).get("experiment_id", f"exp_unknown_{vuln.lower()}")
-        self._selected_signatures.add(hid)
-        self.selection_count += 1
-        return {
-            "selected": True,
-            "hypothesis_id": hid,
-            "vulnerability_class": vuln,
-            "experiment_id": exp,
-            "api_type": str(chosen.get("api_type", "rest")).lower(),
-            "target_path": str(chosen.get("path", chosen.get("endpoint", "/api/"))),
-            "graphql_query": chosen.get("graphql_query"),
-            "selection_reason": "deterministic_score:registry_coverage+information_value+novelty",
-            "selector_version": "autonomous_experiment_selector_v1",
-            # V1.2 release closure (TEAM-4 BLOCKER 2): record the deterministic
-            # runner-up candidates rejected by THIS selection decision. Same
-            # scoring function, same pass — no new authority, full transparency.
-            "selected_candidate_score": self._score(chosen, reg)[0],
-            "rejected_candidates": [
-                {
-                    "hypothesis_id": str(h.get("id", "")),
-                    "vulnerability_class": str(h.get("vulnerability_class", "")).upper(),
-                    "score": self._score(h, reg)[0],
-                    "rejected_reason": "lower_deterministic_score_than_selected",
-                }
-                for h in ranked[1:9]
-            ],
-        }
 
 
 # ===========================================================================

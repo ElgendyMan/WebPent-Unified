@@ -55,6 +55,8 @@ __all__ = [
     "ExecutionConditions",
     "ExecutionPlan",
     "chain_repeat_allowed",
+    "chain_spec_from_dict",
+    "chain_vuln_class",
     "composite_chain_hypotheses",
     "executable_chains",
     "plan_chain_execution",
@@ -65,6 +67,66 @@ ENGINE = "composite_chain/1.0.0"
 # ---------------------------------------------------------------------------
 # Executable step specs
 # ---------------------------------------------------------------------------
+
+#: UM-DR-60 — the differential triple an executable step binding declares.
+#: A step binding is either the complete triple or nothing: a partial one
+#: would make the campaign synthesize the missing role's request.
+_REQUEST_ROLES: tuple[str, ...] = ("baseline", "candidate", "negative_control")
+#: the keys one role's request spec may carry — exactly what the AVI triple
+#: reader consumes for a plain request. Anything else is refused BY NAME at
+#: construction, so an untrusted contract cannot smuggle execution options.
+_REQUEST_SPEC_KEYS: frozenset[str] = frozenset({
+    "path", "method", "headers", "body", "content_type",
+    "principal_alias", "principal_role",
+})
+_REQUEST_METHODS: frozenset[str] = frozenset(
+    {"GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"})
+#: a request spec is a binding, not a payload depot
+_MAX_REQUEST_SPEC_TEXT = 4000
+
+
+def _validate_request_specs(
+    step_index: int, request_specs: dict[str, Any],
+) -> None:
+    """Validate one step's executable binding, fail-closed and by name."""
+    _require(isinstance(request_specs, dict),
+             f"step {step_index}: request_specs must map the three roles")
+    missing = sorted(set(_REQUEST_ROLES) - set(request_specs))
+    extra = sorted(set(request_specs) - set(_REQUEST_ROLES))
+    _require(not missing and not extra,
+             f"step {step_index}: request_specs must declare exactly "
+             f"{list(_REQUEST_ROLES)} (missing {missing}, unknown {extra})")
+    for role in _REQUEST_ROLES:
+        spec = request_specs[role]
+        _require(isinstance(spec, dict),
+                 f"step {step_index}: role {role}: the request spec must be a mapping")
+        unknown = sorted(set(spec) - _REQUEST_SPEC_KEYS)
+        _require(not unknown,
+                 f"step {step_index}: role {role}: unknown request spec key(s) "
+                 f"{unknown} — allowed: {sorted(_REQUEST_SPEC_KEYS)}")
+        path = str(spec.get("path", "/"))
+        _require(path.startswith("/") and not path.startswith("//")
+                 and len(path) <= _MAX_REQUEST_SPEC_TEXT,
+                 f"step {step_index}: role {role}: path must be an absolute path "
+                 f"on the declared target (got {path[:80]!r})")
+        method = str(spec.get("method", "GET")).upper()
+        _require(method in _REQUEST_METHODS,
+                 f"step {step_index}: role {role}: unsupported method {method!r}")
+        headers = spec.get("headers") or {}
+        _require(isinstance(headers, dict) and all(
+            isinstance(key, str) and isinstance(value, str)
+            and len(value) <= _MAX_REQUEST_SPEC_TEXT
+            for key, value in headers.items()),
+            f"step {step_index}: role {role}: headers must map text to text")
+        body = spec.get("body")
+        _require(body is None or (
+            isinstance(body, (str, dict))
+            and len(str(body)) <= _MAX_REQUEST_SPEC_TEXT),
+            f"step {step_index}: role {role}: body must be text or a mapping")
+        for key in ("content_type", "principal_alias", "principal_role"):
+            value = spec.get(key)
+            _require(value is None or (isinstance(value, str) and value),
+                     f"step {step_index}: role {role}: {key} must be non-empty text")
 
 
 @dataclass(frozen=True)
@@ -79,6 +141,15 @@ class ChainStepSpec:
     triple: the explicit step dependencies (a DAG edge set — a step may
     only run after every dependency is CONFIRMED), the step's resource
     dependencies, and the evidence its proof must produce.
+
+    UM-DR-60 adds the EXECUTABLE BINDING (``request_specs``): the exact
+    differential triple the official campaign sends for this step — one
+    request spec per role, bound to the step's own endpoint and
+    principal. It is optional on purpose: the SKG-composed templates
+    carry no transport binding, and the campaign refuses to dispatch
+    such a step BY NAME (``step_request_specs_missing``) instead of
+    inventing a request. When present it must be the complete triple
+    and is validated at construction.
     """
 
     step_index: int
@@ -94,6 +165,11 @@ class ChainStepSpec:
     depends_on: tuple[int, ...] = ()          # confirmed steps this one needs
     resource_dependencies: tuple[str, ...] = ()
     required_evidence: tuple[str, ...] = ()
+    request_specs: dict[str, dict[str, Any]] | None = None  # UM-DR-60 binding
+
+    def __post_init__(self) -> None:
+        if self.request_specs is not None:
+            _validate_request_specs(self.step_index, self.request_specs)
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -110,7 +186,17 @@ class ChainStepSpec:
             "depends_on": list(self.depends_on),
             "resource_dependencies": list(self.resource_dependencies),
             "required_evidence": list(self.required_evidence),
+            "request_specs": (
+                {role: dict(spec) for role, spec in self.request_specs.items()}
+                if self.request_specs is not None else None),
         }
+
+    def request_spec(self, role: str) -> dict[str, Any] | None:
+        """A COPY of one role's request spec (the triple reader mutates
+        headers while binding a principal; the frozen spec never changes)."""
+        if self.request_specs is None or role not in self.request_specs:
+            return None
+        return dict(self.request_specs[role])
 
 
 #: UM-DR-57 (W2): §6's nine mandatory fields — a chain is not created
@@ -222,6 +308,124 @@ class CompositeChainSpec:
             "negative_alternative": self.negative_alternative,
             "safe_stop_conditions": list(self.safe_stop_conditions),
         }
+
+
+def _contract_text(data: dict[str, Any], key: str, where: str) -> str:
+    value = data.get(key)
+    if not isinstance(value, str) or not value.strip():
+        raise ValueError(f"{where}: field {key!r} must be non-empty text")
+    return value
+
+
+def _contract_tuple(data: dict[str, Any], key: str) -> tuple[str, ...]:
+    value = data.get(key)
+    if value is None:
+        return ()
+    if not isinstance(value, list) or not all(
+            isinstance(item, str) for item in value):
+        raise ValueError(f"field {key!r} must be a list of text items")
+    return tuple(value)
+
+
+def chain_spec_from_dict(data: dict[str, Any]) -> CompositeChainSpec:
+    """Rebuild a composite chain spec from its own ``to_dict()`` export.
+
+    UM-DR-60: a chain contract reaches the official campaign as STATE
+    (a hypothesis' ``evidence_contract``), so the campaign must re-read
+    it through the same constructor that gates every other chain — the
+    nine-field contract, the earlier-steps-only DAG and the step
+    bindings are all checked again here, never trusted from the dict.
+    Anything that is not this engine's own shape is refused with the
+    field's name (``ValueError``); the canonicalizer turns that into a
+    named rejection. ``advisory_only`` is always True: the engine
+    grants nothing, whatever the contract claims.
+    """
+    if not isinstance(data, dict):
+        raise ValueError("a composite chain contract must be a mapping")
+    engine = str(data.get("engine") or "")
+    if engine != ENGINE:
+        raise ValueError(
+            f"not a composite chain contract: engine {engine!r} "
+            f"(expected {ENGINE!r})")
+    where = f"composite chain {str(data.get('chain_id'))[:64]!r}"
+    raw_steps = data.get("steps")
+    if not isinstance(raw_steps, list) or not raw_steps:
+        raise ValueError(f"{where}: the contract declares no steps")
+    steps: list[ChainStepSpec] = []
+    for position, raw in enumerate(raw_steps):
+        if not isinstance(raw, dict):
+            raise ValueError(f"{where}: step {position} must be a mapping")
+        step_where = f"{where}: step {position}"
+        index = raw.get("step_index", position)
+        if isinstance(index, bool) or not isinstance(index, int) or index != position:
+            raise ValueError(
+                f"{step_where}: step_index must be its position {position}")
+        depends_on = raw.get("depends_on")
+        if depends_on is None:
+            deps: tuple[int, ...] = ()
+        elif isinstance(depends_on, list) and all(
+                isinstance(dep, int) and not isinstance(dep, bool)
+                for dep in depends_on):
+            deps = tuple(depends_on)
+        else:
+            raise ValueError(f"{step_where}: depends_on must be a list of step indices")
+        raw_specs = raw.get("request_specs")
+        if raw_specs is None:
+            request_specs = None
+        elif isinstance(raw_specs, dict):
+            request_specs = {str(role): dict(spec) for role, spec in raw_specs.items()}
+        else:
+            raise ValueError(f"{step_where}: request_specs must map the three roles")
+        steps.append(ChainStepSpec(
+            step_index=index,
+            kind=_contract_text(raw, "kind", step_where),
+            action=_contract_text(raw, "action", step_where),
+            principal=_contract_text(raw, "principal", step_where),
+            permissions=_contract_tuple(raw, "permissions"),
+            preconditions=_contract_tuple(raw, "preconditions"),
+            discriminating_experiment=_contract_text(
+                raw, "discriminating_experiment", step_where),
+            success_criterion=_contract_text(raw, "success_criterion", step_where),
+            negative_control=_contract_text(raw, "negative_control", step_where),
+            evidence_refs=_contract_tuple(raw, "evidence_refs"),
+            depends_on=deps,
+            resource_dependencies=_contract_tuple(raw, "resource_dependencies"),
+            required_evidence=_contract_tuple(raw, "required_evidence"),
+            request_specs=request_specs,
+        ))
+    identity_matrix = data.get("identity_matrix") or {}
+    if not isinstance(identity_matrix, dict) or not all(
+            isinstance(key, str) and isinstance(value, str)
+            for key, value in identity_matrix.items()):
+        raise ValueError(f"{where}: identity_matrix must map principals to sessions")
+    return CompositeChainSpec(
+        chain_id=_contract_text(data, "chain_id", "composite chain contract"),
+        kind=_contract_text(data, "kind", where),
+        statement=_contract_text(data, "statement", where),
+        steps=tuple(steps),
+        identity_matrix=dict(identity_matrix),
+        composite_success_criterion=str(data.get("composite_success_criterion") or ""),
+        advisory_only=True,
+        evidence_refs=_contract_tuple(data, "evidence_refs"),
+        target_url=str(data.get("target_url") or ""),
+        initial_conditions=_contract_tuple(data, "initial_conditions"),
+        identity_requirements=_contract_tuple(data, "identity_requirements"),
+        resource_dependencies=_contract_tuple(data, "resource_dependencies"),
+        required_evidence=_contract_tuple(data, "required_evidence"),
+        composite_security_impact=str(data.get("composite_security_impact") or ""),
+        negative_alternative=str(data.get("negative_alternative") or ""),
+        safe_stop_conditions=_contract_tuple(data, "safe_stop_conditions"),
+    )
+
+
+def chain_vuln_class(kind: str) -> str:
+    """The registry class a chain kind is validated under on the official path.
+
+    The same mapping the legal pool emission uses (``idor`` for the
+    authorization composition, ``auth_bypass`` for every other kind),
+    named once so the emission and the campaign cannot drift apart.
+    """
+    return {"info_authz_composition": "IDOR"}.get(str(kind), "AUTH_BYPASS")
 
 
 # per-kind executable templates: each step spec derives from the chain's
@@ -641,6 +845,12 @@ class StepOutcome:
     causal_guard_verdict: str | None = None   # required for "confirmed"
     failure_cause: str | None = None           # required for "failed"
     evidence_refs: tuple[str, ...] = ()
+    # UM-DR-60 — what the official campaign measured for the step
+    requests: int = 0               # real requests the step's experiment sent
+    resolution: str | None = None   # "confirmed" | "refuted" (discriminated)
+    outcome_class: str | None = None  # the lawful feedback port's class
+    principal_id: str | None = None   # the step's bound principal, as executed
+    session_id: str | None = None     # the step's bound session, as executed
 
 
 @dataclass(frozen=True)
@@ -690,7 +900,16 @@ class CompositeChainLedger:
 
     def adjudicate(
         self, spec: CompositeChainSpec, outcomes: list[StepOutcome],
+        plan_id: str | None = None,
     ) -> CompositeVerdict:
+        """Adjudicate the chain; every executed step lands in the ONE ledger.
+
+        ``plan_id`` is the official campaign plan that ran the chain
+        (UM-DR-60): each recorded step then carries its step-scoped plan
+        id, so a record can be traced from the campaign decision back to
+        the chain step. Without it (engine-level use) the records keep
+        their UM-DR-53 shape.
+        """
         by_index = {o.step_index: o for o in outcomes}
         _require(
             set(by_index) == {s.step_index for s in spec.steps},
@@ -720,23 +939,36 @@ class CompositeChainLedger:
                 failure_cause=o.failure_cause,
                 evidence_refs=tuple(o.evidence_refs),
             ))
-            # the repeat-guard QC extends to chains: failed steps enter
-            # the experiment ledger under their chain-step signature
+            # the repeat-guard QC extends to chains: every step that ran
+            # enters the experiment ledger under its chain-step signature
+            # (a blocked or unreached step ran nothing — it is not an
+            # experiment; an executed inconclusive step is one).
             if o.status in ("confirmed", "denied"):
                 outcome = "discriminated"
+                resolution = o.resolution or (
+                    "confirmed" if o.status == "confirmed" else "refuted")
             elif o.status == "failed":
-                outcome = "fail"
+                outcome, resolution = "fail", None
+            elif o.status == "inconclusive" and o.requests > 0:
+                outcome, resolution = "inconclusive", None
             else:
-                outcome = "inconclusive"
-            if outcome != "inconclusive":
-                self.experiments.record(ExperimentRecord(
-                    experiment_sig=f"chain:{spec.chain_id}:step:{step.step_index}",
-                    cell=f"chain:{spec.chain_id}",
-                    family=spec.kind,
-                    outcome=outcome,
-                    failure_cause=o.failure_cause if outcome == "fail" else None,
-                    evidence_refs=list(o.evidence_refs),
-                ))
+                continue
+            self.experiments.record(ExperimentRecord(
+                experiment_sig=f"chain:{spec.chain_id}:step:{step.step_index}",
+                cell=f"chain:{spec.chain_id}",
+                family=spec.kind,
+                outcome=outcome,
+                requests=int(o.requests),
+                failure_cause=o.failure_cause if outcome == "fail" else None,
+                evidence_refs=list(o.evidence_refs),
+                plan_id=(f"{plan_id}#step{step.step_index}"
+                         if plan_id else None),
+                resolution=resolution,
+                outcome_class=o.outcome_class,
+                principal_id=o.principal_id,
+                session_id=o.session_id,
+                resource_dependencies=tuple(step.resource_dependencies),
+            ))
         composite, first_failure = self._composite(spec, verdicts)
         verdict = CompositeVerdict(
             chain_id=spec.chain_id,
@@ -748,6 +980,52 @@ class CompositeChainLedger:
         )
         self._verdicts[spec.chain_id] = verdict
         return verdict
+
+    def record_composite(
+        self, spec: CompositeChainSpec, verdict: CompositeVerdict, *,
+        plan_id: str, attempted: bool = True,
+    ) -> ExperimentRecord | None:
+        """The chain-level record of one adjudicated chain (UM-DR-60).
+
+        One record per chain, under the chain's own signature and cell,
+        so the standard guards govern the CHAIN as one experiment of the
+        official scheduler: a confirmed composite is a discriminated
+        positive, a composite denied at one of its steps is a clean
+        negative (the control held — the chain's cell closes for that
+        design), a composite that stopped because a step failed, was
+        blocked or never opened is a recorded failure carrying the
+        planner's or adjudicator's cause (no identical re-run without
+        new evidence), and an inconclusive composite settles nothing.
+
+        Nothing is recorded when the chain attempted no step (nothing
+        ran, so there is no experiment to learn from) or when no
+        campaign plan is given (engine-level use).
+        """
+        if not plan_id or not attempted:
+            return None
+        cell = f"chain:{spec.chain_id}"
+        if verdict.confirmed:
+            outcome, resolution, cause = "discriminated", "confirmed", None
+        elif verdict.composite_status.startswith("denied_at_step_"):
+            outcome, resolution, cause = "discriminated", "refuted", None
+        elif verdict.composite_status.startswith("inconclusive_at_step_"):
+            outcome, resolution, cause = "inconclusive", None, None
+        else:
+            outcome, resolution = "fail", None
+            cause = verdict.first_failure or verdict.composite_status
+        record = ExperimentRecord(
+            experiment_sig=cell,
+            cell=cell,
+            family=spec.kind,
+            outcome=outcome,
+            failure_cause=cause,
+            resolution=resolution,
+            plan_id=plan_id,
+            resource_dependencies=tuple(spec.resource_dependencies),
+            evidence_refs=tuple(spec.evidence_refs),
+        )
+        self.experiments.record(record)
+        return record
 
     @staticmethod
     def _composite(

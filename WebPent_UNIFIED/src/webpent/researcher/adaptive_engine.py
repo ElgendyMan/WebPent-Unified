@@ -144,6 +144,38 @@ class ExperimentRecord:
     evidence_refs: list[str] = field(default_factory=list)
     recorded_at: str = field(default_factory=lambda: datetime.now(
         timezone.utc).isoformat())
+    # UM-DR-60 — the campaign binding of ONE experiment. Every field has a
+    # default, so the UM-DR-52 positional construction keeps its shape.
+    plan_id: str | None = None        # the official campaign plan that ran it
+    resolution: str | None = None     # "confirmed" | "refuted" (discriminated)
+    outcome_class: str | None = None  # the lawful port's class, as recorded
+    discriminates: tuple[str, ...] = ()  # the competing pair it separates
+    principal_id: str | None = None
+    session_id: str | None = None
+    resource_dependencies: tuple[str, ...] = ()
+    risk: float = 0.0
+
+    def to_dict(self) -> dict[str, Any]:
+        """The JSON-native export (the decision's ``ledger_record``)."""
+        return {
+            "plan_id": self.plan_id,
+            "experiment_sig": self.experiment_sig,
+            "coverage_cell": self.cell,
+            "family": self.family,
+            "principal_id": self.principal_id,
+            "session_id": self.session_id,
+            "resource_dependencies": list(self.resource_dependencies),
+            "requests": int(self.requests),
+            "risk": float(self.risk),
+            "outcome_class": self.outcome_class,
+            "resolution": self.resolution,
+            "failure_cause": self.failure_cause,
+            "discriminates": list(self.discriminates),
+            "outcome": self.outcome,
+            "info_gained": self.info_gained,
+            "evidence_refs": list(self.evidence_refs),
+            "recorded_at": self.recorded_at,
+        }
 
 
 class ExperimentLedger:
@@ -153,10 +185,16 @@ class ExperimentLedger:
     recorded; an experiment MATCHING a recorded failure signature may
     not repeat on the same cell without new evidence. Querying is
     deterministic and read-only.
+
+    UM-DR-60 makes this ledger the campaign state of the OFFICIAL
+    scheduler: the lawful feedback port writes it, the real selection
+    reads it, and the discrimination plans of competing hypotheses are
+    recorded beside the experiments they separate.
     """
 
     def __init__(self) -> None:
         self.records: list[ExperimentRecord] = []
+        self._discrimination: list[dict[str, Any]] = []
 
     def record(self, rec: ExperimentRecord) -> None:
         if rec.outcome == "fail" and not (rec.failure_cause or "").strip():
@@ -187,6 +225,122 @@ class ExperimentLedger:
             return True
         return not any(
             r.experiment_sig == experiment_sig for r in self.failures_on(cell))
+
+    # -- UM-DR-60: the official scheduler's own views over the SAME records
+
+    def cell_closed(self, cell: str) -> bool:
+        """A clean negative closes ONLY the tested cell (WP-7).
+
+        Closed means: at least one experiment on this cell was
+        discriminated and resolved ``refuted`` (the design really ran,
+        the control held), and no experiment on it resolved
+        ``confirmed``. Failures never close a cell (they are governed
+        by the repeat guard per signature), an inconclusive experiment
+        never closes a cell, and a record without a resolution does not
+        close one either — only a measured clean negative does.
+        """
+        if not cell:
+            return False
+        on_cell = [r for r in self.records if r.cell == cell]
+        refuted = any(r.outcome == "discriminated" and r.resolution == "refuted"
+                      for r in on_cell)
+        confirmed = any(r.outcome == "discriminated"
+                        and r.resolution == "confirmed" for r in on_cell)
+        return refuted and not confirmed
+
+    def closed_for(self, experiment_sig: str, cell: str) -> bool:
+        """Is this DESIGN closed on this cell by a clean negative?
+
+        The cell-wide rule (:meth:`cell_closed`), plus the design's own
+        history: a design that was refuted on the cell stays closed for
+        that design even when ANOTHER design confirmed on the same cell
+        (a chain whose first step confirmed and whose second was denied
+        is a refuted chain, not an open one).
+        """
+        if self.cell_closed(cell):
+            return True
+        if not cell or not experiment_sig:
+            return False
+        same_design = [r for r in self.records
+                       if r.cell == cell and r.experiment_sig == experiment_sig]
+        refuted = any(r.outcome == "discriminated"
+                      and r.resolution == "refuted" for r in same_design)
+        confirmed = any(r.outcome == "discriminated"
+                        and r.resolution == "confirmed" for r in same_design)
+        return refuted and not confirmed
+
+    def cells_barred_by_repeat_guard(self) -> list[str]:
+        """The cells holding at least one analyzed failure."""
+        return sorted({r.cell for r in self.records if r.outcome == "fail"})
+
+    def coverage(self) -> dict[str, Any]:
+        """Per-family coverage, measured over THIS ledger's records only.
+
+        ``experiments`` counts every record of the family, so the sum
+        over families is exactly ``len(records)`` — the campaign's
+        accounting and the coverage view cannot disagree.
+        """
+        families: dict[str, dict[str, Any]] = {}
+        barred = set(self.cells_barred_by_repeat_guard())
+        for r in self.records:
+            fam = families.setdefault(r.family, {
+                "experiments": 0, "cells_tested": [],
+                "cells_closed_by_clean_negative": [],
+                "cells_barred_by_repeat_guard": [],
+            })
+            fam["experiments"] += 1
+            if r.cell and r.cell not in fam["cells_tested"]:
+                fam["cells_tested"].append(r.cell)
+        for fam in families.values():
+            fam["cells_tested"] = sorted(fam["cells_tested"])
+            fam["cells_closed_by_clean_negative"] = sorted(
+                c for c in fam["cells_tested"] if self.cell_closed(c))
+            fam["cells_barred_by_repeat_guard"] = sorted(
+                c for c in fam["cells_tested"] if c in barred)
+        return {
+            "schema": "umdr60-coverage/1.0.0",
+            "rule": "a clean negative closes only the tested cell",
+            "families": families,
+        }
+
+    def plan_discrimination(self, plan: dict[str, Any]) -> None:
+        """Record the discriminating experiment of a competing pair (WP-6).
+
+        ``plan`` names BOTH hypotheses under ``discriminates`` (the
+        hypothesis and the alternative it is scored against), the
+        control role the alternative predicts will differ, and the
+        official plan that runs the experiment. The pair is stored in
+        the SAME ledger the selection reads; the executed experiment's
+        record carries it through :meth:`discriminates_for`.
+        """
+        pair = tuple(str(h) for h in plan.get("discriminates") or ())
+        if len(pair) != 2 or pair[0] == pair[1]:
+            raise ValueError(
+                f"a discrimination plan separates exactly two distinct "
+                f"hypotheses, got {pair!r}")
+        self._discrimination.append({
+            "plan_id": plan.get("plan_id"),
+            "hypothesis_id": pair[0],
+            "alternative_id": pair[1],
+            "discriminates": pair,
+            "control_role": plan.get("control_role"),
+            "basis": plan.get("basis"),
+            "alternative_basis": plan.get("alternative_basis"),
+            "planned_at": datetime.now(timezone.utc).isoformat(),
+        })
+
+    def discrimination_plans(self) -> list[dict[str, Any]]:
+        """The recorded discrimination plans, newest last (copies)."""
+        return [dict(p) for p in self._discrimination]
+
+    def discriminates_for(self, plan_id: str | None) -> tuple[str, ...]:
+        """The competing pair an executed plan separates (empty if none)."""
+        if not plan_id:
+            return ()
+        for plan in reversed(self._discrimination):
+            if plan["plan_id"] == plan_id:
+                return tuple(plan["discriminates"])
+        return ()
 
     def lessons(self) -> list[dict[str, Any]]:
         """The failure lessons, one per failed design — B2's output."""
@@ -223,13 +377,27 @@ def select_adaptive(
     ``score_fn=None`` falls back to the plan's own declared
     ``info_gain`` (deterministic, no brain). Advisory: returns a
     ranking, executes nothing.
+
+    UM-DR-60 (the official scheduler's hard guards, in this order):
+    a plan whose design FAILED on its cell is skipped unless the plan
+    itself DECLARES ``new_evidence`` (the caller states it; the ledger
+    never assumes it); a plan on a cell closed by a clean negative is
+    skipped unless it declares new evidence the same way. Both guards
+    read the same ledger the feedback port writes.
+
+    The repeat guard matches the DESIGN: a plan's ``experiment_sig``
+    is the signature compared against the recorded failures; the plan
+    id is only the fallback when a plan declares no design signature.
     """
     eligible: list[tuple[float, dict[str, Any]]] = []
     for plan in plans:
-        sig = str(plan.get("plan_id") or plan.get("experiment_sig") or "")
+        sig = str(plan.get("experiment_sig") or plan.get("plan_id") or "")
         cell = str(plan.get("coverage_cell") or plan.get("cell")
                    or plan.get("plan_id") or "")
-        if not ledger.repeat_allowed(sig, cell):
+        new_evidence = bool(plan.get("new_evidence"))
+        if not ledger.repeat_allowed(sig, cell, new_evidence=new_evidence):
+            continue
+        if ledger.closed_for(sig, cell) and not new_evidence:
             continue
         score = float(score_fn(plan)) if score_fn is not None else float(
             plan.get("info_gain") or 0.0)
