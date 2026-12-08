@@ -2765,7 +2765,10 @@ class AutonomousValidationIntelligence:
             "avi_version": AVI_VERSION,
             "engagement_id": getattr(self.orch, "engagement_id", "unknown"),
             "target_url_digest": sha256_text(target_url)[:16],
-            "decisions_executed": len(self.decisions),
+            # a stopped marker (no eligible plan remained) is a record, not
+            # an executed decision — the count names what really ran
+            "decisions_executed": sum(
+                1 for item in self.decisions if not item.get("stopped")),
             "max_decisions": max_decisions,
             "promoted_count": self.promoted_count,
             "rejected_count": self.rejected_count,

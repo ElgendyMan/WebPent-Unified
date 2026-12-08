@@ -141,6 +141,17 @@ TEST_ALLOWLIST: frozenset[Path] = frozenset(
     # frozen by the team1 behavioral test. Reviewed as part of the 0.33.0
     # window; no production-side state is set.
     ROOT / "tests" / "test_hardening_0330_b3.py",
+    # UM-DR-60 (2026-12-08): the window's two contract suites construct
+    # ModernOrchestrator directly (test-only escape, loopback labs only, an
+    # AuthorizedLabProfile ScopeLaw) to prove the adaptive scheduler and the
+    # composite chains GOVERN the real dispatch path
+    # (run_autonomous_validation_campaign / run_research_campaign) — a green
+    # isolated unit while the official path stays as it was is exactly what
+    # the window forbids. The compiled-graph lane test streams the REAL graph
+    # (no direct construction). Reviewed as part of the UM-DR-60 wiring; no
+    # production-side state is set.
+    ROOT / "tests" / "test_umdr60_w1_adaptive_scheduler.py",
+    ROOT / "tests" / "test_umdr60_w2_rounds_and_chains.py",
 }
 
 # This checker script itself necessarily contains the literal pattern text

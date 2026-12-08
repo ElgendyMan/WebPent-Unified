@@ -82,6 +82,12 @@ def _build_many_hypotheses(targets, variants=5):
                 hh = json.loads(json.dumps(h))  # deep copy
                 hh["id"] = f"t{ti}_{h['id']}_v{v}"  # target index ensures uniqueness
                 hh["information_value"] = 0.3 + 0.05 * (len(hyps) % 20)
+                # UM-DR-60: a variant is a DISTINCT cell of the adaptive
+                # scheduler (family|resource|endpoint) — it names its own
+                # resource owner (target AND variant) — so the ledger's
+                # clean-negative closure and repeat guard never bar one
+                # variant behind another's result.
+                hh["resource_owner"] = f"{hh.get('resource_owner') or 'resource'}#t{ti}_v{v}"
                 # Variant: vary resource id / user so requests are real and distinct.
                 reqs = hh.get("requests", {})
                 for role in ("baseline", "candidate", "negative_control"):
@@ -179,8 +185,26 @@ class TestDiscoveryValidationLifecycle:
             target_url=real_targets[0]["url"], hypotheses=all_hyps,
             max_decisions=len(all_hyps))
         metrics = measure_qualification(result["decisions"], all_hyps)
-        # All hypotheses exercised.
-        assert metrics.total == len(all_hyps)
+        # UM-DR-60: the campaign is scheduled ADAPTIVELY — a plan whose cell
+        # a clean negative closed, or whose design already failed on its
+        # cell, is not run again: the ONE ledger bars it BY NAME. The 24
+        # hypotheses cover fewer distinct cells (those built for the other
+        # targets run against this one), so every hypothesis is either
+        # exercised or excluded by a named ledger rule — nothing is skipped
+        # silently, and every exclusion shares its cell with an executed
+        # decision's record.
+        executed = [d for d in result["decisions"] if not d.get("stopped")]
+        assert result["stop_reason"] == "no_eligible_hypothesis"
+        excluded = {item["plan_id"].rsplit(":", 1)[-1]:
+                    item for item in result["campaign_rounds"][-1]["excluded"]}
+        assert len(executed) + len(excluded) == len(all_hyps)
+        assert metrics.total == len(executed) == result["decisions_executed"]
+        cells_executed = {d["coverage_cell"] for d in executed}
+        for item in excluded.values():
+            assert item["reason"] in (
+                "closed_cell_clean_negative",
+                "repeat_guard_failed_signature_on_cell"), item
+            assert item["coverage_cell"] in cells_executed, item
         # FP rate measured and bounded (anti-fake gates eliminate synthetic/external/
         # confidence-only FPs; logical validator FPs bounded to realistic threshold).
         assert metrics.false_positive_rate <= 0.25, metrics.to_dict()

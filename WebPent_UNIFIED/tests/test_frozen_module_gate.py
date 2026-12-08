@@ -1829,6 +1829,15 @@ def test_baseline_disagrees_only_on_documented_unfreeze_paths() -> None:
         # Scope completion, NOT a thaw (never frozen before). Regression
         # proof: tests/test_umdr59_deterministic_family_validators.py.
         | {"src/webpent/production/deterministic_family_validators.py"}
+        # UM-DR-60 (2026-12-08): one NEW trust-chain file pinned by
+        # scripts/refreeze_manifest_umdr60.py — the adaptive round scheduler
+        # of the official campaign path (it calls the existing engines over
+        # the research loop's ONE ledger; it owns no execution path, no
+        # queue and no ledger of its own). Scope completion, NOT a thaw
+        # (never frozen before). Regression proof:
+        # tests/test_umdr60_w1_adaptive_scheduler.py +
+        # tests/test_umdr60_w2_rounds_and_chains.py.
+        | {"src/webpent/production/campaign_rounds.py"}
     )
     assert not undocumented_current, (
         f"undocumented paths only in current manifest: {sorted(undocumented_current)}"
