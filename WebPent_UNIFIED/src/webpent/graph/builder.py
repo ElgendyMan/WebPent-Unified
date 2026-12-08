@@ -1991,15 +1991,23 @@ def build_graph(checkpointer: Any = None, auto_approve: bool = False,
         _flag_gated_out = 0
         if _mp_gate.decision != "ALLOW":
             _pre_gate_count = len(annotated_hyps)
+            # UM-DR-60: a validated composite chain is a multi-principal
+            # experiment by construction (per-step principals bound to
+            # sessions, each step under its own control), so it obeys the
+            # SAME R6 gate as the advisory candidates — a chain contract is
+            # never a way around the flag. (The canonical form keeps a chain
+            # contract only after the engine's own constructor rebuilt it.)
             annotated_hyps = [
                 _ch for _ch in annotated_hyps
                 if _ch.get("source") != "advisory_intake"
+                and not (isinstance(_ch.get("evidence_contract"), dict)
+                         and "engine" in _ch["evidence_contract"])
             ]
             _flag_gated_out = _pre_gate_count - len(annotated_hyps)
             if _flag_gated_out:
                 logger.warning(
                     "M2 dispatch gated (fail-closed, R6): multi_principal_"
-                    "execution=%s/%s - advisory candidates schedulable: NO "
+                    "execution=%s/%s - advisory/chain candidates schedulable: NO "
                     "(gated out: %d)", _mp_gate.decision, _mp_gate.reason,
                     _flag_gated_out)
         if not annotated_hyps:
@@ -2013,11 +2021,31 @@ def build_graph(checkpointer: Any = None, auto_approve: bool = False,
                 _hyps_rejected, _flag_gated_out)
             return {"research_campaign_skipped": _skip_reason,
                     "research_campaign_hypotheses_rejected": _hyps_rejected}
+        # UM-DR-60 (WP-6): the engagement's own SKG model reaches the
+        # campaign's competing-hypothesis ladder — the same builder every
+        # appmodel node uses, over the state this node already holds. It is
+        # advisory input only (the grounded alternatives of the ladder); a
+        # build fault is a NAMED reason in this node's output, never a
+        # campaign error: the ladder then runs its remaining rungs.
+        _application_model: Any = None
+        _appmodel_status = "attached"
+        try:
+            from webpent.appmodel.skg import build_security_knowledge_graph
+            _application_model = build_security_knowledge_graph(state)
+        except (AttributeError, ImportError, KeyError, RuntimeError, TypeError, ValueError) as _skg_exc:
+            _appmodel_status = f"skg_unavailable:{type(_skg_exc).__name__}"
+            logger.warning(
+                "research campaign SKG model unavailable (advisory, UM-DR-60): %s",
+                _skg_exc)
         try:
             campaign_result = orch.run_research_campaign(
                 target_url=target, hypotheses=annotated_hyps,
                 max_steps=min(5, len(annotated_hyps)),
+                application_model=_application_model,
             )
+            # the model's reachability is named inside the campaign's own
+            # result (an already-declared state key) — no new state key
+            campaign_result["campaign_appmodel"] = _appmodel_status
             out = {"research_campaign_result": campaign_result,
                    "fabric_dispatch_trace": orch._fabric_dispatch_trace,
                    "research_campaign_executed": True,

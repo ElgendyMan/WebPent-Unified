@@ -248,6 +248,10 @@ def publish_advisory_hypotheses(
 # M2-impl WP-D (R4 of Ruling M2-001): the ONLY fields a hypothesis may carry
 # into the campaign dispatch. Everything else on a caller-supplied or
 # hostile dict is dropped — hostile payloads cannot ride through AVI.
+# UM-DR-60 adds exactly two bounded carries beside these (neither is an
+# identity or dispatch field): the hypothesis' ``statement`` as advisory
+# text, and a composite chain contract inside ``evidence_contract`` that is
+# rebuilt by the chain engine's own constructor before it is kept.
 _CANONICAL_DISPATCH_FIELDS: Final[frozenset[str]] = frozenset({
     "id", "vulnerability_class", "path", "method", "api_type",
     "information_value", "resource_owner", "engagement_id", "source",
@@ -257,6 +261,9 @@ _DISPATCH_STR_FIELDS: Final[frozenset[str]] = frozenset({
     "vulnerability_class", "path", "method", "api_type", "engagement_id",
     "source", "advisory_ref",
 })
+# UM-DR-60: the longest hypothesis statement the canonical dispatch form
+# carries (advisory text for the competing-hypothesis predicates)
+_MAX_STATEMENT_CHARS: Final[int] = 512
 
 
 def canonicalize_campaign_hypothesis(
@@ -304,6 +311,17 @@ def canonicalize_campaign_hypothesis(
         if not isinstance(kwargs, dict):
             return None, "nonmapping_advisory_kwargs"
         out["advisory_kwargs"] = dict(kwargs)
+    # UM-DR-60 (WP-6): the hypothesis' own claim, bounded — it is the text
+    # the EXISTING competing-hypothesis predicates compare (the research
+    # loop's statement overlap and the evolution ladder). Advisory text
+    # only: nothing executes it.
+    statement = raw.get("statement")
+    if statement is not None:
+        if not isinstance(statement, str):
+            return None, "nonstring_statement"
+        if len(statement) > _MAX_STATEMENT_CHARS:
+            return None, "oversized_statement"
+        out["statement"] = statement
     # UM-DR-36 corrective closure: preserve the advisory semantic-model hint
     # (in the evidence_contract) so the AVI experiment selector's
     # deterministic semantic priority can actually fire on the canonical
@@ -312,11 +330,32 @@ def canonicalize_campaign_hypothesis(
     if evidence_contract is not None:
         if not isinstance(evidence_contract, dict):
             return None, "nonmapping_evidence_contract"
+        preserved: dict[str, Any] = {}
         appmodel_hint = evidence_contract.get("appmodel_hint")
         if appmodel_hint is not None:
             if not isinstance(appmodel_hint, dict):
                 return None, "nonmapping_appmodel_hint"
-            out["evidence_contract"] = {"appmodel_hint": dict(appmodel_hint)}
+            preserved["appmodel_hint"] = dict(appmodel_hint)
+        # UM-DR-60 (WP-4/WP-5): a DECLARED composite chain contract survives
+        # the canonical form only re-validated by the chain engine's own
+        # constructor — the nine-field contract, the earlier-steps-only DAG
+        # and the step bindings are checked again here, never trusted from
+        # the caller's dict. The canonical form keeps the engine's own
+        # export of the rebuilt spec (merged with the hint above). A
+        # declared chain that fails the check is REJECTED by name: it is
+        # never dispatched as a plain hypothesis, and never as something
+        # else.
+        if "engine" in evidence_contract:
+            from webpent.researcher.composite_chain_engine import (  # noqa: PLC0415
+                chain_spec_from_dict,
+            )
+            try:
+                chain = chain_spec_from_dict(evidence_contract)
+            except (AttributeError, TypeError, ValueError) as exc:
+                return None, f"invalid_composite_chain_contract:{str(exc)[:160]}"
+            preserved = {**chain.to_dict(), **preserved}
+        if preserved:
+            out["evidence_contract"] = preserved
     return out, None
 
 

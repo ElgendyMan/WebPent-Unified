@@ -788,3 +788,181 @@ def target_lab():
     time.sleep(0.1)
     yield f"http://127.0.0.1:{port}"
     srv.shutdown()
+
+
+# ---------------------------------------------------------------------------
+# WP-4/WP-5 on the GRAPH lane — the canonical form and the R6 gate
+# ---------------------------------------------------------------------------
+
+class TestCanonicalFormCarriesAValidatedChain:
+    """The campaign lane of the compiled graph dispatches CANONICAL forms
+    only (M2-impl WP-D). The canonicalizer used to drop every chain
+    contract, so a chain reached the campaign as a plain hypothesis of its
+    path. It now keeps a chain ONLY as the engine's own rebuilt export."""
+
+    def test_validated_chain_contract_survives_the_canonical_form(
+            self, workflow_target):
+        target, _lab = workflow_target
+        from webpent.production.advisory_registration import (
+            canonicalize_campaign_hypothesis,
+        )
+        from webpent.researcher.composite_chain_engine import ENGINE
+        raw = _chain_hypothesis(target)
+        raw["evidence_contract"] = {
+            **raw["evidence_contract"],
+            "appmodel_hint": {"kind": "workflow_bypass_chain"},
+            "caller_note": "dropped"}
+        raw["injected_payload"] = "DROP TABLE"
+        out, why = canonicalize_campaign_hypothesis(raw)
+        assert why is None
+        contract = out["evidence_contract"]
+        assert contract["engine"] == ENGINE
+        assert contract["chain_id"] == "w2_chain_lab"
+        assert [s["step_index"] for s in contract["steps"]] == [0, 1]
+        assert contract["identity_matrix"] == {
+            "low_privilege": "session:low_privilege",
+            "authorized_role": "session:authorized_role"}
+        assert contract["advisory_only"] is True
+        assert contract["appmodel_hint"] == {"kind": "workflow_bypass_chain"}
+        assert "caller_note" not in contract
+        assert "injected_payload" not in out
+        assert out["statement"] == "low-privilege reaches the gated approved state"
+        # the official selector reads the canonical form as the SAME chain
+        from webpent.production.autonomous_validation_v1 import (
+            AutonomousExperimentSelector,
+        )
+        spec, cause = AutonomousExperimentSelector.chain_spec(out)
+        assert cause is None and spec.chain_id == "w2_chain_lab"
+
+    @pytest.mark.parametrize("mutation", [
+        "forward_dag", "missing_nine_field", "foreign_engine",
+        "blank_step_principal", "not_a_chain_at_all"])
+    def test_a_declared_chain_that_fails_the_contract_is_rejected_by_name(
+            self, workflow_target, mutation):
+        """A declared chain that fails the engine's own constructor is
+        REJECTED — never dispatched as a plain hypothesis or as something
+        else."""
+        target, _lab = workflow_target
+        from webpent.production.advisory_registration import (
+            canonicalize_campaign_hypothesis,
+        )
+        raw = _chain_hypothesis(target)
+        contract = raw["evidence_contract"]
+        if mutation == "forward_dag":
+            contract["steps"][0]["depends_on"] = [1]
+        elif mutation == "missing_nine_field":
+            del contract["negative_alternative"]
+        elif mutation == "foreign_engine":
+            contract["engine"] = "some_other_engine/9.9.9"
+        elif mutation == "blank_step_principal":
+            contract["steps"][1]["principal"] = "  "
+        else:
+            raw["evidence_contract"] = {"engine": contract["engine"]}
+        out, why = canonicalize_campaign_hypothesis(raw)
+        assert out is None
+        assert why.startswith("invalid_composite_chain_contract:")
+
+    def test_the_whitelist_is_unchanged_for_plain_hypotheses(self):
+        """The carry is bounded to the two UM-DR-60 fields: a plain
+        hypothesis' request specs, session and principal are still dropped
+        (the multi-principal lane keeps its own flag-gated intake)."""
+        from webpent.production.advisory_registration import (
+            canonicalize_campaign_hypothesis,
+        )
+        out, why = canonicalize_campaign_hypothesis({
+            "id": "h_plain", "vulnerability_class": "ssrf", "path": "/x",
+            "statement": "the fetcher reaches an internal address",
+            "session_id": "sess-1", "principal_id": "p1",
+            "requests": {"baseline": {"method": "GET", "path": "/x",
+                                      "headers": {"Cookie": "a"}}},
+            "evidence_contract": {"appmodel_hint": {"kind": "k"},
+                                  "steps": [], "chain_id": "x"},
+        })
+        assert why is None
+        assert out["evidence_contract"] == {"appmodel_hint": {"kind": "k"}}
+        assert out["statement"] == "the fetcher reaches an internal address"
+        for dropped in ("requests", "session_id", "principal_id"):
+            assert dropped not in out
+
+    def test_statement_is_bounded_advisory_text(self):
+        from webpent.production.advisory_registration import (
+            _MAX_STATEMENT_CHARS, canonicalize_campaign_hypothesis,
+        )
+        assert canonicalize_campaign_hypothesis(
+            {"id": "h", "statement": 5})[1] == "nonstring_statement"
+        assert canonicalize_campaign_hypothesis(
+            {"id": "h", "statement": "x" * (_MAX_STATEMENT_CHARS + 1)})[1] \
+            == "oversized_statement"
+        out, why = canonicalize_campaign_hypothesis(
+            {"id": "h", "statement": "x" * _MAX_STATEMENT_CHARS})
+        assert why is None and len(out["statement"]) == _MAX_STATEMENT_CHARS
+
+
+def _stream_campaign_lane(monkeypatch, target, *, multi_principal):
+    """Stream the REAL compiled graph into its campaign lane with ONE
+    chain hypothesis in the declared channel (no direct node calls)."""
+    from webpent.graph.builder import build_graph
+    from webpent.models.targets import Target
+    monkeypatch.setenv("WEBPENT_EXPLORATION_INGRESS_ENABLED", "true")
+    monkeypatch.setenv("WEBPENT_STATIC_FIXTURE_SOURCE_ENABLED", "true")
+    if multi_principal:
+        monkeypatch.setenv("WEBPENT_MULTI_PRINCIPAL_EXECUTION_ENABLED", "true")
+    else:
+        monkeypatch.delenv("WEBPENT_MULTI_PRINCIPAL_EXECUTION_ENABLED",
+                           raising=False)
+    graph = build_graph()
+    state = {
+        "engagement_id": "e_w2_chain_lane",
+        "target": Target(url=target),
+        "target_url": target,
+        "engagement_instance_id": "inst_w2_chain_lane",
+        "target_fingerprint": "tgtfp_w2_chain_lane",
+        "campaign_budget_remaining": 20,
+        "skip_recon": False,
+        "auto_approve": False,
+        "observed_preconditions": (),
+        "blocked_preconditions": (),
+        "hypotheses": [_chain_hypothesis(target)],
+    }
+    seen: dict = {}
+    for chunk in graph.stream(state, config={"recursion_limit": 40},
+                              stream_mode="updates"):
+        for _node, update in chunk.items():
+            if isinstance(update, dict):
+                seen.update(update)
+        if seen.get("research_campaign_skipped") or seen.get("research_campaign_executed"):
+            break
+    return seen
+
+
+class TestTheCompiledGraphLane:
+    def test_a_chain_contract_executes_through_the_compiled_graph(
+            self, workflow_target, monkeypatch):
+        """The official graph lane: declared channel -> canonical form ->
+        run_research_campaign -> the adaptive rounds -> the chain's own
+        round, with the engagement's SKG model handed to the ladder."""
+        target, lab = workflow_target
+        seen = _stream_campaign_lane(monkeypatch, target, multi_principal=True)
+        assert seen.get("research_campaign_executed") is True, seen.get(
+            "research_campaign_skipped") or seen.get("research_campaign_error")
+        result = seen["research_campaign_result"]
+        assert result["campaign_appmodel"] == "attached"
+        assert result["campaign_rounds"][0]["kind"] == "composite_chain"
+        assert result["composite_chains"][0]["chain_id"] == "w2_chain_lab"
+        assert lab.approve_count("sess-low") == 1
+        # the model really reached the ladder: the evolution rung ran
+        rung = result["competing_hypotheses"][0]["alternatives_considered"][0]
+        assert rung["source"] == "evolution.competing_hypotheses"
+        assert rung["basis"] != "no_application_model"
+
+    def test_a_chain_never_bypasses_the_multi_principal_gate(
+            self, workflow_target, monkeypatch):
+        """A chain is a multi-principal experiment by construction: with the
+        flag not allowing, the lane gates it out BY NAME and sends nothing
+        — exactly like an advisory candidate (R6, fail-closed)."""
+        target, lab = workflow_target
+        seen = _stream_campaign_lane(monkeypatch, target, multi_principal=False)
+        assert seen.get("research_campaign_executed") is not True
+        assert seen.get("research_campaign_skipped") == \
+            "multi_principal_execution_flag_gated"
+        assert lab.approve_count() == 0
