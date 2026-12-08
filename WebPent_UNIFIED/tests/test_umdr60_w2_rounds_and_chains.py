@@ -1,0 +1,790 @@
+# tests/test_umdr60_w2_rounds_and_chains.py
+"""UM-DR-60 W2 — the rounds and the composite chains on the OFFICIAL path.
+
+* WP-3 — ``partition_safe_parallel`` governs the campaign's rounds: two
+  plans sharing a session or a principal NEVER enter the same parallel
+  batch, an unknown session drops to serial BY NAME, and only the request
+  phase of an independent batch runs concurrently (the adjudication is
+  sequential; M4 principal families stay serial by name).
+* WP-4 — a composite chain hypothesis declared through the campaign is
+  planned by ``plan_chain_execution``, executed through the EXISTING
+  ports (the 11-stage pipeline per step) and adjudicated by
+  ``CompositeChainLedger`` bound to the campaign's ONE ledger.
+* WP-5 — the per-step contract: a dependent step never opens while its
+  predecessor is open or lacks a terminal adjudication; the four halt
+  reasons are named on the live path; no promotion by label count.
+"""
+import json
+import os
+import threading
+import time
+
+import pytest
+
+os.environ.setdefault(
+    "WEBPENT_AUDIT_SECRET_KEY", "test_key_32_chars_minimum_required_1234567890"
+)
+
+
+def _make_orchestrator(engagement_id):
+    from webpent.live_hunter.profile import AuthorizedLabProfile
+    from webpent.live_hunter.tool_scope import ScopeLaw
+    from webpent.production.modern_spine import ModernOrchestrator
+    profile = AuthorizedLabProfile(
+        authorized_targets=("127.0.0.1", "localhost"),
+        engagement_id=engagement_id,
+        operator_approval_at="2026-09-15T00:00:00Z",
+        knowledge_ready=True, lab_fixture_mode=True,
+    )
+    return ModernOrchestrator(
+        engagement_id=engagement_id,
+        scope_law=ScopeLaw(profile=profile, engagement_id=engagement_id),
+    )
+
+
+def _plan(plan_id, session=None, principal=None, family="SSRF", sig=None):
+    return {"plan_id": plan_id, "experiment_sig": sig or f"exp_{plan_id}",
+            "coverage_cell": f"{family}||/{plan_id}", "family": family,
+            "session_id": session, "principal_id": principal,
+            "new_evidence": False, "risk": 0.2, "info_gain": 100}
+
+
+# ---------------------------------------------------------------------------
+# WP-3 — the safe parallel partition, as the rounds use it
+# ---------------------------------------------------------------------------
+
+class TestSafeParallelPartition:
+    def test_shared_session_never_same_batch(self):
+        from webpent.researcher.adaptive_engine import partition_safe_parallel
+        plans = [_plan("a", session="s1"), _plan("b", session="s1"),
+                 _plan("c", session="s2")]
+        batches = partition_safe_parallel(plans)
+        for batch in batches:
+            sessions = [p["session_id"] for p in batch]
+            assert len(sessions) == len(set(sessions)), batches
+
+    def test_shared_principal_never_same_batch(self):
+        from webpent.researcher.adaptive_engine import partition_safe_parallel
+        plans = [_plan("a", session="s1", principal="alice"),
+                 _plan("b", session="s2", principal="alice"),
+                 _plan("c", session="s3", principal="bob")]
+        batches = partition_safe_parallel(plans)
+        for batch in batches:
+            principals = [p["principal_id"] for p in batch]
+            assert len(principals) == len(set(principals)), batches
+
+    def test_unknown_session_is_serial_alone(self):
+        from webpent.researcher.adaptive_engine import partition_safe_parallel
+        plans = [_plan("a"), _plan("b", session="s1"),
+                 _plan("c", session="s1")]
+        batches = partition_safe_parallel(plans)
+        # the unknown-session plan is alone in its own batch (fail-closed)
+        assert [[p["plan_id"] for p in b]
+                                         for b in batches] == [["a"], ["b"], ["c"]]
+
+    def test_independent_sessions_share_one_batch(self):
+        from webpent.researcher.adaptive_engine import partition_safe_parallel
+        plans = [_plan("a", session="s1"), _plan("b", session="s2"),
+                 _plan("c", session="s3")]
+        batches = partition_safe_parallel(plans)
+        assert len(batches) == 1
+        assert [p["plan_id"] for p in batches[0]] == ["a", "b", "c"]
+
+    def test_round_reasons_agree_with_the_partition(self):
+        """The named reasons of the round's left-out plans are DERIVED from
+        the same partition the execution used — they cannot disagree."""
+        from webpent.production.campaign_rounds import CampaignRounds
+        from webpent.researcher.adaptive_engine import partition_safe_parallel
+        plans = [_plan("a", session="s1"), _plan("b", session="s1"),
+                 _plan("c"), _plan("d", session="s2")]
+        batches = partition_safe_parallel(plans)
+        executed = ["a"]
+        rounds = CampaignRounds.__new__(CampaignRounds)  # no AVI needed
+        left_out = rounds._not_executed(plans, batches, executed)
+        reasons = {item["plan_id"]: item["reason"] for item in left_out}
+        assert reasons["b"] == "shared_session_with:a"
+        assert reasons["c"] == "session_unknown"
+        # d shares nothing with the executed/earlier plans of its batch
+        # chain — it lands in the next batch (the partition's first-fit)
+        assert reasons["d"].startswith(("shared_", "session_unknown",
+                                        "deferred_batch:"))
+
+    def test_unknown_session_drops_to_serial_by_name_in_round(self, target_lab):
+        """On the live path: a hypothesis WITHOUT a declared session is
+        executed serially and the round names the reason."""
+        from webpent.production.autonomous_validation_v1 import (
+            AutonomousValidationIntelligence,
+        )
+        orch = _make_orchestrator("w2_serial")
+        hyps = [{"id": "w2_no_session", "vulnerability_class": "SSRF",
+                 "path": "/confirm/ssrf", "api_type": "rest",
+                 "information_value": 0.9}]
+        avi = AutonomousValidationIntelligence(orch)
+        result = avi.run_campaign(target_url=target_lab, hypotheses=hyps,
+                                  max_decisions=2)
+        round_record = result["campaign_rounds"][0]
+        assert round_record["request_phase"] == "sequential"
+        assert round_record["kind"] == "single"
+        assert result["decisions_executed"] == 1
+
+
+# ---------------------------------------------------------------------------
+# WP-3 — the concurrency lab: independent batch's REQUEST phase overlaps,
+#         the adjudication never overlaps, sessions never mix
+# ---------------------------------------------------------------------------
+
+class _ConcurrencyLabHandler:
+    """A stateful slow lab: /slow/* sleeps 400ms server-side per request.
+
+    The lab RECORDS, under a lock, the in-flight overlap of concurrent
+    requests — the ground truth the campaign's own round records are
+    compared against.
+    """
+
+    lock = threading.Lock()
+    in_flight = 0
+    max_in_flight = 0
+    seen_sessions = []
+
+    @classmethod
+    def reset(cls):
+        with cls.lock:
+            cls.in_flight = 0
+            cls.max_in_flight = 0
+            cls.seen_sessions = []
+
+    @classmethod
+    def _enter(cls):
+        with cls.lock:
+            cls.in_flight += 1
+            cls.max_in_flight = max(cls.max_in_flight, cls.in_flight)
+
+    @classmethod
+    def _leave(cls):
+        with cls.lock:
+            cls.in_flight -= 1
+
+    @classmethod
+    def handle(cls, path, query, send):
+        session = "none"
+        for part in query.split("&"):
+            if part.startswith("session="):
+                session = part.split("=", 1)[1]
+        with _ConcurrencyLabHandler.lock:
+            _ConcurrencyLabHandler.seen_sessions.append(session)
+        if path.startswith("/slow/"):
+            _ConcurrencyLabHandler._enter()
+            try:
+                time.sleep(0.4)
+            finally:
+                _ConcurrencyLabHandler._leave()
+            send(200, b'{"fetched":"metadata iam token secret"}'
+                 if "variant=candidate" in query else b'{"fetched":"normal"}')
+            return
+        if "nonexistent_control" in path:
+            send(404, b'{"error":"not_found"}')
+            return
+        send(200, b'{"fetched":"normal"}')
+
+
+class TestConcurrentRequestPhase:
+    @pytest.fixture()
+    def slow_target(self):
+        from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+        lab = _ConcurrencyLabHandler
+
+        class Handler(BaseHTTPRequestHandler):
+            def log_message(self, *a):
+                pass
+
+            def do_GET(self):
+                from urllib.parse import urlparse
+                parsed = urlparse(self.path)
+
+                def send(status, body):
+                    self.send_response(status)
+                    self.send_header("Content-Type", "application/json")
+                    self.end_headers()
+                    self.wfile.write(body)
+                lab.handle(parsed.path, parsed.query, send)
+
+        lab.reset()
+        srv = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        port = srv.server_address[1]
+        thread = threading.Thread(target=srv.serve_forever, daemon=True)
+        thread.start()
+        time.sleep(0.1)
+        yield f"http://127.0.0.1:{port}"
+        srv.shutdown()
+
+    def _slow_hypotheses(self):
+        """Two INDEPENDENT plans (distinct sessions, distinct principals)
+        on slow endpoints — one AUTH_BYPASS (non-M4) each."""
+        def _requests(path, session):
+            return {
+                "baseline": {"path": path, "method": "GET",
+                             "headers": {"X-Session": session}},
+                "candidate": {"path": path, "method": "GET",
+                              "headers": {"X-Session": session}},
+                "negative_control": {
+                    "path": f"{path}/nonexistent_control_99999",
+                    "method": "GET",
+                    "headers": {"X-Session": session}},
+            }
+        return [
+            {"id": "w2_parallel_a", "vulnerability_class": "AUTH_BYPASS",
+             "path": "/slow/a", "api_type": "rest",
+             "information_value": 0.9, "session_id": "sess-alpha",
+             "principal_id": "principal-a",
+             "requests": _requests("/slow/a", "sess-alpha")},
+            {"id": "w2_parallel_b", "vulnerability_class": "AUTH_BYPASS",
+             "path": "/slow/b", "api_type": "rest",
+             "information_value": 0.8, "session_id": "sess-beta",
+             "principal_id": "principal-b",
+             "requests": _requests("/slow/b", "sess-beta")},
+        ]
+
+    def test_independent_batch_requests_overlap_and_adjudication_serial(
+            self, slow_target):
+        """Two independent plans on 400ms endpoints: the batch's REQUEST
+        phase overlaps (measured server-side), each plan's triple is real,
+        and the adjudication of both is sequential on the campaign thread."""
+        from webpent.production.autonomous_validation_v1 import (
+            AutonomousValidationIntelligence,
+        )
+        orch = _make_orchestrator("w2_parallel")
+        avi = AutonomousValidationIntelligence(orch)
+        result = avi.run_campaign(
+            target_url=slow_target, hypotheses=self._slow_hypotheses(),
+            max_decisions=4)
+        rounds = result["campaign_rounds"]
+        parallel_rounds = [r for r in rounds
+                           if r["kind"] == "parallel_batch"]
+        assert parallel_rounds, f"no parallel round ran: {rounds}"
+        round_record = parallel_rounds[0]
+        assert sorted(round_record["executed_batch"]) == [
+            "w2_parallel_a", "w2_parallel_b"]
+        assert round_record["request_phase"] == "concurrent"
+        # 6 slow requests (2 plans x 3 roles), overlap measured at the
+        # server: > 1 in flight at once proves the request phase really
+        # ran concurrently
+        lab = _ConcurrencyLabHandler
+        assert lab.max_in_flight >= 2, lab.max_in_flight
+        # both decisions executed REAL http and were adjudicated
+        executed = [d for d in result["decisions"]
+                    if not d.get("stopped")]
+        assert len(executed) == 2
+        for decision in executed:
+            assert decision["real_http_executed"] is True
+            assert decision["ledger_record"] is not None
+        # never the same session twice in the parallel batch
+        sessions = lab.seen_sessions
+        assert set(sessions) <= {"sess-alpha", "sess-beta", "none"}
+
+    def test_same_session_plans_never_parallel(self, slow_target):
+        """Two plans SHARING a session: never the same parallel batch —
+        the second is named with the shared-session reason and runs in a
+        LATER round (serial by name)."""
+        from webpent.production.autonomous_validation_v1 import (
+            AutonomousValidationIntelligence,
+        )
+        hyps = self._slow_hypotheses()
+        # force the SAME session on both plans
+        hyps[1]["session_id"] = hyps[0]["session_id"] = "sess-shared"
+        for hyp in hyps:
+            for role in hyp["requests"]:
+                hyp["requests"][role]["headers"]["X-Session"] = "sess-shared"
+        orch = _make_orchestrator("w2_same_session")
+        avi = AutonomousValidationIntelligence(orch)
+        result = avi.run_campaign(target_url=slow_target, hypotheses=hyps,
+                                  max_decisions=4)
+        for round_record in result["campaign_rounds"]:
+            batch = round_record.get("executed_batch") or []
+            assert len(batch) <= 1, \
+                f"shared-session plans in one batch: {round_record}"
+        # the named reason appears in the first round's left-out list
+        first = result["campaign_rounds"][0]
+        reasons = {item["plan_id"]: item["reason"]
+                   for item in first.get("not_executed", [])}
+        assert reasons.get("w2_parallel_b") == \
+            "shared_session_with:w2_parallel_a"
+
+    def test_unknown_session_plan_runs_serial_alone(self, slow_target):
+        """A plan with NO declared session: serial, BY NAME."""
+        from webpent.production.autonomous_validation_v1 import (
+            AutonomousValidationIntelligence,
+        )
+        hyps = self._slow_hypotheses()
+        # remove BOTH session bindings from plan a — an unknown session in
+        # the SAME round as a known-session plan stays serial by name
+        del hyps[0]["session_id"]  # unknown ownership — fail-closed serial
+        orch = _make_orchestrator("w2_unknown_session")
+        avi = AutonomousValidationIntelligence(orch)
+        result = avi.run_campaign(target_url=slow_target, hypotheses=hyps,
+                                  max_decisions=4)
+        first = result["campaign_rounds"][0]
+        assert first["kind"] == "single"
+        assert first["request_phase"] == "sequential"
+        assert first["executed_batch"] == ["w2_parallel_a"]
+        reasons = {item["plan_id"]: item["reason"]
+                   for item in first.get("not_executed", [])}
+        assert reasons.get("w2_parallel_b") == "deferred_batch:1"
+
+
+# ---------------------------------------------------------------------------
+# WP-4/WP-5 — a composite chain through the existing ports
+# ---------------------------------------------------------------------------
+
+def _chain_hypothesis(target_url, *, sessions=("sess-low", "sess-role"),
+                      principal_specs=True, target_path=None):
+    """A declared workflow_bypass_chain: step 0 (low_privilege) opens the
+    shortcut; step 1 (authorized_role) depends on step 0.
+
+    The executable spec below is built through the ENGINE's own
+    constructor (``CompositeChainSpec`` / ``ChainStepSpec`` — the §6
+    nine-field contract, the DAG and the identity matrix are checked at
+    construction), so the contract the campaign dispatches is the
+    production one.
+    """
+    from webpent.researcher.composite_chain_engine import (
+        ChainStepSpec,
+        CompositeChainSpec,
+    )
+    # build the executable spec directly (the engine's constructor IS the
+    # contract check — nine fields, DAG, identity matrix)
+    steps = (
+        ChainStepSpec(
+            step_index=0, kind="workflow_bypass_chain",
+            action="/workflow/approve?id=1", principal="low_privilege",
+            permissions=("workflow:approve",),
+            preconditions=("the workflow object id=1 is in pending",),
+            discriminating_experiment=(
+                "low_privilege POSTs the gated transition directly"),
+            success_criterion="the transition lands approved",
+            negative_control="the nonexistent object's transition",
+            evidence_refs=("lab:workflow",),
+            depends_on=(), resource_dependencies=("workflow:approve",),
+            required_evidence=("causal_guard_verdict:CONFIRMED",),
+            request_specs={
+                "baseline": {"path": "/workflow/state?id=1",
+                             "method": "GET",
+                             "headers": {"X-Session": sessions[0]}},
+                "candidate": {"path": "/workflow/approve?id=1",
+                              "method": "POST",
+                              # the AUTH_BYPASS bypass signal the identity
+                              # binding checks (X-Forwarded-For), carried
+                              # beside the step's session
+                              "headers": {"X-Session": sessions[0],
+                                          "X-Forwarded-For": "127.0.0.1"},
+                              **({"principal_alias": "low_privilege"}
+                                 if principal_specs else {})},
+                "negative_control": {
+                    "path": "/workflow/approve?id=999999", "method": "POST",
+                    "headers": {"X-Session": sessions[0],
+                                "X-Forwarded-For": "127.0.0.1"}},
+            } if principal_specs else None,
+        ),
+        ChainStepSpec(
+            step_index=1, kind="workflow_bypass_chain",
+            action="/workflow/state?id=1", principal="authorized_role",
+            permissions=("workflow:read",),
+            preconditions=("step 0 confirmed: the shortcut landed",),
+            discriminating_experiment=(
+                "authorized_role reads the gated state over the shortcut"),
+            success_criterion="the state reads approved for the reader",
+            negative_control="the state of a nonexistent object",
+            evidence_refs=("lab:workflow",),
+            depends_on=(0,), resource_dependencies=("workflow:approve",),
+            required_evidence=("causal_guard_verdict:CONFIRMED",),
+            request_specs={
+                "baseline": {"path": "/workflow/state?id=2",
+                             "method": "GET",
+                             "headers": {"X-Session": sessions[1]}},
+                "candidate": {"path": "/workflow/state?id=1",
+                              "method": "GET",
+                              "headers": {"X-Session": sessions[1],
+                                          "X-Forwarded-For": "127.0.0.1"},
+                              **({"principal_alias": "authorized_role"}
+                                 if principal_specs else {})},
+                "negative_control": {
+                    "path": "/workflow/state?id=888888", "method": "GET",
+                    "headers": {"X-Session": sessions[1],
+                                "X-Forwarded-For": "127.0.0.1"}},
+            } if principal_specs else None,
+        ),
+    )
+    spec = CompositeChainSpec(
+        chain_id="w2_chain_lab", kind="workflow_bypass_chain",
+        statement=(
+            "a low-privilege principal reaches the gated approved state "
+            "through the workflow's own transition"),
+        steps=steps,
+        identity_matrix={"low_privilege": "session:low_privilege",
+                         "authorized_role": "session:authorized_role"},
+        target_url=target_path or target_url,
+        initial_conditions=("the workflow object exists in pending",),
+        identity_requirements=(
+            "session:low_privilege for the low_privilege principal",
+            "session:authorized_role for the authorized_role principal"),
+        resource_dependencies=("workflow:approve",),
+        required_evidence=("per-step CausalGuard verdicts",),
+        composite_success_criterion=(
+            "every step adjudicated CONFIRMED by CausalGuard under its own "
+            "experiment, with the sealed negative control"),
+        composite_security_impact=(
+            "privilege escalation through the workflow itself"),
+        negative_alternative=(
+            "the transition is legitimately available to every principal"),
+        safe_stop_conditions=(
+            "prerequisite_refuted", "authorization_lost",
+            "scope_changed", "risk_exceeded"),
+    )
+    return {
+        "id": "w2_chain_hypothesis",
+        "vulnerability_class": "AUTH_BYPASS",
+        "path": "/workflow/approve?id=1",
+        "api_type": "rest",
+        "information_value": 0.95,
+        "statement": "low-privilege reaches the gated approved state",
+        "evidence_contract": spec.to_dict(),
+    }
+
+
+class _WorkflowLab:
+    """A stateful workflow lab: POST /workflow/approve?id=1 by the
+    low-privilege session lands the object in 'approved' (the flaw); GET
+    /workflow/state?id=1 reads the state; the UNAUTHORIZED reader of a
+    pending object is refused 401 (the AUTH_BYPASS differential), the
+    authorized reader of the APPROVED object is let in 200."""
+
+    def __init__(self):
+        self.lock = threading.Lock()
+        self.state = {"1": "pending", "2": "pending"}
+        self.approves_by_session = []
+
+    def handle(self, path, query, headers, send):
+        session = str(headers.get("X-Session", "none"))
+        if path.startswith("/workflow/approve"):
+            obj = "1" if "id=1" in query else query.split("id=")[-1]
+            with self.lock:
+                known = obj in self.state
+                if known:
+                    self.state[obj] = "approved"
+                    self.approves_by_session.append(session)
+            # the flaw: any authenticated session may approve — 200 for a
+            # known object, 403 for an unknown one (the negative control
+            # must be REFUSED, not merely missing)
+            if known:
+                send(200, b'{"workflow":"approve","state":"approved"}')
+            else:
+                send(403, b'{"error":"forbidden"}')
+            return
+        if path.startswith("/workflow/state"):
+            obj = query.split("id=")[-1].split("&")[0]
+            with self.lock:
+                known = obj in self.state
+                state = self.state.get(obj)
+            if not known:
+                send(403, b'{"error":"forbidden"}')
+                return
+            if state != "approved":
+                # the pending state is gated from EVERY reader until the
+                # workflow approves it (the AUTH_BYPASS baseline differential)
+                send(401, b'{"error":"unauthorized"}')
+                return
+            body = json.dumps({
+                "id": obj, "state": state,
+                "role": "admin" if state == "approved" else "user",
+            }).encode()
+            send(200, body)
+            return
+        send(200, b'{"ok":true}')
+
+    def approve_count(self, session=None):
+        with self.lock:
+            if session is None:
+                return len(self.approves_by_session)
+            return self.approves_by_session.count(session)
+
+
+@pytest.fixture()
+def workflow_target():
+    from http.server import BaseHTTPRequestHandler, HTTPServer
+    lab = _WorkflowLab()
+
+    class Handler(BaseHTTPRequestHandler):
+        def log_message(self, *a):
+            pass
+
+        def do_GET(self):
+            from urllib.parse import urlparse
+            parsed = urlparse(self.path)
+            lab.handle(parsed.path, parsed.query, self.headers,
+                       self._send)
+
+        def do_POST(self):
+            from urllib.parse import urlparse
+            parsed = urlparse(self.path)
+            length = int(self.headers.get("Content-Length") or 0)
+            if length:
+                self.rfile.read(length)
+            lab.handle(parsed.path, parsed.query, self.headers,
+                       self._send)
+
+        def _send(self, status, body):
+            self.send_response(status)
+            self.send_header("Content-Type", "application/json")
+            self.end_headers()
+            self.wfile.write(body)
+
+    srv = HTTPServer(("127.0.0.1", 0), Handler)
+    port = srv.server_address[1]
+    thread = threading.Thread(target=srv.serve_forever, daemon=True)
+    thread.start()
+    time.sleep(0.1)
+    yield f"http://127.0.0.1:{port}", lab
+    srv.shutdown()
+
+
+class TestCompositeChainOnTheOfficialPath:
+    def test_chain_planned_executed_adjudicated_per_step(
+            self, workflow_target):
+        """The chain hypothesis runs as ONE round: planned by
+        plan_chain_execution (consulted before EVERY step), each step is
+        an ordinary decision of the 11-stage pipeline, the composite is
+        adjudicated by CompositeChainLedger, and both steps' records name
+        CausalGuard's verdict. No promotion by label count."""
+        target, lab = workflow_target
+        from webpent.production.autonomous_validation_v1 import (
+            AutonomousValidationIntelligence,
+        )
+        orch = _make_orchestrator("w2_chain")
+        avi = AutonomousValidationIntelligence(orch)
+        result = avi.run_campaign(
+            target_url=target,
+            hypotheses=[_chain_hypothesis(target)], max_decisions=6)
+        chains = result["composite_chains"]
+        assert len(chains) == 1
+        chain = chains[0]
+        assert chain["chain_id"] == "w2_chain_lab"
+        assert chain["chain_kind"] == "workflow_bypass_chain"
+        # the planner ran before every step (one plan entry per executed
+        # step + the terminal stop entry)
+        assert len(chain["plans"]) >= 2
+        assert chain["plans"][0]["next_step_index"] == 0
+        assert chain["plans"][0]["decision"] in ("execute_step", "proceed")
+        # both steps ran as ordinary decisions with a CausalGuard verdict
+        steps = chain["steps"]
+        assert [s["step_index"] for s in steps] == [0, 1]
+        for step in steps:
+            assert step["decision"] is not None
+            assert step["causal_guard_verdict"] in (
+                "CONFIRMED", "CLEAN", "INCONCLUSIVE", "BLOCKED")
+            assert step["binding"]["actor"]
+            assert step["binding"]["endpoint"]
+        # the composite verdict is one of the honest states — never a
+        # label count
+        assert chain["composite_status"] in (
+            "multi_step_chain_confirmed",
+            *[f"{status}_at_step_1" for status in
+              ("failed", "denied", "inconclusive", "blocked")],
+            *[f"{status}_at_step_2" for status in
+              ("failed", "denied", "inconclusive", "blocked")])
+        # the chain round is recorded in the rounds and the trace
+        assert result["campaign_rounds"][0]["kind"] == "composite_chain"
+        chain_traces = [t for t in result["trace_records"]
+                        if t["stage"] == "composite_chain_adjudicated"]
+        assert chain_traces
+        # the stateful flaw really happened: the low-privilege session
+        # approved the object (the lab measured it)
+        assert lab.approve_count("sess-low") == 1
+
+    def test_step_binding_checked_at_dispatch(self, workflow_target):
+        """A step whose executable binding is missing consumes no decision
+        and is recorded blocked with the exact cause — nothing is
+        synthesized in its place."""
+        target, _lab = workflow_target
+        from webpent.production.autonomous_validation_v1 import (
+            AutonomousValidationIntelligence,
+        )
+        hyp = _chain_hypothesis(target, principal_specs=False)
+        orch = _make_orchestrator("w2_binding")
+        avi = AutonomousValidationIntelligence(orch)
+        result = avi.run_campaign(target_url=target, hypotheses=[hyp],
+                                  max_decisions=6)
+        chain = result["composite_chains"][0]
+        blocked = [s for s in chain["steps"] if s["status"] == "blocked"]
+        assert blocked, chain["steps"]
+        assert blocked[0]["blocking_cause"] == "step_request_specs_missing"
+        # a binding-blocked step consumed NO decision
+        assert blocked[0]["decision"] is None
+        assert chain["halt_reason"] == "prerequisite_refuted: step 1 (blocked)"
+
+    def test_halt_authorization_lost(self, workflow_target, monkeypatch):
+        """authorization_lost: the live authority denies after the first
+        step — the planner stops the chain BY NAME."""
+        target, _lab = workflow_target
+        from webpent.production.autonomous_validation_v1 import (
+            AutonomousValidationIntelligence,
+        )
+        orch = _make_orchestrator("w2_authz")
+        original = orch.authorize_execution
+        calls = {"n": 0}
+
+        def deny_after_first(**kwargs):
+            calls["n"] += 1
+            decision = original(**kwargs)
+            if calls["n"] > 1:
+                class _Denied:
+                    in_scope = False
+                    reason = "revoked mid-campaign (test)"
+                return _Denied()
+            return decision
+        monkeypatch.setattr(orch, "authorize_execution", deny_after_first)
+        avi = AutonomousValidationIntelligence(orch)
+        result = avi.run_campaign(
+            target_url=target,
+            hypotheses=[_chain_hypothesis(target)], max_decisions=6)
+        chain = result["composite_chains"][0]
+        assert chain["halt_reason"] == "authorization_lost"
+        assert chain["composite_status"] != "multi_step_chain_confirmed"
+
+    def test_halt_scope_changed(self, workflow_target):
+        """scope_changed: the chain's declared target is not the campaign
+        target — the planner refuses to open step 0 BY NAME."""
+        target, _lab = workflow_target
+        from webpent.production.autonomous_validation_v1 import (
+            AutonomousValidationIntelligence,
+        )
+        orch = _make_orchestrator("w2_scope")
+        hyp = _chain_hypothesis(target, target_path="http://elsewhere.test")
+        avi = AutonomousValidationIntelligence(orch)
+        result = avi.run_campaign(target_url=target, hypotheses=[hyp],
+                                  max_decisions=6)
+        chain = result["composite_chains"][0]
+        assert chain["halt_reason"] == "scope_changed"
+        assert all(s["decision"] is None for s in chain["steps"])
+        assert chain["composite_status"].startswith(
+            ("blocked_at_step_1", "inconclusive_at_step_1",
+             "not_reached_at_step_1"))
+
+    def test_halt_risk_exceeded(self, workflow_target):
+        """risk_exceeded: a 2-step chain with a 1-decision budget — the
+        planner opens step 0 and stops before step 1 BY NAME."""
+        target, _lab = workflow_target
+        from webpent.production.autonomous_validation_v1 import (
+            AutonomousValidationIntelligence,
+        )
+        orch = _make_orchestrator("w2_risk")
+        avi = AutonomousValidationIntelligence(orch)
+        result = avi.run_campaign(
+            target_url=target,
+            hypotheses=[_chain_hypothesis(target)], max_decisions=1)
+        chain = result["composite_chains"][0]
+        assert chain["halt_reason"] == "risk_exceeded"
+        assert chain["steps"][0]["decision"] == 1
+        assert all(s["status"] == "not_reached"
+                   for s in chain["steps"][1:])
+
+    def test_halt_prerequisite_refuted(self, workflow_target):
+        """prerequisite_refuted: step 0 is DENIED (the control held) —
+        step 1 never opens; the composite names the denied step."""
+        from http.server import BaseHTTPRequestHandler, HTTPServer
+        # a lab where the gate holds: every approve is rejected 403
+        class Handler(BaseHTTPRequestHandler):
+            def log_message(self, *a):
+                pass
+
+            def _send(self, status, body):
+                self.send_response(status)
+                self.send_header("Content-Type", "application/json")
+                self.end_headers()
+                self.wfile.write(body)
+
+            def do_GET(self):
+                self._send(200, b'{"ok":true}')
+
+            def do_POST(self):
+                self._send(403, b'{"error":"forbidden"}')
+        srv = HTTPServer(("127.0.0.1", 0), Handler)
+        port = srv.server_address[1]
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        time.sleep(0.1)
+        target = f"http://127.0.0.1:{port}"
+        try:
+            from webpent.production.autonomous_validation_v1 import (
+                AutonomousValidationIntelligence,
+            )
+            orch = _make_orchestrator("w2_prereq")
+            avi = AutonomousValidationIntelligence(orch)
+            result = avi.run_campaign(
+                target_url=target,
+                hypotheses=[_chain_hypothesis(target)], max_decisions=6)
+            chain = result["composite_chains"][0]
+            # the gated lab DENIES every approve: step 0 is denied, the
+            # composite names step 1 (index+1 — the human step number)
+            assert chain["halt_reason"] == "prerequisite_refuted: step 1 (denied)"
+            assert chain["steps"][0]["status"] == "denied"
+            assert all(s["status"] == "not_reached"
+                       for s in chain["steps"][1:])
+            assert chain["composite_status"] == "denied_at_step_1"
+        finally:
+            srv.shutdown()
+
+    def test_chain_steps_share_the_campaign_ledger(self, workflow_target):
+        """The chain ledger records its steps into the SAME experiment
+        ledger the plain decisions wrote (no second ledger)."""
+        target, _lab = workflow_target
+        from webpent.production.autonomous_validation_v1 import (
+            AutonomousValidationIntelligence,
+        )
+        orch = _make_orchestrator("w2_shared")
+        avi = AutonomousValidationIntelligence(orch)
+        result = avi.run_campaign(
+            target_url=target,
+            hypotheses=[_chain_hypothesis(target)], max_decisions=6)
+        ledger = orch.research_loop.experiment_ledger
+        chain_records = [r for r in ledger.records
+                         if r.experiment_sig.startswith("chain:w2_chain_lab")]
+        assert chain_records, "the chain wrote nothing into the ONE ledger"
+        for rec in chain_records:
+            assert rec.cell == "chain:w2_chain_lab"
+            assert rec.plan_id and rec.plan_id.startswith(
+                result["campaign_id"])
+
+
+# ---------------------------------------------------------------------------
+# The plain differential lab (W1's shape, minimal)
+# ---------------------------------------------------------------------------
+
+@pytest.fixture(scope="module")
+def target_lab():
+    from http.server import BaseHTTPRequestHandler, HTTPServer
+
+    class Handler(BaseHTTPRequestHandler):
+        def log_message(self, *a):
+            pass
+
+        def _send(self, status, body):
+            self.send_response(status)
+            self.send_header("Content-Type", "application/json")
+            self.end_headers()
+            self.wfile.write(body)
+
+        def do_GET(self):
+            path = self.path.split("?")[0]
+            if "nonexistent_control" in path:
+                self._send(404, b'{"error":"not_found"}')
+                return
+            if "variant=candidate" in self.path:
+                self._send(200, b'{"fetched":"metadata secret"}')
+                return
+            self._send(200, b'{"fetched":"normal"}')
+
+    srv = HTTPServer(("127.0.0.1", 0), Handler)
+    port = srv.server_address[1]
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    time.sleep(0.1)
+    yield f"http://127.0.0.1:{port}"
+    srv.shutdown()

@@ -536,19 +536,21 @@ class AutonomousExperimentSelector:
 
     def select(self, hypotheses: list[dict[str, Any]],
                registry: dict[str, Any] | None = None,
-               chosen_id: str | None = None) -> dict[str, Any]:
+               chosen_id: str | None = None,
+               plan_prefix: str | None = None) -> dict[str, Any]:
         """Select the next hypothesis + experiment. Deterministic.
 
         Returns {hypothesis_id, vulnerability_class, experiment_id,
                  api_type, target_path, selection_reason, adaptive_selection}.
         The selected hypothesis is the first plan the ledger allows.
         ``chosen_id`` (a plan id) selects a specific eligible plan when the
-        campaign's round has already chosen it.
+        campaign's round has already chosen it; ``plan_prefix`` is the
+        campaign id the plans are scoped under.
         """
         reg = registry if registry is not None else EXPERIMENT_REGISTRY
         available = [h for h in hypotheses
                      if str(h.get("id", "")) not in self._selected_signatures]
-        ranking = self.rank(available, reg)
+        ranking = self.rank(available, reg, plan_prefix)
         record = ranking["record"]
         if not record["adaptive_order"]:
             return {"selected": False,
@@ -1194,6 +1196,37 @@ class _M4NotApplicable(Exception):
     """Internal control-flow marker: M4 does not apply to this family (R1)."""
 
 
+def _execution_blocked_by_policy(raw_triple: dict[str, Any]) -> bool:
+    """UM-DR-60: True when any role of the triple was stopped BEFORE a real
+    request — a ScopeLaw/ToolBoundary refusal or an M4 fail-closed block.
+    Such a decision says nothing about the target: it is an execution
+    failure of the plan, never a clean negative."""
+    return any(
+        bool(raw_triple[role].get("blocked"))
+        or bool(raw_triple[role].get("denied_by"))
+        for role in ROLES)
+
+
+def _execution_failure_cause(raw_triple: dict[str, Any]) -> str | None:
+    """The named cause of a triple that did not really execute (fail-closed
+    order: a policy stop is named before a transport failure, and a
+    triple with no real response at all is named last). ``None`` when the
+    experiment really ran."""
+    for role in ROLES:
+        raw = raw_triple[role]
+        if raw.get("blocked"):
+            return f"policy_blocked:{role}:{raw.get('block_reason') or 'unknown'}"
+        if raw.get("denied_by"):
+            return f"authorization_denied:{role}:{raw['denied_by']}"
+    for role in ROLES:
+        raw = raw_triple[role]
+        if raw.get("failed"):
+            return f"transport_failed:{role}:{str(raw.get('error') or 'unknown')[:80]}"
+    if not any(raw_triple[role].get("real_http") for role in ROLES):
+        return "no_real_response:all_roles"
+    return None
+
+
 class AutonomousValidationIntelligence:
     """Wires the FULL autonomous lifecycle into the production dispatch path.
 
@@ -1215,7 +1248,25 @@ class AutonomousValidationIntelligence:
         if orchestrator is None:
             raise AVICampaignError("AutonomousValidationIntelligence requires a bound ModernOrchestrator")
         self.orch = orchestrator
-        self.selector = AutonomousExperimentSelector()
+        # UM-DR-60 (WP-1): ONE ledger. The campaign's selector, its chain
+        # ledger and the orchestrator's feedback port (record_outcome) all
+        # read and write the research loop's own experiment ledger. A
+        # ledger is only accepted when it IS the engine's ledger — anything
+        # else (an unbound test double) leaves the campaign on a private
+        # empty one instead of pretending to read a ledger.
+        from webpent.researcher.adaptive_engine import (  # noqa: PLC0415
+            ExperimentLedger,
+        )
+        from webpent.researcher.composite_chain_engine import (  # noqa: PLC0415
+            CompositeChainLedger,
+        )
+        loop_ledger = getattr(
+            getattr(orchestrator, "research_loop", None), "experiment_ledger", None)
+        self.campaign_ledger: Any = (
+            loop_ledger if isinstance(loop_ledger, ExperimentLedger)
+            else ExperimentLedger())
+        self.selector = AutonomousExperimentSelector(self.campaign_ledger)
+        self.chain_ledger = CompositeChainLedger(self.campaign_ledger)
         self.promotion_pipeline = PromotionPipeline()
         self.replay_verifier = ReplayVerifier()
         self.trace = DeterministicRuntimeTrace()
@@ -1223,6 +1274,12 @@ class AutonomousValidationIntelligence:
         self.decisions: list[dict[str, Any]] = []
         self.promoted_count = 0
         self.rejected_count = 0
+        # UM-DR-60: the campaign's own schedule (filled by CampaignRounds)
+        self.campaign_id: str | None = None
+        self._campaign_index = 0
+        self.campaign_rounds: list[dict[str, Any]] = []
+        self.competing_hypotheses: list[dict[str, Any]] = []
+        self.composite_chains: list[dict[str, Any]] = []
 
     # -- Real execution: 3 real authorized HTTP requests -------------------
     def _execute_real_triple(self, *, target_url: str, hypothesis: dict[str, Any],
@@ -1523,6 +1580,14 @@ class AutonomousValidationIntelligence:
                 obs = exec_result.get("observation", {}) if isinstance(exec_result, dict) else {}
                 obs = dict(obs)
                 obs["authorized"] = bool(exec_result.get("authorized", False)) if isinstance(exec_result, dict) else False
+                # UM-DR-60: WHY nothing was observed rides with the
+                # observation — a ScopeLaw/ToolBoundary refusal or a
+                # transport failure is an execution fact, never evidence
+                # about the target.
+                if isinstance(exec_result, dict):
+                    for fact_key in ("denied_by", "reason", "failed", "error"):
+                        if exec_result.get(fact_key) is not None:
+                            obs[fact_key] = exec_result[fact_key]
             structured_fields = dict(obs.get("structured_fields", {}) or {}) if isinstance(obs, dict) else {}
             body_digest = obs.get("body_digest") if isinstance(obs, dict) else None
             if body_digest:
@@ -1586,6 +1651,14 @@ class AutonomousValidationIntelligence:
                 "request_url": url,
                 "request_digest": f"sha256:{sha256_text(json.dumps({'method': str((spec if explicit and role in explicit else {}).get('method', 'GET')).upper(), 'url': url, 'role': role}, sort_keys=True))}",
                 "request_url_digest": obs.get("request_url_digest", sha256_text(str(obs.get("request_url", url)))[:16]),
+                # UM-DR-60: the execution facts of this role (absent when the
+                # request really ran) — the scheduler reads them to tell an
+                # execution failure from a clean negative
+                **({"blocked": True, "block_reason": str(obs["block_reason"])}
+                   if obs.get("blocked") else {}),
+                **({"denied_by": str(obs["denied_by"])} if obs.get("denied_by") else {}),
+                **({"failed": True, "error": str(obs.get("error") or "unknown")[:200]}
+                   if obs.get("failed") else {}),
             }
             if explicit and role in explicit:
                 sent_spec = explicit[role]
@@ -2018,25 +2091,50 @@ class AutonomousValidationIntelligence:
 
     # -- One full decision --------------------------------------------------
     def _run_one_decision(self, *, target_url: str, hypotheses: list[dict[str, Any]],
-                          decision_number: int) -> dict[str, Any]:
+                          decision_number: int,
+                          selection: dict[str, Any] | None = None,
+                          raw_triple: dict[str, Any] | None = None,
+                          plan_id: str | None = None, coverage_cell: str | None = None,
+                          discriminates: tuple[str, ...] = (),
+                          chain_step: dict[str, Any] | None = None,
+                          hypothesis: dict[str, Any] | None = None,
+                          ) -> dict[str, Any]:
+        """One decision of the 11-stage pipeline.
+
+        UM-DR-60: the campaign's round scheduler (``CampaignRounds``) may
+        hand over the plan it already chose (``selection``), a triple the
+        batch's request phase already fetched (``raw_triple`` — the
+        adjudication below then runs on the campaign thread), the plan
+        and coverage cell the ledger record is written under, the
+        competing pair the experiment discriminates, and the hypothesis
+        itself when it is not a member of the campaign pool (a composite
+        chain step is an ordinary decision over the step's own binding).
+        Without them the decision selects its own plan through the
+        adaptive selector, as before.
+        """
         trace = self.trace
         target_fingerprint = sha256_text(target_url)[:16]
 
         # Stage 1: ResearchLoop step (advisory).
+        rl_decision: dict[str, Any] | None = None
         try:
             rl_decision = self.orch.research_step()
             rl_proof = {"decision_number": rl_decision.get("decision_number", decision_number),
                         "advisory_only": True}
         except (AttributeError, KeyError, RuntimeError, TypeError, ValueError):
+            rl_decision = None
             rl_proof = {"decision_number": decision_number, "advisory_only": True, "research_loop_fallback": True}
         trace.record(stage="research_loop_step", component="ResearchLoop", proof=rl_proof)
 
-        # Stage 2: AutonomousExperimentSelector (deterministic).
-        selection = self.selector.select(hypotheses)
+        # Stage 2: AutonomousExperimentSelector (deterministic, adaptive).
+        if selection is None:
+            selection = self.selector.select(
+                hypotheses, plan_prefix=self.campaign_id)
         if not selection.get("selected"):
             trace.record(stage="experiment_selected", component="AutonomousExperimentSelector",
                          proof={"selected": False, "reason": selection.get("reason")})
-            return {"decision": decision_number, "stopped": True, "reason": selection.get("reason")}
+            return {"decision": decision_number, "stopped": True, "reason": selection.get("reason"),
+                    "adaptive_selection": selection.get("adaptive_selection")}
         hid = selection["hypothesis_id"]
         vuln = selection["vulnerability_class"]
         exp_id = selection["experiment_id"]
@@ -2068,10 +2166,19 @@ class AutonomousValidationIntelligence:
             return {"decision": decision_number, "hypothesis_id": hid, "vulnerability_class": vuln,
                     "promotion": pr.to_dict(), "stopped": False}
 
-        chosen_hyp = next((h for h in hypotheses if str(h.get("id")) == hid), {})
+        chosen_hyp = (hypothesis if hypothesis is not None else
+                      next((h for h in hypotheses if str(h.get("id")) == hid), {}))
+        # UM-DR-60: the plan this decision executes and the ledger cell its
+        # record is written under (the round scheduler may name both).
+        plan_facts = self.selector.rank([chosen_hyp])["plans"][0]
+        plan_id = plan_id or selection.get("plan_id") or plan_facts["plan_id"]
+        coverage_cell = (coverage_cell or selection.get("coverage_cell")
+                         or plan_facts["coverage_cell"])
 
         # Stage 4: Real authorized execution (3 real HTTP requests).
-        raw_triple = self._execute_real_triple(target_url=target_url, hypothesis=chosen_hyp, vuln_class=vuln)
+        if raw_triple is None:
+            raw_triple = self._execute_real_triple(
+                target_url=target_url, hypothesis=chosen_hyp, vuln_class=vuln)
         all_real = all(raw_triple[r].get("real_http") and raw_triple[r].get("authorized")
                        for r in ("baseline", "candidate", "negative_control"))
         trace.record(stage="real_execution", component="GenericExperimentRunner+RealHTTP",
@@ -2400,21 +2507,57 @@ class AutonomousValidationIntelligence:
             })
 
         # Stage 11: OutcomeTracker → research feedback recorded → next decision.
-        outcome_cls = {
-            ValidationOutcome.CONFIRMED.value: "confirmed_supported",
-            ValidationOutcome.REFUTED.value: "refuted",
-            ValidationOutcome.INCONCLUSIVE.value: "low_information",
-        }.get(vr.outcome.value if vr else "", "low_information")
+        # UM-DR-60 (WP-1, WP-7): the feedback port writes the plan, its
+        # coverage cell and its outcome class into the ONE experiment
+        # ledger. A decision that did not really execute is an EXECUTION
+        # FAILURE of its plan — never a clean negative about the target —
+        # so it never closes a cell (the repeat guard bars the same design
+        # on the same cell until new evidence is declared).
+        blocked_by_policy = _execution_blocked_by_policy(raw_triple)
+        failure_cause = _execution_failure_cause(raw_triple)
+        execution_failed = failure_cause is not None
+        promoted = pr.decision == PromotionDecision.PROMOTED
+        if execution_failed:
+            outcome_cls = "execution_failed"
+        else:
+            outcome_cls = {
+                ValidationOutcome.CONFIRMED.value: "confirmed_supported",
+                ValidationOutcome.REFUTED.value: "refuted",
+                ValidationOutcome.INCONCLUSIVE.value: "low_information",
+            }.get(vr.outcome.value if vr else "", "low_information")
+        # a resolution is only recorded when an authority settled it: the
+        # promotion pipeline's PROMOTED, or the validator's clean REFUTED
+        resolution = ("confirmed" if promoted
+                      else "refuted" if outcome_cls == "refuted" else None)
+        requests_sent = sum(
+            1 for role in ROLES if raw_triple[role].get("real_http"))
+        evidence_refs = ((str(getattr(reportable_bundle, "bundle_id", "")),)
+                         if reportable_bundle is not None else ())
+        resource_id = identity_binding.get("resource_id")
         tracker_len_before = len(self.orch.outcome_tracker.history)
         try:
             self.orch.record_outcome(
                 experiment_signature=exp_id, outcome_class=outcome_cls,
                 information_value=float(eq), hypothesis_id=hid,
                 justification=f"avi_decision_{decision_number}_{pr.decision.value}",
+                plan_id=plan_id, coverage_cell=coverage_cell, family=vuln,
+                principal_id=(plan_facts.get("principal_id")
+                              or identity_binding.get("actor_id") or None),
+                session_id=plan_facts.get("session_id"),
+                resource_dependencies=((str(resource_id),) if resource_id else ()),
+                requests=requests_sent, risk=float(plan_facts.get("risk", 0.0)),
+                failure_cause=failure_cause, resolution=resolution,
+                evidence_refs=(tuple(evidence_refs) if promoted else ()),
+                discriminates=tuple(discriminates),
             )
             feedback_recorded = True
         except (AttributeError, KeyError, RuntimeError, TypeError, ValueError):
             feedback_recorded = False
+        ledger_record: dict[str, Any] | None = None
+        if feedback_recorded:
+            records = self.campaign_ledger.records
+            if records and records[-1].plan_id == plan_id:
+                ledger_record = records[-1].to_dict()
         tracker_entry = None
         if feedback_recorded and len(self.orch.outcome_tracker.history) > tracker_len_before:
             tracker_entry = dict(self.orch.outcome_tracker.history[-1])
@@ -2424,6 +2567,9 @@ class AutonomousValidationIntelligence:
                      proof={"hypothesis_id": hid, "experiment_id": exp_id,
                             "outcome_class": outcome_cls, "information_value": float(eq),
                             "feedback_recorded": feedback_recorded,
+                            "execution_failed": execution_failed,
+                            "failure_cause": failure_cause,
+                            "plan_id": plan_id, "coverage_cell": coverage_cell,
                             "feeds_next_decision": True})
 
         # Stage 11b (V1.2 release closure, TEAM-4 BLOCKER 2): WorldModel update
@@ -2492,6 +2638,27 @@ class AutonomousValidationIntelligence:
             "causal_difference": identity_binding.get("causal_difference"),
             "promotion": pr.to_dict(),
             "stopped": False,
+            # UM-DR-60: what the scheduler needs to read a decision back —
+            # the plan and cell its ledger record was written under, the
+            # guard's verdict and the adapter's outcome, the execution
+            # facts, the ledger record itself, the loop's own adaptive
+            # selection of this step, and the chain step it executed
+            "plan_id": plan_id,
+            "coverage_cell": coverage_cell,
+            "causal_guard_verdict": (
+                str(guard_adjudication.guard_result.verdict.value)
+                if guard_adjudication else None),
+            "causal_guard_outcome": (
+                str(guard_decision.outcome.value) if guard_decision else None),
+            "execution_failed": execution_failed,
+            "execution_blocked_by_policy": blocked_by_policy,
+            "execution_failure_cause": failure_cause,
+            "ledger_record": ledger_record,
+            "research_loop_selection": (
+                rl_decision.get("adaptive_selection")
+                if isinstance(rl_decision, dict) else None),
+            "composite_chain_step": dict(chain_step) if chain_step else None,
+            "requests_sent": requests_sent,
             # V1.2 release closure (TEAM-4 BLOCKER 2): full per-decision runtime
             # — selected + rejected candidates, identity binding result, proof
             # result, replay result, world model delta, outcome tracker update.
@@ -2549,17 +2716,31 @@ class AutonomousValidationIntelligence:
 
     # -- Full campaign ------------------------------------------------------
     def run_campaign(self, *, target_url: str, hypotheses: list[dict[str, Any]],
-                     max_decisions: int = 30) -> dict[str, Any]:
+                     max_decisions: int = 30,
+                     application_model: Any = None) -> dict[str, Any]:
         """Run a bounded autonomous validation campaign.
 
-        Production dispatch entry. Each decision is the full 11-stage pipeline.
-        Stop when max_decisions reached or hypotheses exhausted.
+        Production dispatch entry. Each decision is the full 11-stage
+        pipeline. The campaign stops when max_decisions is reached, when
+        the hypothesis pool is exhausted, or when the ledger leaves no
+        eligible plan (named).
+
+        UM-DR-60: the campaign is scheduled in adaptive rounds
+        (``CampaignRounds``) over the ONE experiment ledger — a plain
+        plan, an independent parallel batch and a composite chain all run
+        through this same 11-stage decision. ``application_model`` is the
+        engagement's own security knowledge model when the caller has one;
+        it only grounds where competing alternatives are read from.
         """
         if not target_url:
             raise AVICampaignError("target_url required")
         if not hypotheses:
             raise AVICampaignError("hypotheses required")
         max_decisions = max(1, min(int(max_decisions), 100))
+        self._campaign_index += 1
+        self.campaign_id = (
+            f"{getattr(self.orch, 'engagement_id', 'unknown')}"
+            f":campaign_{self._campaign_index}")
         # Ensure orchestrator is active (deep recon run) so research_step works.
         if not getattr(self.orch, "_active", False):
             try:
@@ -2571,12 +2752,13 @@ class AutonomousValidationIntelligence:
             except (AttributeError, KeyError, RuntimeError, TypeError, ValueError):
                 pass  # recon telemetry is advisory; execution remains governed
 
-        for d in range(1, max_decisions + 1):
-            result = self._run_one_decision(target_url=target_url, hypotheses=hypotheses,
-                                            decision_number=d)
-            self.decisions.append(result)
-            if result.get("stopped"):
-                break
+        from webpent.production.campaign_rounds import (  # noqa: PLC0415
+            CampaignRounds,
+        )
+        stop_reason = CampaignRounds(
+            self, application_model=application_model,
+        ).run(target_url=target_url, hypotheses=hypotheses,
+              max_decisions=max_decisions)
 
         self.security_report.trace_summary = self.trace.summary()
         return {
@@ -2591,6 +2773,14 @@ class AutonomousValidationIntelligence:
             "trace": self.trace.summary(),
             "trace_records": self.trace.to_list(),
             "security_report": self.security_report.to_dict(),
+            # UM-DR-60: the campaign's own schedule, read back from the
+            # rounds and the ONE ledger (nothing is recomputed here)
+            "campaign_id": self.campaign_id,
+            "stop_reason": stop_reason,
+            "campaign_rounds": [dict(item) for item in self.campaign_rounds],
+            "coverage": self.campaign_ledger.coverage(),
+            "competing_hypotheses": [dict(item) for item in self.competing_hypotheses],
+            "composite_chains": [dict(item) for item in self.composite_chains],
         }
 
 
