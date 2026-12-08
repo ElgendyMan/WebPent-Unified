@@ -235,6 +235,7 @@ UMDR47_W_20261125_THAW_PATHS = frozenset({
     "src/webpent/state/state.py",
     "src/webpent/shared/prioritization.py",
     "src/webpent/production/autonomous_validation_v1.py",
+    "src/webpent/live_hunter/research_loop.py",
     "src/webpent/shared/learned_context.py",
     "src/webpent/config/settings.py",
     "src/webpent/agents/rabbit_hole/agent.py",
@@ -458,6 +459,10 @@ TEAM_MERGE_V152_LINEAGE_DRIFT_PATHS = frozenset(
         "src/webpent/llm_researcher/providers/openai_compatible.py",
         "src/webpent/llm_researcher/tool_boundary.py",
         "src/webpent/production/autonomous_validation_v1.py",
+        # UM-DR-60 (2026-12-08): a declared thaw — the experiment ledger's
+        # record_outcome is written by the ONE official scheduler path
+        # (re-pinned by scripts/refreeze_manifest_umdr60.py).
+        "src/webpent/live_hunter/research_loop.py",
         "src/webpent/production/experiment_fabric.py",
         "src/webpent/production/production_spine.py",
         "src/webpent/recon/auth_handler.py",
