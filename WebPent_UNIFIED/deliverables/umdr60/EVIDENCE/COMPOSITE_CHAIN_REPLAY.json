@@ -1,7 +1,8 @@
 {
   "artifact": "(e) multi-step chain, per-step adjudication + replay",
+  "contract": "tests/test_umdr60_w2_rounds_and_chains.py::_chain_hypothesis \u2014 the suite's own declared contract (chain_id w2_chain_lab) on the suite's own _WorkflowLab; one fresh lab per run",
   "main_campaign": {
-    "chain_id": "art_chain_lab",
+    "chain_id": "w2_chain_lab",
     "chain_kind": "workflow_bypass_chain",
     "plans": [
       {
@@ -46,7 +47,7 @@
           "preconditions": [
             "the workflow object id=1 is in pending"
           ],
-          "scope": "http://127.0.0.1:40665",
+          "scope": "http://127.0.0.1:46359",
           "session_requirement": "session:low_privilege"
         },
         "status": "confirmed",
@@ -55,12 +56,12 @@
         "blocking_cause": null,
         "validator_outcome": "CONFIRMED",
         "promotion": "PROMOTED",
-        "proof_bundle_id": "proof_bundle_75697bd30f264196833b790eab19ca3c",
+        "proof_bundle_id": "proof_bundle_b9e76365ec3849edb8451c2f534bdc15",
         "replay_verified": true,
         "requests_sent": 3,
-        "plan_id": "umdr60_art_chain:campaign_1:art_chain_hypothesis#step0",
+        "plan_id": "umdr60_art_chain:campaign_1:w2_chain_hypothesis#step0",
         "evidence_refs": [
-          "proof_bundle_75697bd30f264196833b790eab19ca3c"
+          "proof_bundle_b9e76365ec3849edb8451c2f534bdc15"
         ],
         "resolution": "confirmed",
         "outcome_class": "confirmed_supported"
@@ -86,39 +87,43 @@
           "preconditions": [
             "step 0 confirmed: the shortcut landed"
           ],
-          "scope": "http://127.0.0.1:40665",
+          "scope": "http://127.0.0.1:46359",
           "session_requirement": "session:authorized_role"
         },
-        "status": "inconclusive",
+        "status": "confirmed",
         "causal_guard_verdict": "CONFIRMED",
         "failure_cause": null,
         "blocking_cause": null,
         "validator_outcome": "CONFIRMED",
-        "promotion": "REJECTED",
-        "proof_bundle_id": null,
+        "promotion": "PROMOTED",
+        "proof_bundle_id": "proof_bundle_d614d3b2dffa43309cfd0ac6d76337d4",
         "replay_verified": true,
         "requests_sent": 3,
-        "plan_id": "umdr60_art_chain:campaign_1:art_chain_hypothesis#step1",
-        "evidence_refs": [],
-        "resolution": null,
+        "plan_id": "umdr60_art_chain:campaign_1:w2_chain_hypothesis#step1",
+        "evidence_refs": [
+          "proof_bundle_d614d3b2dffa43309cfd0ac6d76337d4"
+        ],
+        "resolution": "confirmed",
         "outcome_class": "confirmed_supported"
       }
     ],
-    "composite_status": "inconclusive_at_step_2",
-    "first_failure": "step 2 (workflow_bypass_chain) inconclusive: CONFIRMED",
+    "composite_status": "multi_step_chain_confirmed",
+    "first_failure": null,
     "halt_reason": null,
     "decisions": [
       1,
       2
     ],
-    "campaign_id": "umdr60_art_chain:campaign_1"
+    "campaign_id": "umdr60_art_chain:campaign_1",
+    "approvals_by_low_privilege_session": 1
   },
   "per_step_adjudication": [
     {
       "step_index": 0,
       "status": "confirmed",
       "causal_guard_verdict": "CONFIRMED",
-      "proof_bundle_id": "proof_bundle_75697bd30f264196833b790eab19ca3c",
+      "promotion": "PROMOTED",
+      "proof_bundle_id": "proof_bundle_b9e76365ec3849edb8451c2f534bdc15",
       "replay_verified": true,
       "binding": {
         "endpoint": "/workflow/approve?id=1",
@@ -132,15 +137,16 @@
         "preconditions": [
           "the workflow object id=1 is in pending"
         ],
-        "scope": "http://127.0.0.1:40665",
+        "scope": "http://127.0.0.1:46359",
         "session_requirement": "session:low_privilege"
       }
     },
     {
       "step_index": 1,
-      "status": "inconclusive",
+      "status": "confirmed",
       "causal_guard_verdict": "CONFIRMED",
-      "proof_bundle_id": null,
+      "promotion": "PROMOTED",
+      "proof_bundle_id": "proof_bundle_d614d3b2dffa43309cfd0ac6d76337d4",
       "replay_verified": true,
       "binding": {
         "endpoint": "/workflow/state?id=1",
@@ -154,20 +160,94 @@
         "preconditions": [
           "step 0 confirmed: the shortcut landed"
         ],
-        "scope": "http://127.0.0.1:40665",
+        "scope": "http://127.0.0.1:46359",
         "session_requirement": "session:authorized_role"
       }
     }
   ],
   "halt_ladder": {
-    "prerequisite_refuted": null,
+    "prerequisite_refuted": "prerequisite_refuted: step 1 (denied)",
     "authorization_lost": "authorization_lost",
     "scope_changed": "scope_changed",
-    "risk_exceeded": "prerequisite_refuted: step 1 (inconclusive)"
+    "risk_exceeded": "risk_exceeded"
+  },
+  "halt_ladder_runs": {
+    "prerequisite_refuted": {
+      "halt_reason": "prerequisite_refuted: step 1 (denied)",
+      "composite_status": "denied_at_step_1",
+      "first_failure": "step 1 (workflow_bypass_chain) denied: validator_refuted:the control held",
+      "step_statuses": [
+        "denied",
+        "not_reached"
+      ],
+      "step_decisions": [
+        1,
+        null
+      ],
+      "decisions_executed": 1
+    },
+    "authorization_lost": {
+      "halt_reason": "authorization_lost",
+      "composite_status": "blocked_at_step_1",
+      "first_failure": "step 1 (workflow_bypass_chain) blocked: execution_blocked:authorization_denied:baseline:ScopeLaw",
+      "step_statuses": [
+        "blocked"
+      ],
+      "step_decisions": [
+        1
+      ],
+      "decisions_executed": 1
+    },
+    "scope_changed": {
+      "halt_reason": "scope_changed",
+      "composite_status": "blocked_at_step_1",
+      "first_failure": "step 1 (workflow_bypass_chain) blocked: scope_changed",
+      "step_statuses": [],
+      "step_decisions": [],
+      "decisions_executed": 0
+    },
+    "risk_exceeded": {
+      "halt_reason": "risk_exceeded",
+      "composite_status": "not_reached_at_step_2",
+      "first_failure": "step 2 (workflow_bypass_chain) not_reached: not_reached",
+      "step_statuses": [
+        "confirmed",
+        "not_reached"
+      ],
+      "step_decisions": [
+        1,
+        null
+      ],
+      "decisions_executed": 1
+    }
+  },
+  "no_fabricated_success": {
+    "halt_reason": null,
+    "composite_status": "inconclusive_at_step_2",
+    "first_failure": "step 2 (workflow_bypass_chain) inconclusive: promotion_REJECTED:semantic_identity_bound",
+    "step_statuses": [
+      "confirmed",
+      "inconclusive"
+    ],
+    "step_decisions": [
+      1,
+      2
+    ],
+    "decisions_executed": 2,
+    "removed_header": "X-Forwarded-For=127.0.0.1"
+  },
+  "halt_ladder_measured": {
+    "prerequisite_refuted": true,
+    "authorization_lost": true,
+    "scope_changed": true,
+    "risk_exceeded": true
   },
   "measured": {
     "planner_consulted_before_every_step": true,
     "every_step_has_guard_verdict": true,
-    "composite_never_label_count": true
+    "composite_never_label_count": true,
+    "every_executed_step_confirmed_and_replayed": true,
+    "four_halt_reasons_each_measured": true,
+    "incomplete_signal_never_confirms": true
   }
 }

@@ -1,15 +1,15 @@
 # UMDR42 Phase B — Full-Project Audit Findings
 
-Generated 2026-11-19. Total: 107 findings (0 high, 104 medium, 1 low, 2 info).
+Generated 2026-11-19. Total: 108 findings (0 high, 104 medium, 1 low, 3 info).
 
-Categories: dead-code, error, lint, markers, weak-code
+Categories: dead-code, error, markers, tooling, weak-code
 
 ---
 
 ## UMDR42-001 [MEDIUM] (dead-code) — 3 unreferenced public symbol(s)
 
-- **File:** `src/webpent/adapters/controlled_target/adapter.py` (line 136))
-- **Detail:** do_DELETE (FunctionDef, line 136); bind_target_spec (FunctionDef, line 233); supports_operation (FunctionDef, line 598)
+- **File:** `src/webpent/adapters/controlled_target/adapter.py` (line 598))
+- **Detail:** supports_operation (FunctionDef, line 598); do_DELETE (FunctionDef, line 136); bind_target_spec (FunctionDef, line 233)
 
 ## UMDR42-002 [MEDIUM] (dead-code) — 2 unreferenced public symbol(s)
 
@@ -173,8 +173,8 @@ Categories: dead-code, error, lint, markers, weak-code
 
 ## UMDR42-034 [MEDIUM] (dead-code) — 1 unreferenced public symbol(s)
 
-- **File:** `src/webpent/live_hunter/research_loop.py` (line 192))
-- **Detail:** long_horizon_metrics (FunctionDef, line 192)
+- **File:** `src/webpent/live_hunter/research_loop.py` (line 202))
+- **Detail:** long_horizon_metrics (FunctionDef, line 202)
 
 ## UMDR42-035 [MEDIUM] (dead-code) — 1 unreferenced public symbol(s)
 
@@ -263,8 +263,8 @@ Categories: dead-code, error, lint, markers, weak-code
 
 ## UMDR42-052 [MEDIUM] (dead-code) — 1 unreferenced public symbol(s)
 
-- **File:** `src/webpent/production/autonomous_validation_v1.py` (line 310))
-- **Detail:** bind_ledger (FunctionDef, line 310)
+- **File:** `src/webpent/production/autonomous_validation_v1.py` (line 319))
+- **Detail:** bind_ledger (FunctionDef, line 319)
 
 ## UMDR42-053 [MEDIUM] (dead-code) — 1 unreferenced public symbol(s)
 
@@ -294,7 +294,7 @@ Categories: dead-code, error, lint, markers, weak-code
 ## UMDR42-058 [MEDIUM] (dead-code) — 3 unreferenced public symbol(s)
 
 - **File:** `src/webpent/recon/autonomous_crawler.py` (line 228))
-- **Detail:** handle_starttag (FunctionDef, line 228); handle_data (FunctionDef, line 265); handle_endtag (FunctionDef, line 261)
+- **Detail:** handle_starttag (FunctionDef, line 228); handle_endtag (FunctionDef, line 261); handle_data (FunctionDef, line 265)
 
 ## UMDR42-059 [MEDIUM] (dead-code) — 1 unreferenced public symbol(s)
 
@@ -399,7 +399,7 @@ Categories: dead-code, error, lint, markers, weak-code
 ## UMDR42-079 [MEDIUM] (dead-code) — 3 unreferenced public symbol(s)
 
 - **File:** `src/webpent/shared/http_discovery.py` (line 140))
-- **Detail:** handle_starttag (FunctionDef, line 140); handle_data (FunctionDef, line 182); handle_endtag (FunctionDef, line 186)
+- **Detail:** handle_starttag (FunctionDef, line 140); handle_endtag (FunctionDef, line 186); handle_data (FunctionDef, line 182)
 
 ## UMDR42-080 [MEDIUM] (dead-code) — 1 unreferenced public symbol(s)
 
@@ -536,8 +536,13 @@ Categories: dead-code, error, lint, markers, weak-code
 - **File:** `src/`
 - **Detail:** all modules compile
 
-## UMDR42-107 [INFO] (lint) — ruff findings: 3359
+## UMDR42-107 [INFO] (tooling) — ruff not installed in sandbox
 
-- **File:** `src/`
-- **Detail:** Full list in ruff output; categorized counts in detail. This is pre-existing tracked debt (ruff ratchet baseline in scripts/quality/ruff_baseline.json governs CI); recorded for the audit, fix handled via the ratchet, not one-by-one here. | top codes: E501=2215, E702=303, E701=169, UP037=86, I001=82, B008=32, `Mapping`=31, F401=30, UP045=30, `Iterable`,=26
+- **File:** `-`
+- **Detail:** -
+
+## UMDR42-108 [INFO] (tooling) — bandit not installed in sandbox
+
+- **File:** `-`
+- **Detail:** -
 

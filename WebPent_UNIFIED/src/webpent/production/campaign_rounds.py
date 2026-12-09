@@ -594,6 +594,11 @@ class CampaignRounds:
                      decision: int | None, guard: str | None, cause: str | None,
                      blocking_cause: str | None, plan_id: str | None,
                      decision_data: dict[str, Any] | None = None) -> dict[str, Any]:
+        """One step's record. ``failure_cause`` is the cause of EVERY status
+        other than confirmed (the engine's own meaning of the field: the
+        step and its cause, when not confirmed) — a step the promotion
+        pipeline refused is recorded inconclusive WITH the refusal and its
+        failed gates, never as a bare verdict next to "CONFIRMED"."""
         binding, _ = self._step_binding(spec, step)
         data = decision_data or {}
         return {
@@ -606,7 +611,7 @@ class CampaignRounds:
             "binding": binding,
             "status": status,
             "causal_guard_verdict": guard,
-            "failure_cause": cause if status in ("blocked", "failed") else None,
+            "failure_cause": cause,
             "blocking_cause": blocking_cause,
             "validator_outcome": data.get("validator_outcome"),
             "promotion": (data.get("promotion") or {}).get("decision"),

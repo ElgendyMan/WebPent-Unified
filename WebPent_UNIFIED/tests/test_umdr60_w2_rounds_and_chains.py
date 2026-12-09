@@ -784,6 +784,41 @@ class TestCompositeChainOnTheOfficialPath:
         finally:
             srv.shutdown()
 
+    def test_an_inconclusive_step_names_the_promotion_refusal(
+            self, workflow_target):
+        """A step CausalGuard confirms but the promotion pipeline refuses is
+        recorded inconclusive WITH the refusal and its failed gates — the
+        composite names that step and that cause, the step is never
+        confirmed and the chain is never confirmed (no fabricated success).
+        The contract is the suite's own one with the bypass signal left out
+        of step 1's candidate request."""
+        target, _lab = workflow_target
+        from webpent.production.autonomous_validation_v1 import (
+            AutonomousValidationIntelligence,
+        )
+        hyp = _chain_hypothesis(target)
+        candidate = (hyp["evidence_contract"]["steps"][1]
+                     ["request_specs"]["candidate"])
+        assert candidate["headers"].pop("X-Forwarded-For") == "127.0.0.1"
+        orch = _make_orchestrator("w2_inconclusive_cause")
+        avi = AutonomousValidationIntelligence(orch)
+        result = avi.run_campaign(target_url=target, hypotheses=[hyp],
+                                  max_decisions=6)
+        chain = result["composite_chains"][0]
+        assert chain["steps"][0]["status"] == "confirmed"
+        refused = chain["steps"][1]
+        assert refused["decision"] is not None
+        assert refused["status"] == "inconclusive"
+        assert refused["causal_guard_verdict"] == "CONFIRMED"
+        assert refused["promotion"] == "REJECTED"
+        assert refused["proof_bundle_id"] is None
+        # the refusal itself and the gates that refused it are recorded
+        assert refused["failure_cause"].startswith("promotion_REJECTED:")
+        assert chain["composite_status"] == "inconclusive_at_step_2"
+        assert refused["failure_cause"] in chain["first_failure"]
+        assert chain["first_failure"].startswith(
+            "step 2 (workflow_bypass_chain) inconclusive: ")
+
     def test_chain_steps_share_the_campaign_ledger(self, workflow_target):
         """The chain ledger records its steps into the SAME experiment
         ledger the plain decisions wrote (no second ledger)."""

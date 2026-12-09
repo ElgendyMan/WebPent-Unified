@@ -46,10 +46,15 @@ Declared by this window (DRIFT_REGISTER.md, UM-DR-60 section):
        only; no queue, no ledger, no ranking, no execution path of its
        own — the research loop remains the only scheduler). Proof:
        tests/test_umdr60_w2_rounds_and_chains.py.
-       Pinned once at its introduction; RE-PINNED ONE more time before the
-       close, for the four ruff findings on its own lines (import order,
-       an unused exception variable, two line lengths) — no behavior
-       change; the same proof suite was re-run on the re-pinned bytes.
+       Pinned once at its introduction; RE-PINNED TWICE before the close,
+       both declared here: (1) the four ruff findings on its own lines
+       (import order, an unused exception variable, two line lengths — no
+       behavior change); (2) the honesty review of the composite record: a
+       step the promotion pipeline refuses is recorded inconclusive WITH
+       the refusal and its failed gates (the cause of every non-confirmed
+       step is recorded; before, an inconclusive step's cause was dropped
+       and the composite read "inconclusive: CONFIRMED"). Proof of (2):
+       test_an_inconclusive_step_names_the_promotion_refusal.
   REMOVED STALE ENTRIES: NONE.
 """
 from __future__ import annotations
@@ -66,9 +71,9 @@ UMDR60_REPINNED_FILES = (
     "src/webpent/production/autonomous_validation_v1.py",
     "src/webpent/production/advisory_registration.py",
     "src/webpent/graph/builder.py",
-    # a new pin of THIS window, re-pinned once for its own lint fixes
-    # (docstring item 7); it is listed as re-pinned so the script records
-    # the move old -> new instead of refusing a drifted new pin.
+    # a new pin of THIS window, re-pinned twice before the close (docstring
+    # item 7); it is listed as re-pinned so the script records the move
+    # old -> new instead of refusing a drifted new pin.
     "src/webpent/production/campaign_rounds.py",
 )
 UMDR60_NEW_PINS: tuple[str, ...] = ()

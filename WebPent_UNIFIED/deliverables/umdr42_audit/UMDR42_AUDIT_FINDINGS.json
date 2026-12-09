@@ -2,7 +2,7 @@
   "generated": "2026-11-19",
   "tool": "umdr42 phase B audit",
   "counts": {
-    "total": 107,
+    "total": 108,
     "high": 0,
     "medium": 104,
     "low": 1
@@ -13,9 +13,9 @@
       "category": "dead-code",
       "severity": "medium",
       "file": "src/webpent/adapters/controlled_target/adapter.py",
-      "line": "136)",
+      "line": "598)",
       "title": "3 unreferenced public symbol(s)",
-      "detail": "do_DELETE (FunctionDef, line 136); bind_target_spec (FunctionDef, line 233); supports_operation (FunctionDef, line 598)"
+      "detail": "supports_operation (FunctionDef, line 598); do_DELETE (FunctionDef, line 136); bind_target_spec (FunctionDef, line 233)"
     },
     {
       "id": "UMDR42-002",
@@ -310,9 +310,9 @@
       "category": "dead-code",
       "severity": "medium",
       "file": "src/webpent/live_hunter/research_loop.py",
-      "line": "192)",
+      "line": "202)",
       "title": "1 unreferenced public symbol(s)",
-      "detail": "long_horizon_metrics (FunctionDef, line 192)"
+      "detail": "long_horizon_metrics (FunctionDef, line 202)"
     },
     {
       "id": "UMDR42-035",
@@ -472,9 +472,9 @@
       "category": "dead-code",
       "severity": "medium",
       "file": "src/webpent/production/autonomous_validation_v1.py",
-      "line": "310)",
+      "line": "319)",
       "title": "1 unreferenced public symbol(s)",
-      "detail": "bind_ledger (FunctionDef, line 310)"
+      "detail": "bind_ledger (FunctionDef, line 319)"
     },
     {
       "id": "UMDR42-053",
@@ -528,7 +528,7 @@
       "file": "src/webpent/recon/autonomous_crawler.py",
       "line": "228)",
       "title": "3 unreferenced public symbol(s)",
-      "detail": "handle_starttag (FunctionDef, line 228); handle_data (FunctionDef, line 265); handle_endtag (FunctionDef, line 261)"
+      "detail": "handle_starttag (FunctionDef, line 228); handle_endtag (FunctionDef, line 261); handle_data (FunctionDef, line 265)"
     },
     {
       "id": "UMDR42-059",
@@ -717,7 +717,7 @@
       "file": "src/webpent/shared/http_discovery.py",
       "line": "140)",
       "title": "3 unreferenced public symbol(s)",
-      "detail": "handle_starttag (FunctionDef, line 140); handle_data (FunctionDef, line 182); handle_endtag (FunctionDef, line 186)"
+      "detail": "handle_starttag (FunctionDef, line 140); handle_endtag (FunctionDef, line 186); handle_data (FunctionDef, line 182)"
     },
     {
       "id": "UMDR42-080",
@@ -964,12 +964,21 @@
     },
     {
       "id": "UMDR42-107",
-      "category": "lint",
+      "category": "tooling",
       "severity": "info",
-      "file": "src/",
+      "file": "-",
       "line": 0,
-      "title": "ruff findings: 3359",
-      "detail": "Full list in ruff output; categorized counts in detail. This is pre-existing tracked debt (ruff ratchet baseline in scripts/quality/ruff_baseline.json governs CI); recorded for the audit, fix handled via the ratchet, not one-by-one here. | top codes: E501=2215, E702=303, E701=169, UP037=86, I001=82, B008=32, `Mapping`=31, F401=30, UP045=30, `Iterable`,=26"
+      "title": "ruff not installed in sandbox",
+      "detail": "-"
+    },
+    {
+      "id": "UMDR42-108",
+      "category": "tooling",
+      "severity": "info",
+      "file": "-",
+      "line": 0,
+      "title": "bandit not installed in sandbox",
+      "detail": "-"
     }
   ]
 }
