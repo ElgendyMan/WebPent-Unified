@@ -1,0 +1,69 @@
+{
+  "artifact": "(d) identity-conflicting plans never parallelized",
+  "independent_sessions": {
+    "rounds": [
+      {
+        "kind": "parallel_batch",
+        "executed_batch": [
+          "art_parallel_a",
+          "art_parallel_b"
+        ],
+        "request_phase": "concurrent",
+        "not_executed": [],
+        "batches": [
+          [
+            "art_parallel_a",
+            "art_parallel_b"
+          ]
+        ]
+      },
+      {
+        "kind": "none_eligible",
+        "executed_batch": null,
+        "request_phase": null,
+        "not_executed": null,
+        "batches": null
+      }
+    ],
+    "measured_server_overlap": 2,
+    "decisions_executed": 2
+  },
+  "shared_session": {
+    "rounds": [
+      {
+        "kind": "single",
+        "executed_batch": [
+          "art_parallel_a"
+        ],
+        "request_phase": "sequential",
+        "not_executed": [
+          {
+            "plan_id": "art_parallel_b",
+            "reason": "shared_session_with:art_parallel_a"
+          }
+        ]
+      },
+      {
+        "kind": "single",
+        "executed_batch": [
+          "art_parallel_b"
+        ],
+        "request_phase": "sequential",
+        "not_executed": []
+      },
+      {
+        "kind": "none_eligible",
+        "executed_batch": null,
+        "request_phase": null,
+        "not_executed": null
+      }
+    ],
+    "measured_server_overlap": 1,
+    "decisions_executed": 2
+  },
+  "measured": {
+    "independent_batch_overlapped": true,
+    "shared_session_never_same_batch": true,
+    "shared_session_named_by_reason": true
+  }
+}

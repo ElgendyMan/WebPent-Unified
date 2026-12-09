@@ -1,0 +1,50 @@
+{
+  "schema": "umdr60-r6-at-the-selection/1.0.0",
+  "artifact": "threat-model: R6 (multi-principal execution) on the direct API path",
+  "entry_point": "AutonomousValidationIntelligence.run_campaign (no graph node in front)",
+  "flag": "WEBPENT_MULTI_PRINCIPAL_EXECUTION_ENABLED",
+  "before_the_gate_existed": {
+    "source": "campaign result measured on the pre-fix tree by scripts/umdr60_tmr_diag.py (worklogs/umdr60/tmr_flag_off_before.json)",
+    "flag": "off",
+    "decisions_executed": 2,
+    "composite_chains": 1,
+    "composite_status": "multi_step_chain_confirmed"
+  },
+  "after": {
+    "flag_off": {
+      "flag": "off",
+      "decisions_executed": 0,
+      "stop_reason": "no_eligible_hypothesis",
+      "composite_chains": 0,
+      "composite_status": null,
+      "step_statuses": [],
+      "approvals_by_low_privilege_session": 0,
+      "approvals_total": 0,
+      "gated_exclusions": [
+        {
+          "reason": "multi_principal_execution_flag_gated",
+          "cause": "flag_disabled_nothing_schedulable"
+        }
+      ]
+    },
+    "flag_on": {
+      "flag": "on",
+      "decisions_executed": 2,
+      "stop_reason": "no_available_hypotheses",
+      "composite_chains": 1,
+      "composite_status": "multi_step_chain_confirmed",
+      "step_statuses": [
+        "confirmed",
+        "confirmed"
+      ],
+      "approvals_by_low_privilege_session": 1,
+      "approvals_total": 1,
+      "gated_exclusions": []
+    }
+  },
+  "measured": {
+    "flag_off_sends_nothing": true,
+    "flag_off_names_the_gate": true,
+    "flag_on_confirms_the_chain": true
+  }
+}

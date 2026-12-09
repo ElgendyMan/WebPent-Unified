@@ -1,0 +1,436 @@
+{
+  "artifact": "(b) live campaign trace + (c) repeat guard in step()",
+  "campaign_id": "umdr60_art_plain:campaign_1",
+  "stop_reason": "no_available_hypotheses",
+  "decisions_executed": 3,
+  "decisions": [
+    {
+      "decision": 1,
+      "selected_plan": "art_confirm_ssrf",
+      "experiment_id": "exp_ssrf_v1",
+      "executed_action": [
+        {
+          "role": "baseline",
+          "method": "GET",
+          "url": "http://127.0.0.1:43155/confirm/ssrf"
+        },
+        {
+          "role": "candidate",
+          "method": "GET",
+          "url": "http://127.0.0.1:43155/confirm/ssrf?variant=candidate&class=ssrf"
+        },
+        {
+          "role": "negative_control",
+          "method": "GET",
+          "url": "http://127.0.0.1:43155/confirm/ssrf/nonexistent_control_99999"
+        }
+      ],
+      "observation": [
+        {
+          "role": "baseline",
+          "status_code": 200,
+          "response_digest": "b6626c1f41d14a17"
+        },
+        {
+          "role": "candidate",
+          "status_code": 200,
+          "response_digest": "46e92cda91dd93d1"
+        },
+        {
+          "role": "negative_control",
+          "status_code": 404,
+          "response_digest": "73430036eff0176a"
+        }
+      ],
+      "causal_guard_verdict": "CLEAN",
+      "validator_outcome": "INCONCLUSIVE",
+      "promotion": "REJECTED",
+      "proof_bundle_id": null,
+      "replay_verified": false,
+      "ledger_record": {
+        "plan_id": "umdr60_art_plain:campaign_1:art_confirm_ssrf",
+        "experiment_sig": "exp_ssrf_v1",
+        "coverage_cell": "SSRF||/confirm/ssrf",
+        "family": "SSRF",
+        "principal_id": "unauthenticated",
+        "session_id": null,
+        "resource_dependencies": [
+          "/confirm/ssrf"
+        ],
+        "requests": 3,
+        "risk": 0.2,
+        "outcome_class": "low_information",
+        "resolution": null,
+        "failure_cause": null,
+        "discriminates": [
+          "art_confirm_ssrf",
+          "art_confirm_ssrf::null_alternative"
+        ],
+        "outcome": "inconclusive",
+        "info_gained": 1.0,
+        "evidence_refs": [],
+        "recorded_at": "2026-12-09T21:11:35.584457+00:00"
+      },
+      "research_loop_selection": {
+        "engine": "select_adaptive",
+        "ledger": "ResearchControlLoop.experiment_ledger",
+        "legacy_order": [],
+        "adaptive_order": [],
+        "values": {},
+        "excluded": [],
+        "order_changed": false,
+        "ledger_records": 0
+      }
+    },
+    {
+      "decision": 2,
+      "selected_plan": "art_refute_ssrf",
+      "experiment_id": "exp_ssrf_v1",
+      "executed_action": [
+        {
+          "role": "baseline",
+          "method": "GET",
+          "url": "http://127.0.0.1:43155/refute/ssrf"
+        },
+        {
+          "role": "candidate",
+          "method": "GET",
+          "url": "http://127.0.0.1:43155/refute/ssrf?variant=candidate&class=ssrf"
+        },
+        {
+          "role": "negative_control",
+          "method": "GET",
+          "url": "http://127.0.0.1:43155/refute/ssrf/nonexistent_control_99999"
+        }
+      ],
+      "observation": [
+        {
+          "role": "baseline",
+          "status_code": 200,
+          "response_digest": "46e92cda91dd93d1"
+        },
+        {
+          "role": "candidate",
+          "status_code": 200,
+          "response_digest": "46e92cda91dd93d1"
+        },
+        {
+          "role": "negative_control",
+          "status_code": 404,
+          "response_digest": "73430036eff0176a"
+        }
+      ],
+      "causal_guard_verdict": "CLEAN",
+      "validator_outcome": "REFUTED",
+      "promotion": "REJECTED",
+      "proof_bundle_id": null,
+      "replay_verified": false,
+      "ledger_record": {
+        "plan_id": "umdr60_art_plain:campaign_1:art_refute_ssrf",
+        "experiment_sig": "exp_ssrf_v1",
+        "coverage_cell": "SSRF||/refute/ssrf",
+        "family": "SSRF",
+        "principal_id": "unauthenticated",
+        "session_id": null,
+        "resource_dependencies": [
+          "/refute/ssrf"
+        ],
+        "requests": 3,
+        "risk": 0.2,
+        "outcome_class": "refuted",
+        "resolution": "refuted",
+        "failure_cause": null,
+        "discriminates": [
+          "art_refute_ssrf",
+          "art_refute_ssrf::null_alternative"
+        ],
+        "outcome": "discriminated",
+        "info_gained": 2.0,
+        "evidence_refs": [],
+        "recorded_at": "2026-12-09T21:11:35.603389+00:00"
+      },
+      "research_loop_selection": {
+        "engine": "select_adaptive",
+        "ledger": "ResearchControlLoop.experiment_ledger",
+        "legacy_order": [],
+        "adaptive_order": [],
+        "values": {},
+        "excluded": [],
+        "order_changed": false,
+        "ledger_records": 4
+      }
+    },
+    {
+      "decision": 3,
+      "selected_plan": "art_confirm_info",
+      "experiment_id": "exp_infodisc_v1",
+      "executed_action": [
+        {
+          "role": "baseline",
+          "method": "GET",
+          "url": "http://127.0.0.1:43155/confirm/info_disclosure"
+        },
+        {
+          "role": "candidate",
+          "method": "GET",
+          "url": "http://127.0.0.1:43155/confirm/info_disclosure?variant=candidate&class=info_disclosure"
+        },
+        {
+          "role": "negative_control",
+          "method": "GET",
+          "url": "http://127.0.0.1:43155/confirm/info_disclosure/nonexistent_control_99999"
+        }
+      ],
+      "observation": [
+        {
+          "role": "baseline",
+          "status_code": 200,
+          "response_digest": "e8adba17a9885a44"
+        },
+        {
+          "role": "candidate",
+          "status_code": 200,
+          "response_digest": "b636c7c439d2ca34"
+        },
+        {
+          "role": "negative_control",
+          "status_code": 404,
+          "response_digest": "73430036eff0176a"
+        }
+      ],
+      "causal_guard_verdict": "CLEAN",
+      "validator_outcome": "INCONCLUSIVE",
+      "promotion": "REJECTED",
+      "proof_bundle_id": null,
+      "replay_verified": false,
+      "ledger_record": {
+        "plan_id": "umdr60_art_plain:campaign_1:art_confirm_info",
+        "experiment_sig": "exp_infodisc_v1",
+        "coverage_cell": "INFO_DISCLOSURE||/confirm/info_disclosure",
+        "family": "INFO_DISCLOSURE",
+        "principal_id": "unauthenticated",
+        "session_id": null,
+        "resource_dependencies": [
+          "/confirm/info_disclosure"
+        ],
+        "requests": 3,
+        "risk": 0.2,
+        "outcome_class": "low_information",
+        "resolution": null,
+        "failure_cause": null,
+        "discriminates": [
+          "art_confirm_info",
+          "art_confirm_info::null_alternative"
+        ],
+        "outcome": "inconclusive",
+        "info_gained": 1.0,
+        "evidence_refs": [],
+        "recorded_at": "2026-12-09T21:11:35.621699+00:00"
+      },
+      "research_loop_selection": {
+        "engine": "select_adaptive",
+        "ledger": "ResearchControlLoop.experiment_ledger",
+        "legacy_order": [],
+        "adaptive_order": [],
+        "values": {},
+        "excluded": [],
+        "order_changed": false,
+        "ledger_records": 8
+      }
+    }
+  ],
+  "rounds": [
+    {
+      "round": 1,
+      "rounds_version": "campaign_rounds/1.0.0",
+      "kind": "single",
+      "legacy_order": [
+        "art_confirm_ssrf",
+        "art_refute_ssrf",
+        "art_confirm_info"
+      ],
+      "adaptive_order": [
+        "art_confirm_ssrf",
+        "art_refute_ssrf",
+        "art_confirm_info"
+      ],
+      "excluded": [],
+      "batches": [
+        [
+          "art_confirm_ssrf"
+        ],
+        [
+          "art_refute_ssrf"
+        ],
+        [
+          "art_confirm_info"
+        ]
+      ],
+      "executed_batch": [
+        "art_confirm_ssrf"
+      ],
+      "request_phase": "sequential",
+      "request_phase_reason": "single_plan",
+      "not_executed": [
+        {
+          "plan_id": "art_refute_ssrf",
+          "reason": "session_unknown"
+        },
+        {
+          "plan_id": "art_confirm_info",
+          "reason": "session_unknown"
+        }
+      ],
+      "decisions": [
+        1
+      ],
+      "refused": [],
+      "prefetch_failed": [],
+      "ledger_records": 4
+    },
+    {
+      "round": 2,
+      "rounds_version": "campaign_rounds/1.0.0",
+      "kind": "single",
+      "legacy_order": [
+        "art_refute_ssrf",
+        "art_confirm_info"
+      ],
+      "adaptive_order": [
+        "art_refute_ssrf",
+        "art_confirm_info"
+      ],
+      "excluded": [],
+      "batches": [
+        [
+          "art_refute_ssrf"
+        ],
+        [
+          "art_confirm_info"
+        ]
+      ],
+      "executed_batch": [
+        "art_refute_ssrf"
+      ],
+      "request_phase": "sequential",
+      "request_phase_reason": "single_plan",
+      "not_executed": [
+        {
+          "plan_id": "art_confirm_info",
+          "reason": "session_unknown"
+        }
+      ],
+      "decisions": [
+        2
+      ],
+      "refused": [],
+      "prefetch_failed": [],
+      "ledger_records": 8
+    },
+    {
+      "round": 3,
+      "rounds_version": "campaign_rounds/1.0.0",
+      "kind": "single",
+      "legacy_order": [
+        "art_confirm_info"
+      ],
+      "adaptive_order": [
+        "art_confirm_info"
+      ],
+      "excluded": [],
+      "batches": [
+        [
+          "art_confirm_info"
+        ]
+      ],
+      "executed_batch": [
+        "art_confirm_info"
+      ],
+      "request_phase": "sequential",
+      "request_phase_reason": "single_plan",
+      "not_executed": [],
+      "decisions": [
+        3
+      ],
+      "refused": [],
+      "prefetch_failed": [],
+      "ledger_records": 12
+    },
+    {
+      "round": 4,
+      "rounds_version": "campaign_rounds/1.0.0",
+      "kind": "none_eligible",
+      "legacy_order": [],
+      "adaptive_order": [],
+      "excluded": [],
+      "batches": null,
+      "executed_batch": null,
+      "request_phase": null,
+      "request_phase_reason": null,
+      "not_executed": null,
+      "decisions": [],
+      "refused": [],
+      "prefetch_failed": [],
+      "ledger_records": 12,
+      "stop_reason": "no_available_hypotheses"
+    }
+  ],
+  "coverage": {
+    "schema": "umdr60-coverage/1.0.0",
+    "rule": "a clean negative closes only the tested cell",
+    "families": {
+      "httpx_bounded": {
+        "experiments": 9,
+        "cells_tested": [
+          "httpx_bounded|/confirm/info_disclosure",
+          "httpx_bounded|/confirm/info_disclosure/nonexistent_control_99999",
+          "httpx_bounded|/confirm/ssrf",
+          "httpx_bounded|/confirm/ssrf/nonexistent_control_99999",
+          "httpx_bounded|/refute/ssrf",
+          "httpx_bounded|/refute/ssrf/nonexistent_control_99999"
+        ],
+        "cells_closed_by_clean_negative": [],
+        "cells_barred_by_repeat_guard": []
+      },
+      "SSRF": {
+        "experiments": 2,
+        "cells_tested": [
+          "SSRF||/confirm/ssrf",
+          "SSRF||/refute/ssrf"
+        ],
+        "cells_closed_by_clean_negative": [
+          "SSRF||/refute/ssrf"
+        ],
+        "cells_barred_by_repeat_guard": []
+      },
+      "INFO_DISCLOSURE": {
+        "experiments": 1,
+        "cells_tested": [
+          "INFO_DISCLOSURE||/confirm/info_disclosure"
+        ],
+        "cells_closed_by_clean_negative": [],
+        "cells_barred_by_repeat_guard": []
+      }
+    }
+  },
+  "trace_summary": {
+    "avi_version": "autonomous_validation_intelligence_v1",
+    "stage_count": 46,
+    "coverage": {
+      "research_loop_step": true,
+      "experiment_selected": true,
+      "registry_lookup": true,
+      "real_execution": true,
+      "observation_normalized": true,
+      "validator_adapter_executed": true,
+      "evidence_quality_calculated": true,
+      "proof_created": true,
+      "replay_verified": true,
+      "promotion_decision": true,
+      "research_feedback_recorded": true
+    },
+    "full_coverage": true,
+    "chain_verified": true,
+    "head_digest": "b697f6e4ed7c751ac7bf97581a0cbb65a6cc851666a663b1b2452ded117f8fa6"
+  }
+}
