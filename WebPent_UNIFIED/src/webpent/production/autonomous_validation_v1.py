@@ -316,10 +316,6 @@ class AutonomousExperimentSelector:
         self._selected_signatures: set[str] = set()
         self.selection_count = 0
 
-    def bind_ledger(self, experiment_ledger: Any) -> None:
-        """Bind the ledger the real selection reads (the loop's own)."""
-        self._ledger = experiment_ledger
-
     def defer(self, hypothesis_id: str) -> None:
         """Take one hypothesis out of this selector's own pool."""
         self._selected_signatures.add(str(hypothesis_id))

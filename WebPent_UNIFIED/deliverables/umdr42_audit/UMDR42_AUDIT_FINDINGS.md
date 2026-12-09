@@ -1,8 +1,8 @@
 # UMDR42 Phase B — Full-Project Audit Findings
 
-Generated 2026-11-19. Total: 108 findings (0 high, 104 medium, 1 low, 3 info).
+Generated 2026-11-19. Total: 106 findings (0 high, 103 medium, 1 low, 2 info).
 
-Categories: dead-code, error, markers, tooling, weak-code
+Categories: dead-code, error, lint, markers, weak-code
 
 ---
 
@@ -263,286 +263,276 @@ Categories: dead-code, error, markers, tooling, weak-code
 
 ## UMDR42-052 [MEDIUM] (dead-code) — 1 unreferenced public symbol(s)
 
-- **File:** `src/webpent/production/autonomous_validation_v1.py` (line 319))
-- **Detail:** bind_ledger (FunctionDef, line 319)
-
-## UMDR42-053 [MEDIUM] (dead-code) — 1 unreferenced public symbol(s)
-
 - **File:** `src/webpent/production/campaign_state.py` (line 157))
 - **Detail:** update_agenda (FunctionDef, line 157)
 
-## UMDR42-054 [MEDIUM] (dead-code) — 1 unreferenced public symbol(s)
+## UMDR42-053 [MEDIUM] (dead-code) — 1 unreferenced public symbol(s)
 
 - **File:** `src/webpent/production/context_authority.py` (line 76))
 - **Detail:** with_lifecycle (FunctionDef, line 76)
 
-## UMDR42-055 [MEDIUM] (dead-code) — 1 unreferenced public symbol(s)
+## UMDR42-054 [MEDIUM] (dead-code) — 1 unreferenced public symbol(s)
 
 - **File:** `src/webpent/production/fixture_intake.py` (line 227))
 - **Detail:** FixtureIntake (ClassDef, line 227)
 
-## UMDR42-056 [MEDIUM] (dead-code) — 1 unreferenced public symbol(s)
+## UMDR42-055 [MEDIUM] (dead-code) — 1 unreferenced public symbol(s)
 
 - **File:** `src/webpent/recon/auth_handler.py` (line 14))
 - **Detail:** BrowserAuthHandler (ClassDef, line 14)
 
-## UMDR42-057 [MEDIUM] (dead-code) — 1 unreferenced public symbol(s)
+## UMDR42-056 [MEDIUM] (dead-code) — 1 unreferenced public symbol(s)
 
 - **File:** `src/webpent/recon/auth_resilience.py` (line 70))
 - **Detail:** build_query (FunctionDef, line 70)
 
-## UMDR42-058 [MEDIUM] (dead-code) — 3 unreferenced public symbol(s)
+## UMDR42-057 [MEDIUM] (dead-code) — 3 unreferenced public symbol(s)
 
 - **File:** `src/webpent/recon/autonomous_crawler.py` (line 228))
 - **Detail:** handle_starttag (FunctionDef, line 228); handle_endtag (FunctionDef, line 261); handle_data (FunctionDef, line 265)
 
-## UMDR42-059 [MEDIUM] (dead-code) — 1 unreferenced public symbol(s)
+## UMDR42-058 [MEDIUM] (dead-code) — 1 unreferenced public symbol(s)
 
 - **File:** `src/webpent/recon/login_executor.py` (line 177))
 - **Detail:** handle_starttag (FunctionDef, line 177)
 
-## UMDR42-060 [MEDIUM] (dead-code) — 1 unreferenced public symbol(s)
+## UMDR42-059 [MEDIUM] (dead-code) — 1 unreferenced public symbol(s)
 
 - **File:** `src/webpent/research/planner.py` (line 52))
 - **Detail:** build_queue (FunctionDef, line 52)
 
-## UMDR42-061 [MEDIUM] (dead-code) — 1 unreferenced public symbol(s)
+## UMDR42-060 [MEDIUM] (dead-code) — 1 unreferenced public symbol(s)
 
 - **File:** `src/webpent/research_engine/autonomous_scheduler.py` (line 140))
 - **Detail:** record_task_outcome (FunctionDef, line 140)
 
-## UMDR42-062 [MEDIUM] (dead-code) — 2 unreferenced public symbol(s)
+## UMDR42-061 [MEDIUM] (dead-code) — 2 unreferenced public symbol(s)
 
 - **File:** `src/webpent/research_engine/feedback_loop.py` (line 139))
 - **Detail:** apply_to_campaign (FunctionDef, line 139); apply_task_feedback (FunctionDef, line 192)
 
-## UMDR42-063 [MEDIUM] (dead-code) — 1 unreferenced public symbol(s)
+## UMDR42-062 [MEDIUM] (dead-code) — 1 unreferenced public symbol(s)
 
 - **File:** `src/webpent/research_engine/orchestrator.py` (line 140))
 - **Detail:** plan_from_projections (FunctionDef, line 140)
 
-## UMDR42-064 [MEDIUM] (dead-code) — 1 unreferenced public symbol(s)
+## UMDR42-063 [MEDIUM] (dead-code) — 1 unreferenced public symbol(s)
 
 - **File:** `src/webpent/research_engine/projection_adapter.py` (line 76))
 - **Detail:** from_sources (FunctionDef, line 76)
 
-## UMDR42-065 [MEDIUM] (dead-code) — 1 unreferenced public symbol(s)
+## UMDR42-064 [MEDIUM] (dead-code) — 1 unreferenced public symbol(s)
 
 - **File:** `src/webpent/research_engine/research_state.py` (line 72))
 - **Detail:** add_hypothesis_ref (FunctionDef, line 72)
 
-## UMDR42-066 [MEDIUM] (dead-code) — 2 unreferenced public symbol(s)
+## UMDR42-065 [MEDIUM] (dead-code) — 2 unreferenced public symbol(s)
 
 - **File:** `src/webpent/scope/enforcer.py` (line 43))
 - **Detail:** active_requests (FunctionDef, line 43); check_request (FunctionDef, line 202)
 
-## UMDR42-067 [MEDIUM] (dead-code) — 2 unreferenced public symbol(s)
+## UMDR42-066 [MEDIUM] (dead-code) — 2 unreferenced public symbol(s)
 
 - **File:** `src/webpent/service/facade.py` (line 237))
 - **Detail:** record_learning_metrics (FunctionDef, line 237); tick_scheduler (FunctionDef, line 272)
 
-## UMDR42-068 [MEDIUM] (dead-code) — 2 unreferenced public symbol(s)
+## UMDR42-067 [MEDIUM] (dead-code) — 2 unreferenced public symbol(s)
 
 - **File:** `src/webpent/service/health.py` (line 80))
 - **Detail:** verify_manifest (FunctionDef, line 80); run_forever (FunctionDef, line 109)
 
-## UMDR42-069 [MEDIUM] (dead-code) — 1 unreferenced public symbol(s)
+## UMDR42-068 [MEDIUM] (dead-code) — 1 unreferenced public symbol(s)
 
 - **File:** `src/webpent/service/manager.py` (line 115))
 - **Detail:** list_snapshots (FunctionDef, line 115)
 
-## UMDR42-070 [MEDIUM] (dead-code) — 1 unreferenced public symbol(s)
+## UMDR42-069 [MEDIUM] (dead-code) — 1 unreferenced public symbol(s)
 
 - **File:** `src/webpent/shared/agent_harness.py` (line 446))
 - **Detail:** prompt_context (FunctionDef, line 446)
 
-## UMDR42-071 [MEDIUM] (dead-code) — 2 unreferenced public symbol(s)
+## UMDR42-070 [MEDIUM] (dead-code) — 2 unreferenced public symbol(s)
 
 - **File:** `src/webpent/shared/autopentestx_adapter.py` (line 249))
 - **Detail:** surface_data_from_autopentestx (FunctionDef, line 249); autopentestx_adapter_manifest (FunctionDef, line 293)
 
-## UMDR42-072 [MEDIUM] (dead-code) — 1 unreferenced public symbol(s)
+## UMDR42-071 [MEDIUM] (dead-code) — 1 unreferenced public symbol(s)
 
 - **File:** `src/webpent/shared/cognitive_components.py` (line 468))
 - **Detail:** ForcedHITLCategories (ClassDef, line 468)
 
-## UMDR42-073 [MEDIUM] (dead-code) — 1 unreferenced public symbol(s)
+## UMDR42-072 [MEDIUM] (dead-code) — 1 unreferenced public symbol(s)
 
 - **File:** `src/webpent/shared/confidence.py` (line 346))
 - **Detail:** recompute_hypothesis_confidence (FunctionDef, line 346)
 
-## UMDR42-074 [MEDIUM] (dead-code) — 5 unreferenced public symbol(s)
+## UMDR42-073 [MEDIUM] (dead-code) — 5 unreferenced public symbol(s)
 
 - **File:** `src/webpent/shared/console.py` (line 77))
 - **Detail:** print_phase_start (FunctionDef, line 77); print_phase_end (FunctionDef, line 86); create_progress (FunctionDef, line 99); print_info (FunctionDef, line 356); print_success (FunctionDef, line 361)
 
-## UMDR42-075 [MEDIUM] (dead-code) — 1 unreferenced public symbol(s)
+## UMDR42-074 [MEDIUM] (dead-code) — 1 unreferenced public symbol(s)
 
 - **File:** `src/webpent/shared/control_plane_runtime.py` (line 581))
 - **Detail:** read_correlated (FunctionDef, line 581)
 
-## UMDR42-076 [MEDIUM] (dead-code) — 2 unreferenced public symbol(s)
+## UMDR42-075 [MEDIUM] (dead-code) — 2 unreferenced public symbol(s)
 
 - **File:** `src/webpent/shared/control_plane_spine.py` (line 226))
 - **Detail:** start_workflow (FunctionDef, line 226); apply_workflow_step (FunctionDef, line 249)
 
-## UMDR42-077 [MEDIUM] (dead-code) — 1 unreferenced public symbol(s)
+## UMDR42-076 [MEDIUM] (dead-code) — 1 unreferenced public symbol(s)
 
 - **File:** `src/webpent/shared/direct_io_inventory.py` (line 753))
 - **Detail:** inventory_contract_errors (FunctionDef, line 753)
 
-## UMDR42-078 [MEDIUM] (dead-code) — 1 unreferenced public symbol(s)
+## UMDR42-077 [MEDIUM] (dead-code) — 1 unreferenced public symbol(s)
 
 - **File:** `src/webpent/shared/fixture_store.py` (line 255))
 - **Detail:** read_quarantined_bytes (FunctionDef, line 255)
 
-## UMDR42-079 [MEDIUM] (dead-code) — 3 unreferenced public symbol(s)
+## UMDR42-078 [MEDIUM] (dead-code) — 3 unreferenced public symbol(s)
 
 - **File:** `src/webpent/shared/http_discovery.py` (line 140))
 - **Detail:** handle_starttag (FunctionDef, line 140); handle_endtag (FunctionDef, line 186); handle_data (FunctionDef, line 182)
 
-## UMDR42-080 [MEDIUM] (dead-code) — 1 unreferenced public symbol(s)
+## UMDR42-079 [MEDIUM] (dead-code) — 1 unreferenced public symbol(s)
 
 - **File:** `src/webpent/shared/identity_provisioning.py` (line 83))
 - **Detail:** reject_raw_material (FunctionDef, line 83)
 
-## UMDR42-081 [MEDIUM] (dead-code) — 2 unreferenced public symbol(s)
+## UMDR42-080 [MEDIUM] (dead-code) — 2 unreferenced public symbol(s)
 
 - **File:** `src/webpent/shared/llm.py` (line 260))
 - **Detail:** clear_llm_usage_trace (FunctionDef, line 260); reset_dead_providers (FunctionDef, line 497)
 
-## UMDR42-082 [MEDIUM] (dead-code) — 2 unreferenced public symbol(s)
+## UMDR42-081 [MEDIUM] (dead-code) — 2 unreferenced public symbol(s)
 
 - **File:** `src/webpent/shared/nettacker_adapter.py` (line 304))
 - **Detail:** surface_data_from_nettacker (FunctionDef, line 304); nettacker_adapter_manifest (FunctionDef, line 347)
 
-## UMDR42-083 [MEDIUM] (dead-code) — 1 unreferenced public symbol(s)
+## UMDR42-082 [MEDIUM] (dead-code) — 1 unreferenced public symbol(s)
 
 - **File:** `src/webpent/shared/oob_provider.py` (line 256))
 - **Detail:** redact_provider_command (FunctionDef, line 256)
 
-## UMDR42-084 [MEDIUM] (dead-code) — 1 unreferenced public symbol(s)
+## UMDR42-083 [MEDIUM] (dead-code) — 1 unreferenced public symbol(s)
 
 - **File:** `src/webpent/shared/p9_qualification.py` (line 221))
 - **Detail:** get_dead_letter (FunctionDef, line 221)
 
-## UMDR42-085 [MEDIUM] (dead-code) — 1 unreferenced public symbol(s)
+## UMDR42-084 [MEDIUM] (dead-code) — 1 unreferenced public symbol(s)
 
 - **File:** `src/webpent/shared/persistent_finding_ledger.py` (line 292))
 - **Detail:** export_digest (FunctionDef, line 292)
 
-## UMDR42-086 [MEDIUM] (dead-code) — 1 unreferenced public symbol(s)
+## UMDR42-085 [MEDIUM] (dead-code) — 1 unreferenced public symbol(s)
 
 - **File:** `src/webpent/shared/provider_boundary.py` (line 27))
 - **Detail:** safe_descriptor (FunctionDef, line 27)
 
-## UMDR42-087 [MEDIUM] (dead-code) — 1 unreferenced public symbol(s)
+## UMDR42-086 [MEDIUM] (dead-code) — 1 unreferenced public symbol(s)
 
 - **File:** `src/webpent/shared/rate_governor.py` (line 286))
 - **Detail:** is_aborted (FunctionDef, line 286)
 
-## UMDR42-088 [MEDIUM] (dead-code) — 2 unreferenced public symbol(s)
+## UMDR42-087 [MEDIUM] (dead-code) — 2 unreferenced public symbol(s)
 
 - **File:** `src/webpent/shared/recovery.py` (line 183))
 - **Detail:** request_stop (FunctionDef, line 183); should_execute (FunctionDef, line 186)
 
-## UMDR42-089 [MEDIUM] (dead-code) — 1 unreferenced public symbol(s)
+## UMDR42-088 [MEDIUM] (dead-code) — 1 unreferenced public symbol(s)
 
 - **File:** `src/webpent/shared/reference_lookup.py` (line 140))
 - **Detail:** reset_lookup_budget (FunctionDef, line 140)
 
-## UMDR42-090 [MEDIUM] (dead-code) — 2 unreferenced public symbol(s)
+## UMDR42-089 [MEDIUM] (dead-code) — 2 unreferenced public symbol(s)
 
 - **File:** `src/webpent/shared/runtime.py` (line 363))
 - **Detail:** require_capability (FunctionDef, line 363); execute_registered_case (FunctionDef, line 380)
 
-## UMDR42-091 [MEDIUM] (dead-code) — 2 unreferenced public symbol(s)
+## UMDR42-090 [MEDIUM] (dead-code) — 2 unreferenced public symbol(s)
 
 - **File:** `src/webpent/shared/scope_file.py` (line 288))
 - **Detail:** build_runtime_handle (FunctionDef, line 288); spec_from_state (FunctionDef, line 293)
 
-## UMDR42-092 [MEDIUM] (dead-code) — 1 unreferenced public symbol(s)
+## UMDR42-091 [MEDIUM] (dead-code) — 1 unreferenced public symbol(s)
 
 - **File:** `src/webpent/shared/secondary_io_scanner.py` (line 226))
 - **Detail:** cross_check_primary (FunctionDef, line 226)
 
-## UMDR42-093 [MEDIUM] (dead-code) — 1 unreferenced public symbol(s)
+## UMDR42-092 [MEDIUM] (dead-code) — 1 unreferenced public symbol(s)
 
 - **File:** `src/webpent/shared/secret_vault.py` (line 130))
 - **Detail:** purge_expired (FunctionDef, line 130)
 
-## UMDR42-094 [MEDIUM] (dead-code) — 2 unreferenced public symbol(s)
+## UMDR42-093 [MEDIUM] (dead-code) — 2 unreferenced public symbol(s)
 
 - **File:** `src/webpent/shared/security_reasoning_memory.py` (line 172))
 - **Detail:** remember_research (FunctionDef, line 172); researcher_summary (FunctionDef, line 209)
 
-## UMDR42-095 [MEDIUM] (dead-code) — 2 unreferenced public symbol(s)
+## UMDR42-094 [MEDIUM] (dead-code) — 2 unreferenced public symbol(s)
 
 - **File:** `src/webpent/shared/stealth.py` (line 227))
 - **Detail:** async_enforce_min_interval (AsyncFunctionDef, line 227); reset_rate_limits (FunctionDef, line 278)
 
-## UMDR42-096 [MEDIUM] (dead-code) — 1 unreferenced public symbol(s)
+## UMDR42-095 [MEDIUM] (dead-code) — 1 unreferenced public symbol(s)
 
 - **File:** `src/webpent/shared/target_package_context.py` (line 268))
 - **Detail:** assert_package_continuity (FunctionDef, line 268)
 
-## UMDR42-097 [MEDIUM] (dead-code) — 10 unreferenced public symbol(s)
+## UMDR42-096 [MEDIUM] (dead-code) — 10 unreferenced public symbol(s)
 
 - **File:** `src/webpent/shared/target_spec.py` (line 224))
 - **Detail:** RequestBudget (ClassDef, line 224); load_target_spec (FunctionDef, line 247); validate_window (FunctionDef, line 37); validate_hosts (FunctionDef, line 82); validate_ports (FunctionDef, line 100); validate_schemes (FunctionDef, line 107); validate_paths (FunctionDef, line 115); validate_base (FunctionDef, line 127); validate_redirect (FunctionDef, line 208); validate_resolved_addresses (FunctionDef, line 211)
 
-## UMDR42-098 [MEDIUM] (dead-code) — 1 unreferenced public symbol(s)
+## UMDR42-097 [MEDIUM] (dead-code) — 1 unreferenced public symbol(s)
 
 - **File:** `src/webpent/shared/tool_adapters.py` (line 295))
 - **Detail:** get_tool_adapter (FunctionDef, line 295)
 
-## UMDR42-099 [MEDIUM] (dead-code) — 2 unreferenced public symbol(s)
+## UMDR42-098 [MEDIUM] (dead-code) — 2 unreferenced public symbol(s)
 
 - **File:** `src/webpent/shared/untrusted_content.py` (line 63))
 - **Detail:** handle_starttag (FunctionDef, line 63); handle_data (FunctionDef, line 75)
 
-## UMDR42-100 [MEDIUM] (dead-code) — 2 unreferenced public symbol(s)
+## UMDR42-099 [MEDIUM] (dead-code) — 2 unreferenced public symbol(s)
 
 - **File:** `src/webpent/smart/integration.py` (line 119))
 - **Detail:** get_memory_hint (FunctionDef, line 119); audit_snapshot (FunctionDef, line 123)
 
-## UMDR42-101 [MEDIUM] (dead-code) — 1 unreferenced public symbol(s)
+## UMDR42-100 [MEDIUM] (dead-code) — 1 unreferenced public symbol(s)
 
 - **File:** `src/webpent/tools/exploitation/phpggc.py` (line 205))
 - **Detail:** run_phpggc (FunctionDef, line 205)
 
-## UMDR42-102 [MEDIUM] (dead-code) — 1 unreferenced public symbol(s)
+## UMDR42-101 [MEDIUM] (dead-code) — 1 unreferenced public symbol(s)
 
 - **File:** `src/webpent/utils/compliance.py` (line 160))
 - **Detail:** apply_compliance_tags (FunctionDef, line 160)
 
-## UMDR42-103 [MEDIUM] (dead-code) — 1 unreferenced public symbol(s)
+## UMDR42-102 [MEDIUM] (dead-code) — 1 unreferenced public symbol(s)
 
 - **File:** `src/webpent/utils/crypto.py` (line 175))
 - **Detail:** verify_evidence_bundle (FunctionDef, line 175)
 
-## UMDR42-104 [MEDIUM] (weak-code) — silent except-pass: 6 occurrences
+## UMDR42-103 [MEDIUM] (weak-code) — silent except-pass: 6 occurrences
 
 - **File:** `src/`
 - **Detail:** pattern scan across src/; see audit .md for per-file detail
 
-## UMDR42-105 [LOW] (markers) — 0 TODO/FIXME/XXX/HACK markers in 0 files
+## UMDR42-104 [LOW] (markers) — 0 TODO/FIXME/XXX/HACK markers in 0 files
 
 - **File:** `src/`
 - **Detail:** tracked backlog markers
 
-## UMDR42-106 [INFO] (error) — compileall clean
+## UMDR42-105 [INFO] (error) — compileall clean
 
 - **File:** `src/`
 - **Detail:** all modules compile
 
-## UMDR42-107 [INFO] (tooling) — ruff not installed in sandbox
+## UMDR42-106 [INFO] (lint) — ruff findings: 3340
 
-- **File:** `-`
-- **Detail:** -
-
-## UMDR42-108 [INFO] (tooling) — bandit not installed in sandbox
-
-- **File:** `-`
-- **Detail:** -
+- **File:** `src/`
+- **Detail:** Full list in ruff output; categorized counts in detail. This is pre-existing tracked debt (ruff ratchet baseline in scripts/quality/ruff_baseline.json governs CI); recorded for the audit, fix handled via the ratchet, not one-by-one here. | top codes: E501=2204, E702=301, E701=165, UP037=86, I001=81, B008=32, `Mapping`=31, F401=30, UP045=30, `Iterable`,=26
 
