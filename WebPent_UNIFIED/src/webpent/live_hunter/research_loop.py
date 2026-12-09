@@ -102,7 +102,8 @@ class ResearchControlLoop:
         # it and every selection (this loop's step() and the campaign
         # selector) reads the SAME object — no second ledger exists.
         from webpent.researcher.adaptive_engine import ExperimentLedger
-        self.experiment_ledger=ExperimentLedger(); self._candidate_cells={}
+        self.experiment_ledger = ExperimentLedger()
+        self._candidate_cells = {}
     @property
     def decision_count(self): return self._decision_count
     def register_candidate(self,candidate_id,hypothesis_ids,experiment_signature,**kwargs):
@@ -110,7 +111,8 @@ class ResearchControlLoop:
             **{k:v for k,v in kwargs.items() if k in {"distinct_actor","distinct_parameter","independent_negative_control","addresses_open_question"}}}
         # the coverage cell the candidate's experiment tests (UM-DR-60); the
         # candidate dict itself keeps its shape
-        if kwargs.get("coverage_cell"): self._candidate_cells[candidate_id]=str(kwargs["coverage_cell"])
+        if kwargs.get("coverage_cell"):
+            self._candidate_cells[candidate_id]=str(kwargs["coverage_cell"])
     def _adaptive_selection(self,ranked):
         """The NAMED legacy-vs-adaptive artifact of one step (WP-2).
 
@@ -129,16 +131,23 @@ class ResearchControlLoop:
                 "coverage_cell":self._candidate_cells.get(c["candidate_id"],f"{sig}|{c['candidate_id']}"),
                 "info_gain":c["value"].total_value})
         rank_of={cid:i for i,cid in enumerate(legacy_order)}
-        eligible=select_adaptive(plans,self.experiment_ledger,score_fn=lambda p:float(len(plans)-rank_of[p["plan_id"]]),k=len(plans))
-        adaptive_order=[p["plan_id"] for p in eligible]; eligible_ids=set(adaptive_order)
+        eligible=select_adaptive(plans,self.experiment_ledger,
+            score_fn=lambda p:float(len(plans)-rank_of[p["plan_id"]]),k=len(plans))
+        adaptive_order=[p["plan_id"] for p in eligible]
+        eligible_ids=set(adaptive_order)
         ledger=self.experiment_ledger
         def _reason(p):
-            if not ledger.repeat_allowed(p["experiment_sig"],p["coverage_cell"]): return "repeat_guard_failed_signature_on_cell"
-            if ledger.closed_for(p["experiment_sig"],p["coverage_cell"]): return "closed_cell_clean_negative"
+            if not ledger.repeat_allowed(p["experiment_sig"],p["coverage_cell"]):
+                return "repeat_guard_failed_signature_on_cell"
+            if ledger.closed_for(p["experiment_sig"],p["coverage_cell"]):
+                return "closed_cell_clean_negative"
             return "not_eligible"
-        excluded=[{"plan_id":p["plan_id"],"experiment_sig":p["experiment_sig"],"coverage_cell":p["coverage_cell"],"reason":_reason(p)} for p in plans if p["plan_id"] not in eligible_ids]
-        return {"engine":"select_adaptive","ledger":"ResearchControlLoop.experiment_ledger","legacy_order":legacy_order,
-            "adaptive_order":adaptive_order,"values":{p["plan_id"]:p["info_gain"] for p in plans},"excluded":excluded,
+        excluded=[{"plan_id":p["plan_id"],"experiment_sig":p["experiment_sig"],
+                   "coverage_cell":p["coverage_cell"],"reason":_reason(p)}
+                  for p in plans if p["plan_id"] not in eligible_ids]
+        return {"engine":"select_adaptive","ledger":"ResearchControlLoop.experiment_ledger",
+            "legacy_order":legacy_order,"adaptive_order":adaptive_order,
+            "values":{p["plan_id"]:p["info_gain"] for p in plans},"excluded":excluded,
             "order_changed":legacy_order!=adaptive_order,"ledger_records":len(ledger.records)}
     def step(self,*,llm_selection_hint=None):
         if self._decision_count>=self.MAX_DECISIONS: raise RuntimeError("decision limit")
@@ -149,7 +158,8 @@ class ResearchControlLoop:
         # Exit (c): the Repeat Guard is HARD — the selected candidate is the
         # first ELIGIBLE plan, never a plan the ledger barred.
         selected=adaptive["adaptive_order"][0] if adaptive["adaptive_order"] else None
-        if llm_selection_hint and llm_selection_hint in set(adaptive["adaptive_order"]): selected=llm_selection_hint
+        if llm_selection_hint and llm_selection_hint in set(adaptive["adaptive_order"]):
+            selected=llm_selection_hint
         d={"decision_number":self._decision_count,"selected_candidate":selected,
            "ranking":[{"candidate_id":c["candidate_id"],"value":c["value"].total_value,"hypotheses":list(c["value"].hypothesis_ids)} for c in ranked[:5]],
            "context_projection_bounded":True,"llm_advisory_only":True,"adaptive_selection":adaptive,"timestamp":_utc()}

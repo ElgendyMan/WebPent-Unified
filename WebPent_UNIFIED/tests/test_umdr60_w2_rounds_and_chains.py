@@ -289,6 +289,7 @@ class TestConcurrentRequestPhase:
         into the task, and a task's own writes stay its own: no sibling
         task and no later task ever sees them."""
         import contextvars
+
         from webpent.production.autonomous_validation_v1 import (
             AutonomousValidationIntelligence,
         )
@@ -937,7 +938,8 @@ class TestCanonicalFormCarriesAValidatedChain:
 
     def test_statement_is_bounded_advisory_text(self):
         from webpent.production.advisory_registration import (
-            _MAX_STATEMENT_CHARS, canonicalize_campaign_hypothesis,
+            _MAX_STATEMENT_CHARS,
+            canonicalize_campaign_hypothesis,
         )
         assert canonicalize_campaign_hypothesis(
             {"id": "h", "statement": 5})[1] == "nonstring_statement"

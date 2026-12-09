@@ -2032,7 +2032,8 @@ def build_graph(checkpointer: Any = None, auto_approve: bool = False,
         try:
             from webpent.appmodel.skg import build_security_knowledge_graph
             _application_model = build_security_knowledge_graph(state)
-        except (AttributeError, ImportError, KeyError, RuntimeError, TypeError, ValueError) as _skg_exc:
+        except (AttributeError, ImportError, KeyError, RuntimeError, TypeError,
+                ValueError) as _skg_exc:
             _appmodel_status = f"skg_unavailable:{type(_skg_exc).__name__}"
             logger.warning(
                 "research campaign SKG model unavailable (advisory, UM-DR-60): %s",

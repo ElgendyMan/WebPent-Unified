@@ -49,8 +49,8 @@ from typing import Any
 from urllib.parse import urlsplit
 
 from webpent.production.autonomous_validation_v1 import (
-    ROLES,
     _M4_PRINCIPAL_FAMILIES,
+    ROLES,
 )
 from webpent.researcher.adaptive_engine import partition_safe_parallel
 from webpent.researcher.composite_chain_engine import (
@@ -314,7 +314,7 @@ class CampaignRounds:
                 try:
                     plan_id, triple = future.result()
                     triples[plan_id] = triple
-                except (AttributeError, KeyError, RuntimeError, TypeError, ValueError) as exc:
+                except (AttributeError, KeyError, RuntimeError, TypeError, ValueError):
                     pass
         # a failed fetch is named per plan below (the future carries no id
         # once it has raised), so re-walk the batch in order
@@ -587,7 +587,8 @@ class CampaignRounds:
         if decision.get("validator_outcome") == "REFUTED":
             return "denied", "validator_refuted:the control held"
         gates = (decision.get("promotion") or {}).get("gates_failed") or []
-        return "inconclusive", f"promotion_{promotion or 'none'}:{','.join(map(str, gates)) or 'none'}"
+        failed = ",".join(map(str, gates)) or "none"
+        return "inconclusive", f"promotion_{promotion or 'none'}:{failed}"
 
     def _step_record(self, spec: Any, step: Any, *, status: str,
                      decision: int | None, guard: str | None, cause: str | None,
@@ -801,6 +802,7 @@ class CampaignRounds:
             return [], "model_has_no_alternative"
         return [
             {"hypothesis_id": str(item.id),
-             "basis": f"evolution:{(getattr(item, 'evidence_contract', None) or {}).get('competitor_basis')}",
+             "basis": "evolution:" + str(
+                 (getattr(item, "evidence_contract", None) or {}).get("competitor_basis")),
              "statement": str(getattr(item, "statement", "") or "")}
             for item in evolved], None
