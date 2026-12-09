@@ -281,6 +281,10 @@ ROLES: tuple[str, ...] = ("baseline", "candidate", "negative_control")
 REASON_REPEAT_GUARD = "repeat_guard_failed_signature_on_cell"
 REASON_CLOSED_CELL = "closed_cell_clean_negative"
 REASON_INVALID_CHAIN = "invalid_composite_chain_contract"
+#: UM-DR-60: the R6 gate at the scheduler — a chain plan refused because
+#: multi-principal execution is not enabled for this engagement. The gate's
+#: own reason travels in the exclusion's ``cause``.
+REASON_FLAG_GATED = "multi_principal_execution_flag_gated"
 
 #: how many lower-scored candidates one selection record names (the
 #: UM-DR-46 shape); plans the guards excluded are ALWAYS named
@@ -304,6 +308,11 @@ class AutonomousExperimentSelector:
 
     def __init__(self, experiment_ledger: Any = None) -> None:
         self._ledger = experiment_ledger
+        # UM-DR-60: the campaign's R6 decision — ``(allowed, cause)``,
+        # resolved ONCE per campaign by ``run_campaign`` and never re-read
+        # from the environment mid-campaign. Unset (no campaign bound this
+        # selector) means NO composite chain is schedulable.
+        self.chain_gate: tuple[bool, str] | None = None
         self._selected_signatures: set[str] = set()
         self.selection_count = 0
 
@@ -395,6 +404,29 @@ class AutonomousExperimentSelector:
             "contract_error": contract_error,
         }
 
+    def _gated_chains(self, plans: list[dict[str, Any]],
+                      eligible_ids: set[str]) -> dict[str, dict[str, Any]]:
+        """The chain plans R6 refuses, each as a named exclusion.
+
+        A declared composite chain is a multi-principal experiment by
+        construction: it is schedulable only when the campaign bound an
+        ALLOW decision (``chain_gate``). Fail-closed — no bound decision,
+        no chain."""
+        chains = [p for p in plans if p["chain_id"] is not None
+                  and p["plan_id"] in eligible_ids]
+        if not chains:
+            return {}
+        gate = self.chain_gate
+        allowed, cause = (gate if gate is not None
+                          else (False, "multi_principal_gate_unbound"))
+        if allowed:
+            return {}
+        return {p["plan_id"]: {"plan_id": p["plan_id"],
+                               "experiment_sig": p["experiment_sig"],
+                               "coverage_cell": p["coverage_cell"],
+                               "reason": REASON_FLAG_GATED, "cause": cause}
+                for p in chains}
+
     def _exclusion(self, plan: dict[str, Any]) -> dict[str, Any]:
         """The named reason the ledger bars a plan (fail-closed ordering)."""
         ledger = self._ledger
@@ -446,9 +478,16 @@ class AutonomousExperimentSelector:
             score_fn=lambda plan: float(len(plans) - rank_of[plan["plan_id"]]),
             k=len(plans))
         eligible_ids = {p["plan_id"] for p in eligible}
+        # UM-DR-60: R6 at the selection itself — a chain plan the
+        # campaign's multi-principal gate does not allow is excluded BY
+        # NAME here, so the round scheduler, the legacy selection and any
+        # later re-selection refuse the same plan (one choke point: a
+        # refused plan can never be re-admitted as a plain decision)
+        gated = self._gated_chains(plans, eligible_ids)
+        eligible_ids -= set(gated)
         adaptive_order = [pid for pid in legacy_order if pid in eligible_ids]
-        excluded = [self._exclusion(by_id[pid][0]) for pid in legacy_order
-                    if pid not in eligible_ids]
+        excluded = [gated.get(pid) or self._exclusion(by_id[pid][0])
+                    for pid in legacy_order if pid not in eligible_ids]
         return {
             "plans": plans,
             "by_id": by_id,
@@ -2090,6 +2129,20 @@ class AutonomousValidationIntelligence:
         return bundle.seal(actor="autonomous_validation_intelligence_v1")
 
     # -- One full decision --------------------------------------------------
+    def multi_principal_decision(self, target_url: str) -> tuple[bool, str]:
+        """R6 for one campaign (UM-DR-60): is multi-principal execution —
+        a declared composite chain — enabled for THIS engagement's binding
+        to the target? The orchestrator's own gate decides: the gate the
+        graph lane's campaign node evaluates, so no entry point is a way
+        around the flag. Fail-closed when the orchestrator exposes none.
+        Returns ``(allowed, the gate's named cause)``."""
+        gate = getattr(self.orch, "multi_principal_gate", None)
+        if not callable(gate):
+            return False, "multi_principal_gate_unavailable"
+        decision = gate(target_url=target_url)
+        reason = str(getattr(decision, "reason", "") or "unnamed")
+        return getattr(decision, "decision", None) == "ALLOW", reason
+
     def _run_one_decision(self, *, target_url: str, hypotheses: list[dict[str, Any]],
                           decision_number: int,
                           selection: dict[str, Any] | None = None,
@@ -2741,6 +2794,11 @@ class AutonomousValidationIntelligence:
         self.campaign_id = (
             f"{getattr(self.orch, 'engagement_id', 'unknown')}"
             f":campaign_{self._campaign_index}")
+        # UM-DR-60: R6 is resolved ONCE for this campaign — the same gate
+        # the graph lane's campaign node evaluates — and the selector
+        # refuses every chain by name for the whole campaign unless it
+        # allows (an environment flip mid-campaign opens nothing)
+        self.selector.chain_gate = self.multi_principal_decision(target_url)
         # Ensure orchestrator is active (deep recon run) so research_step works.
         if not getattr(self.orch, "_active", False):
             try:

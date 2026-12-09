@@ -976,6 +976,58 @@ class ModernOrchestrator:
             "fabric_integrated": True,  # PROVES fabric is on production path
         }
 
+    def multi_principal_gate(self, *, target_url: str) -> Any:
+        """UM-DR-60: the R6 decision (multi-principal execution) for THIS
+        engagement's binding to ``target_url``.
+
+        A declared composite chain is a multi-principal experiment by
+        construction, so the scheduler refuses it by name unless this gate
+        allows. It is the SAME gate the graph lane's campaign node
+        evaluates (``gate_multi_principal_execution`` over a
+        ``ProductionSpineConfig`` the spine itself resolves: a strict-bool
+        flag, refused outright outside a lab environment), re-derived here
+        for the campaign's own engagement and target — never a second,
+        looser rule. Nothing a hypothesis or a contract carries is an
+        input: the flag resolves from the config/environment alone.
+
+        Fail-closed: a configuration the spine refuses (the flag enabled
+        outside a lab, an empty binding) is a DENY decision naming the
+        refusal — never an exception and never an allowance. Returns the
+        gate's own ``GateDecision``.
+        """
+        from webpent.production.production_spine import (  # noqa: PLC0415
+            ProductionSpineConfig,
+            ProductionSpineError,
+        )
+        from webpent.production.spine_flag_gates import (  # noqa: PLC0415
+            DENY,
+            GateDecision,
+            SpineFlagSnapshot,
+            gate_multi_principal_execution,
+        )
+        engagement_id = str(getattr(self, "engagement_id", "") or "")
+        digest = hashlib.sha256(
+            str(target_url).encode("utf-8", "replace")).hexdigest()[:16]
+        try:
+            config = ProductionSpineConfig(
+                engagement_id=engagement_id, target_url=str(target_url),
+                # the entrypoint only selects the spine's consumer binding;
+                # it takes no part in resolving a flag
+                entrypoint="direct_invoke",
+            )
+        except ProductionSpineError as exc:
+            # the spine's own refusal (outside a lab, an empty binding):
+            # bounded, named, and a DENY
+            return GateDecision("multi_principal_execution", DENY,
+                                f"spine_refused:{str(exc)[:120]}",
+                                engagement_id, digest)
+        snapshot = SpineFlagSnapshot.from_config(config)
+        # the orchestrator IS the engagement instance of this path: its
+        # engagement id and the target's binding digest are the binding
+        return gate_multi_principal_execution(
+            snapshot, engagement_instance_id=engagement_id,
+            target_fingerprint=snapshot.target_binding_digest)
+
     # -- TEAM-1 AVI V1: Autonomous Validation Intelligence production dispatch
     def run_autonomous_validation_campaign(
             self, *, target_url: str, hypotheses: list[dict], max_decisions: int = 30,

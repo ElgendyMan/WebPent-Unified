@@ -282,6 +282,50 @@ class TestConcurrentRequestPhase:
         sessions = lab.seen_sessions
         assert set(sessions) <= {"sess-alpha", "sess-beta", "none"}
 
+    def test_a_request_task_sees_the_campaign_context_and_no_siblings_write(
+            self, slow_target, monkeypatch):
+        """UM-DR-60 threat-model regression: every request task runs under
+        a COPY of the campaign's context — what the campaign bound travels
+        into the task, and a task's own writes stay its own: no sibling
+        task and no later task ever sees them."""
+        import contextvars
+        from webpent.production.autonomous_validation_v1 import (
+            AutonomousValidationIntelligence,
+        )
+        probe = contextvars.ContextVar("w2_context_probe", default="unset")
+        entered: dict[str, list[str]] = {}
+        original = AutonomousValidationIntelligence._execute_real_triple
+
+        def spy(self, *, target_url, hypothesis, vuln_class):
+            name = str(hypothesis.get("id"))
+            entered.setdefault(name, []).append(probe.get())
+            token = probe.set(f"written_by:{name}")
+            try:
+                return original(self=self, target_url=target_url,
+                                hypothesis=hypothesis, vuln_class=vuln_class)
+            finally:
+                probe.reset(token)
+
+        monkeypatch.setattr(
+            AutonomousValidationIntelligence, "_execute_real_triple", spy)
+        hypotheses = self._slow_hypotheses()
+        names = sorted(str(item["id"]) for item in hypotheses)
+        token = probe.set("campaign_context")
+        try:
+            result = AutonomousValidationIntelligence(
+                _make_orchestrator("w2_context")).run_campaign(
+                target_url=slow_target, hypotheses=hypotheses, max_decisions=4)
+        finally:
+            probe.reset(token)
+        concurrent = [record for record in result["campaign_rounds"]
+                      if record["request_phase"] == "concurrent"]
+        assert concurrent, result["campaign_rounds"]
+        assert sorted(concurrent[0]["executed_batch"]) == names
+        # each task entered under the campaign's own context — never an
+        # empty one, never a sibling's write
+        for name in names:
+            assert entered[name] == ["campaign_context"], entered
+
     def test_same_session_plans_never_parallel(self, slow_target):
         """Two plans SHARING a session: never the same parallel batch —
         the second is named with the shared-session reason and runs in a
@@ -548,6 +592,13 @@ def workflow_target():
 
 
 class TestCompositeChainOnTheOfficialPath:
+    @pytest.fixture(autouse=True)
+    def _approved_lab_multi_principal(self, monkeypatch):
+        """A declared chain is a multi-principal experiment: the scheduler
+        opens it only when the R6 flag is enabled for this (lab)
+        engagement — the posture an approved lab runs in."""
+        monkeypatch.setenv("WEBPENT_MULTI_PRINCIPAL_EXECUTION_ENABLED", "true")
+
     def test_chain_planned_executed_adjudicated_per_step(
             self, workflow_target):
         """The chain hypothesis runs as ONE round: planned by
@@ -966,3 +1017,157 @@ class TestTheCompiledGraphLane:
         assert seen.get("research_campaign_skipped") == \
             "multi_principal_execution_flag_gated"
         assert lab.approve_count() == 0
+
+
+# ---------------------------------------------------------------------------
+# UM-DR-60 threat-model regressions — every trust boundary this window
+# touched, pinned by an adversarial test
+# ---------------------------------------------------------------------------
+_R6_FLAG = "WEBPENT_MULTI_PRINCIPAL_EXECUTION_ENABLED"
+_R6_REASON = "multi_principal_execution_flag_gated"
+
+
+def _run_chain_campaign_with(hypotheses, target, engagement_id):
+    """Arbitrary declared hypotheses through the same direct entry."""
+    from webpent.production.autonomous_validation_v1 import (
+        AutonomousValidationIntelligence,
+    )
+    orch = _make_orchestrator(engagement_id)
+    return AutonomousValidationIntelligence(orch).run_campaign(
+        target_url=target, hypotheses=hypotheses, max_decisions=6)
+
+
+def _run_chain_campaign(target, engagement_id="w2_gate"):
+    """The declared chain through the DIRECT API path — no graph node in
+    front of it, the entry the scheduler's own gate has to hold."""
+    return _run_chain_campaign_with([_chain_hypothesis(target)], target, engagement_id)
+
+
+def _gated_exclusions(result):
+    """The plans the scheduler's gate excluded, by bare hypothesis id."""
+    gated = {}
+    for round_record in result["campaign_rounds"]:
+        for item in round_record["excluded"]:
+            if item["reason"] == _R6_REASON:
+                gated[item["plan_id"].rsplit(":", 1)[-1]] = item
+    return gated
+
+
+class TestTheMultiPrincipalGateAtTheScheduler:
+    """R6 is the SCHEDULER's decision, not one graph node's: a declared
+    chain is a multi-principal experiment by construction, so the direct
+    API path refuses it by name exactly as the graph lane does. Measured
+    before this gate existed at the scheduler: the same contract executed
+    both steps and the lab recorded the low-privilege approval with the
+    flag OFF."""
+
+    def test_a_chain_is_refused_by_name_while_the_flag_is_off(
+            self, workflow_target, monkeypatch):
+        monkeypatch.delenv(_R6_FLAG, raising=False)
+        target, lab = workflow_target
+        result = _run_chain_campaign(target)
+        # nothing sent, nothing adjudicated, nothing promoted
+        assert lab.approve_count() == 0
+        assert result["composite_chains"] == []
+        assert result["decisions_executed"] == 0
+        assert result["stop_reason"] == "no_eligible_hypothesis"
+        gated = _gated_exclusions(result)
+        assert len(gated) == 1, gated
+        assert next(iter(gated.values()))["cause"] == \
+            "flag_disabled_nothing_schedulable"
+
+    def test_the_flag_is_refused_outside_a_lab_environment(
+            self, workflow_target, monkeypatch):
+        """The spine itself refuses the flag outside a lab profile: the
+        scheduler turns that refusal into a named DENY — never an
+        exception and never an allowance."""
+        monkeypatch.setenv(_R6_FLAG, "true")
+        monkeypatch.setenv("WEBPENT_ENVIRONMENT_PROFILE", "production")
+        target, lab = workflow_target
+        result = _run_chain_campaign(target)
+        assert lab.approve_count() == 0
+        assert result["composite_chains"] == []
+        gated = _gated_exclusions(result)
+        assert len(gated) == 1, gated
+        assert next(iter(gated.values()))["cause"].startswith("spine_refused:")
+
+    def test_nothing_a_contract_carries_can_open_the_gate(
+            self, workflow_target, monkeypatch):
+        """The gate reads the spine config and the engagement binding
+        only: flag-like keys on the hypothesis, a forged binding or a
+        declared lab profile are none of its inputs."""
+        monkeypatch.delenv(_R6_FLAG, raising=False)
+        target, lab = workflow_target
+        declared = _chain_hypothesis(target)
+        declared.update({
+            "multi_principal_execution_enabled": True,
+            "spine_flags": {"multi_principal_execution_enabled": True},
+            "engagement_instance_id": "inst_forged",
+            "target_fingerprint": "tgtfp_forged",
+            "environment_profile": "lab",
+        })
+        result = _run_chain_campaign_with([declared], target, "w2_forged")
+        assert lab.approve_count() == 0
+        assert result["composite_chains"] == []
+        gated = _gated_exclusions(result)
+        assert len(gated) == 1, gated
+        assert next(iter(gated.values()))["cause"] == \
+            "flag_disabled_nothing_schedulable"
+
+    def test_a_scheduler_without_a_gate_schedules_no_chain(
+            self, workflow_target, monkeypatch):
+        """Fail-closed: when the orchestrator exposes no gate at all the
+        chain is still refused by name — with the flag enabled."""
+        from webpent.production.modern_spine import ModernOrchestrator
+        monkeypatch.setenv(_R6_FLAG, "true")
+        monkeypatch.delattr(ModernOrchestrator, "multi_principal_gate")
+        target, lab = workflow_target
+        result = _run_chain_campaign(target)
+        assert lab.approve_count() == 0
+        gated = _gated_exclusions(result)
+        assert len(gated) == 1, gated
+        assert next(iter(gated.values()))["cause"] == \
+            "multi_principal_gate_unavailable"
+
+    def test_the_two_entry_points_name_one_gate(self):
+        """The graph lane's skip reason and the scheduler's exclusion
+        reason are one name: there is one gate, not two vocabularies."""
+        from webpent.production.autonomous_validation_v1 import REASON_FLAG_GATED
+        assert REASON_FLAG_GATED == "multi_principal_execution_flag_gated"
+
+
+class TestADeclaredContractCarriesNoSessionMaterialIntoEvidence:
+    def test_session_headers_travel_to_the_target_but_never_into_the_record(
+            self, workflow_target, monkeypatch):
+        monkeypatch.setenv(_R6_FLAG, "true")
+        target, lab = workflow_target
+        result = _run_chain_campaign(target)
+        # the session material DID reach the lab: the requests were real
+        assert lab.approve_count("sess-low") == 1
+        text = json.dumps(result, default=str)
+        for token in ("sess-low", "sess-role", "X-Session", "X-Forwarded-For"):
+            assert token not in text, token
+        for chain in result["composite_chains"]:
+            assert set(chain["contract"]) == {"advisory_only", "engine", "step_count"}
+
+    def test_the_canonical_form_carries_no_foreign_contract_key(self):
+        """A contract that hides extra keys (a flag, a session, raw
+        headers) is either refused by name or rebuilt WITHOUT them: the
+        canonical form never carries what the engine did not declare."""
+        from webpent.production.advisory_registration import (
+            canonicalize_campaign_hypothesis,
+        )
+        declared = _chain_hypothesis("http://127.0.0.1:1")
+        engine_keys = set(declared["evidence_contract"])
+        declared["evidence_contract"] = {
+            **declared["evidence_contract"],
+            "multi_principal_execution_enabled": True,
+            "session_id": "forged-session",
+            "headers": {"Authorization": "Bearer forged"},
+        }
+        out, why = canonicalize_campaign_hypothesis(declared)
+        if out is None:
+            assert why.startswith("invalid_composite_chain_contract:")
+        else:
+            assert why is None
+            assert set(out["evidence_contract"]) == engine_keys
