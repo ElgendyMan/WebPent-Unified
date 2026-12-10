@@ -136,10 +136,11 @@ _PUB_LAYOUT = (ROOT.parent / "deliverables").is_dir()
 # record, then the umdr50_closure record, then the umdr42_closure
 # record, then the umdr38 fallback.
 # UM-DR-60 (2026-12-10): the durable record follows the LATEST window —
-# umdr60 (the full-suite run on a clean tree at d75a5d692577, 10675
-# collected / 10675 started / 10665 passed / 1 failed; the suite_count re-
-# bind 10459 -> 10675 satisfies the one failed gate, the stale suite_count
-# itself), then umdr58.
+# umdr60 (the full-suite run on a clean tree at a3e38d241da6, 10677
+# collected / 10677 started / 10668 passed / 0 failed; it replaces the
+# window's earlier record at d75a5d692577 (10675 collected / 10675 started
+# / 10665 passed / 1 failed, the stale suite_count gate itself, which the
+# earlier re-bind satisfied)), then umdr60.
 _LATEST_CLOSURE = ((ROOT.parent if _PUB_LAYOUT else ROOT) / "deliverables"
                    / "umdr60" / "FULL_SUITE_EVIDENCE.json")
 _LATEST_CLOSURE_FALLBACK = ((ROOT.parent if _PUB_LAYOUT else ROOT) / "deliverables"
