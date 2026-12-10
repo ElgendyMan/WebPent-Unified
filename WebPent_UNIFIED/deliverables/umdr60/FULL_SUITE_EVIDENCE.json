@@ -1,0 +1,84 @@
+{
+  "schema": "full-suite-evidence/v3",
+  "runner": "run_tests_with_evidence.py",
+  "source_commit": "d75a5d6925773f07f32b42679e038c8abe35bc4a",
+  "tree_clean": true,
+  "tree_status_sample_at_test_start": [],
+  "github": null,
+  "started_at_utc": "2026-12-09T21:54:01.847737+00:00",
+  "completed_at_utc": "2026-12-09T22:18:24.395903+00:00",
+  "python_version": "3.12.16",
+  "uv_version": "uv 0.13.12 (x86_64-unknown-linux-gnu)",
+  "lockfile_sha256": "f95162ecc58b152af0c0e34aa1fe6f1b659ef91abcf3297e44aabb3d00b11a11",
+  "command": [
+    "/home/z/my-project/wt60/WebPent-Unified/WebPent_UNIFIED/.venv/bin/python",
+    "-m",
+    "pytest",
+    "tests/",
+    "-v",
+    "--tb=short",
+    "-p",
+    "pytest_accounting_plugin",
+    "--cov=src/webpent",
+    "--cov-report=json:/home/z/my-project/wt60/WebPent-Unified/WebPent_UNIFIED/.webpent-evidence/coverage_last_run.json",
+    "--cov-fail-under=72"
+  ],
+  "test_scope_digest": "ecf7ee245ff0a874becdd7b661fcdfb83140fd2da15364788adbdac94a997e4f",
+  "accounting": {
+    "passed": 10665,
+    "failed": 1,
+    "skipped": 6,
+    "xfailed": 3,
+    "xpassed": 0,
+    "deselected": 0,
+    "errors": 0,
+    "collected": 10675,
+    "executed": 10675,
+    "accounting_consistent": 1,
+    "summary_found": 1
+  },
+  "accounting_v3": {
+    "schema": "pytest-accounting/v1",
+    "collected_items": 10675,
+    "collection_errors": 0,
+    "collection_skips": 0,
+    "deselected": 0,
+    "started_items": 10675,
+    "not_started": 0,
+    "outcomes": {
+      "passed": 10665,
+      "failed": 1,
+      "skipped": 6,
+      "xfailed": 3,
+      "xpassed": 0
+    },
+    "outcomes_total": 10675,
+    "setup_errors": 0,
+    "teardown_errors": 0,
+    "errors_total": 0,
+    "interrupted": false,
+    "exitstatus": 1,
+    "failed_nodeids": [
+      "tests/test_umdr24_release_gate_compliance.py::test_build_info_suite_count_coherent_with_collected_reality"
+    ],
+    "invariants": {
+      "collected_eq_started_plus_not_started_plus_deselected": true,
+      "started_eq_outcomes_plus_setup_errors": true,
+      "errors_total_decomposes": true,
+      "not_started_zero_unless_interrupted": true
+    },
+    "invariants_all_true": true
+  },
+  "accounting_cross_check": {
+    "plugin_available": true,
+    "disagreements": {},
+    "all_agree": true,
+    "plugin_invariants_all_true": true
+  },
+  "coverage": {
+    "floor_percent": 72,
+    "result": "78.33% (floor 72% — OK)",
+    "percent_covered": 78.33
+  },
+  "exit_code": 1
+}

@@ -1,6 +1,6 @@
 {
   "build_name": "WebPent v15.2 (unified)",
-  "build_date": "2026-12-05T05:57:09.328631+00:00",
+  "build_date": "2026-12-10T04:50:58.490248+00:00",
   "version_identity_contract": {
     "note": "UM-DR-32 §3.4 — every identity field below is UNAMBIGUOUS. The single-source-of-truth for the package version is pyproject.toml + CHANGELOG.md. build_name is the legacy v-lineage delivery label, kept for lineage only.",
     "historical_merge_baseline": "0.34.0 (the UNIFIED merge line, 2026-11-02 — historical record, NOT the current version)",
@@ -40,7 +40,7 @@
     ],
     "window": "0.57.0 release line: UM-DR-59 the deterministic-confirmation + discovery-coverage window — the eight deterministic priority-family validators with their negative controls and look-alike rejections, the surface-discovery coverage measurement apart from the vulnerability recall, the seeded engineering verification on the frozen seed lab (genuine results on the vulnerable twin, zero promotions on the clean controls, the first real CausalGuard anchor), the OWASP WSTG v4.2 / ASVS 5.0.0 pins and the detection family capability matrix"
   },
-  "git_head": "d2b9db47e166ea6e08ca6fd5ec4df1c5e1716520",
+  "git_head": "d75a5d6925773f07f32b42679e038c8abe35bc4a",
   "units_closed": [
     "C1a",
     "C1b",
@@ -102,9 +102,9 @@
     "authority": "cqa_v2.guarded_causal_evaluate / CausalGuard remains the SOLE confirmation authority; ProofBundle generation and replay verification remain mandatory; negative controls unchanged",
     "m10": "CLOSED — independent holdout BLOCKED_EXTERNAL_DEPENDENCY (unchanged; UM-DR-32 evaluation is a controlled local engineering evaluation, NOT independent validation)"
   },
-  "suite_evidence": "current-run full-suite evidence on this branch tip: UM-DR-59 round-2 re-freeze at ea6065b688c8 (tree_clean=TRUE, scripts/run_tests_with_evidence.py) — 10624 collected / 10624 started (v3 started_items, invariants_all_true, cross-check all_agree) / 10615 passed / 0 failed — the suite all green on this branch tip; the 0.57.0 version SSOT re-bind rides the declared protocol (__init__.py thaw + re-pin + digest re-bind, round 3); accounting_consistent per the §6 contract",
+  "suite_evidence": "current-run full-suite evidence on this branch tip: UM-DR-60 WP-c re-freeze at d75a5d692577 (tree_clean=TRUE, scripts/run_tests_with_evidence.py) — 10675 collected / 10675 started / 10665 passed / 1 failed (v3 started_items, invariants_all_true — the one failure is the stale suite_count re-bind gate itself (tests/test_umdr24_release_gate_compliance.py::test_build_info_suite_count_coherent_with_collected_reality), which this re-bind satisfies); accounting_consistent per the §6 contract",
   "package_version": "0.57.0",
-  "suite_count": 10459,
+  "suite_count": 10675,
   "umdr34": {
     "window": "UM-DR-34 scope authority, safe egress & execution governance",
     "version": "0.40.0",
@@ -129,13 +129,13 @@
   },
   "provenance": {
     "schema": "umdr36-1-provenance-v1",
-    "source_revision": "b38171f93141d038b5a63dabcf52259d8db8f735",
-    "tested_revision": "b38171f93141d038b5a63dabcf52259d8db8f735",
-    "evidence_revision": "b38171f93141d038b5a63dabcf52259d8db8f735",
+    "source_revision": "d75a5d6925773f07f32b42679e038c8abe35bc4a",
+    "tested_revision": "d75a5d6925773f07f32b42679e038c8abe35bc4a",
+    "evidence_revision": "d75a5d6925773f07f32b42679e038c8abe35bc4a",
     "recovery_baseline": "1968f63c2076b1b804537f91cd5cfa01c3eee0bb",
     "package_version": "0.57.0",
     "manifest_digest": "6ef410ab9fff463cd8594be39508c50c9b515cb8b366f20049a5e61736b01f9f",
-    "build_date": "2026-12-05T05:57:09.328631+00:00",
+    "build_date": "2026-12-10T04:50:58.490248+00:00",
     "publication": {
       "published": true,
       "package_version": "0.57.0",
@@ -147,29 +147,29 @@
       "note": "v0.57.0 published from main on the UM-DR-59 deterministic-confirmation + discovery-coverage window: CI green on the exact published head d2b9db4 (run 47761495162, read from the API) -> tag v0.57.0 -> Release 472458515; PUBLICATION.json (schema webpent.publication.v1) bound to the same run/head; this record commit is pure bookkeeping on the green head"
     },
     "test_accounting": {
-      "passed": 10448,
-      "failed": 2,
+      "passed": 10665,
+      "failed": 1,
       "skipped": 6,
       "xfailed": 3,
       "xpassed": 0,
       "deselected": 0,
       "errors": 0,
-      "collected": 10459,
-      "executed": 10459,
+      "collected": 10675,
+      "executed": 10675,
       "accounting_consistent": 1,
       "summary_found": 1
     },
     "evidence": {
       "runner": "scripts/run_tests_with_evidence.py",
       "current_run_record": ".webpent-evidence/FULL_SUITE_EVIDENCE.json",
-      "durable_release_record": "deliverables/umdr58/FULL_SUITE_EVIDENCE.json",
+      "durable_release_record": "deliverables/umdr60/FULL_SUITE_EVIDENCE.json",
       "schema": "full-suite-evidence/v3",
       "tree_clean_at_test_start": true,
-      "lockfile_sha256": "9b001c0699da2fe23fd5ea2e5228579a7453f97f56f70f18220ad3bf904b86de",
-      "coverage_percent": 78.09
+      "lockfile_sha256": "f95162ecc58b152af0c0e34aa1fe6f1b659ef91abcf3297e44aabb3d00b11a11",
+      "coverage_percent": 78.33
     },
     "note": "UMDR42 correction (2026-11-19): source/tested/evidence revisions previously pointed at upstream-only shas (fe92f178..., then 9802cd22 at UMDR38-1 FINAL) that never existed in this branch's history — test_umdr38_1_acceptance has been red since UMDR38-1 because of it. Repointed at 277b1a5 (UMDR41 final code state, verified by this branch). recovery_baseline 1968f63 unchanged (resolves).",
-    "manifest_digest_note": "UM-DR-58 WP-c re-freeze: the manifest re-pins of round 2 (the engagement-scope chokepoint, the worker launch binding, the two tool preflights) + the operator_authorization new pin by scripts/refreeze_manifest_umdr58.py, and the digest re-bound by scripts/umdr55_bind_manifest_digest.py in the same round — 2026-12-05T05:29:47Z record",
+    "manifest_digest_note": "UM-DR-60 WP-c re-freeze: the record re-bind only — the frozen module manifest is unchanged since round 5 (668 entries), re-affirmed by scripts/umdr55_bind_manifest_digest.py in the same round — 2026-12-09T21:54:01Z record",
     "source_revision_note": "UM-DR-50 W3 re-bind: the definitive battery re-ran on a CLEAN tree at 8d2032d (tree_clean=TRUE, run_tests_with_evidence) after the law-4 history correction; the binding now lives on the branch ancestry (3daf15d remains declared in DRIFT_REGISTER as the superseded-tip lineage, not an orphan-hidden commit).",
     "accounting_semantics": {
       "accounting_consistent": "1 iff collected == executed + deselected (the legacy v2 terminal equation of scripts/run_tests_with_evidence.py::parse_accounting). 0 is NOT a failed run: 'executed' counts the pytest summary's outcome kinds, which include collection-phase reports besides the item outcomes.",
