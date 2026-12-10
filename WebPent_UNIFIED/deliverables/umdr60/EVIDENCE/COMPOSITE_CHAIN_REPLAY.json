@@ -47,7 +47,7 @@
           "preconditions": [
             "the workflow object id=1 is in pending"
           ],
-          "scope": "http://127.0.0.1:43443",
+          "scope": "http://127.0.0.1:42353",
           "session_requirement": "session:low_privilege"
         },
         "status": "confirmed",
@@ -56,12 +56,12 @@
         "blocking_cause": null,
         "validator_outcome": "CONFIRMED",
         "promotion": "PROMOTED",
-        "proof_bundle_id": "proof_bundle_93395b265b6549928010af02f3390f42",
+        "proof_bundle_id": "proof_bundle_bbaea8f6299a418088a190894f2c3e93",
         "replay_verified": true,
         "requests_sent": 3,
         "plan_id": "umdr60_art_chain:campaign_1:w2_chain_hypothesis#step0",
         "evidence_refs": [
-          "proof_bundle_93395b265b6549928010af02f3390f42"
+          "proof_bundle_bbaea8f6299a418088a190894f2c3e93"
         ],
         "resolution": "confirmed",
         "outcome_class": "confirmed_supported"
@@ -87,7 +87,7 @@
           "preconditions": [
             "step 0 confirmed: the shortcut landed"
           ],
-          "scope": "http://127.0.0.1:43443",
+          "scope": "http://127.0.0.1:42353",
           "session_requirement": "session:authorized_role"
         },
         "status": "confirmed",
@@ -96,12 +96,12 @@
         "blocking_cause": null,
         "validator_outcome": "CONFIRMED",
         "promotion": "PROMOTED",
-        "proof_bundle_id": "proof_bundle_19c4e8b060d54e69af8267a4c3119e3f",
+        "proof_bundle_id": "proof_bundle_ef4f5319eb804e089582b3e47997bd28",
         "replay_verified": true,
         "requests_sent": 3,
         "plan_id": "umdr60_art_chain:campaign_1:w2_chain_hypothesis#step1",
         "evidence_refs": [
-          "proof_bundle_19c4e8b060d54e69af8267a4c3119e3f"
+          "proof_bundle_ef4f5319eb804e089582b3e47997bd28"
         ],
         "resolution": "confirmed",
         "outcome_class": "confirmed_supported"
@@ -123,7 +123,7 @@
       "status": "confirmed",
       "causal_guard_verdict": "CONFIRMED",
       "promotion": "PROMOTED",
-      "proof_bundle_id": "proof_bundle_93395b265b6549928010af02f3390f42",
+      "proof_bundle_id": "proof_bundle_bbaea8f6299a418088a190894f2c3e93",
       "replay_verified": true,
       "binding": {
         "endpoint": "/workflow/approve?id=1",
@@ -137,7 +137,7 @@
         "preconditions": [
           "the workflow object id=1 is in pending"
         ],
-        "scope": "http://127.0.0.1:43443",
+        "scope": "http://127.0.0.1:42353",
         "session_requirement": "session:low_privilege"
       }
     },
@@ -146,7 +146,7 @@
       "status": "confirmed",
       "causal_guard_verdict": "CONFIRMED",
       "promotion": "PROMOTED",
-      "proof_bundle_id": "proof_bundle_19c4e8b060d54e69af8267a4c3119e3f",
+      "proof_bundle_id": "proof_bundle_ef4f5319eb804e089582b3e47997bd28",
       "replay_verified": true,
       "binding": {
         "endpoint": "/workflow/state?id=1",
@@ -160,7 +160,7 @@
         "preconditions": [
           "step 0 confirmed: the shortcut landed"
         ],
-        "scope": "http://127.0.0.1:43443",
+        "scope": "http://127.0.0.1:42353",
         "session_requirement": "session:authorized_role"
       }
     }
@@ -180,6 +180,10 @@
         "denied",
         "not_reached"
       ],
+      "step_causes": [
+        "validator_refuted:the control held",
+        "prerequisite_refuted: step 1 (denied)"
+      ],
       "step_decisions": [
         1,
         null
@@ -191,28 +195,48 @@
       "composite_status": "blocked_at_step_1",
       "first_failure": "step 1 (workflow_bypass_chain) blocked: execution_blocked:authorization_denied:baseline:ScopeLaw",
       "step_statuses": [
-        "blocked"
+        "blocked",
+        "not_reached"
+      ],
+      "step_causes": [
+        "execution_blocked:authorization_denied:baseline:ScopeLaw",
+        "authorization_lost"
       ],
       "step_decisions": [
-        1
+        1,
+        null
       ],
       "decisions_executed": 1
     },
     "scope_changed": {
       "halt_reason": "scope_changed",
-      "composite_status": "blocked_at_step_1",
-      "first_failure": "step 1 (workflow_bypass_chain) blocked: scope_changed",
-      "step_statuses": [],
-      "step_decisions": [],
+      "composite_status": "not_reached_at_step_1",
+      "first_failure": "step 1 (workflow_bypass_chain) not_reached: scope_changed",
+      "step_statuses": [
+        "not_reached",
+        "not_reached"
+      ],
+      "step_causes": [
+        "scope_changed",
+        "scope_changed"
+      ],
+      "step_decisions": [
+        null,
+        null
+      ],
       "decisions_executed": 0
     },
     "risk_exceeded": {
       "halt_reason": "risk_exceeded",
       "composite_status": "not_reached_at_step_2",
-      "first_failure": "step 2 (workflow_bypass_chain) not_reached: not_reached",
+      "first_failure": "step 2 (workflow_bypass_chain) not_reached: risk_exceeded",
       "step_statuses": [
         "confirmed",
         "not_reached"
+      ],
+      "step_causes": [
+        null,
+        "risk_exceeded"
       ],
       "step_decisions": [
         1,
@@ -229,6 +253,10 @@
       "confirmed",
       "inconclusive"
     ],
+    "step_causes": [
+      null,
+      "promotion_REJECTED:semantic_identity_bound"
+    ],
     "step_decisions": [
       1,
       2
@@ -242,8 +270,36 @@
     "scope_changed": true,
     "risk_exceeded": true
   },
+  "halt_ladder_records": {
+    "prerequisite_refuted": {
+      "every_step_has_a_record": true,
+      "rest_not_reached": true,
+      "unopened_steps_carry_the_halt_cause": true
+    },
+    "authorization_lost": {
+      "every_step_has_a_record": true,
+      "rest_not_reached": true,
+      "unopened_steps_carry_the_halt_cause": true
+    },
+    "scope_changed": {
+      "every_step_has_a_record": true,
+      "rest_not_reached": true,
+      "unopened_steps_carry_the_halt_cause": true
+    },
+    "risk_exceeded": {
+      "every_step_has_a_record": true,
+      "rest_not_reached": true,
+      "unopened_steps_carry_the_halt_cause": true
+    },
+    "incomplete_signal": {
+      "every_step_has_a_record": true,
+      "rest_not_reached": true,
+      "unopened_steps_carry_the_halt_cause": true
+    }
+  },
   "measured": {
     "planner_consulted_before_every_step": true,
+    "every_halted_chain_names_and_records_its_steps": true,
     "every_step_has_guard_verdict": true,
     "composite_never_label_count": true,
     "every_executed_step_confirmed_and_replayed": true,

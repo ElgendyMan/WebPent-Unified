@@ -241,6 +241,65 @@ class TestRepeatGuardHardInRealSelection:
         assert selection["hypothesis_id"] != "w1_confirm_ssrf"
         assert selection["hypothesis_id"] == record["adaptive_order"][0]
 
+    def test_step_refuses_a_failed_design_by_name(self):
+        """Exit (c) in the loop's OWN step(): a design that failed on its
+        cell, written through the lawful port, is never selected — the
+        legacy order still ranks it first, the adaptive order bars it BY
+        NAME, and an LLM hint naming it cannot bring it back. A failure on
+        another cell bars nothing (the guard is cell-scoped)."""
+        orch = _make_orchestrator("w1_step_guard")
+        orch.run_deep_recon(target_url="http://127.0.0.1:9", observed=[])
+        loop = orch.research_loop
+        loop.register_candidate("w1_confirm_ssrf", ("w1_confirm_ssrf",),
+                                "exp_ssrf_v1", coverage_cell="SSRF|/a")
+        loop.register_candidate("w1_confirm_info", ("w1_confirm_info",),
+                                "exp_info_v1", coverage_cell="INFO|/b")
+        # the top plan's design FAILED on its own cell — the lawful port
+        orch.record_outcome(
+            experiment_signature="exp_ssrf_v1",
+            outcome_class="execution_failed", information_value=0.0,
+            plan_id="w1_step_guard:seed", coverage_cell="SSRF|/a",
+            family="SSRF", requests=0,
+            failure_cause="candidate:not_authorized")
+        decision = loop.step()
+        adaptive = decision["adaptive_selection"]
+        assert adaptive["legacy_order"] == ["w1_confirm_ssrf",
+                                            "w1_confirm_info"]
+        assert adaptive["adaptive_order"] == ["w1_confirm_info"]
+        assert adaptive["excluded"] == [{
+            "plan_id": "w1_confirm_ssrf", "experiment_sig": "exp_ssrf_v1",
+            "coverage_cell": "SSRF|/a",
+            "reason": "repeat_guard_failed_signature_on_cell"}]
+        assert decision["selected_candidate"] == "w1_confirm_info"
+        # the hint is advisory: it may only choose among ELIGIBLE plans
+        hinted = loop.step(llm_selection_hint="w1_confirm_ssrf")
+        assert hinted["selected_candidate"] == "w1_confirm_info"
+        assert hinted["adaptive_selection"]["excluded"][0]["plan_id"] == \
+            "w1_confirm_ssrf"
+
+    def test_step_bars_nothing_for_a_failure_on_another_cell(self):
+        """The control of the step()-level refusal: the same failed design
+        recorded on ANOTHER cell leaves this cell's plan selectable — the
+        refusal is cell-scoped, never a blanket one."""
+        orch = _make_orchestrator("w1_step_other_cell")
+        orch.run_deep_recon(target_url="http://127.0.0.1:9", observed=[])
+        loop = orch.research_loop
+        loop.register_candidate("w1_confirm_ssrf", ("w1_confirm_ssrf",),
+                                "exp_ssrf_v1", coverage_cell="SSRF|/a")
+        loop.register_candidate("w1_confirm_info", ("w1_confirm_info",),
+                                "exp_info_v1", coverage_cell="INFO|/b")
+        orch.record_outcome(
+            experiment_signature="exp_ssrf_v1",
+            outcome_class="execution_failed", information_value=0.0,
+            plan_id="w1_step_other_cell:seed", coverage_cell="SSRF|/other",
+            family="SSRF", requests=0,
+            failure_cause="candidate:not_authorized")
+        decision = loop.step()
+        adaptive = decision["adaptive_selection"]
+        assert adaptive["legacy_order"] == adaptive["adaptive_order"]
+        assert adaptive["excluded"] == []
+        assert decision["selected_candidate"] == "w1_confirm_ssrf"
+
     def test_new_evidence_reopens_the_guard_by_declaration(self):
         """A plan DECLARING new evidence passes the guard — the caller
         states it, the ledger never assumes it."""

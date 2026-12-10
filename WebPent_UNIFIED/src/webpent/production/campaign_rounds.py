@@ -406,16 +406,6 @@ class CampaignRounds:
             if execution_plan.stopped:
                 cause = execution_plan.stop_cause
                 chain["halt_reason"] = None if cause == "chain_complete" else cause
-                # a step the planner REFUSED to open (its scope or its
-                # authorization is gone) is blocked with that cause; a step
-                # the budget or a denied prerequisite merely never reached
-                # is recorded not_reached
-                if cause in ("scope_changed", "authorization_lost"):
-                    for step in spec.steps:
-                        if step.step_index not in outcomes:
-                            outcomes[step.step_index] = StepOutcome(
-                                step_index=step.step_index, status="blocked",
-                                failure_cause=cause)
                 break
             index = execution_plan.next_step_index
             step = spec.steps[index]
@@ -436,13 +426,21 @@ class CampaignRounds:
             if step_record["decision"] is not None:
                 chain["decisions"].append(step_record["decision"])
                 record["decisions"].append(step_record["decision"])
-        for step in spec.steps:  # the steps the chain never reached
+        for step in spec.steps:  # the steps the planner never opened
             if step.step_index not in outcomes:
+                # EVERY unopened step is recorded not_reached with the
+                # planner's own stop cause: the chain names the first
+                # unconfirmed step AND its cause (budget, scope, authority
+                # or a refuted prerequisite), the rest stay not_reached —
+                # and each of them has its own step record
+                cause = chain["halt_reason"]
                 outcomes[step.step_index] = StepOutcome(
-                    step_index=step.step_index, status="not_reached")
+                    step_index=step.step_index, status="not_reached",
+                    failure_cause=cause)
                 chain["steps"].append(self._step_record(
                     spec, step, status="not_reached", decision=None,
-                    guard=None, cause=None, blocking_cause=None, plan_id=None))
+                    guard=None, cause=cause, blocking_cause=None,
+                    plan_id=None))
         chain["steps"].sort(key=lambda item: item["step_index"])
         verdict = avi.chain_ledger.adjudicate(spec, [outcomes[s.step_index] for s in spec.steps],
                                               plan_id=chain_plan_id)

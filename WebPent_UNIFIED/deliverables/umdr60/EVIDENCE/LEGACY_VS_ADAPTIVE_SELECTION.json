@@ -109,12 +109,101 @@
     "selection_changed": true,
     "top_plan_barred_by_name": true,
     "next_eligible_selected": true,
-    "legacy_order_unchanged_by_evidence": true
+    "legacy_order_unchanged_by_evidence": true,
+    "step_before_equals_legacy": true,
+    "step_refuses_the_failed_design_by_name": true,
+    "step_ignores_a_hint_naming_the_barred_plan": true,
+    "step_and_selector_agree": true
   },
   "repeat_guard": {
     "hard_guard_in": "select_adaptive (researcher/adaptive_engine.py)",
     "selected_through": "AutonomousExperimentSelector.select -> rank",
+    "also_hard_in": "ResearchControlLoop.step (live_hunter/research_loop.py)",
     "writes_through": "ModernOrchestrator.record_outcome",
-    "same_ledger_object": "ResearchControlLoop.experiment_ledger"
+    "same_ledger_object": "ResearchControlLoop.experiment_ledger",
+    "step_before": {
+      "selected": "f01_ssrf_confirm",
+      "legacy_order": [
+        "f01_ssrf_confirm",
+        "f02_ssrf_refute",
+        "f03_info_confirm",
+        "f04_authbypass_confirm"
+      ],
+      "adaptive_order": [
+        "f01_ssrf_confirm",
+        "f02_ssrf_refute",
+        "f03_info_confirm",
+        "f04_authbypass_confirm"
+      ],
+      "values": {
+        "f01_ssrf_confirm": 0.125,
+        "f02_ssrf_refute": 0.125,
+        "f03_info_confirm": 0.125,
+        "f04_authbypass_confirm": 0.125
+      },
+      "excluded": [],
+      "order_changed": false,
+      "ledger_records": 0
+    },
+    "step_after": {
+      "selected": "f02_ssrf_refute",
+      "legacy_order": [
+        "f01_ssrf_confirm",
+        "f02_ssrf_refute",
+        "f03_info_confirm",
+        "f04_authbypass_confirm"
+      ],
+      "adaptive_order": [
+        "f02_ssrf_refute",
+        "f03_info_confirm",
+        "f04_authbypass_confirm"
+      ],
+      "values": {
+        "f01_ssrf_confirm": 0.125,
+        "f02_ssrf_refute": 0.125,
+        "f03_info_confirm": 0.125,
+        "f04_authbypass_confirm": 0.125
+      },
+      "excluded": [
+        {
+          "plan_id": "f01_ssrf_confirm",
+          "experiment_sig": "exp_ssrf_v1",
+          "coverage_cell": "SSRF||/confirm/ssrf",
+          "reason": "repeat_guard_failed_signature_on_cell"
+        }
+      ],
+      "order_changed": true,
+      "ledger_records": 1
+    },
+    "step_hinted": {
+      "selected": "f02_ssrf_refute",
+      "legacy_order": [
+        "f01_ssrf_confirm",
+        "f02_ssrf_refute",
+        "f03_info_confirm",
+        "f04_authbypass_confirm"
+      ],
+      "adaptive_order": [
+        "f02_ssrf_refute",
+        "f03_info_confirm",
+        "f04_authbypass_confirm"
+      ],
+      "values": {
+        "f01_ssrf_confirm": 0.125,
+        "f02_ssrf_refute": 0.125,
+        "f03_info_confirm": 0.125,
+        "f04_authbypass_confirm": 0.125
+      },
+      "excluded": [
+        {
+          "plan_id": "f01_ssrf_confirm",
+          "experiment_sig": "exp_ssrf_v1",
+          "coverage_cell": "SSRF||/confirm/ssrf",
+          "reason": "repeat_guard_failed_signature_on_cell"
+        }
+      ],
+      "order_changed": true,
+      "ledger_records": 1
+    }
   }
 }

@@ -701,6 +701,16 @@ class TestCompositeChainOnTheOfficialPath:
         chain = result["composite_chains"][0]
         assert chain["halt_reason"] == "authorization_lost"
         assert chain["composite_status"] != "multi_step_chain_confirmed"
+        # BOTH steps of the contract have their own record: the executed
+        # step is blocked with its cause, the step the planner then refused
+        # to open is not_reached carrying the planner's stop cause
+        assert [s["status"] for s in chain["steps"]] == [
+            "blocked", "not_reached"]
+        assert chain["steps"][0]["decision"] is not None
+        assert chain["steps"][1]["decision"] is None
+        assert chain["steps"][1]["failure_cause"] == "authorization_lost"
+        assert chain["composite_status"] == "blocked_at_step_1"
+        assert chain["first_failure"].startswith("step 1 (")
 
     def test_halt_scope_changed(self, workflow_target):
         """scope_changed: the chain's declared target is not the campaign
@@ -716,10 +726,17 @@ class TestCompositeChainOnTheOfficialPath:
                                   max_decisions=6)
         chain = result["composite_chains"][0]
         assert chain["halt_reason"] == "scope_changed"
+        # no step was opened, and no step is missing from the record: every
+        # step of the contract is not_reached with the planner's cause
+        assert [s["step_index"] for s in chain["steps"]] == [0, 1]
         assert all(s["decision"] is None for s in chain["steps"])
-        assert chain["composite_status"].startswith(
-            ("blocked_at_step_1", "inconclusive_at_step_1",
-             "not_reached_at_step_1"))
+        assert [s["status"] for s in chain["steps"]] == [
+            "not_reached", "not_reached"]
+        assert all(s["failure_cause"] == "scope_changed"
+                   for s in chain["steps"])
+        assert chain["composite_status"] == "not_reached_at_step_1"
+        assert chain["first_failure"] == (
+            "step 1 (workflow_bypass_chain) not_reached: scope_changed")
 
     def test_halt_risk_exceeded(self, workflow_target):
         """risk_exceeded: a 2-step chain with a 1-decision budget — the
@@ -738,6 +755,14 @@ class TestCompositeChainOnTheOfficialPath:
         assert chain["steps"][0]["decision"] == 1
         assert all(s["status"] == "not_reached"
                    for s in chain["steps"][1:])
+        # the unopened step carries the planner's cause, so the composite
+        # names that step AND why it was never reached
+        assert len(chain["steps"]) == 2
+        assert chain["steps"][1]["decision"] is None
+        assert chain["steps"][1]["failure_cause"] == "risk_exceeded"
+        assert chain["composite_status"] == "not_reached_at_step_2"
+        assert chain["first_failure"] == (
+            "step 2 (workflow_bypass_chain) not_reached: risk_exceeded")
 
     def test_halt_prerequisite_refuted(self, workflow_target):
         """prerequisite_refuted: step 0 is DENIED (the control held) —
@@ -780,6 +805,8 @@ class TestCompositeChainOnTheOfficialPath:
             assert chain["steps"][0]["status"] == "denied"
             assert all(s["status"] == "not_reached"
                        for s in chain["steps"][1:])
+            assert len(chain["steps"]) == 2
+            assert chain["steps"][1]["failure_cause"] == chain["halt_reason"]
             assert chain["composite_status"] == "denied_at_step_1"
         finally:
             srv.shutdown()
