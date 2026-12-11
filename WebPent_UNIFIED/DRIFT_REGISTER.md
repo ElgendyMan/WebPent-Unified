@@ -2424,3 +2424,54 @@ own), and the window's tests under `tests/`.
   `ExperimentLedger`; the chain ledger is a `CompositeChainLedger` bound to
   that same object; every request still leaves through `execute_real_request`
   (ToolBoundary → ScopeLaw) and every verdict is still CausalGuard's.
+
+**The close of UM-DR-60 (2026-12-11) — the measured verdict, read from the window's records (`deliverables/umdr60/`; every number is rendered from a machine record and every production line is asserted against the source text by the window's generator):**
+
+**Verdict: CLOSED.** The adaptive engine and the composite chain engine govern the official scheduler path — `ResearchControlLoop` inside `ModernOrchestrator` and `run_autonomous_validation_campaign` — and no law below is IMPLEMENTED_NOT_INTEGRATED.
+
+- **WP-1 one ledger** — `src/webpent/live_hunter/research_loop.py:105`: the loop owns the ONE ExperimentLedger.
+- **WP-1 the write** — `src/webpent/production/modern_spine.py:458`: ModernOrchestrator.record_outcome — the lawful feedback port.
+- **WP-1 the write** — `src/webpent/production/modern_spine.py:518`: the port writes the loop's own ledger object.
+- **WP-1 the campaign record** — `src/webpent/production/autonomous_validation_v1.py:2600`: Stage 11 records the plan id, cell, family, principal, session, resources, requests, risk, outcome, the failure cause and the pair discriminated.
+- **WP-2 the selection** — `src/webpent/production/autonomous_validation_v1.py:472`: AutonomousExperimentSelector selects through select_adaptive.
+- **WP-2 in step()** — `src/webpent/live_hunter/research_loop.py:134`: the loop's step passes its ranking through the same engine.
+- **WP-2 the hard guard** — `src/webpent/live_hunter/research_loop.py:160`: the selected candidate is the first ELIGIBLE plan.
+- **WP-3 the partition** — `src/webpent/production/campaign_rounds.py:212`: independent plans only; an unknown session or principal is serial.
+- **WP-4 the chain ledger** — `src/webpent/production/autonomous_validation_v1.py:1304`: CompositeChainLedger bound to the ONE campaign ledger.
+- **WP-4 the planner** — `src/webpent/production/campaign_rounds.py:398`: plan_chain_execution is consulted before EVERY step.
+- **WP-4 the execution** — `src/webpent/production/autonomous_validation_v1.py:1607`: every step is an ordinary decision through run_bounded_experiment; no second execution path.
+- **WP-4 the adjudication** — `src/webpent/production/campaign_rounds.py:445`: the composite verdict and its record ride the existing campaign path.
+- **WP-5 the contract** — `src/webpent/researcher/composite_chain_engine.py:204`: nine fields, a valid DAG (depends_on), per-step binding.
+- **WP-5 the unopened steps** — `src/webpent/production/campaign_rounds.py:438`: every step the planner never opened is recorded not_reached with the planner's own stop cause and has its own step record.
+- **WP-5 no label count** — `src/webpent/researcher/composite_chain_engine.py:836`: multi_step_chain_confirmed only when every step is CONFIRMED by CausalGuard.
+- **WP-6 the ladders** — `src/webpent/production/campaign_rounds.py:761`, `src/webpent/production/campaign_rounds.py:765`, `src/webpent/production/campaign_rounds.py:790`: the existing competing-hypothesis predicates and evolution.
+- **WP-7 the cell rule** — `src/webpent/researcher/adaptive_engine.py:231`: a clean negative closes only the tested cell.
+
+**The directive's exit gates, measured:** (a) one failure record through ModernOrchestrator.record_outcome moves the selection `f01_ssrf_confirm` -> `f02_ssrf_refute` while the legacy order is unchanged; `repeat_guard_failed_signature_on_cell`; (b) campaign umdr60_art_plain:campaign_1: 3 decisions, 4 rounds, 46 trace stages in one record (selected plan, executed action, observation, verdicts, ledger record, both orders of every round); (c) named tests in the selector (rank, select) and in ResearchControlLoop.step() itself: test_failed_design_cannot_repeat_on_its_cell, test_step_refuses_a_failed_design_by_name, test_step_bars_nothing_for_a_failure_on_another_cell; (d) server overlap 2 for independent sessions vs 1 for a shared session; an unknown session is serial (`session_unknown`); (e) `multi_step_chain_confirmed`, both steps replay-verified; the four halt reasons each measured in its own run; every step recorded in every run.
+
+**The frozen protocol:** the manifest lists 668 entries (the base's 667 + the `campaign_rounds.py` pin), every pin matches its file, and the digest bound in `BUILD_INFO.json` equals the sha256 of the manifest file; six declared re-freeze rounds before the close (the release round that re-pins `src/webpent/__init__.py` follows the same declared protocol), each BUILD_INFO re-bind in its own qualifying commit.
+
+**The full-suite record:** `deliverables/umdr60/FULL_SUITE_EVIDENCE.json` on `a3e38d241da6` — 10677 collected / 10677 started / 10668 passed / 0 failed, accounting_consistent=true, tree_clean=true, coverage 78.33%.
+
+**The battery:** `deliverables/umdr60/FIELD_CAMPAIGN_RECORDS/battery_run41/` (run_files + pipeline + the redacted job log; 0 regressions and 3 other field changes against battery 37, all identity-only (the same elements once the per-run identities are taken out: final_url on 1 list, finding_id on 2 lists), each named in BATTERY_COMPARE.json; the residue-allowlist entry rides the same commit) — run `48481764597` (number 41) on `f7e8b750989b`: success; the zero-knowledge gate CLEAN.
+
+**Deviations from the opening, named:**
+
+1. The glue module is `src/webpent/production/campaign_rounds.py`, not the announced `src/webpent/production/research_scheduler.py`; it owns no queue, no ledger, no ranking and no execution path — the research loop remains the only scheduler.
+2. The canonical dispatch form additionally carries a bounded `statement` (the competing-hypothesis analysis compares it).
+3. The conditional `src/webpent/graph/builder.py` edit was made: the campaign node passes the SKG model it already builds (advisory input only).
+4. `campaign_rounds.py` was re-pinned three times before the close (the ruff findings; the recorded refusal of an inconclusive step; the records of the steps the planner never opened), each declared in `scripts/refreeze_manifest_umdr60.py` before its re-freeze.
+5. The multi-principal gate (R6) is enforced at the selection itself (`rank()`), not only on the graph lane.
+6. Every BUILD_INFO re-bind rides its own qualifying commit; the local history was repaired before any push and nothing was pushed before the repair.
+7. The ruff baseline was tightened 8125 -> 8123; the dead-code count is unchanged at 148.
+8. No raw transcript of the full-suite run is committed: it could not pass the secrets gate without widening the allowlist, which the directive forbids; the machine record is the durable evidence.
+
+**Honest disclosures:** H1–H13 in `deliverables/umdr60/DRIFT_REGISTER.md` (D4). The headline items: Stage 1 of a campaign decision is advisory and the campaign registers no candidates in the loop (the loop-level orders are measured on the frozen fixture and in the tests, not on the live campaign); on the live campaign the two orders coincide in every round because no design failed on its cell, so the evidence-driven re-ranking is measured before/after on the frozen fixture for the selector and for `step()`; every chain measurement is on a loopback lab and no real-target chain anchor is claimed; no raw transcript of the full-suite run is committed.
+
+**Residuals carried forward:**
+
+1. Bounding the free-form headers a declared chain step may carry beyond its session and the target's declared bypass signal.
+2. A first real chain anchor on an external target; every chain measurement of this window is on a loopback lab.
+3. Registering campaign candidates in the loop so that the live trace's loop-level orders are populated.
+
+**Publication:** PENDING at this commit — the publication record commit writes the tag, the Release, `PUBLICATION.json` and the CI run of the published head here.

@@ -1,0 +1,337 @@
+{
+  "schema": "webpent.umdr60.close_evidence.v1",
+  "generated_at_utc": "2026-12-11T20:43:12+00:00",
+  "window": "UM-DR-60 — the research-autonomy wiring window",
+  "directive": {
+    "file": "UMDR60_PROMPT.md",
+    "sha256": "b0b2aa0abf25ebe4e62a3e93f345eabfdb0f538709cfaa5e8563d5df209560d1",
+    "bytes": 18866
+  },
+  "base": "d182d40c1a90d7dc311103b2b06687c9cee44288",
+  "opening": "265835a99dffba6c95d6ff738a43630938b41929",
+  "code_tip": "c1c89b7b1b3ea83604e6a89489763ea57d9d91e0",
+  "documents_head": "f7e8b750989b753314ead24669431765b7fbf552",
+  "verdict": "CLOSED",
+  "wiring": [
+    {
+      "law": "WP-1 one ledger",
+      "at": "`src/webpent/live_hunter/research_loop.py:105`",
+      "statement": "the loop owns the ONE ExperimentLedger"
+    },
+    {
+      "law": "WP-1 the write",
+      "at": "`src/webpent/production/modern_spine.py:458`",
+      "statement": "ModernOrchestrator.record_outcome — the lawful feedback port"
+    },
+    {
+      "law": "WP-1 the write",
+      "at": "`src/webpent/production/modern_spine.py:518`",
+      "statement": "the port writes the loop's own ledger object"
+    },
+    {
+      "law": "WP-1 the campaign record",
+      "at": "`src/webpent/production/autonomous_validation_v1.py:2600`",
+      "statement": "Stage 11 records the plan id, cell, family, principal, session, resources, requests, risk, outcome, the failure cause and the pair discriminated"
+    },
+    {
+      "law": "WP-2 the selection",
+      "at": "`src/webpent/production/autonomous_validation_v1.py:472`",
+      "statement": "AutonomousExperimentSelector selects through select_adaptive"
+    },
+    {
+      "law": "WP-2 in step()",
+      "at": "`src/webpent/live_hunter/research_loop.py:134`",
+      "statement": "the loop's step passes its ranking through the same engine"
+    },
+    {
+      "law": "WP-2 the hard guard",
+      "at": "`src/webpent/live_hunter/research_loop.py:160`",
+      "statement": "the selected candidate is the first ELIGIBLE plan"
+    },
+    {
+      "law": "WP-3 the partition",
+      "at": "`src/webpent/production/campaign_rounds.py:212`",
+      "statement": "independent plans only; an unknown session or principal is serial"
+    },
+    {
+      "law": "WP-4 the chain ledger",
+      "at": "`src/webpent/production/autonomous_validation_v1.py:1304`",
+      "statement": "CompositeChainLedger bound to the ONE campaign ledger"
+    },
+    {
+      "law": "WP-4 the planner",
+      "at": "`src/webpent/production/campaign_rounds.py:398`",
+      "statement": "plan_chain_execution is consulted before EVERY step"
+    },
+    {
+      "law": "WP-4 the execution",
+      "at": "`src/webpent/production/autonomous_validation_v1.py:1607`",
+      "statement": "every step is an ordinary decision through run_bounded_experiment; no second execution path"
+    },
+    {
+      "law": "WP-4 the adjudication",
+      "at": "`src/webpent/production/campaign_rounds.py:445`",
+      "statement": "the composite verdict and its record ride the existing campaign path"
+    },
+    {
+      "law": "WP-5 the contract",
+      "at": "`src/webpent/researcher/composite_chain_engine.py:204`",
+      "statement": "nine fields, a valid DAG (depends_on), per-step binding"
+    },
+    {
+      "law": "WP-5 the unopened steps",
+      "at": "`src/webpent/production/campaign_rounds.py:438`",
+      "statement": "every step the planner never opened is recorded not_reached with the planner's own stop cause and has its own step record"
+    },
+    {
+      "law": "WP-5 no label count",
+      "at": "`src/webpent/researcher/composite_chain_engine.py:836`",
+      "statement": "multi_step_chain_confirmed only when every step is CONFIRMED by CausalGuard"
+    },
+    {
+      "law": "WP-6 the ladders",
+      "at": "`src/webpent/production/campaign_rounds.py:761`, `src/webpent/production/campaign_rounds.py:765`, `src/webpent/production/campaign_rounds.py:790`",
+      "statement": "the existing competing-hypothesis predicates and evolution"
+    },
+    {
+      "law": "WP-7 the cell rule",
+      "at": "`src/webpent/researcher/adaptive_engine.py:231`",
+      "statement": "a clean negative closes only the tested cell"
+    }
+  ],
+  "exit_gates": {
+    "a": {
+      "verdict": "MET",
+      "evidence": "one failure record through ModernOrchestrator.record_outcome moves the selection `f01_ssrf_confirm` -> `f02_ssrf_refute` while the legacy order is unchanged; `repeat_guard_failed_signature_on_cell`",
+      "record": "deliverables/umdr60/EVIDENCE/LEGACY_VS_ADAPTIVE_SELECTION.json"
+    },
+    "b": {
+      "verdict": "MET",
+      "evidence": "campaign umdr60_art_plain:campaign_1: 3 decisions, 4 rounds, 46 trace stages in one record (selected plan, executed action, observation, verdicts, ledger record, both orders of every round)",
+      "record": "deliverables/umdr60/EVIDENCE/LIVE_CAMPAIGN_TRACE.json"
+    },
+    "c": {
+      "verdict": "MET",
+      "evidence": "named tests in the selector (rank, select) and in ResearchControlLoop.step() itself: test_failed_design_cannot_repeat_on_its_cell, test_step_refuses_a_failed_design_by_name, test_step_bars_nothing_for_a_failure_on_another_cell",
+      "record": "deliverables/umdr60/EVIDENCE/LEGACY_VS_ADAPTIVE_SELECTION.json"
+    },
+    "d": {
+      "verdict": "MET",
+      "evidence": "server overlap 2 for independent sessions vs 1 for a shared session; an unknown session is serial (`session_unknown`)",
+      "record": "deliverables/umdr60/EVIDENCE/IDENTITY_CONFLICT_NEVER_PARALLEL.json"
+    },
+    "e": {
+      "verdict": "MET",
+      "evidence": "`multi_step_chain_confirmed`, both steps replay-verified; the four halt reasons each measured in its own run; every step recorded in every run",
+      "record": "deliverables/umdr60/EVIDENCE/COMPOSITE_CHAIN_REPLAY.json"
+    }
+  },
+  "push": {
+    "verdict": "MET",
+    "head": "f7e8b750989b753314ead24669431765b7fbf552",
+    "evidence": "the fail-closed ritual before the push (push_main_docs.log: RITUAL_EXIT=0); main read back from the API at the close: f7e8b750989b"
+  },
+  "ci": {
+    "verdict": "MET",
+    "run_id": 48481750560,
+    "run_number": 206,
+    "head": "f7e8b750989b753314ead24669431765b7fbf552",
+    "conclusion": "success",
+    "evidence": "CI run 48481750560 (number 206) on the documents head f7e8b750989b: completed / success, read from the API"
+  },
+  "battery": {
+    "verdict": "MET",
+    "run_number": 41,
+    "run_id": "48481764597",
+    "head": "f7e8b750989b753314ead24669431765b7fbf552",
+    "conclusion": "success",
+    "status": "completed",
+    "headline": {
+      "dvwa_run1": {
+        "findings_total": 0,
+        "findings_confirmed": 0,
+        "requests_outbound": 115,
+        "candidates_with_injection_points": 0,
+        "tool_invocations": {
+          "sqlmap": 0,
+          "dalfox": 0
+        },
+        "identity_status": "BLOCKED",
+        "identity_cause": "registration_endpoint_not_discovered"
+      },
+      "juiceshop_run1": {
+        "findings_total": 16,
+        "findings_confirmed": 0,
+        "requests_outbound": 236,
+        "candidates_with_injection_points": 5,
+        "tool_invocations": {
+          "sqlmap": 7,
+          "dalfox": 3
+        },
+        "identity_status": "CREATED",
+        "identity_cause": null
+      },
+      "webgoat_authwall": {
+        "wall_enforced": true,
+        "b2_1_verdict": "VERIFIED (behind the wall measured with the lab's own legal session)"
+      },
+      "webgoat_run1": {
+        "findings_total": 0,
+        "findings_confirmed": 0,
+        "requests_outbound": 91,
+        "candidates_with_injection_points": 0,
+        "tool_invocations": {
+          "sqlmap": 0,
+          "dalfox": 0
+        },
+        "identity_status": "BLOCKED",
+        "identity_cause": "registration_endpoint_not_discovered"
+      }
+    },
+    "regressions": 0,
+    "changes": 3,
+    "changes_note": "all identity-only (the same elements once the per-run identities are taken out: final_url on 1 list, finding_id on 2 lists)",
+    "volatile_changes": 31,
+    "zero_knowledge_gate": "CLEAN",
+    "zero_knowledge_gate_lines": [
+      "2026-12-10T05:50:27.4920390Z zero-knowledge gate: CLEAN (24 forbidden literals checked across src/webpent, 1170 files)"
+    ],
+    "evidence": "deliverables/umdr60/FIELD_CAMPAIGN_RECORDS/battery_run41/ (run_files + pipeline + the redacted job log; 0 regressions and 3 other field changes against battery 37, all identity-only (the same elements once the per-run identities are taken out: final_url on 1 list, finding_id on 2 lists), each named in BATTERY_COMPARE.json; the residue-allowlist entry rides the same commit)"
+  },
+  "full_suite": {
+    "head": "a3e38d241da64bdb98887c47fcc754db78ec22d7",
+    "collected": 10677,
+    "started": 10677,
+    "passed": 10668,
+    "failed": 0,
+    "failed_nodeids": [],
+    "suite_count_at_test_start": 10675,
+    "suite_count_lag": 2,
+    "accounting_consistent": true,
+    "tree_clean": true,
+    "coverage_percent": 78.33,
+    "record": "deliverables/umdr60/FULL_SUITE_EVIDENCE.json",
+    "verdict": "MET"
+  },
+  "publication": {
+    "verdict": "PENDING",
+    "evidence": "written when the tag, the Release and PUBLICATION.json exist (the publication record commit finalizes this row)"
+  },
+  "frozen_protocol": {
+    "manifest_entries": 668,
+    "pins_match": true,
+    "manifest_sha256": "18e4d0c88a288911e16347d1fd71a18c61fa028fe33a11caf5fc4e0295a0f925",
+    "digest_bound_in_build_info": true,
+    "campaign_rounds_pin": "a new pin, re-pinned three times (read from git by the renderer)"
+  },
+  "deviations": [
+    "The glue module is `src/webpent/production/campaign_rounds.py`, not the announced `src/webpent/production/research_scheduler.py`; it owns no queue, no ledger, no ranking and no execution path — the research loop remains the only scheduler.",
+    "The canonical dispatch form additionally carries a bounded `statement` (the competing-hypothesis analysis compares it).",
+    "The conditional `src/webpent/graph/builder.py` edit was made: the campaign node passes the SKG model it already builds (advisory input only).",
+    "`campaign_rounds.py` was re-pinned three times before the close (the ruff findings; the recorded refusal of an inconclusive step; the records of the steps the planner never opened), each declared in `scripts/refreeze_manifest_umdr60.py` before its re-freeze.",
+    "The multi-principal gate (R6) is enforced at the selection itself (`rank()`), not only on the graph lane.",
+    "Every BUILD_INFO re-bind rides its own qualifying commit; the local history was repaired before any push and nothing was pushed before the repair.",
+    "The ruff baseline was tightened 8125 -> 8123; the dead-code count is unchanged at 148.",
+    "No raw transcript of the full-suite run is committed: it could not pass the secrets gate without widening the allowlist, which the directive forbids; the machine record is the durable evidence."
+  ],
+  "honesty_register": "deliverables/umdr60/DRIFT_REGISTER.md (D4, H1-H13)",
+  "residuals": [
+    "Bounding the free-form headers a declared chain step may carry beyond its session and the target's declared bypass signal.",
+    "A first real chain anchor on an external target; every chain measurement of this window is on a loopback lab.",
+    "Registering campaign candidates in the loop so that the live trace's loop-level orders are populated."
+  ],
+  "commits": [
+    {
+      "sha": "265835a99dffba6c95d6ff738a43630938b41929",
+      "role": "the opening — the owner's window decision in the MAIN register before any code"
+    },
+    {
+      "sha": "4685056f54693cb7af1507dad960cead65f00ef4",
+      "role": "the engines, the loop, the spine and the adaptive selector (recovery checkpoint)"
+    },
+    {
+      "sha": "f8f22dec21627b88d9f611f5ce2019d653ae5ec3",
+      "role": "the AVI wiring + the campaign rounds: the official campaign path schedules through the engines"
+    },
+    {
+      "sha": "811f3ca7dba5f20edac38d3d0f9f2047c966b734",
+      "role": "the graph lane: the canonicalizer keeps a chain contract only as the engine's rebuilt export"
+    },
+    {
+      "sha": "1d139a7f18e2c96d604e18da86c75fcbbfdc479c",
+      "role": "the qualification suite made adaptive-aware"
+    },
+    {
+      "sha": "2a4ff3df998a593801bc17cd70312a69c8ce0e69",
+      "role": "re-freeze checkpoint: the five declared thaws + the campaign_rounds pin (668 entries)"
+    },
+    {
+      "sha": "fc1ee6438f1e326c4eb81ec3a753a526bfbad046",
+      "role": "the BUILD_INFO re-freeze, round 1"
+    },
+    {
+      "sha": "8058fee6b45ac35add7ab2ddf67c32ad8ecd449b",
+      "role": "the first draft of the two evidence records"
+    },
+    {
+      "sha": "eacd3d505b51db38e31af452cc48be589745ef38",
+      "role": "R6 enforced at the selection itself (the gate resolved once per campaign, excluded at rank())"
+    },
+    {
+      "sha": "d3d9f054550de22c4092922966be7b32d7cf95d6",
+      "role": "re-freeze after the R6 fix"
+    },
+    {
+      "sha": "a71e0a449af19758354f3daab8f2825df2dcf644",
+      "role": "the BUILD_INFO re-freeze, round 2"
+    },
+    {
+      "sha": "ba9171deae37559f7e79bcd202c0336649160a9d",
+      "role": "the window's 19 ruff findings fixed at their lines; re-freeze round 3"
+    },
+    {
+      "sha": "719e8e91f32ea4035faecb0ae7f961024cba2311",
+      "role": "the BUILD_INFO re-freeze, round 3"
+    },
+    {
+      "sha": "2775daf20ac3152767078e7870ef1560f0912c9a",
+      "role": "an unconfirmed chain step records its cause; re-freeze round 4"
+    },
+    {
+      "sha": "831065b151b8c3e2b9c7fdc7b139ccf7180785df",
+      "role": "the BUILD_INFO re-freeze, round 4"
+    },
+    {
+      "sha": "8c124b2ae2c48ac4924524eb2ee76566cff17d80",
+      "role": "the unreferenced bind_ledger removed; re-freeze round 5"
+    },
+    {
+      "sha": "d75a5d6925773f07f32b42679e038c8abe35bc4a",
+      "role": "the BUILD_INFO re-freeze, round 5"
+    },
+    {
+      "sha": "eeda2215bc24030e4bdf717e4e824e3b0f10825c",
+      "role": "the BUILD_INFO re-freeze, WP-c (the first full-suite record, superseded by the record on the final code)"
+    },
+    {
+      "sha": "c1c89b7b1b3ea83604e6a89489763ea57d9d91e0",
+      "role": "every unopened chain step recorded not_reached with the planner's cause; the step()-level Repeat Guard refusal named; re-freeze round 6 — the window's code tip"
+    },
+    {
+      "sha": "a3e38d241da64bdb98887c47fcc754db78ec22d7",
+      "role": "the BUILD_INFO re-freeze, round 6"
+    },
+    {
+      "sha": "5bcf1bbe8f97e7be463ae4d46d2a496035bb7ad9",
+      "role": "the BUILD_INFO re-freeze, WP-c: the full-suite record on the code tip's code committed, suite_count re-bound to the measured count"
+    },
+    {
+      "sha": "f7e8b750989b753314ead24669431765b7fbf552",
+      "role": "the two evidence documents, the window register and the raw-evidence manifest rendered on the final code"
+    },
+    {
+      "sha": "2bfa434d931547e7b581f0401368582981d741ac",
+      "role": "the battery #41 field record (run_files + pipeline + the redacted job log + the comparison against battery 37 + the residue-allowlist entry)"
+    }
+  ]
+}
