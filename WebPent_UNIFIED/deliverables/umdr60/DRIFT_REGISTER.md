@@ -12,7 +12,7 @@ The opening entry was written in the MAIN register before any code and is quoted
 
 ## D1 — the declared thaws executed, and the frozen protocol
 
-The diff column and the re-pin counts are read from git between the v0.57.0 publication record `d182d40` and the window's final code commit `c1c89b7`.
+The diff column and the re-pin counts are read from git between the v0.57.0 publication record `d182d40` and the window's final code commit `c1c89b7`. The release round (the v0.58.0 publication) re-pins `src/webpent/__init__.py` for its one version byte; that row is read between the base and this render's head, the others between the base and `c1c89b7`.
 
 | file | declared as (MAIN register) | role at the re-freeze | window diff | manifest digest |
 | --- | --- | --- | --- | --- |
@@ -24,8 +24,9 @@ The diff column and the re-pin counts are read from git between the v0.57.0 publ
 | `src/webpent/production/campaign_rounds.py` | announced as `research_scheduler.py` | new pin, re-pinned three times | +811 / -0 | `dd13ce169e16fd8f` |
 | `src/webpent/researcher/adaptive_engine.py` | free (unpinned) edit | not pinned (free edit) | +170 / -2 | — |
 | `src/webpent/researcher/composite_chain_engine.py` | free (unpinned) edit | not pinned (free edit) | +291 / -13 | — |
+| `src/webpent/__init__.py` | the v0.58.0 publication: the version SSOT re-bind | re-pinned once (the release round) | +1 / -1 | `2b944d92f222a94a` |
 
-The frozen protocol was executed as declared: the manifest lists 668 entries (every pin matches the file on disk) and the digest bound in `BUILD_INFO.json` equals the sha256 of the manifest file (`18e4d0c88a288911` is its first 16 hex digits). Deviations from the opening: the glue module is `campaign_rounds.py`, not the announced `research_scheduler.py`; the canonical dispatch form additionally carries a bounded `statement`; the conditional `graph/builder.py` edit was made.
+The frozen protocol was executed as declared: the manifest lists 668 entries (every pin matches the file on disk) and the digest bound in `BUILD_INFO.json` equals the sha256 of the manifest file (`47e15df0daf65e4b` is its first 16 hex digits). Deviations from the opening: the glue module is `campaign_rounds.py`, not the announced `research_scheduler.py`; the canonical dispatch form additionally carries a bounded `statement`; the conditional `graph/builder.py` edit was made.
 
 ## D2 — WP-1 to WP-7, measured
 
@@ -80,7 +81,7 @@ Each row is rendered from the artifact it names and stays “not measured” unt
 | push | MET | the fail-closed ritual before the push (push_main_docs.log: RITUAL_EXIT=0); main read back from the API at the close: f7e8b750989b |
 | ci | MET | CI run 48481750560 (number 206) on the documents head f7e8b750989b: completed / success, read from the API |
 | The campaign-path battery | MET | deliverables/umdr60/FIELD_CAMPAIGN_RECORDS/battery_run41/ (run_files + pipeline + the redacted job log; 0 regressions and 3 other field changes against battery 37, all identity-only (the same elements once the per-run identities are taken out: final_url on 1 list, finding_id on 2 lists), each named in BATTERY_COMPARE.json; the residue-allowlist entry rides the same commit) |
-| publication | not measured at this render | no v0.58.0 publication record at this render |
+| publication | NOT MET | CI runs 48873303052 (number 207) and 48873542125 (number 208) on f24905daa957: failure at the dependency CVE gate (`Dependency CVE gate (audited allowlist)`; the `if: always()` evidence steps after it fail for want of the test run); 4 blocked advisories on orjson 3.12.0 — PYSEC-2026-4403/4404/4405/4406 — no fixed release (the latest on PyPI is 3.13.0); orjson is not imported by src/webpent and is required by chromadb, langgraph-sdk, langsmith; no tag, no Release and no PUBLICATION.json were written; the owner's risk decision is required (the gate's own rule; the directive's no-allowlist-widening law) |
 
 ## D6 — residuals carried forward
 
@@ -95,13 +96,13 @@ Closed inside this window: the named refusal test for the Repeat Guard inside `R
 | field | value |
 | --- | --- |
 | Window | UM-DR-60 — the research-autonomy wiring window (`UMDR60_PROMPT.md`, sha256 b0b2aa0abf25ebe4) |
-| Source reference | `ElgendyMan/WebPent-Unified`, branch `umdr60-window` over `main` @ `d182d40c1a90d7dc311103b2b06687c9cee44288` (the v0.57.0 publication record); the window's commits: `265835a`, `4685056`, `f8f22de`, `811f3ca`, `1d139a7`, `2a4ff3d`, `fc1ee64`, `8058fee`, `eacd3d5`, `d3d9f05`, `a71e0a4`, `ba9171d`, `719e8e9`, `2775daf`, `831065b`, `8c124b2`, `d75a5d6`, `eeda221`, `c1c89b7`, `a3e38d2`, `5bcf1bb`, `f7e8b75`, `2bfa434` |
+| Source reference | `ElgendyMan/WebPent-Unified`, branch `umdr60-window` over `main` @ `d182d40c1a90d7dc311103b2b06687c9cee44288` (the v0.57.0 publication record); the window's commits: `265835a`, `4685056`, `f8f22de`, `811f3ca`, `1d139a7`, `2a4ff3d`, `fc1ee64`, `8058fee`, `eacd3d5`, `d3d9f05`, `a71e0a4`, `ba9171d`, `719e8e9`, `2775daf`, `831065b`, `8c124b2`, `d75a5d6`, `eeda221`, `c1c89b7`, `a3e38d2`, `5bcf1bb`, `f7e8b75`, `2bfa434`, `9de730b`, `f24905d` |
 | Tested head | `c1c89b7b1b3ea83604e6a89489763ea57d9d91e0` — the code bytes the contract suites and the raw evidence set were regenerated on; the full suite ran on `a3e38d241da64bdb98887c47fcc754db78ec22d7` (the same code: only `BUILD_INFO.json` differs) |
 | Evidence reference | `deliverables/umdr60/EVIDENCE/COMPOSITE_CHAIN_REPLAY.json`, `deliverables/umdr60/EVIDENCE/EVIDENCE_CHANGES_SELECTION_LIVE.json`, `deliverables/umdr60/EVIDENCE/IDENTITY_CONFLICT_NEVER_PARALLEL.json`, `deliverables/umdr60/EVIDENCE/LEGACY_VS_ADAPTIVE_SELECTION.json`, `deliverables/umdr60/EVIDENCE/LIVE_CAMPAIGN_TRACE.json`, `deliverables/umdr60/EVIDENCE/R6_GATE_AT_THE_SELECTION.json`, `deliverables/umdr60/EVIDENCE/contract_suites.junit.xml` |
 | Environment | Python 3.12.16; Linux-5.10.134-013.15.kangaroo.al8.x86_64-x86_64-with-glibc2.41; package version 0.57.0 at the tested head; pytest serial (no xdist); loopback lab targets only (127.0.0.1, ephemeral ports); no external target, no credentials, no LLM calls |
 | Tools | the production AVI decision path (CausalGuard, the ProofBundle seal, the ReplayVerifier); `select_adaptive` / `partition_safe_parallel` / `ExperimentLedger` (`researcher/adaptive_engine.py`); `plan_chain_execution` / `CompositeChainLedger` (`researcher/composite_chain_engine.py`); generator scripts (sha256, first 16): `umdr60_measure.py` `c87605e21241e98c`, `umdr60_evidence.py` `e3a3fbe03c167fca`, `umdr60_r6_evidence.py` `1b2913ed089d635a`, `umdr60_tmr_diag.py` `ef0e12149434e001`, `umdr60_render_documents.py` `310cfb261c13a7e7` |
 | Budget | 39.2 s for the 65 contract tests; 9 loopback requests in the plain campaign (3 decisions); 6 requests in the confirmed chain campaign; 6 fresh labs |
-| Date | 2026-12-11T20:43:12+00:00 (this render) |
+| Date | 2026-12-11T21:06:30+00:00 (this render) |
 | Purpose | UM-DR-60 — window DRIFT REGISTER (rendered record) |
 
 Raw-evidence manifest (every file under `deliverables/umdr60/EVIDENCE/`):

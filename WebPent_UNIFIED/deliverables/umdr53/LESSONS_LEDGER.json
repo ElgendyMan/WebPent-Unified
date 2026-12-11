@@ -1,6 +1,6 @@
 {
   "schema": "umdr53-lessons-ledger/2.0.0",
-  "measured_at_utc": "2026-12-11T20:43:12.910436+00:00",
+  "measured_at_utc": "2026-12-11T21:06:30.814253+00:00",
   "separation_law": "public knowledge only; target data, credentials and session material never cross campaigns (§5 C2)",
   "derived_from": "the window's raw records only: FIELD_CAMPAIGN_RECORDS/pipeline_tools_run14/ + battery 15's run_files + the CI job logs (runs 135–142) + the local battery logs (worklogs/umdr53_w2_battery_*.log)",
   "lessons": [
@@ -303,6 +303,11 @@
       "id": "L43",
       "lesson": "الإعلان عن وحدة لاصقة باسم ثم بناؤها باسم آخر يُسجَّل كانحراف لا يُدفن: السجل يسمّي campaign_rounds.py مكان research_scheduler.py المعلنة، وكل إعادة تثبيت تُعلن في سكربت التجميد قبل وقوعها مع سببها واختبار إثباتها، وعددها يُقرأ من تاريخ git لا من الذاكرة.",
       "source": "UM-DR-60 D1"
+    },
+    {
+      "id": "L44",
+      "lesson": "قاعدة بيانات النوذير تتحرك بين دفعتين على ملف قفل لم يتغير: بوابة الاعتماديات احمرّت على رأس النشر بعد نحو 39 ساعة من آخر تشغيل أخضر دون أي تغيير في الشجرة (أربعة نوذير غير معالجة في orjson 3.12.0). تُقرأ بوابة كل دفعة من سجلها قبل أي خطوة نشر، والنذر بلا إصدار مُصلح قرار مخاطر للمالك كما تنص البوابة نفسها: لا يدخل قائمة السماح بيد النافذة ولا يُستبدل في الاعتماديات لحظة النشر، بل يُسجَّل العائق مقيسًا ويُعاد إلى المالك بالتشخيص.",
+      "source": "UM-DR-60 publication (the dependency CVE gate on the publication head; CI runs read from the API)"
     }
   ]
 }
