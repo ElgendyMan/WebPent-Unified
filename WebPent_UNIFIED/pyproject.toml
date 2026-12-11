@@ -118,6 +118,14 @@ dependencies = [
     "bcrypt==5.0.0",
     "PyJWT==2.15.1",
     "structlog==26.1.0",
+    # UM-DR-60 (the owner's decision, 2026-12-11): orjson removed from
+    # the resolution — the four advisories PYSEC-2026-4403/4404/4405/4406
+    # have no fixed release (every affected range ends at 3.13.0, the
+    # latest on PyPI). meteorjson (the Trail of Bits fork, maintained
+    # through 2027-05-31) keeps the API; the [orjson] extra installs the
+    # import hook so chromadb / langgraph(+sdk) / langsmith imports keep
+    # working, and exclude-dependencies drops orjson from the lock.
+    "meteorjson[orjson]==3.13.0",
 ]
 
 [project.optional-dependencies]
@@ -164,6 +172,12 @@ webpent = "webpent.cli:main"
 # recorder ships as its own console script (see docs/CAMPAIGN_GUIDE.md).
 webpent-poc = "webpent.reporter.poc_cli:main"
 webpent-ingest = "webpent.cli.ingest:main"
+
+[tool.uv]
+# UM-DR-60 (the owner's decision, 2026-12-11): orjson never enters the
+# resolution again while its advisories have no fix — see the comment at
+# meteorjson above.
+exclude-dependencies = ["orjson"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
