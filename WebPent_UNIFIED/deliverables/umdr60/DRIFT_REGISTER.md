@@ -49,7 +49,7 @@ The frozen protocol was executed as declared: the manifest lists 668 entries (ev
 | d | identity-conflicting plans never parallelized | MET | overlap 2 independent vs 1 shared session |
 | e | a multi-step chain reaching per-step adjudication and replay | MET | `multi_step_chain_confirmed`, both steps replay-verified; 4 halt reasons each measured, every step recorded in every run |
 | 6 | full-suite record `accounting_consistent=true` on the exact tested head | MET | head `a3e38d241da6`: 10677 collected / 10677 started / 10668 passed / 0 failed, accounting_consistent=true, tree_clean=true, coverage 78.33% |
-| 7 | battery on the tree, number read from the API, zero regression on the 58 fields | NOT MEASURED | not dispatched at this render |
+| 7 | battery on the tree, number read from the API, zero regression on the 58 fields | MET | run #41 (`48481764597`): success, 0 regressions and 3 other field changes against battery 37, all identity-only (the same elements once the per-run identities are taken out: final_url on 1 list, finding_id on 2 lists) |
 | 8 | two documents with source ref, tested head, evidence ref, environment, tools, budget, date, manifest | MET | both records carry a Provenance table and a raw-evidence manifest |
 
 ## D4 — honesty items
@@ -79,7 +79,7 @@ Each row is rendered from the artifact it names and stays “not measured” unt
 | The full-suite record | MET | head `a3e38d241da6`: 10677 collected / 10677 started / 10668 passed / 0 failed, accounting_consistent=true, tree_clean=true, coverage 78.33% |
 | push | not measured at this render | the fail-closed ritual runs before every push (`scripts/umdr60_push.sh`) |
 | ci | not measured at this render | read from the API after the push |
-| The campaign-path battery | NOT MEASURED | not dispatched at this render |
+| The campaign-path battery | MET | run #41 (`48481764597`): success, 0 regressions and 3 other field changes against battery 37, all identity-only (the same elements once the per-run identities are taken out: final_url on 1 list, finding_id on 2 lists) |
 | publication | not measured at this render | no v0.58.0 publication record at this render |
 
 ## D6 — residuals carried forward
@@ -95,13 +95,13 @@ Closed inside this window: the named refusal test for the Repeat Guard inside `R
 | field | value |
 | --- | --- |
 | Window | UM-DR-60 — the research-autonomy wiring window (`UMDR60_PROMPT.md`, sha256 b0b2aa0abf25ebe4) |
-| Source reference | `ElgendyMan/WebPent-Unified`, branch `umdr60-window` over `main` @ `d182d40c1a90d7dc311103b2b06687c9cee44288` (the v0.57.0 publication record); the window's commits: `265835a`, `4685056`, `f8f22de`, `811f3ca`, `1d139a7`, `2a4ff3d`, `fc1ee64`, `8058fee`, `eacd3d5`, `d3d9f05`, `a71e0a4`, `ba9171d`, `719e8e9`, `2775daf`, `831065b`, `8c124b2`, `d75a5d6`, `eeda221`, `c1c89b7`, `a3e38d2`, `5bcf1bb` |
+| Source reference | `ElgendyMan/WebPent-Unified`, branch `umdr60-window` over `main` @ `d182d40c1a90d7dc311103b2b06687c9cee44288` (the v0.57.0 publication record); the window's commits: `265835a`, `4685056`, `f8f22de`, `811f3ca`, `1d139a7`, `2a4ff3d`, `fc1ee64`, `8058fee`, `eacd3d5`, `d3d9f05`, `a71e0a4`, `ba9171d`, `719e8e9`, `2775daf`, `831065b`, `8c124b2`, `d75a5d6`, `eeda221`, `c1c89b7`, `a3e38d2`, `5bcf1bb`, `f7e8b75` |
 | Tested head | `c1c89b7b1b3ea83604e6a89489763ea57d9d91e0` — the code bytes the contract suites and the raw evidence set were regenerated on; the full suite ran on `a3e38d241da64bdb98887c47fcc754db78ec22d7` (the same code: only `BUILD_INFO.json` differs) |
 | Evidence reference | `deliverables/umdr60/EVIDENCE/COMPOSITE_CHAIN_REPLAY.json`, `deliverables/umdr60/EVIDENCE/EVIDENCE_CHANGES_SELECTION_LIVE.json`, `deliverables/umdr60/EVIDENCE/IDENTITY_CONFLICT_NEVER_PARALLEL.json`, `deliverables/umdr60/EVIDENCE/LEGACY_VS_ADAPTIVE_SELECTION.json`, `deliverables/umdr60/EVIDENCE/LIVE_CAMPAIGN_TRACE.json`, `deliverables/umdr60/EVIDENCE/R6_GATE_AT_THE_SELECTION.json`, `deliverables/umdr60/EVIDENCE/contract_suites.junit.xml` |
 | Environment | Python 3.12.16; Linux-5.10.134-013.15.kangaroo.al8.x86_64-x86_64-with-glibc2.41; package version 0.57.0 at the tested head; pytest serial (no xdist); loopback lab targets only (127.0.0.1, ephemeral ports); no external target, no credentials, no LLM calls |
-| Tools | the production AVI decision path (CausalGuard, the ProofBundle seal, the ReplayVerifier); `select_adaptive` / `partition_safe_parallel` / `ExperimentLedger` (`researcher/adaptive_engine.py`); `plan_chain_execution` / `CompositeChainLedger` (`researcher/composite_chain_engine.py`); generator scripts (sha256, first 16): `umdr60_measure.py` `c87605e21241e98c`, `umdr60_evidence.py` `e3a3fbe03c167fca`, `umdr60_r6_evidence.py` `1b2913ed089d635a`, `umdr60_tmr_diag.py` `ef0e12149434e001`, `umdr60_render_documents.py` `ac6d406e83956330` |
+| Tools | the production AVI decision path (CausalGuard, the ProofBundle seal, the ReplayVerifier); `select_adaptive` / `partition_safe_parallel` / `ExperimentLedger` (`researcher/adaptive_engine.py`); `plan_chain_execution` / `CompositeChainLedger` (`researcher/composite_chain_engine.py`); generator scripts (sha256, first 16): `umdr60_measure.py` `c87605e21241e98c`, `umdr60_evidence.py` `e3a3fbe03c167fca`, `umdr60_r6_evidence.py` `1b2913ed089d635a`, `umdr60_tmr_diag.py` `ef0e12149434e001`, `umdr60_render_documents.py` `310cfb261c13a7e7` |
 | Budget | 39.2 s for the 65 contract tests; 9 loopback requests in the plain campaign (3 decisions); 6 requests in the confirmed chain campaign; 6 fresh labs |
-| Date | 2026-12-10T05:39:19+00:00 (this render) |
+| Date | 2026-12-11T20:39:03+00:00 (this render) |
 | Purpose | UM-DR-60 — window DRIFT REGISTER (rendered record) |
 
 Raw-evidence manifest (every file under `deliverables/umdr60/EVIDENCE/`):

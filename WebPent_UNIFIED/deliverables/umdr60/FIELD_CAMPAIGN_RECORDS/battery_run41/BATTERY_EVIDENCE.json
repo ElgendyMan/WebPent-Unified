@@ -1,0 +1,176 @@
+{
+  "schema": "umdr60-battery-evidence/1.0.0",
+  "generated_at_utc": "2026-12-11T20:38:54+00:00",
+  "workflow": "umdr49_real_battery.yml",
+  "run_number": 41,
+  "run_id": 48481764597,
+  "run_url": "https://github.com/ElgendyMan/WebPent-Unified/actions/runs/48481764597",
+  "event": "workflow_dispatch",
+  "head_sha": "f7e8b750989b753314ead24669431765b7fbf552",
+  "status": "completed",
+  "conclusion": "success",
+  "run_created_at": "2026-12-10T05:43:57Z",
+  "run_updated_at": "2026-12-10T05:50:33Z",
+  "dispatch": {
+    "workflow": "umdr49_real_battery.yml",
+    "ref": "main",
+    "head_sha": "f7e8b750989b753314ead24669431765b7fbf552",
+    "dispatched_at_utc": "2026-12-10T05:43:56+00:00",
+    "run_id": 48481764597,
+    "run_number": 41,
+    "previous_run_number": 40,
+    "run_created_at": "2026-12-10T05:43:57Z",
+    "run_url": "https://github.com/ElgendyMan/WebPent-Unified/actions/runs/48481764597",
+    "read_from": "GET /actions/workflows/umdr49_real_battery.yml/runs (the run for this head)"
+  },
+  "files": [
+    "deliverables/umdr60/FIELD_CAMPAIGN_RECORDS/battery_run41/run_files/dvwa_run1.json",
+    "deliverables/umdr60/FIELD_CAMPAIGN_RECORDS/battery_run41/run_files/juiceshop_run1.json",
+    "deliverables/umdr60/FIELD_CAMPAIGN_RECORDS/battery_run41/run_files/webgoat_authwall.json",
+    "deliverables/umdr60/FIELD_CAMPAIGN_RECORDS/battery_run41/run_files/webgoat_run1.json",
+    "deliverables/umdr60/FIELD_CAMPAIGN_RECORDS/battery_run41/pipeline/bringup.txt",
+    "deliverables/umdr60/FIELD_CAMPAIGN_RECORDS/battery_run41/pipeline/bringup_ps.txt",
+    "deliverables/umdr60/FIELD_CAMPAIGN_RECORDS/battery_run41/pipeline/campaigns.txt",
+    "deliverables/umdr60/FIELD_CAMPAIGN_RECORDS/battery_run41/pipeline/dvwa_provision.txt",
+    "deliverables/umdr60/FIELD_CAMPAIGN_RECORDS/battery_run41/pipeline/preflight.txt",
+    "deliverables/umdr60/FIELD_CAMPAIGN_RECORDS/battery_run41/pipeline/smoke.txt",
+    "deliverables/umdr60/FIELD_CAMPAIGN_RECORDS/battery_run41/pipeline/validation_tools.txt",
+    "deliverables/umdr60/FIELD_CAMPAIGN_RECORDS/battery_run41/pipeline/webgoat_authwall.txt",
+    "deliverables/umdr60/FIELD_CAMPAIGN_RECORDS/battery_run41/pipeline/zero_knowledge_gate.txt",
+    "deliverables/umdr60/FIELD_CAMPAIGN_RECORDS/battery_run41/battery41_job.log"
+  ],
+  "session_shape_scan": {
+    "shapes": [
+      "bearer_value",
+      "cookie_value",
+      "email_literal",
+      "jwt_like",
+      "password_literal"
+    ],
+    "files_scanned": 14,
+    "shapes_found": 0
+  },
+  "residue_allowlist_entry": "deliverables/umdr60/FIELD_CAMPAIGN_RECORDS/battery_run41/battery41_job.log",
+  "headline": {
+    "dvwa_run1": {
+      "findings_total": 0,
+      "findings_confirmed": 0,
+      "requests_outbound": 115,
+      "candidates_with_injection_points": 0,
+      "tool_invocations": {
+        "sqlmap": 0,
+        "dalfox": 0
+      },
+      "identity_status": "BLOCKED",
+      "identity_cause": "registration_endpoint_not_discovered"
+    },
+    "juiceshop_run1": {
+      "findings_total": 16,
+      "findings_confirmed": 0,
+      "requests_outbound": 236,
+      "candidates_with_injection_points": 5,
+      "tool_invocations": {
+        "sqlmap": 7,
+        "dalfox": 3
+      },
+      "identity_status": "CREATED",
+      "identity_cause": null
+    },
+    "webgoat_authwall": {
+      "wall_enforced": true,
+      "b2_1_verdict": "VERIFIED (behind the wall measured with the lab's own legal session)"
+    },
+    "webgoat_run1": {
+      "findings_total": 0,
+      "findings_confirmed": 0,
+      "requests_outbound": 91,
+      "candidates_with_injection_points": 0,
+      "tool_invocations": {
+        "sqlmap": 0,
+        "dalfox": 0
+      },
+      "identity_status": "BLOCKED",
+      "identity_cause": "registration_endpoint_not_discovered"
+    }
+  },
+  "zero_knowledge_gate_lines": [
+    "2026-12-10T05:50:27.4920390Z zero-knowledge gate: CLEAN (24 forbidden literals checked across src/webpent, 1170 files)"
+  ],
+  "compare": {
+    "record": "deliverables/umdr60/FIELD_CAMPAIGN_RECORDS/battery_run41/BATTERY_COMPARE.json",
+    "baseline": "deliverables/umdr59/FIELD_CAMPAIGN_RECORDS/battery_run37/run_files",
+    "regressions": 0,
+    "changes": 3,
+    "changes_detail": [
+      {
+        "file": "juiceshop_run1.json",
+        "key": "supply.tool_verdicts[10]",
+        "elements": 10,
+        "differing_fields": [
+          "finding_id"
+        ],
+        "identity_only": true,
+        "values": {
+          "finding_id": [
+            "\"545d85b3-7045-5076-aa7c-11ae2ab81775\"",
+            "\"5bdaa1df-9311-526b-8313-b69da0aaa70a\""
+          ]
+        }
+      },
+      {
+        "file": "juiceshop_run1.json",
+        "key": "tool_verdicts[10]",
+        "elements": 10,
+        "differing_fields": [
+          "finding_id"
+        ],
+        "identity_only": true,
+        "values": {
+          "finding_id": [
+            "\"545d85b3-7045-5076-aa7c-11ae2ab81775\"",
+            "\"5bdaa1df-9311-526b-8313-b69da0aaa70a\""
+          ]
+        }
+      },
+      {
+        "file": "webgoat_authwall.json",
+        "key": "requests[10]",
+        "elements": 10,
+        "differing_fields": [
+          "final_url"
+        ],
+        "identity_only": true,
+        "values": {
+          "final_url": [
+            "\"http://127.0.0.1:8080/WebGoat/start.mvc?username=umdr53-scout-90bc6708#lesson/WebGoatIntroduction.lesson\"",
+            "\"http://127.0.0.1:8080/WebGoat/start.mvc?username=umdr53-scout-361ffde6#lesson/WebGoatIntroduction.lesson\""
+          ]
+        }
+      }
+    ],
+    "changes_note": "all identity-only (the same elements once the per-run identities are taken out: final_url on 1 list, finding_id on 2 lists)",
+    "volatile_changes": 31,
+    "files": {
+      "dvwa_run1.json": {
+        "unchanged": 86,
+        "changed": 9,
+        "regressions": 0
+      },
+      "juiceshop_run1.json": {
+        "unchanged": 102,
+        "changed": 13,
+        "regressions": 0
+      },
+      "webgoat_authwall.json": {
+        "unchanged": 16,
+        "changed": 3,
+        "regressions": 0
+      },
+      "webgoat_run1.json": {
+        "unchanged": 86,
+        "changed": 9,
+        "regressions": 0
+      }
+    }
+  }
+}
