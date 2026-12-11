@@ -77,17 +77,23 @@ Declared by this window (DRIFT_REGISTER.md, UM-DR-60 section):
        tests/test_umdr53_publication_coherence.py) + the ritual's
        version-SSOT check itself.
   ROUND 8 (the owner's decision, 2026-12-11, on the publication blocker):
-    9. scripts/generate_sbom.py — the SBOM audit runs with --no-deps from
-       this round. The input is the uv-exported, exact-pinned,
-       hash-verified closure; before the flag, pip-audit resolved it a
-       second time through live PyPI metadata, and once the decision
-       removed orjson from the lock (chromadb's METADATA still requires
-       orjson>=3.9.12; the runtime import goes through the meteorjson
-       hook), that second resolution demanded a distribution the export
-       no longer pins and pip refused the file in --require-hashes mode,
-       killing the SBOM (CI runs 211/212, step "Generate SBOM (CycloneDX)",
-       after the dependency CVE gate itself had PASSED). No adjudication
-       logic changed: evaluate() is untouched. Proof:
+    9. scripts/generate_sbom.py — the SBOM audit runs with
+       --no-deps --disable-pip from this round. The input is the
+       uv-exported, exact-pinned, hash-verified closure; before the
+       flags, pip-audit resolved it a second time through live PyPI
+       metadata, and once the decision removed orjson from the lock
+       (chromadb's METADATA still requires orjson>=3.9.12; the runtime
+       import goes through the meteorjson hook), that second resolution
+       demanded a distribution the export no longer pins and pip refused
+       the file in --require-hashes mode, killing the SBOM (CI runs
+       211/212, step "Generate SBOM (CycloneDX)", after the dependency
+       CVE gate itself had PASSED). The first move of this re-pin
+       (--no-deps alone) was NOT enough: pip-audit still built a virtual
+       environment and pip followed the metadata during its dry-run
+       install (CI runs 213/214); the second move adds --disable-pip,
+       which reads the hashed requirements directly. Re-pinned twice
+       within round 8, both moves declared here. No adjudication logic
+       changed: evaluate() is untouched. Proof:
        tests/test_umdr45_sbom_gate.py (the extended argv assertion).
   REMOVED STALE ENTRIES: NONE.
 """

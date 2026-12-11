@@ -254,10 +254,12 @@ def test_run_pip_audit_targets_a_file_and_never_filters(gen, tmp_path, monkeypat
     # uv-exported, exact-pinned, hash-verified closure; pip must not resolve
     # it a second time against live PyPI metadata (chromadb's metadata still
     # requires orjson, which the decision removed from the lock — the demand
-    # killed the SBOM in --require-hashes mode). --no-deps audits exactly
-    # what the lock exports: nothing more (an un-pinned line aborts), and
-    # pip-audit's own guard requires all-== pins, which uv export guarantees.
-    assert "--no-deps" in cmd, (
+    # killed the SBOM in --require-hashes mode). --no-deps alone kept
+    # pip-audit's virtual-environment dry-run alive (CI runs 213/214);
+    # --disable-pip reads the hashed requirements directly: no venv, no
+    # metadata resolution, nothing more (an un-pinned line aborts) and
+    # nothing less than what the lock exports.
+    assert "--no-deps" in cmd and "--disable-pip" in cmd, (
         "the audit must consume the exported closure as-is; a second "
         "resolution through PyPI metadata re-introduces dependencies the "
         "lock no longer pins"
