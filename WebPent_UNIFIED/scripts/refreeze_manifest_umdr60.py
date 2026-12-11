@@ -76,6 +76,19 @@ Declared by this window (DRIFT_REGISTER.md, UM-DR-60 section):
        tests/test_umdr36_1_build_info_provenance.py,
        tests/test_umdr53_publication_coherence.py) + the ritual's
        version-SSOT check itself.
+  ROUND 8 (the owner's decision, 2026-12-11, on the publication blocker):
+    9. scripts/generate_sbom.py — the SBOM audit runs with --no-deps from
+       this round. The input is the uv-exported, exact-pinned,
+       hash-verified closure; before the flag, pip-audit resolved it a
+       second time through live PyPI metadata, and once the decision
+       removed orjson from the lock (chromadb's METADATA still requires
+       orjson>=3.9.12; the runtime import goes through the meteorjson
+       hook), that second resolution demanded a distribution the export
+       no longer pins and pip refused the file in --require-hashes mode,
+       killing the SBOM (CI runs 211/212, step "Generate SBOM (CycloneDX)",
+       after the dependency CVE gate itself had PASSED). No adjudication
+       logic changed: evaluate() is untouched. Proof:
+       tests/test_umdr45_sbom_gate.py (the extended argv assertion).
   REMOVED STALE ENTRIES: NONE.
 """
 from __future__ import annotations
@@ -99,6 +112,9 @@ UMDR60_REPINNED_FILES = (
     # the release round (the v0.58.0 publication): the version SSOT re-bind
     # (docstring item 8)
     "src/webpent/__init__.py",
+    # the owner's decision round (docstring item 9): the SBOM audit's
+    # --no-deps re-pin
+    "scripts/generate_sbom.py",
 )
 UMDR60_NEW_PINS: tuple[str, ...] = ()
 

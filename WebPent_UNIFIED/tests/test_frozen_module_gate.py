@@ -1843,6 +1843,15 @@ def test_baseline_disagrees_only_on_documented_unfreeze_paths() -> None:
         # tests/test_umdr60_w1_adaptive_scheduler.py +
         # tests/test_umdr60_w2_rounds_and_chains.py.
         | {"src/webpent/production/campaign_rounds.py"}
+        # UM-DR-60 round 8 (2026-12-11, the owner's decision): a declared
+        # re-pin of a file this manifest already carried — the SBOM
+        # adjudicator's audit gained --no-deps (the input is the
+        # uv-exported exact-pinned closure; pip must not resolve it a
+        # second time through PyPI metadata, which demanded orjson after
+        # the decision removed it from the lock). Re-pinned by
+        # scripts/refreeze_manifest_umdr60.py, round 8. Regression proof:
+        # tests/test_umdr45_sbom_gate.py (the extended argv assertion).
+        | {"scripts/generate_sbom.py"}
     )
     assert not undocumented_current, (
         f"undocumented paths only in current manifest: {sorted(undocumented_current)}"

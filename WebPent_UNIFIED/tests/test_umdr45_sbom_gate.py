@@ -250,6 +250,18 @@ def test_run_pip_audit_targets_a_file_and_never_filters(gen, tmp_path, monkeypat
     assert cmd[cmd.index("--format") + 1] == "cyclonedx-json"
     assert cmd[cmd.index("--output") + 1] == "/tmp/out.json"
     assert cmd[cmd.index("-r") + 1] == "/tmp/locked-requirements.txt"
+    # UM-DR-60 (the owner's decision, 2026-12-11): the audit input is the
+    # uv-exported, exact-pinned, hash-verified closure; pip must not resolve
+    # it a second time against live PyPI metadata (chromadb's metadata still
+    # requires orjson, which the decision removed from the lock — the demand
+    # killed the SBOM in --require-hashes mode). --no-deps audits exactly
+    # what the lock exports: nothing more (an un-pinned line aborts), and
+    # pip-audit's own guard requires all-== pins, which uv export guarantees.
+    assert "--no-deps" in cmd, (
+        "the audit must consume the exported closure as-is; a second "
+        "resolution through PyPI metadata re-introduces dependencies the "
+        "lock no longer pins"
+    )
     assert "--fix" not in cmd and "--ignore-vuln" not in cmd, (
         "the SBOM must be the unfiltered audit output; adjudication is the "
         "wrapper's job, never a silent exclusion inside the audit"

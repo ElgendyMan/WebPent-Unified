@@ -26,6 +26,20 @@ this script separates the two instead:
 The SBOM file itself is pip-audit's output, unmodified: waived advisories stay
 listed in it. The allowlist is imported from ``check_deps_gate`` so the SBOM
 step and the CVE gate cannot drift apart.
+
+UM-DR-60 (the owner's decision, 2026-12-11): the audit now runs with
+``--no-deps``. The input is ``uv export --locked`` — already the complete,
+exact-pinned, hash-verified closure — so there is nothing left for pip to
+resolve. Before this flag, pip-audit resolved the requirements through
+PyPI metadata a second time; once the owner's decision removed orjson from
+the lock (chromadb's *metadata* still requires ``orjson>=3.9.12`` — the
+runtime import goes through the meteorjson hook), that second resolution
+demanded a distribution the export no longer pins, and pip refused the
+file in ``--require-hashes`` mode ("all requirements must have their
+versions pinned with =="), killing the SBOM before it could be produced.
+``--no-deps`` audits exactly what the lock exports — nothing more (an
+un-pinned line would abort), nothing less — which is what this gate has
+always claimed to adjudicate.
 """
 from __future__ import annotations
 
@@ -57,6 +71,7 @@ def run_pip_audit(requirements: Path, output: Path) -> subprocess.CompletedProce
             "cyclonedx-json",
             "--output",
             str(output),
+            "--no-deps",
             "-r",
             str(requirements),
         ],
