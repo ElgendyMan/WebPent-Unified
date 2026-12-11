@@ -1,3 +1,54 @@
+## [0.58.0] — UM-DR-60 (2026-12-11)
+The research-autonomy wiring window on the green v0.57.0 base: the
+adaptive engine (`select_adaptive`, `partition_safe_parallel`,
+`ExperimentLedger`) and the composite chain engine
+(`CompositeChainLedger`, `plan_chain_execution`) govern the OFFICIAL
+scheduler path — `ResearchControlLoop` inside `ModernOrchestrator` and
+`run_autonomous_validation_campaign` — with every verdict written by
+measurement (the records and the two evidence documents under
+`deliverables/umdr60/`).
+- **WP-1 (one ledger):** `ModernOrchestrator.record_outcome` writes the
+  loop's own `ExperimentLedger` — the SAME ledger the selection reads;
+  every campaign decision records its plan id, experiment signature,
+  coverage cell, principal, session, resources, request cost, risk,
+  outcome and failure cause (3 decisions on the live lab
+  campaign over 4 rounds).
+- **WP-2 (the real selection):** `select_adaptive()` ranks in
+  `AutonomousExperimentSelector` and in `ResearchControlLoop.step()`;
+  the named before/after artifact shows one failure record moving the
+  selection `f01_ssrf_confirm` -> `f02_ssrf_refute` while the legacy order is
+  unchanged (`repeat_guard_failed_signature_on_cell`).
+- **WP-3 (safe parallelism):** `partition_safe_parallel` runs only
+  independent plans together; an unknown session or principal is serial
+  by name (measured server overlap 2 for
+  independent sessions, 1 for a shared one).
+- **WP-4/WP-5 (composite chains):** a declared chain is planned by
+  `plan_chain_execution()`, executed through the existing
+  `run_bounded_experiment`, adjudicated per step by CausalGuard and
+  recorded in `CompositeChainLedger`: `multi_step_chain_confirmed` for a
+  2-step chain on the suite's own loopback lab, every
+  executed step replay-verified; the four halt reasons each measured in
+  their own run (`authorization_lost`, `prerequisite_refuted`, `risk_exceeded`, `scope_changed`); no
+  promotion by label count; the multi-principal gate enforced at the
+  selection itself.
+- **WP-6/WP-7:** competing hypotheses through the existing ladders and
+  `evolution`, the discriminating plan recorded in the ledger with its
+  relation to both hypotheses; a clean negative closes only the tested
+  cell.
+- **Honest as measured:** the live lab campaign confirmed no finding
+  (3 decisions, every promotion REJECTED, the outcomes
+  recorded as measured); the chain confirmation is measured on the
+  suite's own contract on a loopback lab — no real-target chain anchor
+  is claimed.
+- **The measured close:** the full suite on a clean tree at a3e38d241da6
+  — 10677 collected / 10677 started / 10668
+  passed / 0 failed (the suite all green on this branch tip); battery #41 green through
+  the campaign path with 0 regressions on the
+  58/59 fields (3 other field changes, each named
+  in `BATTERY_COMPARE.json`); CI green read from the API at every push
+  (run 48481750560 on the documents head); the documents and records
+  under `deliverables/umdr60/`.
+
 ## [0.57.0] — UM-DR-59 (2026-12-07)
 The deterministic-confirmation + discovery-coverage window on the green
 v0.56.0 base: eight priority-family deterministic validators with their

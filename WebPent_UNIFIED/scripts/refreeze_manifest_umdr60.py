@@ -67,6 +67,15 @@ Declared by this window (DRIFT_REGISTER.md, UM-DR-60 section):
        opens. Proof of (3): test_halt_scope_changed,
        test_halt_authorization_lost, test_halt_risk_exceeded,
        test_halt_prerequisite_refuted.
+
+  ROUND 7 (the v0.58.0 publication, the release round, 2026-12-11):
+    8. src/webpent/__init__.py — the version SSOT re-bind (0.57.0 ->
+       0.58.0), the declared thaw of the one byte the version pins;
+       no I/O, no behaviour. Proof: the three version-pinning tests
+       (tests/test_umdr38_1_acceptance.py,
+       tests/test_umdr36_1_build_info_provenance.py,
+       tests/test_umdr53_publication_coherence.py) + the ritual's
+       version-SSOT check itself.
   REMOVED STALE ENTRIES: NONE.
 """
 from __future__ import annotations
@@ -87,6 +96,9 @@ UMDR60_REPINNED_FILES = (
     # (docstring item 7); it is listed as re-pinned so the script records
     # the move old -> new instead of refusing a drifted new pin.
     "src/webpent/production/campaign_rounds.py",
+    # the release round (the v0.58.0 publication): the version SSOT re-bind
+    # (docstring item 8)
+    "src/webpent/__init__.py",
 )
 UMDR60_NEW_PINS: tuple[str, ...] = ()
 
