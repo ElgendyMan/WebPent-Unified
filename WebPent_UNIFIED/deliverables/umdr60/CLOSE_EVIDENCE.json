@@ -216,284 +216,308 @@
     "verdict": "MET"
   },
   "publication": {
-    "verdict": "NOT MET",
-    "state": "BLOCKED",
-    "measured_on": "2026-12-11",
-    "publication_head": "f24905daa95768e15caa3143cb4193a4fca9580b",
-    "ci_runs": [
-      {
-        "id": 48873303052,
-        "run_number": 207,
-        "head_branch": "umdr60-window",
-        "event": "push",
-        "conclusion": "failure",
-        "created_at": "2026-12-11T20:52:17Z",
-        "updated_at": "2026-12-11T20:55:25Z",
-        "url": "https://github.com/ElgendyMan/WebPent-Unified/actions/runs/48873303052",
-        "job_id": 150295279541,
-        "failed_steps": [
-          "Dependency CVE gate (audited allowlist)",
-          "Require complete current-run test evidence",
-          "Upload full-suite evidence"
-        ],
-        "root_failed_step": "Dependency CVE gate (audited allowlist)",
-        "gate": {
-          "vulnerabilities_found": 9,
-          "blocked": [
-            {
-              "id": "PYSEC-2026-4404",
-              "package": "orjson",
-              "version": "3.12.0",
-              "fix_versions": "no fix version"
-            },
-            {
-              "id": "PYSEC-2026-4405",
-              "package": "orjson",
-              "version": "3.12.0",
-              "fix_versions": "no fix version"
-            },
-            {
-              "id": "PYSEC-2026-4403",
-              "package": "orjson",
-              "version": "3.12.0",
-              "fix_versions": "no fix version"
-            },
-            {
-              "id": "PYSEC-2026-4406",
-              "package": "orjson",
-              "version": "3.12.0",
-              "fix_versions": "no fix version"
-            }
-          ],
-          "waived": [
-            "PYSEC-2026-311",
-            "PYSEC-2026-3814",
-            "PYSEC-2026-3815",
-            "PYSEC-2026-3813"
-          ]
-        }
-      },
-      {
-        "id": 48873542125,
-        "run_number": 208,
-        "head_branch": "main",
-        "event": "push",
-        "conclusion": "failure",
-        "created_at": "2026-12-11T20:53:40Z",
-        "updated_at": "2026-12-11T20:56:50Z",
-        "url": "https://github.com/ElgendyMan/WebPent-Unified/actions/runs/48873542125",
-        "job_id": 150296114489,
-        "failed_steps": [
-          "Dependency CVE gate (audited allowlist)",
-          "Require complete current-run test evidence",
-          "Upload full-suite evidence"
-        ],
-        "root_failed_step": "Dependency CVE gate (audited allowlist)",
-        "gate": {
-          "vulnerabilities_found": 9,
-          "blocked": [
-            {
-              "id": "PYSEC-2026-4404",
-              "package": "orjson",
-              "version": "3.12.0",
-              "fix_versions": "no fix version"
-            },
-            {
-              "id": "PYSEC-2026-4405",
-              "package": "orjson",
-              "version": "3.12.0",
-              "fix_versions": "no fix version"
-            },
-            {
-              "id": "PYSEC-2026-4403",
-              "package": "orjson",
-              "version": "3.12.0",
-              "fix_versions": "no fix version"
-            },
-            {
-              "id": "PYSEC-2026-4406",
-              "package": "orjson",
-              "version": "3.12.0",
-              "fix_versions": "no fix version"
-            }
-          ],
-          "waived": [
-            "PYSEC-2026-311",
-            "PYSEC-2026-3814",
-            "PYSEC-2026-3815",
-            "PYSEC-2026-3813"
-          ]
-        }
-      }
+    "verdict": "MET",
+    "release_tag": "v0.58.0",
+    "release_id": 479231802,
+    "release_url": "https://github.com/ElgendyMan/WebPent-Unified/releases/tag/v0.58.0",
+    "ci_run_id": 48941250916,
+    "ci_run_url": "https://github.com/ElgendyMan/WebPent-Unified/actions/runs/48941250916",
+    "published_head": "fd9d2148c49829d7f5afb7310fd3d649bb54963d",
+    "published_at_utc": "2026-12-12T06:46:11+00:00",
+    "evidence": "tag v0.58.0 on the green head fd9d2148c498 + Release 479231802 + PUBLICATION.json (schema webpent.publication.v1) bound to CI run 48941250916/head",
+    "previous_verdict": "NOT MET",
+    "blocked_on": "f24905daa95768e15caa3143cb4193a4fca9580b",
+    "blocked_ci_runs": [
+      48873303052,
+      48873542125
     ],
-    "last_green_ci_run": {
-      "id": 48481750560,
-      "run_number": 206,
-      "head": "f7e8b750989b753314ead24669431765b7fbf552",
-      "updated_at": "2026-12-10T06:06:21Z",
-      "url": "https://github.com/ElgendyMan/WebPent-Unified/actions/runs/48481750560"
-    },
-    "failing_gate": {
-      "ci_step": "Dependency CVE gate (audited allowlist)",
-      "script": "scripts/check_deps_gate.py"
-    },
-    "package": "orjson",
-    "advisories": [
-      {
-        "id": "PYSEC-2026-4403",
-        "aliases": [
-          "CVE-2026-111182",
-          "GHSA-8w9h-qcf8-jg86"
-        ],
-        "summary": "Hash collisions in orjson.loads() can substitute one JSON object key for another",
-        "published": "2026-12-10T12:00:01.002Z",
-        "modified": "2026-12-10T22:15:04.395705866Z",
-        "affected_events": [
-          [
-            {
-              "introduced": "2.0.10"
-            },
-            {
-              "last_affected": "3.13.0"
-            }
-          ]
-        ],
-        "listed_versions": null,
-        "listed_versions_count": 134,
-        "introduced": "2.0.10",
-        "affected_through": "3.13.0",
-        "fixed_version": null,
-        "url": "https://osv.dev/vulnerability/PYSEC-2026-4403"
-      },
-      {
-        "id": "PYSEC-2026-4404",
-        "aliases": [
-          "CVE-2026-111186",
-          "GHSA-gxwc-9pfr-x84p"
-        ],
-        "summary": "Heap buffer overflow in orjson.dumps() when serializing strings followed by numbers",
-        "published": "2026-12-10T12:00:01.918Z",
-        "modified": "2026-12-10T22:15:04.398576353Z",
-        "affected_events": [],
-        "listed_versions": [
-          "3.12.0",
-          "3.13.0"
-        ],
-        "listed_versions_count": 2,
-        "introduced": null,
-        "affected_through": "3.13.0",
-        "fixed_version": null,
-        "url": "https://osv.dev/vulnerability/PYSEC-2026-4404"
-      },
-      {
-        "id": "PYSEC-2026-4405",
-        "aliases": [
-          "CVE-2026-111189",
-          "GHSA-xx49-6mph-j9xm"
-        ],
-        "summary": "Use-after-free in orjson.loads() when decoding a released memoryview",
-        "published": "2026-12-10T12:00:02.881Z",
-        "modified": "2026-12-10T22:15:04.393891820Z",
-        "affected_events": [
-          [
-            {
-              "introduced": "3.5.0"
-            },
-            {
-              "last_affected": "3.13.0"
-            }
-          ]
-        ],
-        "listed_versions": null,
-        "listed_versions_count": 90,
-        "introduced": "3.5.0",
-        "affected_through": "3.13.0",
-        "fixed_version": null,
-        "url": "https://osv.dev/vulnerability/PYSEC-2026-4405"
-      },
-      {
-        "id": "PYSEC-2026-4406",
-        "aliases": [
-          "CVE-2026-120506",
-          "GHSA-x24x-6cph-g679"
-        ],
-        "summary": "Heap buffer overflow in orjson.dumps() when closing nested arrays",
-        "published": "2026-12-08T17:17:03.635Z",
-        "modified": "2026-12-10T22:15:04.382273621Z",
-        "affected_events": [
-          [
-            {
-              "introduced": "3.8.4"
-            },
-            {
-              "last_affected": "3.8.9"
-            },
-            {
-              "introduced": "3.10.6"
-            },
-            {
-              "last_affected": "3.13.0"
-            }
-          ]
-        ],
-        "listed_versions": null,
-        "listed_versions_count": 31,
-        "introduced": "3.8.4",
-        "affected_through": "3.13.0",
-        "fixed_version": null,
-        "url": "https://osv.dev/vulnerability/PYSEC-2026-4406"
-      }
+    "blocked_advisories": [
+      "PYSEC-2026-4403",
+      "PYSEC-2026-4404",
+      "PYSEC-2026-4405",
+      "PYSEC-2026-4406"
     ],
-    "latest_release_on_pypi": "3.13.0",
-    "fixed_release_exists": false,
-    "dependency_path": {
-      "locked_version": "3.12.0",
-      "required_by": [
+    "resolved_by": "the owner's decision (2026-12-11, `2a1033c13801`): the blocked record's second option — a dependency-composition change that removes orjson from the lock (the disclosure article's mitigations: the standard-library json module or jiter where the API allows, or the meteorjson fork with uv's exclude-dependencies), then the full suite and a battery on the new lock",
+    "blocked_record": {
+      "verdict": "NOT MET",
+      "state": "BLOCKED",
+      "measured_on": "2026-12-11",
+      "publication_head": "f24905daa95768e15caa3143cb4193a4fca9580b",
+      "ci_runs": [
         {
-          "package": "chromadb",
-          "version": "1.5.9"
+          "id": 48873303052,
+          "run_number": 207,
+          "head_branch": "umdr60-window",
+          "event": "push",
+          "conclusion": "failure",
+          "created_at": "2026-12-11T20:52:17Z",
+          "updated_at": "2026-12-11T20:55:25Z",
+          "url": "https://github.com/ElgendyMan/WebPent-Unified/actions/runs/48873303052",
+          "job_id": 150295279541,
+          "failed_steps": [
+            "Dependency CVE gate (audited allowlist)",
+            "Require complete current-run test evidence",
+            "Upload full-suite evidence"
+          ],
+          "root_failed_step": "Dependency CVE gate (audited allowlist)",
+          "gate": {
+            "vulnerabilities_found": 9,
+            "blocked": [
+              {
+                "id": "PYSEC-2026-4404",
+                "package": "orjson",
+                "version": "3.12.0",
+                "fix_versions": "no fix version"
+              },
+              {
+                "id": "PYSEC-2026-4405",
+                "package": "orjson",
+                "version": "3.12.0",
+                "fix_versions": "no fix version"
+              },
+              {
+                "id": "PYSEC-2026-4403",
+                "package": "orjson",
+                "version": "3.12.0",
+                "fix_versions": "no fix version"
+              },
+              {
+                "id": "PYSEC-2026-4406",
+                "package": "orjson",
+                "version": "3.12.0",
+                "fix_versions": "no fix version"
+              }
+            ],
+            "waived": [
+              "PYSEC-2026-311",
+              "PYSEC-2026-3814",
+              "PYSEC-2026-3815",
+              "PYSEC-2026-3813"
+            ]
+          }
         },
         {
-          "package": "langgraph-sdk",
-          "version": "0.4.11"
-        },
-        {
-          "package": "langsmith",
-          "version": "0.11.0"
+          "id": 48873542125,
+          "run_number": 208,
+          "head_branch": "main",
+          "event": "push",
+          "conclusion": "failure",
+          "created_at": "2026-12-11T20:53:40Z",
+          "updated_at": "2026-12-11T20:56:50Z",
+          "url": "https://github.com/ElgendyMan/WebPent-Unified/actions/runs/48873542125",
+          "job_id": 150296114489,
+          "failed_steps": [
+            "Dependency CVE gate (audited allowlist)",
+            "Require complete current-run test evidence",
+            "Upload full-suite evidence"
+          ],
+          "root_failed_step": "Dependency CVE gate (audited allowlist)",
+          "gate": {
+            "vulnerabilities_found": 9,
+            "blocked": [
+              {
+                "id": "PYSEC-2026-4404",
+                "package": "orjson",
+                "version": "3.12.0",
+                "fix_versions": "no fix version"
+              },
+              {
+                "id": "PYSEC-2026-4405",
+                "package": "orjson",
+                "version": "3.12.0",
+                "fix_versions": "no fix version"
+              },
+              {
+                "id": "PYSEC-2026-4403",
+                "package": "orjson",
+                "version": "3.12.0",
+                "fix_versions": "no fix version"
+              },
+              {
+                "id": "PYSEC-2026-4406",
+                "package": "orjson",
+                "version": "3.12.0",
+                "fix_versions": "no fix version"
+              }
+            ],
+            "waived": [
+              "PYSEC-2026-311",
+              "PYSEC-2026-3814",
+              "PYSEC-2026-3815",
+              "PYSEC-2026-3813"
+            ]
+          }
         }
       ],
-      "shortest_lock_paths": [
-        "orjson -> chromadb -> webpent",
-        "orjson -> langgraph-sdk -> langgraph -> webpent",
-        "orjson -> langsmith -> langchain-community -> webpent"
+      "last_green_ci_run": {
+        "id": 48481750560,
+        "run_number": 206,
+        "head": "f7e8b750989b753314ead24669431765b7fbf552",
+        "updated_at": "2026-12-10T06:06:21Z",
+        "url": "https://github.com/ElgendyMan/WebPent-Unified/actions/runs/48481750560"
+      },
+      "failing_gate": {
+        "ci_step": "Dependency CVE gate (audited allowlist)",
+        "script": "scripts/check_deps_gate.py"
+      },
+      "package": "orjson",
+      "advisories": [
+        {
+          "id": "PYSEC-2026-4403",
+          "aliases": [
+            "CVE-2026-111182",
+            "GHSA-8w9h-qcf8-jg86"
+          ],
+          "summary": "Hash collisions in orjson.loads() can substitute one JSON object key for another",
+          "published": "2026-12-10T12:00:01.002Z",
+          "modified": "2026-12-10T22:15:04.395705866Z",
+          "affected_events": [
+            [
+              {
+                "introduced": "2.0.10"
+              },
+              {
+                "last_affected": "3.13.0"
+              }
+            ]
+          ],
+          "listed_versions": null,
+          "listed_versions_count": 134,
+          "introduced": "2.0.10",
+          "affected_through": "3.13.0",
+          "fixed_version": null,
+          "url": "https://osv.dev/vulnerability/PYSEC-2026-4403"
+        },
+        {
+          "id": "PYSEC-2026-4404",
+          "aliases": [
+            "CVE-2026-111186",
+            "GHSA-gxwc-9pfr-x84p"
+          ],
+          "summary": "Heap buffer overflow in orjson.dumps() when serializing strings followed by numbers",
+          "published": "2026-12-10T12:00:01.918Z",
+          "modified": "2026-12-10T22:15:04.398576353Z",
+          "affected_events": [],
+          "listed_versions": [
+            "3.12.0",
+            "3.13.0"
+          ],
+          "listed_versions_count": 2,
+          "introduced": null,
+          "affected_through": "3.13.0",
+          "fixed_version": null,
+          "url": "https://osv.dev/vulnerability/PYSEC-2026-4404"
+        },
+        {
+          "id": "PYSEC-2026-4405",
+          "aliases": [
+            "CVE-2026-111189",
+            "GHSA-xx49-6mph-j9xm"
+          ],
+          "summary": "Use-after-free in orjson.loads() when decoding a released memoryview",
+          "published": "2026-12-10T12:00:02.881Z",
+          "modified": "2026-12-10T22:15:04.393891820Z",
+          "affected_events": [
+            [
+              {
+                "introduced": "3.5.0"
+              },
+              {
+                "last_affected": "3.13.0"
+              }
+            ]
+          ],
+          "listed_versions": null,
+          "listed_versions_count": 90,
+          "introduced": "3.5.0",
+          "affected_through": "3.13.0",
+          "fixed_version": null,
+          "url": "https://osv.dev/vulnerability/PYSEC-2026-4405"
+        },
+        {
+          "id": "PYSEC-2026-4406",
+          "aliases": [
+            "CVE-2026-120506",
+            "GHSA-x24x-6cph-g679"
+          ],
+          "summary": "Heap buffer overflow in orjson.dumps() when closing nested arrays",
+          "published": "2026-12-08T17:17:03.635Z",
+          "modified": "2026-12-10T22:15:04.382273621Z",
+          "affected_events": [
+            [
+              {
+                "introduced": "3.8.4"
+              },
+              {
+                "last_affected": "3.8.9"
+              },
+              {
+                "introduced": "3.10.6"
+              },
+              {
+                "last_affected": "3.13.0"
+              }
+            ]
+          ],
+          "listed_versions": null,
+          "listed_versions_count": 31,
+          "introduced": "3.8.4",
+          "affected_through": "3.13.0",
+          "fixed_version": null,
+          "url": "https://osv.dev/vulnerability/PYSEC-2026-4406"
+        }
       ],
-      "direct_dependency_of_webpent": false,
-      "source_files_mentioning_it": []
-    },
-    "not_done": [
-      "no tag v0.58.0",
-      "no GitHub Release",
-      "no PUBLICATION.json for 0.58.0",
-      "no entry written to scripts/quality/cve_allowlist.json",
-      "no change to uv.lock or pyproject.toml"
-    ],
-    "decision": "the owner's approved risk decision: the gate accepts an allowlist entry only with one, and the directive forbids the window from widening an allowlist",
-    "options": [
-      "an approved risk decision recorded in scripts/quality/cve_allowlist.json (id / package / reason / added for each of the four advisories), with the dependency path above as its input",
-      "a dependency-composition change that removes orjson from the lock (the disclosure article's mitigations: the standard-library json module or jiter where the API allows, or the meteorjson fork with uv's exclude-dependencies), then the full suite and a battery on the new lock",
-      "no fixed orjson release exists today; the disclosure article reports the maintainer unresponsive since 2026-08-06"
-    ],
-    "references": [
-      "https://blog.trailofbits.com/2026/12/10/unpatched-critical-vulnerabilities-in-orjson/",
-      "https://osv.dev/vulnerability/PYSEC-2026-4403",
-      "https://osv.dev/vulnerability/PYSEC-2026-4404",
-      "https://osv.dev/vulnerability/PYSEC-2026-4405",
-      "https://osv.dev/vulnerability/PYSEC-2026-4406"
-    ],
-    "register_sentence": "**Publication:** NOT MET — BLOCKED, measured on 2026-12-11: CI run `48873303052` (number 207, the push of the publication head to the window branch) and run `48873542125` (number 208, the push to `main`) both completed `failure` on `f24905daa957` at the dependency CVE gate (CI step `Dependency CVE gate (audited allowlist)`, `scripts/check_deps_gate.py`; the `if: always()` evidence steps after it fail for want of the test run it prevented): 4 advisories of the locked `orjson 3.12.0` — PYSEC-2026-4403/4404/4405/4406 — have no fixed release (each affected range ends at the latest release 3.13.0 on PyPI); `src/webpent` does not import orjson, which enters the lock through chromadb, langgraph-sdk, langsmith. No tag `v0.58.0`, no Release and no `PUBLICATION.json` exist; the last green CI run is `48481750560` (number 206) on `f7e8b750989b`. The gate's own rule — an allowlist entry only with an approved risk decision — and the directive's no-allowlist-widening law leave the decision to the owner; the publication record follows a green CI run on the head that decision produces.",
-    "state_cell": "v0.58.0 publication BLOCKED (NOT MET) at this commit — CI runs `48873303052` (number 207) and `48873542125` (number 208) on `f24905d` failed the dependency CVE gate on 4 unpatched `orjson 3.12.0` advisories (PYSEC-2026-4403/4404/4405/4406); the owner's risk decision and a green CI run on the decided head are required before the publication record (no tag, no Release, no `PUBLICATION.json`, no allowlist entry written)",
-    "changelog_bullet": "- **Publication status (2026-12-11):** NOT PUBLISHED — the publication head `f24905daa957` is red at the dependency CVE gate (CI runs `48873303052` and `48873542125`: 4 unpatched `orjson 3.12.0` advisories, PYSEC-2026-4403/4404/4405/4406; each affected range ends at the latest release 3.13.0 on PyPI, so no upgrade closes them); the tag, the Release and `PUBLICATION.json` wait for the owner's risk decision and a green CI run on the decided head.",
-    "evidence": "CI runs 48873303052 (number 207) and 48873542125 (number 208) on f24905daa957: failure at the dependency CVE gate (`Dependency CVE gate (audited allowlist)`; the `if: always()` evidence steps after it fail for want of the test run); 4 blocked advisories on orjson 3.12.0 — PYSEC-2026-4403/4404/4405/4406 — no fixed release (the latest on PyPI is 3.13.0); orjson is not imported by src/webpent and is required by chromadb, langgraph-sdk, langsmith; no tag, no Release and no PUBLICATION.json were written; the owner's risk decision is required (the gate's own rule; the directive's no-allowlist-widening law)"
+      "latest_release_on_pypi": "3.13.0",
+      "fixed_release_exists": false,
+      "dependency_path": {
+        "locked_version": "3.12.0",
+        "required_by": [
+          {
+            "package": "chromadb",
+            "version": "1.5.9"
+          },
+          {
+            "package": "langgraph-sdk",
+            "version": "0.4.11"
+          },
+          {
+            "package": "langsmith",
+            "version": "0.11.0"
+          }
+        ],
+        "shortest_lock_paths": [
+          "orjson -> chromadb -> webpent",
+          "orjson -> langgraph-sdk -> langgraph -> webpent",
+          "orjson -> langsmith -> langchain-community -> webpent"
+        ],
+        "direct_dependency_of_webpent": false,
+        "source_files_mentioning_it": []
+      },
+      "not_done": [
+        "no tag v0.58.0",
+        "no GitHub Release",
+        "no PUBLICATION.json for 0.58.0",
+        "no entry written to scripts/quality/cve_allowlist.json",
+        "no change to uv.lock or pyproject.toml"
+      ],
+      "decision": "the owner's approved risk decision: the gate accepts an allowlist entry only with one, and the directive forbids the window from widening an allowlist",
+      "options": [
+        "an approved risk decision recorded in scripts/quality/cve_allowlist.json (id / package / reason / added for each of the four advisories), with the dependency path above as its input",
+        "a dependency-composition change that removes orjson from the lock (the disclosure article's mitigations: the standard-library json module or jiter where the API allows, or the meteorjson fork with uv's exclude-dependencies), then the full suite and a battery on the new lock",
+        "no fixed orjson release exists today; the disclosure article reports the maintainer unresponsive since 2026-08-06"
+      ],
+      "references": [
+        "https://blog.trailofbits.com/2026/12/10/unpatched-critical-vulnerabilities-in-orjson/",
+        "https://osv.dev/vulnerability/PYSEC-2026-4403",
+        "https://osv.dev/vulnerability/PYSEC-2026-4404",
+        "https://osv.dev/vulnerability/PYSEC-2026-4405",
+        "https://osv.dev/vulnerability/PYSEC-2026-4406"
+      ],
+      "register_sentence": "**Publication:** NOT MET — BLOCKED, measured on 2026-12-11: CI run `48873303052` (number 207, the push of the publication head to the window branch) and run `48873542125` (number 208, the push to `main`) both completed `failure` on `f24905daa957` at the dependency CVE gate (CI step `Dependency CVE gate (audited allowlist)`, `scripts/check_deps_gate.py`; the `if: always()` evidence steps after it fail for want of the test run it prevented): 4 advisories of the locked `orjson 3.12.0` — PYSEC-2026-4403/4404/4405/4406 — have no fixed release (each affected range ends at the latest release 3.13.0 on PyPI); `src/webpent` does not import orjson, which enters the lock through chromadb, langgraph-sdk, langsmith. No tag `v0.58.0`, no Release and no `PUBLICATION.json` exist; the last green CI run is `48481750560` (number 206) on `f7e8b750989b`. The gate's own rule — an allowlist entry only with an approved risk decision — and the directive's no-allowlist-widening law leave the decision to the owner; the publication record follows a green CI run on the head that decision produces.",
+      "state_cell": "v0.58.0 publication BLOCKED (NOT MET) at this commit — CI runs `48873303052` (number 207) and `48873542125` (number 208) on `f24905d` failed the dependency CVE gate on 4 unpatched `orjson 3.12.0` advisories (PYSEC-2026-4403/4404/4405/4406); the owner's risk decision and a green CI run on the decided head are required before the publication record (no tag, no Release, no `PUBLICATION.json`, no allowlist entry written)",
+      "changelog_bullet": "- **Publication status (2026-12-11):** NOT PUBLISHED — the publication head `f24905daa957` is red at the dependency CVE gate (CI runs `48873303052` and `48873542125`: 4 unpatched `orjson 3.12.0` advisories, PYSEC-2026-4403/4404/4405/4406; each affected range ends at the latest release 3.13.0 on PyPI, so no upgrade closes them); the tag, the Release and `PUBLICATION.json` wait for the owner's risk decision and a green CI run on the decided head.",
+      "evidence": "CI runs 48873303052 (number 207) and 48873542125 (number 208) on f24905daa957: failure at the dependency CVE gate (`Dependency CVE gate (audited allowlist)`; the `if: always()` evidence steps after it fail for want of the test run); 4 blocked advisories on orjson 3.12.0 — PYSEC-2026-4403/4404/4405/4406 — no fixed release (the latest on PyPI is 3.13.0); orjson is not imported by src/webpent and is required by chromadb, langgraph-sdk, langsmith; no tag, no Release and no PUBLICATION.json were written; the owner's risk decision is required (the gate's own rule; the directive's no-allowlist-widening law)"
+    }
   },
   "frozen_protocol": {
     "manifest_entries": 668,
@@ -644,8 +668,12 @@
       "role": "the BUILD_INFO re-freeze, WP-c after the owner's decision: the full-suite record on the new lock committed (the clean committed head 21b8de67d344, lock sha256 4a6e3d7b1902), suite_count 10677 -> 10677 (the measured count, unchanged)"
     },
     {
+      "sha": "fd9d2148c49829d7f5afb7310fd3d649bb54963d",
+      "role": "the battery #44 field record (run_files + pipeline + the redacted job log + the comparison against battery 41 + the residue-allowlist entry + CLOSE_EVIDENCE's battery and full-suite rows re-measured on the lock the owner's decision produced (the close-time rows kept beside them), PROGRAM_STATE and the MAIN register's close block saying so)"
+    },
+    {
       "sha": null,
-      "role": "the battery field record and the two rows re-measured on the new lock (this commit; a commit cannot record its own sha)"
+      "role": "the v0.58.0 publication record (this commit; a commit cannot record its own sha)"
     }
   ],
   "close_time_rows": {

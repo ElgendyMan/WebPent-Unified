@@ -48,7 +48,7 @@ measurement (the records and the two evidence documents under
   in `BATTERY_COMPARE.json`); CI green read from the API at every push
   (run 48481750560 on the documents head); the documents and records
   under `deliverables/umdr60/`.
-- **Publication status (2026-12-11):** NOT PUBLISHED — the publication head `f24905daa957` is red at the dependency CVE gate (CI runs `48873303052` and `48873542125`: 4 unpatched `orjson 3.12.0` advisories, PYSEC-2026-4403/4404/4405/4406; each affected range ends at the latest release 3.13.0 on PyPI, so no upgrade closes them); the tag, the Release and `PUBLICATION.json` wait for the owner's risk decision and a green CI run on the decided head.
+- **Publication status (2026-12-12):** published — the publication was blocked on f24905daa957 at the dependency CVE gate (CI runs 48873303052, 48873542125); after the owner's decision, CI run 48941250916 is green on the exact published head `fd9d2148c498` (read from the API); tag `v0.58.0` and Release 479231802 point at it and `PUBLICATION.json` is bound to the same run and head.
 
 ## [0.57.0] — UM-DR-59 (2026-12-07)
 The deterministic-confirmation + discovery-coverage window on the green
