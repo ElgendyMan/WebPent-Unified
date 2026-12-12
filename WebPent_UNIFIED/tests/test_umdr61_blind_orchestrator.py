@@ -48,7 +48,7 @@ from webpent.production.blind_orchestrator import (  # noqa: E402
     BlindOrchestrator,
 )
 
-SECRET = "umdr61-orchestrator-test-secret"
+SECRET = "umdr61-orchestrator-fixture-secret-example"
 ACTOR = "identity-61"
 
 

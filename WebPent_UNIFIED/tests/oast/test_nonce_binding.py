@@ -34,7 +34,7 @@ from webpent.oast.bridge import (  # noqa: E402
     _window_token,
 )
 
-SECRET = "umdr61-nonce-test-secret"
+SECRET = "umdr61-nonce-fixture-secret-example"
 
 
 class _RecordingProvider:
