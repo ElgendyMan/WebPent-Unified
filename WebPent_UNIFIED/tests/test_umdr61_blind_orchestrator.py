@@ -291,6 +291,225 @@ class TestKnownBlindCase:
 # ---------------------------------------------------------------------------
 
 
+class TestXXEBlindXssSqliOobFamilies:
+    """The remaining implemented families, each as a measured lab case
+    through the REAL collector: XXE (the parser phones home on the
+    external entity), blind XSS (the isolated callback + the unencoded
+    executable reflection confirmed by the existing XSS validator) and
+    BLIND_SQLI-OOB (the callback contract)."""
+
+    def test_xxe_parser_phones_home_and_confirms(self, stack):
+        collector, _src, _bridge, orch = stack
+        # the XXE lab: the vulnerable parser resolves the external
+        # entity to the collector host and the response body reflects
+        # the resolved entity (the observed differential).
+        def probe(nonce: str) -> dict:
+            _phone(collector, nonce)  # the parser resolved the entity
+            return {
+                "status_code": 200,
+                "body_preview": "entity resolved",
+                "headers": {},
+                "actor": ACTOR,
+                "path": "/parse",
+                "family": "xxe",
+            }
+
+        def control(nonce: str) -> dict:
+            return {
+                "status_code": 200,
+                "body_preview": "ok",
+                "headers": {},
+                "actor": ACTOR,
+                "path": "/parse",
+                "family": "xxe",
+            }
+
+        def baseline(payload: str) -> dict:
+            return {
+                "status_code": 200,
+                "body_preview": "ok",
+                "headers": {},
+                "actor": ACTOR,
+                "path": "/parse",
+                "family": "xxe",
+            }
+
+        fam = BlindFamily(
+            key="XXE_OOB",
+            hypothesis_id="h-xxe-1",
+            probe=probe,
+            control_probe=control,
+            baseline_probe=baseline,
+            mode="callback",
+        )
+        res = orch.run(fam, BINDING)
+        assert res.state == "confirmed"
+        assert res.validator["outcome"] == "CONFIRMED"
+        assert res.guard and res.guard["verdict"] == "CONFIRMED"
+        replay = orch.replay(fam, BINDING, fresh_nonce_seed="seed-X1")
+        assert replay.state == "confirmed"
+        # the clean parser (no external entities) is never promoted
+        fam_clean = BlindFamily(
+            key="XXE_OOB",
+            hypothesis_id="h-xxe-clean",
+            probe=lambda n: {
+                "status_code": 200,
+                "body_preview": "ok",
+                "headers": {},
+                "actor": ACTOR,
+                "path": "/parse",
+                "family": "xxe",
+            },
+            control_probe=control,
+            baseline_probe=baseline,
+            mode="callback",
+        )
+        res_clean = orch.run(fam_clean, BINDING)
+        assert res_clean.state == "validator_refuted"
+
+    def test_blind_xss_reflection_confirmed_through_existing_validator(self, stack):
+        collector, _src, _bridge, orch = stack
+        # the blind-XSS lab: the isolated callback (the beacon channel)
+        # plus the unencoded executable reflection in an executable
+        # content type — confirmed by the EXISTING XSS validator; the
+        # callback alone (reflection-free) never promotes.
+        def probe(nonce: str) -> dict:
+            _phone(collector, nonce)  # the isolated beacon fired
+            return {
+                "status_code": 200,
+                "body_preview": 'page says <script>alert(1)</script> ok',
+                "headers": {"content-type": "text/html"},
+                "actor": ACTOR,
+                "path": "/echo",
+                "family": "xss",
+                "payload": "<script>alert(1)</script>",
+            }
+
+        def control(nonce: str) -> dict:
+            return {
+                "status_code": 200,
+                "body_preview": "page says  ok",
+                "headers": {"content-type": "text/html"},
+                "actor": ACTOR,
+                "path": "/echo",
+                "family": "xss",
+            }
+
+        def baseline(payload: str) -> dict:
+            return {
+                "status_code": 200,
+                "body_preview": "page says  ok",
+                "headers": {"content-type": "text/html"},
+                "actor": ACTOR,
+                "path": "/echo",
+                "family": "xss",
+            }
+
+        fam = BlindFamily(
+            key="XSS",
+            hypothesis_id="h-xss-1",
+            probe=probe,
+            control_probe=control,
+            baseline_probe=baseline,
+            mode="reflection",
+        )
+        res = orch.run(fam, BINDING)
+        assert res.state == "confirmed"
+        assert res.validator["outcome"] == "CONFIRMED"
+        # the callback is an observation beside the reflection proof
+        assert res.callback is None or res.callback["nonce"] == res.nonce
+        replay = orch.replay(fam, BINDING, fresh_nonce_seed="seed-X2")
+        assert replay.state == "confirmed"
+
+        # a callback WITHOUT reflection (the beacon fired, the body is
+        # clean): the existing validator refutes — never promoted
+        fam_beacon_only = BlindFamily(
+            key="XSS",
+            hypothesis_id="h-xss-beacon",
+            probe=lambda n: {
+                "status_code": 200,
+                "body_preview": "page says  ok",
+                "headers": {"content-type": "text/html"},
+                "actor": ACTOR,
+                "path": "/echo",
+                "family": "xss",
+            },
+            control_probe=control,
+            baseline_probe=baseline,
+            mode="reflection",
+        )
+        res_beacon = orch.run(fam_beacon_only, BINDING)
+        assert res_beacon.state in {"validator_refuted", "inconclusive"}
+        assert res_beacon.state != "confirmed"
+
+    def test_blind_sqli_oob_callback_confirms_and_clean_refutes(self, stack):
+        collector, _src, _bridge, orch = stack
+        # the BLIND_SQLI-OOB lab: the vulnerable handler exfiltrates to
+        # the collector (the DNS channel) and the response body changes;
+        # the clean twin never phones.
+        def probe(nonce: str) -> dict:
+            _phone(collector, nonce)
+            return {
+                "status_code": 200,
+                "body_preview": "query done",
+                "headers": {},
+                "actor": ACTOR,
+                "path": "/search",
+                "family": "sqli",
+            }
+
+        def control(nonce: str) -> dict:
+            return {
+                "status_code": 200,
+                "body_preview": "ok",
+                "headers": {},
+                "actor": ACTOR,
+                "path": "/search",
+                "family": "sqli",
+            }
+
+        def baseline(payload: str) -> dict:
+            return {
+                "status_code": 200,
+                "body_preview": "ok",
+                "headers": {},
+                "actor": ACTOR,
+                "path": "/search",
+                "family": "sqli",
+            }
+
+        fam = BlindFamily(
+            key="BLIND_SQLI",
+            hypothesis_id="h-sqli-oob-1",
+            probe=probe,
+            control_probe=control,
+            baseline_probe=baseline,
+            mode="callback",
+        )
+        res = orch.run(fam, BINDING)
+        assert res.state == "confirmed"
+        replay = orch.replay(fam, BINDING, fresh_nonce_seed="seed-X3")
+        assert replay.state == "confirmed"
+
+        fam_clean = BlindFamily(
+            key="BLIND_SQLI",
+            hypothesis_id="h-sqli-oob-clean",
+            probe=lambda n: {
+                "status_code": 200,
+                "body_preview": "ok",
+                "headers": {},
+                "actor": ACTOR,
+                "path": "/search",
+                "family": "sqli",
+            },
+            control_probe=control,
+            baseline_probe=baseline,
+            mode="callback",
+        )
+        res_clean = orch.run(fam_clean, BINDING)
+        assert res_clean.state == "validator_refuted"
+
+
 class TestZeroPromotions:
     def test_clean_target_is_refuted_not_promoted(self, stack):
         collector, _src, _bridge, orch = stack

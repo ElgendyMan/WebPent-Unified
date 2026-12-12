@@ -595,12 +595,20 @@ class BlindOrchestrator:
 def _strip(observation: dict[str, Any]) -> dict[str, Any]:
     """The validator-facing evidence projection: no raw secrets, the
     recorded fields only (the same contract the rest of the pipeline
-    feeds run_validator)."""
+    feeds run_validator).
+
+    The projection copies ``body_preview`` into the canonical ``body``
+    key the family validators read (``_body`` reads response_body/body);
+    the original preview is preserved untouched alongside it."""
     if not isinstance(observation, dict):
         return {}
     out = dict(observation)
     out.pop("oob_token", None)
     out.pop("oob_host", None)
+    if "body" not in out:
+        preview = out.get("body_preview")
+        if isinstance(preview, str) and preview:
+            out["body"] = preview
     return out
 
 
