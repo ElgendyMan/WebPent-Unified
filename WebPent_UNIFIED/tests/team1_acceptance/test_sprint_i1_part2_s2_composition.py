@@ -138,7 +138,11 @@ class TestS2Composition:
         starlette, click, six, requests, ... — verified this sprint) plus
         2 non-package interpreter artifacts (cython_runtime,
         sitecustomize) that carry no pip metadata at all. A literal
-        exact-name check would false-positive on every one of them."""
+        exact-name check would false-positive on every one of them.
+        UM-DR-60 (the owner's decision, 2026-12-11) declared a 34th
+        direct entry, meteorjson — the fork that replaces orjson in the
+        lock; it loads at runtime because its import hook answers
+        `import orjson` for chromadb / langgraph / langsmith."""
         assert s2_result["a01_unaccounted_top_level"] == [], (
             f"modules outside webpent/stdlib/A-01(+closure): "
             f"{s2_result['a01_unaccounted_top_level']}"

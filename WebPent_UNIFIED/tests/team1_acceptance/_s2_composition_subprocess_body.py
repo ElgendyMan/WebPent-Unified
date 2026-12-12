@@ -50,7 +50,8 @@ def lazy_load_trigger(module) -> list[str]:
 
 
 def compute_a01_transitive_closure(a01_entries: list[str], dist_name_overrides: dict[str, str]) -> set[str]:
-    """Sprint I-1 Continuation 03: A-01's 33 entries are IMPORT names
+    """Sprint I-1 Continuation 03: A-01's 33 entries (34 since UM-DR-60
+    added meteorjson — see a01_entries in main()) are IMPORT names
     (config/isolation_denylist.yaml), but pip distribution names often
     differ (e.g. import `jose` <- distribution `python-jose`; import
     `yaml` <- distribution `PyYAML`). A-01 members also pull in real,
@@ -174,6 +175,14 @@ def main() -> None:
         "langgraph", "pdfkit", "playwright", "pydantic", "pydantic_settings",
         "redis", "rich", "typer", "uvicorn", "weasyprint", "yaml",
         "sentence_transformers",
+        # UM-DR-60 (the owner's decision, 2026-12-11): orjson left the lock
+        # (PYSEC-2026-4403/4404/4405/4406 have no fixed release). meteorjson,
+        # the Trail of Bits fork that keeps the API, is a direct dependency
+        # now, and its [orjson] extra installs the import hook that answers
+        # `import orjson` — so chromadb / langgraph(+sdk) / langsmith load
+        # meteorjson at runtime. Declared here as A-01's 34th direct entry.
+        # orjson itself is deliberately NOT declared: it must never load.
+        "meteorjson",
     ]
     # import-name -> real pip distribution-name overrides, for names that
     # differ (verified against installed metadata this sprint).
