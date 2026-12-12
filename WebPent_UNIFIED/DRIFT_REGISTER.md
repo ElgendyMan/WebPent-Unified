@@ -2477,3 +2477,118 @@ own), and the window's tests under `tests/`.
 3. Registering campaign candidates in the loop so that the live trace's loop-level orders are populated.
 
 **Publication:** v0.58.0 published — tag `v0.58.0` and Release 479231802 on the green head `fd9d2148c498` (CI run 48941250916, green, read from the API); `PUBLICATION.json` (schema webpent.publication.v1) is bound to the same run and head.
+
+## UM-DR-61 — the blind-families-over-OAST window (2026-12-12, over v0.58.0): the existing OAST stack becomes measured blind coverage
+
+Opened BEFORE any code, per the owner's window directive (`UMDR61_PROMPT.md`),
+the program (`UMDR58_PROGRAM_ULTIMATE_COMPLETION.md`) and the master plan
+(`WEBPENT_ULTIMATE_AUTONOMOUS_BUG_HUNTER_MASTER_PLAN.md`, §UM-DR-61) —
+precedence on conflict in that order. The program's single state record is
+`deliverables/umdr58/PROGRAM_STATE.md` (read first, updated at this window's
+close); the window's own decisions and measured verdict will be in
+`deliverables/umdr61/DRIFT_REGISTER.md`. This is a WIRING-AND-PROOF window
+over EXISTING plumbing, not a second build: no second OAST server, no second
+callback collector, no second confirmation authority, no new orchestration
+framework. The measured base before this window (read from the tree at
+`2898614` and the API, 2026-12-12):
+
+- `src/webpent/oast/bridge.py` — `OastVerificationBridge` (its
+  `CandidateOnlyRule`, per-hypothesis `_nonce_for(hypothesis_id, secret)`
+  HMAC nonce, `arm()/poll()/disarm()` sessions). NOT pinned (free to edit
+  under the declared protocol).
+- `src/webpent/oast/correlate.py` — `sync_remote_callbacks` /
+  `wait_for_callback` over `OOBCollaborator`. NOT pinned.
+- `src/webpent/oast/server.py` — `OastCollectorServer` (`_CallbackRing`,
+  `_CollectorHandler._extract_token`) + `OastDnsResponder`. NOT pinned.
+- `src/webpent/graph/oast_nodes.py` — `oast_correlation_node` /
+  `wire_oast_correlation` behind `enable_oast`; emits CANDIDATES only
+  (the correct authority boundary, kept). NOT pinned.
+- `src/webpent/shared/oob_provider.py` — `OobProvider` /
+  `InteractshProvider` / `build_oob_provider`. **PINNED** — any touch is a
+  declared thaw + re-pin in the same commit.
+- `src/webpent/shared/oob.py` — `OOBCollaborator` (register_probe /
+  record_callback / poll_callbacks, the token+window deterministic matcher).
+  NOT pinned.
+- `src/webpent/production/oob_validator.py` —
+  `validate_blind_oob_confirmation` (the one blind-family authority:
+  CONFIRM = matching in-window candidate callback + silent same-shape
+  control; REFUTED = no callback / control fired / no token;
+  INCONCLUSIVE = poll failure). NOT pinned.
+- `src/webpent/production/validators.py` — the family registry mapping
+  BLIND_SSRF/XXE_OOB/BLIND_SQLI to the canonical blind validator. **PINNED** —
+  any touch is a declared thaw + re-pin in the same commit.
+
+**The owner's window decision, transferred verbatim:**
+
+UM-DR-61 نافذة **تحويل السباكة القائمة إلى تغطية عمياء محققة — لا بناء ثانٍ**: كل قاعدة OAST موجودة وتعمل خلف علم — `OastVerificationBridge` (بأصله `CandidateOnlyRule` وجلساته `arm()`) في `src/webpent/oast/bridge.py`، والارتباط (`sync_remote_callbacks`/`wait_for_callback`) في `oast/correlate.py`، والخادم المحلي (`_CallbackRing`/`_CollectorHandler`/`_extract_token`) في `oast/server.py`، والعقدة المبوّبة (`oast_correlation_node`/`wire_oast_correlation` خلف `enable_oast` في settings) في `graph/oast_nodes.py`، والمزود (`OobProvider`/`InteractshProvider`) في `shared/oob_provider.py` — **والعقدة تُخرج مرشحات فقط، وهذا هو حد السلطة الصحيح**. الفجوة المقيسة: لا أوركسترة عائلية عمياء تحوّل المرشح إلى تأكيد مقيس — والـnonce القائم (`_nonce_for(hypothesis_id, secret)`) يربط الفرضية والسر فقط بينما الخطة تطلب ربطًا بـ**الارتباط/الهدف/الهوية/التجربة/النافذة الزمنية** معًا. هذه النافذة تبني طبقة الاختبار العمياء الصنفية فوق القائمة، وتثبت بالقياس: حالة معمليّة عمياء معروفة لكل عائلة منفذة تُكتشف وتُعاد تجربتها باستقلال، والنظيف صفر ترقيات، وسجل الردود بلا أسرار.
+
+**Phase 0 — read from the GitHub API, not assumed (instant read at the
+opening, 2026-12-12):** `main` HEAD `289861428bdb6a8623d5e43e90d80263ad69730d`
+(the v0.58.0 publication record); tag `v0.58.0` → `fd9d2148c498`; Release
+`479231802`; CI on the record head: run #223 `48943742982` (umdr60-window) =
+completed/success and #224 `48943867768` (main) = completed/success, both read
+from the API; on the published head itself run `48941250916` =
+completed/success. No `umdr61-window` branch exists yet (checked via the API);
+it is created at the opening from `main` and advanced by pushes under the
+ritual. The battery number is read from the API at dispatch (the next after
+#44) — never assumed.
+
+**Baseline room before the first line (L18):** `df -h /` at the opening →
+9.9G size, 8.6G used, 737M available (93%). Local gates on the untouched head
+`2898614` (`scripts/umdr61_local_gates.sh`, log
+`scripts/umdr61_baseline_gates.log`): 838 passed, honesty PASS, suite floor
+10677 ≥ 8115, ruff 8123 = the frozen ratchet, dead-code 148 ≤ 149, frozen
+manifest all pins match, `LOCAL_GATES_EXIT=0`.
+
+**The measured gap this window opens on (read from the tree at `2898614`
+before any edit):**
+
+- `_nonce_for(hypothesis_id, secret)` binds ONLY (hypothesis, secret): the
+  same hypothesis id under a different engagement/target/identity/experiment
+  or outside its time window reuses the same nonce — the master plan §UM-DR-61
+  WP-3 requires the full binding, and every callback must be evaluated
+  against its own linked window.
+- The blind families have NO orchestration that turns a candidate into a
+  measured confirmation: `oast_correlation_node` arms/polls and emits
+  candidates, but nothing constructs the (candidate, same-shape control)
+  pair, drives it through `validate_blind_oob_confirmation`, and records the
+  six-state verdict — the graph node's status vocabulary
+  (`disabled`/`provider_unavailable`/`bridge_secret_unavailable`/
+  `no_open_hypotheses`/`correlated`/`polled_no_interactions`) is supply-side
+  only.
+- `OastCollectorServer` exists and is tested, but no lab case proves a known
+  blind vulnerable handler being detected AND independently replayed through
+  the real collector, and no negative control proves a clean/noise target
+  produces zero promotions through the same path.
+- No measured shape test pins the OAST-off graph to the prior shape
+  (side-effect-free fail-closed).
+
+**Expected thaws — named before any code (each one = declared thaw + re-pin
+in the code commit that carries the change + DR-009 regen + declared
+re-freeze + `manifest_digest` re-bind, protocol 53):**
+
+- `src/webpent/shared/oob_provider.py` — ONLY if the orchestration layer must
+  read a provider field it cannot read today; the default plan avoids this
+  thaw entirely (the layer consumes the provider through the bridge).
+- `src/webpent/production/validators.py` — ONLY if a family needs a registry
+  key that does not exist today; the default plan avoids this thaw entirely
+  (BLIND_SSRF/XXE_OOB/BLIND_SQLI already map to the canonical blind
+  validator; timing-SQLi rides the existing BLIND_SQLI key with its
+  differential contract).
+
+The orchestration layer itself is NEW files (never frozen — no thaw needed);
+the same applies to the window's new tests. `frozen_modules.sha256` gains
+their pins only at the close re-freeze if the window's scope-completion
+convention requires it (the 58/59/60 pattern: new production modules are
+pinned as scope completions, new tests are never pinned).
+
+**Expected deliverables (named at the opening, per §10 of the master plan):**
+
+- `deliverables/umdr61/BLIND_OAST_FAMILY_MATRIX.md` — the matrix itself is
+  the deliverable: one row per family (implemented / not-implemented-with-
+  named-reason / measured lab case / its controls / its six-state vocabulary),
+  every report carrying its source revision, tested revision, evidence
+  revision, environment, tools, budget, date and raw evidence manifest.
+- The window's own register `deliverables/umdr61/DRIFT_REGISTER.md`, the
+  close evidence, the full-suite record and the battery record — all under
+  `deliverables/umdr61/` per the 58/59/60 layout.
