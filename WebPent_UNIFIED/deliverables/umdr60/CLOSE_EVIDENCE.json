@@ -141,9 +141,9 @@
   },
   "battery": {
     "verdict": "MET",
-    "run_number": 41,
-    "run_id": "48481764597",
-    "head": "f7e8b750989b753314ead24669431765b7fbf552",
+    "run_number": 44,
+    "run_id": "48939708161",
+    "head": "42b457103acbb8587406ad0892f9acd8530cc6bb",
     "conclusion": "success",
     "status": "completed",
     "headline": {
@@ -194,22 +194,24 @@
     "volatile_changes": 31,
     "zero_knowledge_gate": "CLEAN",
     "zero_knowledge_gate_lines": [
-      "2026-12-10T05:50:27.4920390Z zero-knowledge gate: CLEAN (24 forbidden literals checked across src/webpent, 1170 files)"
+      "2026-12-12T06:13:51.8737074Z zero-knowledge gate: CLEAN (24 forbidden literals checked across src/webpent, 1170 files)"
     ],
-    "evidence": "deliverables/umdr60/FIELD_CAMPAIGN_RECORDS/battery_run41/ (run_files + pipeline + the redacted job log; 0 regressions and 3 other field changes against battery 37, all identity-only (the same elements once the per-run identities are taken out: final_url on 1 list, finding_id on 2 lists), each named in BATTERY_COMPARE.json; the residue-allowlist entry rides the same commit)"
+    "evidence": "deliverables/umdr60/FIELD_CAMPAIGN_RECORDS/battery_run44/ (run_files + pipeline + the redacted job log; 0 regressions and 3 other field changes against battery 41, all identity-only (the same elements once the per-run identities are taken out: final_url on 1 list, finding_id on 2 lists), each named in BATTERY_COMPARE.json; the residue-allowlist entry rides the same commit)",
+    "lockfile_sha256": "4a6e3d7b190272a4a98b8db1368552ac7aa40f90aecc9699d1f53127cc74d929"
   },
   "full_suite": {
-    "head": "a3e38d241da64bdb98887c47fcc754db78ec22d7",
+    "head": "21b8de67d3440957abe84be6bd1ecdeb9d7203c3",
     "collected": 10677,
     "started": 10677,
     "passed": 10668,
     "failed": 0,
     "failed_nodeids": [],
-    "suite_count_at_test_start": 10675,
-    "suite_count_lag": 2,
+    "suite_count_at_test_start": 10677,
+    "suite_count_lag": 0,
     "accounting_consistent": true,
     "tree_clean": true,
     "coverage_percent": 78.33,
+    "lockfile_sha256": "4a6e3d7b190272a4a98b8db1368552ac7aa40f90aecc9699d1f53127cc74d929",
     "record": "deliverables/umdr60/FULL_SUITE_EVIDENCE.json",
     "verdict": "MET"
   },
@@ -615,11 +617,121 @@
     },
     {
       "sha": "f24905daa95768e15caa3143cb4193a4fca9580b",
-      "role": "the v0.58.0 publication (the version SSOT re-bind, the declared thaw of src/webpent/__init__.py, the manifest re-freeze, the digest re-bind) — the tagged, published head; its tag, Release and PUBLICATION.json are written by the publication record on the CI run of this head"
+      "role": "the v0.58.0 version re-bind (the version SSOT re-bind, the declared thaw of src/webpent/__init__.py, the manifest re-freeze, the digest re-bind) — NOT a published head: the dependency CVE gate was red on this head's lock (the orjson advisories that have no fixed release, named in CLOSE_EVIDENCE's publication row), the owner's decision changed the composition after it, and the publication stands on a later head (the publication row names it)"
+    },
+    {
+      "sha": "50bd18031fb19b68c81d6f311dbc61672673cd65",
+      "role": "the publication BLOCKED record: the dependency CVE gate red on the publication head (CLOSE_EVIDENCE's publication row NOT MET with the advisories, the MAIN register, PROGRAM_STATE, the CHANGELOG status bullet, lesson L44) — the owner's risk decision is required before the publication record"
+    },
+    {
+      "sha": "2a1033c13801955ee11f1ad9c0a6cdeabf75b783",
+      "role": "the dependency-composition change the owner decided for the orjson advisories (uv's exclude-dependencies, the meteorjson[orjson] shim declared as a direct dependency, the lock re-resolved without orjson) — the composition every later head of the window stands on"
+    },
+    {
+      "sha": "220577bae900a411537c80f55ffddacb728b72c0",
+      "role": "round 8 of the re-freeze after the owner's decision — the SBOM audit fixed (the first move: --no-deps, so that pip-audit audits exactly what the lock exports instead of resolving it again through PyPI metadata (CI runs 211/212)); scripts/generate_sbom.py is in the frozen manifest, so its digest and the re-freeze script were re-pinned, the gate's tests extended, BUILD_INFO's manifest digest re-bound"
+    },
+    {
+      "sha": "f181509bbc50950f01f309b65fea3a235cb2a717",
+      "role": "round 8 of the re-freeze after the owner's decision — the SBOM audit fixed (the second move: --no-deps alone was not enough — pip still built its environment and followed chromadb's metadata (CI runs 213/214), so --disable-pip was added); scripts/generate_sbom.py is in the frozen manifest, so its digest and the re-freeze script were re-pinned, the gate's tests extended, BUILD_INFO's manifest digest re-bound"
+    },
+    {
+      "sha": "21b8de67d3440957abe84be6bd1ecdeb9d7203c3",
+      "role": "the S-2 composition gate declares meteorjson in A-01's direct-entry list (the one red test of CI runs 215/216: the fork the lock now resolves loads at runtime through its orjson import hook) — no assertion weakened, no re-freeze (neither test file is in the frozen manifest)"
+    },
+    {
+      "sha": "42b457103acbb8587406ad0892f9acd8530cc6bb",
+      "role": "the BUILD_INFO re-freeze, WP-c after the owner's decision: the full-suite record on the new lock committed (the clean committed head 21b8de67d344, lock sha256 4a6e3d7b1902), suite_count 10677 -> 10677 (the measured count, unchanged)"
     },
     {
       "sha": null,
-      "role": "the publication BLOCKED record (this commit; a commit cannot record its own sha)"
+      "role": "the battery field record and the two rows re-measured on the new lock (this commit; a commit cannot record its own sha)"
+    }
+  ],
+  "close_time_rows": {
+    "note": "the rows the close measured, on the lock before the owner's decision (sha256 f95162ecc58b152af0c0e34aa1fe6f1b659ef91abcf3297e44aabb3d00b11a11); superseded 2026-12-12 by the rows above, measured on the lock the decision produced (sha256 4a6e3d7b190272a4a98b8db1368552ac7aa40f90aecc9699d1f53127cc74d929): the full-suite record on 21b8de67d3440957abe84be6bd1ecdeb9d7203c3 and battery #44 (run 48939708161)",
+    "full_suite": {
+      "head": "a3e38d241da64bdb98887c47fcc754db78ec22d7",
+      "collected": 10677,
+      "started": 10677,
+      "passed": 10668,
+      "failed": 0,
+      "failed_nodeids": [],
+      "suite_count_at_test_start": 10675,
+      "suite_count_lag": 2,
+      "accounting_consistent": true,
+      "tree_clean": true,
+      "coverage_percent": 78.33,
+      "record": "deliverables/umdr60/FULL_SUITE_EVIDENCE.json",
+      "verdict": "MET"
+    },
+    "battery": {
+      "verdict": "MET",
+      "run_number": 41,
+      "run_id": "48481764597",
+      "head": "f7e8b750989b753314ead24669431765b7fbf552",
+      "conclusion": "success",
+      "status": "completed",
+      "headline": {
+        "dvwa_run1": {
+          "findings_total": 0,
+          "findings_confirmed": 0,
+          "requests_outbound": 115,
+          "candidates_with_injection_points": 0,
+          "tool_invocations": {
+            "sqlmap": 0,
+            "dalfox": 0
+          },
+          "identity_status": "BLOCKED",
+          "identity_cause": "registration_endpoint_not_discovered"
+        },
+        "juiceshop_run1": {
+          "findings_total": 16,
+          "findings_confirmed": 0,
+          "requests_outbound": 236,
+          "candidates_with_injection_points": 5,
+          "tool_invocations": {
+            "sqlmap": 7,
+            "dalfox": 3
+          },
+          "identity_status": "CREATED",
+          "identity_cause": null
+        },
+        "webgoat_authwall": {
+          "wall_enforced": true,
+          "b2_1_verdict": "VERIFIED (behind the wall measured with the lab's own legal session)"
+        },
+        "webgoat_run1": {
+          "findings_total": 0,
+          "findings_confirmed": 0,
+          "requests_outbound": 91,
+          "candidates_with_injection_points": 0,
+          "tool_invocations": {
+            "sqlmap": 0,
+            "dalfox": 0
+          },
+          "identity_status": "BLOCKED",
+          "identity_cause": "registration_endpoint_not_discovered"
+        }
+      },
+      "regressions": 0,
+      "changes": 3,
+      "changes_note": "all identity-only (the same elements once the per-run identities are taken out: final_url on 1 list, finding_id on 2 lists)",
+      "volatile_changes": 31,
+      "zero_knowledge_gate": "CLEAN",
+      "zero_knowledge_gate_lines": [
+        "2026-12-10T05:50:27.4920390Z zero-knowledge gate: CLEAN (24 forbidden literals checked across src/webpent, 1170 files)"
+      ],
+      "evidence": "deliverables/umdr60/FIELD_CAMPAIGN_RECORDS/battery_run41/ (run_files + pipeline + the redacted job log; 0 regressions and 3 other field changes against battery 37, all identity-only (the same elements once the per-run identities are taken out: final_url on 1 list, finding_id on 2 lists), each named in BATTERY_COMPARE.json; the residue-allowlist entry rides the same commit)"
+    }
+  },
+  "roles_corrected": [
+    {
+      "sha": "f24905daa95768e15caa3143cb4193a4fca9580b",
+      "was": "the v0.58.0 publication (the version SSOT re-bind, the declared thaw of src/webpent/__init__.py, the manifest re-freeze, the digest re-bind) — the tagged, published head; its tag, Release and PUBLICATION.json are written by the publication record on the CI run of this head",
+      "is": "the v0.58.0 version re-bind (the version SSOT re-bind, the declared thaw of src/webpent/__init__.py, the manifest re-freeze, the digest re-bind) — NOT a published head: the dependency CVE gate was red on this head's lock (the orjson advisories that have no fixed release, named in CLOSE_EVIDENCE's publication row), the owner's decision changed the composition after it, and the publication stands on a later head (the publication row names it)",
+      "corrected_at_utc": "2026-12-12T06:17:27+00:00",
+      "why": "re-derived from the files the commit changed and the window's records: the stored role no longer held"
     }
   ]
 }
