@@ -2662,3 +2662,126 @@ known BLOCKEDs, authwall enforced 4/4, 24 grouped steps both).
 their reasons in the matrix; the timing family's delay is the lab's
 measured 1.2s only; no raw transcript of the full-suite run is committed
 (it cannot pass the secrets gate).
+
+## UM-DR-62 — the protocol-depth window (2026-12-13, over v0.59.0): closing family depth gaps on observed surfaces
+
+Opened BEFORE any code, per the owner's program
+(`UMDR58_PROGRAM_ULTIMATE_COMPLETION.md` §UM-DR-62) and the master plan
+(`WEBPENT_ULTIMATE_AUTONOMOUS_BUG_HUNTER_MASTER_PLAN.md` §UM-DR-62) —
+precedence on conflict in that order. No `UMDR62_PROMPT.md` exists (the
+owner wrote prompts through 61 only); the mandate is therefore read
+verbatim from the program's atomic goal and the master plan's six
+families, and this entry names that derivation openly. The program's
+single state record is `deliverables/umdr58/PROGRAM_STATE.md` (read
+first, updated at this window's close); the window's own decisions and
+measured verdict will be in `deliverables/umdr62/DRIFT_REGISTER.md`.
+This is a DEPTH window over OBSERVED surfaces, not a breadth window:
+only probe targets with actual evidence of the surface (GraphQL traffic
+only on GraphQL-observed targets); REST-only targets receive no GraphQL
+traffic. No second build: every family either extends existing modules
+under the declared protocol or is named `not_implemented_with_reason`.
+
+**Phase 0 — read from the GitHub API and the tree, not assumed (2026-12-13):**
+`main` HEAD `2326ebd62a5fc1fa8c49ab2a62dbf97dfc49dffe` (the v0.59.0
+publication record completed); CI on that head: run #244 = completed
+/success (read from the API; runs #239–242 were the pre-fix record heads,
+each red as diagnosed and fixed in the umdr61 close). Release `v0.59.0`
+`480514428` on tag head `7bc9ba4210b0` (the CI-green published head). No
+`umdr62-window` branch existed at the opening (checked via the API); it
+is created at this opening from `main` `2326ebd` and advanced by pushes
+under the ritual. The battery number is read from the API at dispatch
+(the next after #46) — never assumed.
+
+**The measured base per family (read from the tree at `2326ebd` before
+any edit — file counts and pin status from `frozen_modules.sha256`,
+669 pins):**
+
+- **GraphQL** — 6 modules, 1 pinned (`validators/graphql_validator.py`);
+  `graphql_testing/deep.py` already carries batching kinds
+  (`batch_execution`, `field_suggestion`, alias-batching), a
+  `depth_limit_enforced` flag and introspection-exposure validation.
+  GAP: no measured per-operation/per-field authorization check, no
+  cross-identity replay or tenant-separation case, no query-cost limit
+  probe; the plan's six-item list is covered at items 1–4 only.
+- **OAuth/OIDC** — 6 modules, 1 pinned (`validators/oauth_misconfig_
+  validator.py`); `oauth/analyzer.py` + `oauth/scenarios.py` exist.
+  GAP: no measured `state` binding case, no exact `redirect_uri` policy
+  probe, no PKCE enforcement check, no audience-confusion case; no
+  end-to-end vulnerable+clean lab pair for any of them.
+- **WebSocket** — **0 modules, 0 tests.** The family does not exist in
+  the tree at all. The master plan requires first-class policy-governed
+  testing (scope-checked `ws/wss`, handshake auth, per-message
+  authorization, budgets) and forbids claiming support until an
+  end-to-end vulnerable+clean lab case is measured. This is the window's
+  largest single gap.
+- **Request smuggling** — 3 modules, 2 pinned (`agents/request_
+  smuggling/__init__.py`, `agent.py`); `deep/smuggling.py` (free)
+  already carries CL.TE, TE.CL, TE.TE, H2.CL, H2.TE variants and
+  TE.TE obfuscations. GAP: the plan's first clause is to PROVE the
+  existing CL.TE/TE.CL branches on a live pair before extending; no
+  lab pair (vulnerable + clean) is measured anywhere in the tree; no
+  duplicate-CL or h2c boundary case exists.
+- **WAF detection** — 6 modules, 3 pinned (`agents/waf_detector/*`,
+  `shared/waf_evasion.py`); `shared/waf_fingerprints.py` (free) carries
+  `WafSignature`/`detect_waf_vendor`. GAP: the detector agent is
+  explicitly informational today (LLM text, `try_get_llm`); the plan
+  requires the deterministic model — benign baseline, bounded
+  class-specific probe, status record `present/not_observed/
+  inconclusive` with provenance, LLM explanation only AFTER the
+  deterministic observations. None of that exists.
+- **DOM XSS** — 5 modules, 0 pinned; `agents/dom_xss/*` (parser, taint,
+  payloads) free. The plan extends DOM analysis ONLY after coverage
+  tests identify missing source/sink patterns; no such measurement
+  exists yet, so this window opens it as `gated_pending_measurement` —
+  no code until the coverage test names the gap.
+
+**Expected thaws — named before any code (each = declared thaw +
+re-pin in the same code commit + DR-009 regen + declared re-freeze +
+`manifest_digest` re-bind, protocol 53):**
+
+- `src/webpent/agents/waf_detector/__init__.py` and `agent.py` —
+  PINNED today; the deterministic WAF model requires editing them.
+  This is the window's one planned thaw of pinned production files.
+- `src/webpent/agents/request_smuggling/agent.py` — PINNED; only if
+  the lab-pair proof reveals a branch defect the proof must fix
+  (the default plan avoids this: the pair is measured through the
+  existing branches; a defect found = the plan's own first clause
+  fulfilled, fixed under the declared thaw).
+- No other thaw is planned. New family modules (the WebSocket
+  package, the OAuth depth cases, the GraphQL authorization cases)
+  are NEW files — never frozen, no thaw needed; they gain pins only
+  at the close re-freeze per the 58/59/60/61 scope-completion
+  convention (new production modules pinned at close, tests never).
+
+**Expected deliverables (named at the opening, §10 + the 58/59/60/61
+layout):**
+
+- `deliverables/umdr62/FAMILY_DEPTH_MATRIX.md` — one row per family:
+  implemented / not-implemented-with-named-reason / the measured lab
+  pair / its controls / its verdict vocabulary, every report carrying
+  source/tested/evidence revisions, environment, tools, budget, date
+  and the raw evidence manifest digest.
+- `deliverables/umdr62/FAMILY_DEPTH_EVIDENCE.json` — the machine
+  record of the live measurements (digests only, no secrets).
+- `deliverables/umdr62/FULL_SUITE_EVIDENCE.json` on the exact tested
+  head, the battery record (number read from the API at dispatch),
+  the window's own `DRIFT_REGISTER.md` and `CLOSE_EVIDENCE.json`.
+
+**Baseline room before the first line (L18):** `df -h /` at the
+opening → 9.9G size, 8.6G used, 729M available. Live collection on
+the untouched head: 10718 tests collected. Local gates on `2326ebd`
+(`scripts/umdr62_local_gates.sh`, the inherited 58/59/60/61 script,
+log `worklogs/umdr62/baseline_gates.log`) — results recorded in the
+window register when the run completes; the opening proceeds on the
+API-read facts above in either case, and the gates gate the first
+CODE commit, not this opening entry.
+
+**The law this window runs under (inherited + the umdr61 lessons
+L45–L48):** every pushed head CI-green read from the API; the
+battery dispatches only on campaign-path touches; the honesty gate
+runs locally BEFORE every push (the umdr61 lesson: never after
+publication); the publication record carries every gate field the
+honesty gate cross-reads (`release_id`, `release_url`,
+`published_head`), written BEFORE the tag is cut; no history rewrite
+on pushed refs; merges carry their second parent byte-equal when the
+carried commit is already qualified.
