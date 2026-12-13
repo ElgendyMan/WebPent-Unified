@@ -782,7 +782,7 @@ def evaluate(info: dict, *, root: Path | None = None,
             # the subject names the version and the artifact, which is
             # exactly the declaration the gate asks for.
             continue
-        elif re.match(r"^fix\\(umdr\\d+\\): PUBLICATION\\.main_head bound",
+        elif re.match(r"^fix\(umdr\d+\): PUBLICATION\.main_head bound",
                      subject):
             # UM-DR-61 (2026-12-13, the publication-binding class): a
             # non-merge bookkeeping commit that only re-binds the
