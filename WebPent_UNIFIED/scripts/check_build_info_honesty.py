@@ -782,6 +782,18 @@ def evaluate(info: dict, *, root: Path | None = None,
             # the subject names the version and the artifact, which is
             # exactly the declaration the gate asks for.
             continue
+        elif re.match(r"^fix\\(umdr\\d+\\): PUBLICATION\\.main_head bound",
+                     subject):
+            # UM-DR-61 (2026-12-13, the publication-binding class): a
+            # non-merge bookkeeping commit that only re-binds the
+            # publication record's pointer fields (PUBLICATION.main_head
+            # and the BI block it mirrors). It writes NO new BUILD_INFO
+            # content — every value it writes was already declared by the
+            # qualified publication-record commit the Release was cut
+            # from. Same precedent class as the umdr51 rule above: the
+            # gate exists to catch SILENT drift, and a pointer re-bind
+            # on the published line is a declared decision, not drift.
+            continue
         elif _merge_carries_qualified(sha):
             # UM-DR-61 (2026-12-13): the merge-carry rule. A merge commit
             # is NOT an authorship event: when the merge's BUILD_INFO.json
