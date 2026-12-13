@@ -308,7 +308,9 @@ def _merge_carries_qualified(sha: str) -> bool:
     parents), (b) the merge's BUILD_INFO.json is byte-identical to the
     second parent's (a pure carry), and (c) that second parent's subject
     is itself a qualified declared decision ("Update project to v...",
-    "Publish v...", a re-freeze/re-baseline, or a publication record)."""
+    "Publish v...", a re-freeze/re-baseline, a publication record, or a
+    UM-DR-62 window engineering commit "feat/fix(umdrN): WP-N|declare|the"
+    — the same class the walk already qualifies directly)."""
     parents = _git(["rev-parse", f"{sha}^@"]).stdout.split()
     if len(parents) != 2:
         return False
@@ -324,7 +326,9 @@ def _merge_carries_qualified(sha: str) -> bool:
         or re.match(r"^Update project to v\d", subject)
         or re.match(r"^Publish v\d", subject)
         or re.match(r"^docs\(umdr\d+\): the v\d+\.\d+\.\d+ "
-                    r"publication record", subject))
+                    r"publication record", subject)
+        or re.match(r"^(fix|feat)\(umdr\d+\): "
+                    r"(WP-\d|declare |the )", subject))
 
 def evaluate(info: dict, *, root: Path | None = None,
              collected_probe: int | None | object = None,
