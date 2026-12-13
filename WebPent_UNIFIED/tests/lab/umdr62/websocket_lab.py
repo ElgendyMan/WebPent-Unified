@@ -114,7 +114,7 @@ def start_lab(kind: str) -> tuple[object, _Recorder, int]:
 
 def stop_lab(server) -> None:
     """Close the lab's server."""
-    try:
+    import contextlib
+
+    with contextlib.suppress(Exception):  # teardown is best-effort
         server.close()
-    except Exception:  # noqa: BLE001 — teardown is best-effort
-        pass
