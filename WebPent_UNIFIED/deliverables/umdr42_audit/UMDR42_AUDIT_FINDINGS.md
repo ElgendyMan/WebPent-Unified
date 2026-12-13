@@ -531,7 +531,7 @@ Categories: dead-code, error, lint, markers, weak-code
 - **File:** `src/`
 - **Detail:** all modules compile
 
-## UMDR42-106 [INFO] (lint) — ruff findings: 3339
+## UMDR42-106 [INFO] (lint) — ruff findings: 3340
 
 - **File:** `src/`
 - **Detail:** Full list in ruff output; categorized counts in detail. This is pre-existing tracked debt (ruff ratchet baseline in scripts/quality/ruff_baseline.json governs CI); recorded for the audit, fix handled via the ratchet, not one-by-one here. | top codes: E501=2204, E702=301, E701=165, UP037=86, I001=81, B008=32, `Mapping`=31, F401=30, UP045=30, `Iterable`,=26
