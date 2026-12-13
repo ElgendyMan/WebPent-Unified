@@ -49,3 +49,30 @@ Two lab-engineering lessons (both mine, recorded for the next pair):
 2. The engagement scope is ATOMIC (one context per campaign): the
    second fixture's declaration replaced the first, so a test touching
    two labs declares both origins in the one atomic call.
+
+## The CI 247/248 diagnosis (2026-12-14, after the sandbox recycle)
+
+Both reds were MY pushes' defects, both fixed in the tree:
+
+1. **CI 248 / state-contract law**: `waf_detector_node` writes
+   `waf_assessment`, which was not declared on `PentestState` — the
+   static law fails on undeclared node-written keys. FIXED: the field
+   is declared (merge_dicts reducer, beside `waf_profile`), and the
+   contract now passes locally.
+2. **CI 247 / honesty gate**: chicken-and-egg — commit `447f041`
+   (WP-4, carrying the manifest re-bind) PRECEDED the
+   `check_build_info_honesty.py` rule class that qualifies
+   "fix(umdrN): WP-x" engineering commits carrying declared thaws.
+   The rule shipped in `1994007` (WP-5), so the gate at `447f041`'s
+   own checkout had no rule for it. The rule IS in the tree from
+   `1994007` on; verified PASS locally at that head.
+3. **CI 248's evidence-upload failure** was a cascade: the contract
+   step aborted the suite, so no evidence dir existed for the upload
+   step. Not an independent defect.
+
+The local full-suite at the recycled sandbox died on disk
+(Errno 28: the post-recycle uv cache was empty, so the venv's
+torch/nvidia/triton stack — 5.2G of LOCKED dependencies — became
+real copies). Recovered with a hardlinked rebuild; the disk law (L18)
+now records this: a recycled sandbox pays the cache rebuild before
+any suite run.
