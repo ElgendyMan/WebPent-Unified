@@ -72,6 +72,7 @@ The next battery number is read from the API at dispatch — never assumed.
 | `deliverables/umdr57_closure/FULL_SUITE_EVIDENCE.json` | `81a0d5d` | 10206 / 10206 / 10195 (2 failed — both re-bind gates) | **false** (10,206 vs 10,207: the legacy terminal summary folds one module-level collection skip into "skipped") |
 | `deliverables/umdr58/FULL_SUITE_EVIDENCE.json` | `b38171f` | 10459 / 10459 / 10448 (2 failed — both re-bind gates, satisfied by the re-freeze) | **true** (reconciled into this table by UM-DR-59 as the directive asks) |
 | `deliverables/umdr59/FULL_SUITE_EVIDENCE.json` | `ea6065b` | 10624 / 10624 / 10615 (0 failed; the lag 165 < 200, no re-freeze needed) | **true** |
+| `deliverables/umdr61/FULL_SUITE_EVIDENCE.json` | `9cf2b306a82d` | 10717 / 10717 / 10708 (0 failed — all green) | true |
 | `deliverables/umdr60/FULL_SUITE_EVIDENCE.json` | `a3e38d2` | 10677 / 10677 / 10668 (0 failed; the suite_count lag 2 < 200 at test time) | **true** |
 
 Law 8: any full-suite record without `accounting_consistent = true` on
