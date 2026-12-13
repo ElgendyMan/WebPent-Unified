@@ -1843,6 +1843,13 @@ def test_baseline_disagrees_only_on_documented_unfreeze_paths() -> None:
         # tests/test_umdr60_w1_adaptive_scheduler.py +
         # tests/test_umdr60_w2_rounds_and_chains.py.
         | {"src/webpent/production/campaign_rounds.py"}
+        # UM-DR-61 (2026-12-13): this window's orchestration layer over the
+        # existing OAST stack (the bridge sessions, the local collector, the
+        # canonical blind validators, CausalGuard — it owns no second
+        # server/collector/authority). Scope completion, NOT a thaw. Proof:
+        # tests/test_umdr61_blind_orchestrator.py (29) +
+        # tests/oast/test_nonce_binding.py (12).
+        | {"src/webpent/production/blind_orchestrator.py"}
         # UM-DR-60 round 8 (2026-12-11, the owner's decision): a declared
         # re-pin of a file this manifest already carried — the SBOM
         # adjudicator's audit gained --no-deps (the input is the
