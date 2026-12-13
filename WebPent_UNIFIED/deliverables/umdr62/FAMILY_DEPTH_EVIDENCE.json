@@ -1,0 +1,62 @@
+{
+  "window": "UM-DR-62 (protocol-depth)",
+  "source_revision": "2326ebd6 (v0.59.0 base)",
+  "tested_revision": "d79fea5e (umdr62-window, the closing head)",
+  "evidence_revision": "d79fea5e — zero uncommitted bytes (gates EXIT=0 before push)",
+  "generated_utc": "2026-12-13T20:14:26.366141+00:00",
+  "environment": {
+    "python": "3.12.16",
+    "loopback": "127.0.0.1 fixtures",
+    "venv": "uv --no-install-project --extra dev (hardlink)"
+  },
+  "measured_cases": {
+    "wp4_smuggling": {
+      "tests": "tests/test_umdr62_wp4_smuggling_proof.py",
+      "vulnerable_pair": "CL.TE + TE.CL confirmed on the vulnerable lab",
+      "clean_pair": "never confirmed on either variant",
+      "verdict_vocabulary": "confirmed / never-confirmed (differential)"
+    },
+    "wp5_waf_model": {
+      "tests": "tests/test_umdr62_wp5_waf_model.py",
+      "waf_pair": "present",
+      "plain_pair": "not_observed",
+      "authority": "waf_assessment on PentestState (declared, merge_dicts)"
+    },
+    "wp1_graphql_authz": {
+      "tests": "tests/test_umdr62_wp1_graphql_authz.py",
+      "no_authz_lab": "executed_both x3",
+      "authz_lab": "refused_second x2",
+      "fail_closed": "scope out_of_scope raised before any send"
+    },
+    "wp2_oauth_depth": {
+      "tests": "tests/test_umdr62_wp2_oauth_depth.py",
+      "lax_lab": "accepted_lax x4",
+      "strict_lab": "refused_strict x4",
+      "transport": "make_safe_httpx_client (hardened)"
+    },
+    "wp3_websocket": {
+      "tests": "tests/test_umdr62_wp3_websocket.py",
+      "no_authz_lab": "executed x2",
+      "strict_lab": "refused x2 (HTTP 401 handshake)",
+      "budgets": {
+        "messages": 8,
+        "frame_bytes": 65536,
+        "deadline_s": 10
+      }
+    },
+    "wp6_dom_xss_coverage": {
+      "tests": "tests/test_umdr62_wp6_dom_xss_coverage.py",
+      "pairs_measured": 15,
+      "pairs_detected": 15,
+      "named_limit": "taint inside a string literal is invisible to AST analysis (recorded non-defect)"
+    }
+  },
+  "digests": {
+    "families/authz.py": "52f2d84ba79cf4b123c72fe60a8465eb651a61762d33e20a0515406999d17535",
+    "families/depth.py": "5fc60e2f6f42eb4f028c898e7aa6077a332505103f5bb740c6d62d4db0e10b80",
+    "families/websocket_testing": "0d8a4d27a69e152b344266f6cff5ac3a749b8be406e1cc59447261da82132666",
+    "families/waf_model.py": "7eb7d014bcfe7e66cd7d7f852e5d7b4599eef3f8c6baeafba651b3e35fd73fef",
+    "matrix.md": "2ee609ca8cf4683480f54e020ec97efef32ed97f062b1c2c70785917728f955b"
+  },
+  "secrets": "none — digests and verdicts only"
+}
