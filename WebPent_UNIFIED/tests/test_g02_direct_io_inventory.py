@@ -122,7 +122,13 @@ SRC_ROOT = REPO_ROOT / "src"
 # the lane's own socket sites physically left the tree and the
 # unapproved set shrinks by exactly those two records
 # (scripts/regen_direct_io_inventory_umdr50_w1.py, all gates passed).
-PINNED_UNAPPROVED_RECORD_COUNT = 29
+# UM-DR-62 WP-3 (2026-12-14): 29 -> 31. The two new sites are the
+# WebSocket family's OWN transport imports (websockets + its asyncio
+# helper) in src/webpent/websocket_testing/__init__.py — adjudicated:
+# the ws:// family by definition speaks its own protocol; every
+# session passes the engagement origin policy BEFORE any socket
+# opens (fail-closed, the same contract as the raw-socket seam).
+PINNED_UNAPPROVED_RECORD_COUNT = 31
 # MERGE 2026-10-26: 18 -> 27 (unapproved unique identity set of the merged
 # tree after scripts/regenerate_direct_io_inventory.py; every identity in the
 # set is still fail-closed-pinned exactly as before).
@@ -144,7 +150,10 @@ PINNED_UNAPPROVED_RECORD_COUNT = 29
 # UM-DR-50 W1 (2026-11-26): 27 -> 25 — the same migration as the record
 # pin above: the two detection_lanes_48 socket identities are gone from
 # the tree (the governed contract node is the approved replacement).
-PINNED_UNAPPROVED_IDENTITY_COUNT = 25
+# UM-DR-62 WP-3: 25 -> 27 — the WebSocket family's two transport
+# identities (the websockets import and its asyncio helper), same
+# adjudication as the record-count pin above.
+PINNED_UNAPPROVED_IDENTITY_COUNT = 27
 PINNED_UNAPPROVED_SITES = frozenset({
 # MERGE 2026-10-26: regenerated identity set of the merged tree
 # (scripts/regenerate_direct_io_inventory.py). Every identity here is
@@ -156,6 +165,10 @@ PINNED_UNAPPROVED_SITES = frozenset({
     # ULTIMATE PLAN 2026-10-27, proposal 4 (completed physically by
     # UM-DR-29, 2026-11-07): the two cqa/execution.py identities left
     # the tree with the dead-code archive — removed from this set.
+    # UM-DR-62 WP-3 (2026-12-14): the WebSocket family's own transport
+    # identities, adjudicated with the record/identity pins above.
+    ('src/webpent/websocket_testing/__init__.py', 'call', 'websockets.connect'),
+    ('src/webpent/websocket_testing/__init__.py', 'import', 'websockets'),
     ('src/webpent/irta/v3/campaign.py', 'call', 'httpx.AsyncClient'),
     ('src/webpent/irta/v3/campaign.py', 'import', 'httpx'),
     ('src/webpent/llm_researcher/providers/openai_compatible.py', 'call', 'httpx.Client'),

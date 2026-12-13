@@ -221,7 +221,14 @@ REGISTERED_FILES = {
     "src/webpent/production/identity_workflow.py": 1,  # UM-DR-32: the identity_workflow node's master gate — identity_workflow_enabled() treats any settings failure as not-enabled (fail-closed no-op, the coverage_gap_report double-gate precedent). The node is advisory only: no findings, no promotion, no confirmation authority
 }
 REGISTERED_TOTAL = sum(REGISTERED_FILES.values())  # 19 (UM-DR-31: +2 adaptive_research; UM-DR-31.1: +1 hints re-scan; UM-DR-32: +5 composite_workflows, +1 identity_workflow)
-REGISTERED_FILES["src/webpent/production/discovery_funnel.py"] = 1  # UM-DR-33: the discovery funnel's bounded state read — observability degrades to the honest not_materialized_in_state marker, never a crash (coverage_gap_report/identity_workflow fail-soft precedent; pure telemetry, no authority)
+REGISTERED_FILES["src/webpent/production/discovery_funnel.py"] = 1
+# UM-DR-62 WP-2 (2026-12-14): the OAuth depth module's two
+# measured-exchange boundaries — a failed exchange is MEASURED as
+# inconclusive (-1), never a crash; the verdict logic owns the failure.
+REGISTERED_FILES["src/webpent/oauth/depth.py"] = 2
+# UM-DR-62 WP-3 (2026-12-14): the WebSocket package's one measured-
+# exchange boundary — a failed transport is MEASURED as inconclusive.
+REGISTERED_FILES["src/webpent/websocket_testing/__init__.py"] = 1  # UM-DR-33: the discovery funnel's bounded state read — observability degrades to the honest not_materialized_in_state marker, never a crash (coverage_gap_report/identity_workflow fail-soft precedent; pure telemetry, no authority)
 REGISTERED_FILES["src/webpent/graph/appmodel_nodes.py"] = 1  # UM-DR-36: the appmodel graph node's construction boundary — the semantic model is an ADVISORY research input (never a confirmation/authorization authority, proven by test_semantic_model_has_no_confirmation_or_authorization_authority): a construction failure degrades to the honest built=False summary with the error recorded, hints empty, campaign continues. The exact coverage_gap_report/adaptive_research fail-soft precedent.
 REGISTERED_FILES["src/webpent/production/researcher_brain.py"] = 1  # UM-DR-46 Phase B: the researcher-brain node's SKG construction boundary — the brain is an ADVISORY understanding input (never a confirmation/authorization authority): a construction failure degrades to the honest built=False summary with the error recorded and empty channels. The exact UM-DR-36 appmodel_node fail-soft precedent.
 REGISTERED_FILES["src/webpent/production/hypothesis_evolution.py"] = 1  # UM-DR-46 Phase C: the hypothesis-evolution node's SKG construction boundary — mutations/competitors/lessons are advisory pool additions (ordinary canonical hypotheses, same promotion gates): a construction failure degrades to an empty addition set with the error recorded. The exact UM-DR-36 appmodel_node fail-soft precedent.
@@ -324,6 +331,8 @@ def test_broad_exception_count_matches_register() -> None:
     # M0-M12 window files (all non-frozen, counts enforced here).
     UNPINNED_REGISTERED = {
         "src/webpent/agents/advanced_web_vulns/agent.py",
+        "src/webpent/oauth/depth.py",
+        "src/webpent/websocket_testing/__init__.py",
         "src/webpent/agents/cache_poisoning/agent.py",
         "src/webpent/agents/dom_xss/agent.py",
         "src/webpent/agents/dom_xss/parser.py",

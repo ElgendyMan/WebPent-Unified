@@ -79,6 +79,10 @@ allowlist_groups:
       - rich
       - typer
       - uvicorn
+      # UM-DR-62 WP-3 (2026-12-14): the WebSocket family's own protocol
+      # library — a declared dependency of this window; every session
+      # passes the engagement origin policy BEFORE any socket opens.
+      - websockets
       - weasyprint
       - yaml
     evidence: "Table 5-1, M3 v1.0 (per-entry import site)"

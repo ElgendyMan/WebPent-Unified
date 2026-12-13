@@ -130,6 +130,15 @@ class PentestState(TypedDict, total=False):
     # key-by-key with a stale prior result the way merge_lists would
     # append rather than replace.
     waf_profile: Annotated[dict[str, Any], merge_dicts]
+    # UM-DR-62 WP-5 (2026-12-13): the deterministic WAF model's own
+    # structured record — shaped like WafAssessment.as_dict(): status
+    # (present/not_observed/inconclusive), vendor, confidence, signals,
+    # baseline, probe, notes. waf_profile carries the fingerprint-era
+    # snapshot; waf_assessment carries the measured pair (baseline +
+    # one class-specific probe) with its provenance. Same reducer as
+    # waf_profile: a re-run after scope changes overwrites the keys it
+    # recomputes.
+    waf_assessment: Annotated[dict[str, Any], merge_dicts]
     # ------------------------------------------------------------------
     # ULTIMATE PLAN 2026-10-27 (proposals 2/3/7). Four additive,
     # optional channels — every one advisory/observability, never

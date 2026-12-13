@@ -88,6 +88,20 @@ M2A_CONDITIONAL_THAW_PATHS = frozenset(
     }
 )
 
+# UM-DR-62 WP-4/WP-5 (2026-12-13, the protocol-depth window, opening
+# entry in WebPent_UNIFIED/DRIFT_REGISTER.md): the window's declared
+# thaws per protocol 53 — the smuggling lab-pair proof found the
+# keep-alive byte-loss defect in _send_raw_http (WP-4), and the
+# deterministic WAF record became the node's authority (WP-5). Both
+# re-pinned in the same code commits that carry the changes.
+UMDR62_WINDOW_THAW_PATHS = frozenset(
+    {
+        "src/webpent/agents/request_smuggling/agent.py",
+        "src/webpent/agents/waf_detector/agent.py",
+        "src/webpent/state/state.py",
+    }
+)
+
 R3_RULING_THAW_PATHS = frozenset(
     {
         "src/webpent/api/app.py",
@@ -1566,6 +1580,7 @@ def test_baseline_disagrees_only_on_documented_unfreeze_paths() -> None:
     # unfreeze delta UNION the R3 ruling thaw list — nothing else.
     expected_drift = (
         DOCUMENTED_UNFROZEN_PATHS
+        | UMDR62_WINDOW_THAW_PATHS
         | R3_RULING_THAW_PATHS
         | M2_RULING_THAW_PATHS
         | M2A_CONDITIONAL_THAW_PATHS
