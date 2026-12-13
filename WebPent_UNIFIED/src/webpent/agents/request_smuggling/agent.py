@@ -157,7 +157,19 @@ def _send_raw_http(
             if remaining <= 0:
                 break
             sock.settimeout(min(remaining, _RAW_IDLE_TIMEOUT_SECONDS))
-            chunk = sock.recv(min(4096, _RAW_MAX_RESPONSE_BYTES - len(response)))
+            try:
+                chunk = sock.recv(
+                    min(4096, _RAW_MAX_RESPONSE_BYTES - len(response)))
+            except TimeoutError:
+                # UM-DR-62 WP-4 (the lab-pair proof, 2026-12-13): a
+                # keep-alive server never closes the connection, so the
+                # second recv times out AFTER the full response has
+                # already arrived. The pre-branch code let that timeout
+                # escape to the outer handler and discarded the whole
+                # response — every keep-alive target (the common case
+                # in the wild) read as empty. An idle timeout now ends
+                # the read loop and KEEPS what was collected.
+                break
             if not chunk:
                 break
             response += chunk
