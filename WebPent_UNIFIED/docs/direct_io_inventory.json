@@ -682,7 +682,7 @@
     }
   ],
   "generated_at": "2026-12-10T05:05:26Z",
-  "generated_from": "canonical AST scan of src \u2014 regenerated UM-DR-62 WP-4 (2026-12-13): the declared thaw of agents/request_smuggling/agent.py (same 1333 sites, no new site; the records re-bind to the scan)",
+  "generated_from": "canonical AST scan of src \u2014 regenerated UM-DR-62 WP-5 (2026-12-13): the declared thaw of waf_detector/agent.py + the NEW production/waf_model.py (httpx transport family)",
   "logical_transports": {
     "api": {
       "authority": "API testing action family and target-origin scope",
@@ -12467,6 +12467,19 @@
       "classification": "subprocess",
       "approval_status": "approved",
       "reason": "bounded_argv_verdict_cli_registration_m2_documented"
+    },
+    {
+      "file": "src/webpent/production/waf_model.py",
+      "line": 111,
+      "column": 14,
+      "kind": "safe_boundary_call",
+      "symbol": "make_safe_httpx_client",
+      "normalized_symbol": "webpent.shared.http.make_safe_httpx_client",
+      "transport": "http_sync",
+      "transport_family": "unknown",
+      "classification": "http_sync",
+      "approval_status": "approved",
+      "reason": "central hardened wrapper call"
     },
     {
       "file": "src/webpent/recon/auth_detector.py",

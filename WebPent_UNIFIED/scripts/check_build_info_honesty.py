@@ -794,6 +794,30 @@ def evaluate(info: dict, *, root: Path | None = None,
             # gate exists to catch SILENT drift, and a pointer re-bind
             # on the published line is a declared decision, not drift.
             continue
+        elif re.match(r"^fix\(umdr\d+\): WP-\d", subject):
+            # UM-DR-62 (2026-12-13, the declared-thaw engineering class):
+            # protocol 53 puts the re-pin INSIDE the code commit that
+            # carries the thaw — the window's opening declares exactly
+            # this ("re-pinned in the same code commit + DR-009 regen +
+            # declared re-freeze + manifest_digest re-bind"). The gate
+            # verifies the commit's BUILD_INFO diff carries ONLY the
+            # manifest re-bind (manifest_digest / manifest_digest_note);
+            # any other BUILD_INFO change inside an engineering commit
+            # remains SILENT DRIFT and still fails. Same precedent class
+            # as the umdr61 rules: the gate exists to catch silent drift,
+            # and a named-WP thaw with its re-pin in the same commit is
+            # a declared decision, not drift.
+            changed_wp = {
+                m.group(1) for m in re.finditer(
+                    r'^[+-]\s*"([a-z_0-9]+)":',
+                    _git(["show", sha, "--", "BUILD_INFO.json"]).stdout,
+                    re.MULTILINE)}
+            if not changed_wp <= {"manifest_digest",
+                                  "manifest_digest_note"}:
+                bad.append(f"{sha[:12]}: WP engineering commit modified "
+                           f"non-rebind BUILD_INFO fields: "
+                           f"{sorted(changed_wp - {'manifest_digest', 'manifest_digest_note'})}")
+            continue
         elif _merge_carries_qualified(sha):
             # UM-DR-61 (2026-12-13): the merge-carry rule. A merge commit
             # is NOT an authorship event: when the merge's BUILD_INFO.json

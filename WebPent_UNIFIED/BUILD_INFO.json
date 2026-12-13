@@ -134,7 +134,7 @@
     "evidence_revision": "9cf2b306a82dac7d664e5eac0197589419fd8ecc",
     "recovery_baseline": "1968f63c2076b1b804537f91cd5cfa01c3eee0bb",
     "package_version": "0.59.0",
-    "manifest_digest": "925f34569c72f12fef456ec73a57981a3197bc8c0fe1429006bea51d25eebef5",
+    "manifest_digest": "f2611fb599243cb83fe5efcb2a41c9ed266adc2eb2a5d5d216f4c086970044ef",
     "build_date": "2026-12-13T13:11:49.915343+00:00",
     "publication": {
       "release_tag": "v0.59.0",
@@ -170,7 +170,7 @@
       "coverage_percent": 78.33
     },
     "note": "UMDR42 correction (2026-11-19): source/tested/evidence revisions previously pointed at upstream-only shas (fe92f178..., then 9802cd22 at UMDR38-1 FINAL) that never existed in this branch's history — test_umdr38_1_acceptance has been red since UMDR38-1 because of it. Repointed at 277b1a5 (UMDR41 final code state, verified by this branch). recovery_baseline 1968f63 unchanged (resolves).",
-    "manifest_digest_note": "UM-DR-62 WP-4 re-freeze: declared thaw of the PINNED src/webpent/agents/request_smuggling/agent.py (the lab-pair proof found the keep-alive idle-timeout discarding collected bytes) — re-pinned in the same code commit + DR-009 regen; the record re-binds to the manifest it now actually measures. was 6023459cd9cbeedb… -> e5b2f5ed11073d88…",
+    "manifest_digest_note": "UM-DR-62 WP-5 re-freeze: declared thaw of the PINNED src/webpent/agents/waf_detector/agent.py (the deterministic record is the authority; the legacy LLM-only block removed) — re-pinned in the same code commit. The NEW src/webpent/production/waf_model.py is never frozen until the close re-freeze (the 58/59/60/61 scope-completion convention).",
     "source_revision_note": "UM-DR-50 W3 re-bind: the definitive battery re-ran on a CLEAN tree at 8d2032d (tree_clean=TRUE, run_tests_with_evidence) after the law-4 history correction; the binding now lives on the branch ancestry (3daf15d remains declared in DRIFT_REGISTER as the superseded-tip lineage, not an orphan-hidden commit).",
     "accounting_semantics": {
       "accounting_consistent": "1 iff collected == executed + deselected (the legacy v2 terminal equation of scripts/run_tests_with_evidence.py::parse_accounting). 0 is NOT a failed run: 'executed' counts the pytest summary's outcome kinds, which include collection-phase reports besides the item outcomes.",

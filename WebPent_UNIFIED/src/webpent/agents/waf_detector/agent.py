@@ -127,47 +127,74 @@ def waf_detector_node(state: PentestState) -> dict:
     # wiring a structured `waf` state field consumed by payload
     # selection is deferred.
     logger.info(
-        "WAF detector: assessment is informational only — no structured "
-        "state field consumed by downstream agents"
+        "WAF detector: UM-DR-62 WP-5 — the deterministic record is the "
+        "authority (waf_assessment state field); the LLM only explains"
     )
 
-    llm = try_get_llm(TaskType.ANALYSIS)
-    if llm is None:
-        assessment = (
-            "WAF Detection: inconclusive — LLM assistance is unavailable or "
-            "disabled. No WAF presence is asserted; continue with the "
-            "deterministic evidence collected by the crawler."
-        )
-    else:
-        human_prompt = safe_prompt_format(
-            _HUMAN_TEMPLATE,
-            url=target.url,
-            crawled_data=_format_crawled_data(crawled_data),
-            conversation=_format_conversation(messages),
-        )
-        try:
-            response = llm.invoke(
-                [
-                    SystemMessage(content=get_safety_system_instruction()),
-                    SystemMessage(content=_SYSTEM_PROMPT),
-                    HumanMessage(content=human_prompt),
-                ]
-            )
-            assessment = (
-                response.content
-                if isinstance(response.content, str)
-                else str(response.content)
-            )
-            logger.info("WAF detection completed; assessment length=%d", len(assessment))
-        except Exception as exc:  # noqa: BLE001 — all fallbacks exhausted
-            logger.error("All LLM providers failed for WAF detector: %s", exc)
-            assessment = (
-                "WAF Detection: unable to determine WAF presence — all LLM "
-                "providers were unavailable. Proceeding with caution; the "
-                "payload generator should include WAF-bypass variants."
-            )
+    # UM-DR-62 WP-5 (2026-12-13): the deterministic model runs FIRST
+    # and its structured record is the authority the graph consumes
+    # (``waf_assessment``), correcting the V10 P3-6 residual (the old
+    # node was informational only — LLM text, no structured field).
+    # The LLM, when configured, only EXPLAINS the record afterwards;
+    # it never decides presence.
+    from webpent.production.waf_model import assess_waf
+    record: dict[str, Any] | None = None
+    try:
+        record = assess_waf(target.url).as_dict()
+        logger.info(
+            "WAF detector: deterministic model status=%s "
+            "(baseline=%s probe=%s)",
+            record["status"], record["baseline"]["status_code"],
+            record["probe"]["status_code"])
+    except Exception as exc:  # noqa: BLE001 — the record never blocks
+        logger.error("WAF deterministic model failed: %s", exc)
 
+    llm = try_get_llm(TaskType.ANALYSIS)
+    if record is not None:
+        llm_explanation = ""
+        if llm is not None:
+            human_prompt = safe_prompt_format(
+                _HUMAN_TEMPLATE,
+                url=target.url,
+                crawled_data=_format_crawled_data(crawled_data),
+                conversation=_format_conversation(messages),
+            )
+            try:
+                response = llm.invoke(
+                    [
+                        SystemMessage(content=get_safety_system_instruction()),
+                        SystemMessage(content=_SYSTEM_PROMPT),
+                        HumanMessage(content=human_prompt),
+                    ]
+                )
+                llm_explanation = (
+                    response.content
+                    if isinstance(response.content, str)
+                    else str(response.content)
+                )
+            except Exception as exc:  # noqa: BLE001
+                logger.error(
+                    "LLM explanation unavailable (the deterministic record "
+                    "stands alone): %s", exc)
+        assessment = (
+            f"deterministic status={record['status']} "
+            f"(baseline {record['baseline']['status_code']}, "
+            f"probe {record['probe']['status_code']})"
+            + (f" — {llm_explanation}" if llm_explanation else "")
+        )
+        return {
+            "messages": [AIMessage(content=f"WAF Detection: {assessment}")],
+            "current_phase": "waf_detection",
+            "waf_assessment": record,
+        }
+    # The deterministic model is unavailable (import or execution
+    # failure): fail-closed, no assertion — same contract as the model.
+    assessment = (
+        "WAF Detection: inconclusive — the deterministic model did not "
+        "produce a record. No WAF presence is asserted."
+    )
     return {
         "messages": [AIMessage(content=f"WAF Detection: {assessment}")],
         "current_phase": "waf_detection",
+        "waf_assessment": None,
     }
