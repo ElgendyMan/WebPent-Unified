@@ -794,8 +794,11 @@ def evaluate(info: dict, *, root: Path | None = None,
             # gate exists to catch SILENT drift, and a pointer re-bind
             # on the published line is a declared decision, not drift.
             continue
-        elif re.match(r"^fix\(umdr\d+\): WP-\d", subject):
-            # UM-DR-62 (2026-12-13, the declared-thaw engineering class):
+        elif re.match(r"^(fix|feat)\(umdr\d+\): (WP-\d|declare |the )", subject):
+            # UM-DR-62 (2026-12-14, the declared-thaw engineering class,
+            # broadened: the window's engineering commits — WP-N or a
+            # named follow-up (a contract declaration like 47212c2) —
+            # carry the same re-bind-only constraint):
             # protocol 53 puts the re-pin INSIDE the code commit that
             # carries the thaw — the window's opening declares exactly
             # this ("re-pinned in the same code commit + DR-009 regen +

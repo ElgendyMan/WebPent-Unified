@@ -682,7 +682,7 @@
     }
   ],
   "generated_at": "2026-12-10T05:05:26Z",
-  "generated_from": "canonical AST scan of src \u2014 regenerated UM-DR-62 WP-5 (2026-12-13): the declared thaw of waf_detector/agent.py + the NEW production/waf_model.py (httpx transport family)",
+  "generated_from": "canonical AST scan of src \u2014 regenerated UM-DR-62 WP-2 (2026-12-14): oauth/depth.py routed through the hardened httpx client; graphql_testing/authz.py rides deep.py plumbing",
   "logical_transports": {
     "api": {
       "authority": "API testing action family and target-origin scope",
@@ -10283,6 +10283,32 @@
       "classification": "raw_tcp_dns",
       "approval_status": "not_approved",
       "reason": "raw transport is outside the symbol-scoped approval record"
+    },
+    {
+      "file": "src/webpent/oauth/depth.py",
+      "line": 57,
+      "column": 14,
+      "kind": "safe_boundary_call",
+      "symbol": "make_safe_httpx_client",
+      "normalized_symbol": "webpent.shared.http.make_safe_httpx_client",
+      "transport": "http_sync",
+      "transport_family": "unknown",
+      "classification": "http_sync",
+      "approval_status": "approved",
+      "reason": "central hardened wrapper call"
+    },
+    {
+      "file": "src/webpent/oauth/depth.py",
+      "line": 168,
+      "column": 14,
+      "kind": "safe_boundary_call",
+      "symbol": "make_safe_httpx_client",
+      "normalized_symbol": "webpent.shared.http.make_safe_httpx_client",
+      "transport": "http_sync",
+      "transport_family": "unknown",
+      "classification": "http_sync",
+      "approval_status": "approved",
+      "reason": "central hardened wrapper call"
     },
     {
       "file": "src/webpent/prism/integration.py",
