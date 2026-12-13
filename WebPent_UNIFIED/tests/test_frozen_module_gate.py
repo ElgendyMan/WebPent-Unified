@@ -98,6 +98,7 @@ UMDR62_WINDOW_THAW_PATHS = frozenset(
     {
         "src/webpent/agents/request_smuggling/agent.py",
         "src/webpent/agents/waf_detector/agent.py",
+        "src/webpent/state/state.py",
     }
 )
 
