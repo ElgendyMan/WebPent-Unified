@@ -2592,3 +2592,73 @@ pinned as scope completions, new tests are never pinned).
 - The window's own register `deliverables/umdr61/DRIFT_REGISTER.md`, the
   close evidence, the full-suite record and the battery record — all under
   `deliverables/umdr61/` per the 58/59/60 layout.
+
+
+**The close of UM-DR-61 (2026-12-13) — the measured verdict, read from the window's records (2026-12-13 13:27Z)**
+
+**Verdict: CLOSED.** The existing OAST stack (the bridge's nonce sessions, the
+local collector, the canonical blind validators, CausalGuard) is now MEASURED
+blind coverage through one orchestration layer: no second server, no second
+collector, no second confirmation authority, and no second execution path —
+every callback still passes the same bridge and every verdict is still
+CausalGuard's.
+
+- **WP-1..WP-6 the layer** — `src/webpent/production/blind_orchestrator.py`:
+  the six states exactly one per result (`provider_unavailable`,
+  `no_callback_observed`, `callback_observed_unverified`,
+  `validator_refuted`, `confirmed`, `inconclusive`), the seven privacy
+  controls measured, command-injection DETECTION ONLY (a bounded
+  non-destructive canary; destructive shapes refused and never executed).
+  Regression proof: `tests/test_umdr61_blind_orchestrator.py` (29) +
+  `tests/oast/test_nonce_binding.py` (12).
+- **WP-3 the seven-part nonce** — `src/webpent/oast/bridge.py`:
+  `_nonce_for` MACs engagement/target/identity/experiment/time-window
+  together with the hypothesis id and the engine secret; a moved window
+  mints a different nonce; a bound arm() without a usable window refuses
+  fail-closed.
+- **WP-2 the families** — 18 measured records in
+  `deliverables/umdr61/BLIND_OAST_FAMILY_EVIDENCE.json`: SSRF, XXE,
+  SQLi-OOB, SQLi-timing, blind XSS and command-injection detection each
+  measured live through the REAL collector (the vulnerable case confirmed,
+  the clean/noise case zero promotions, the independent replay with a fresh
+  nonce confirmed). Three families named not-implemented with their
+  reasons (template-injection, deserialization, SSTI).
+- **The matrix (the master plan §10 item 14)** —
+  `deliverables/umdr61/BLIND_OAST_FAMILY_MATRIX.md` from the live
+  measurement, the raw evidence manifest digest bound in its header.
+
+**The frozen protocol:** the manifest lists 669 entries (the base's 668 +
+this window's `blind_orchestrator.py` NEW PIN — a scope completion, never
+frozen before; plus the declared thaw re-pin of `src/webpent/__init__.py`
+carrying the 0.59.0 SSOT bump).
+
+**The full-suite record:** `deliverables/umdr61/FULL_SUITE_EVIDENCE.json` on
+`9cf2b306a82d` —
+10717 collected / 10717 started /
+10708 passed / 0 failed,
+tree_clean=TRUE; BUILD_INFO re-bound from the machine record (the honesty
+gate PASS).
+
+**The battery:** run 46 (id 49114131133) on
+main at `379f6b67231b` — completed success; the field-by-field
+comparison vs battery 44: zero regressions (juiceshop 16/0 ~328s, webgoat
+0/0, dvwa 0/0, supply 68/45/48, identity CREATED on juiceshop + the two
+known BLOCKEDs, authwall enforced 4/4, 24 grouped steps both).
+
+**Deviations from the opening, named:**
+
+1. The orchestration layer is `src/webpent/production/blind_orchestrator.py`
+   over the existing stack — not a new OAST server.
+2. `bridge.py` was edited for WP-3 but was never frozen (its edit rode a
+   normal commit + the DR-009 regen of docs/direct_io_inventory.json).
+3. The window survived TWO sandbox recycles; the push was re-earned after
+   each: the single-commit form `Update project to v0.59.0 UM-DR-61 window:
+   BUILD_INFO re-freeze, WP-c` is the only subject form that clears the
+   topic lint while carrying the whole window.
+4. The ruff baseline is unchanged at 8123; the dead-code count is unchanged
+   at 148; the test floor is unchanged at 8115 (collected 10717).
+
+**Honest disclosures:** the three not-implemented families are named with
+their reasons in the matrix; the timing family's delay is the lab's
+measured 1.2s only; no raw transcript of the full-suite run is committed
+(it cannot pass the secrets gate).

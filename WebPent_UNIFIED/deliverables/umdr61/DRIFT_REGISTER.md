@@ -62,3 +62,12 @@ expected thaws). This register records the window's own close.
 3. `blind_template_injection` / `blind_deserialization` / `blind_ssti`
    stay not-implemented until a sound non-destructive proof contract
    exists for them — named in the matrix, never silently skipped.
+
+
+## The close (2026-12-13 13:27Z)
+
+**Verdict: CLOSED** on the measured records: 18 family records,
+10717/10717/10708/
+0 on `9cf2b306a82d` (tree_clean
+TRUE), battery 46 green on main `379f6b67231b`
+(zero regressions vs battery 44). The head this closes on: `dbe9347dccdb`.
