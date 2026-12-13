@@ -8,8 +8,8 @@ Categories: dead-code, error, lint, markers, weak-code
 
 ## UMDR42-001 [MEDIUM] (dead-code) — 3 unreferenced public symbol(s)
 
-- **File:** `src/webpent/adapters/controlled_target/adapter.py` (line 136))
-- **Detail:** do_DELETE (FunctionDef, line 136); bind_target_spec (FunctionDef, line 233); supports_operation (FunctionDef, line 598)
+- **File:** `src/webpent/adapters/controlled_target/adapter.py` (line 598))
+- **Detail:** supports_operation (FunctionDef, line 598); do_DELETE (FunctionDef, line 136); bind_target_spec (FunctionDef, line 233)
 
 ## UMDR42-002 [MEDIUM] (dead-code) — 2 unreferenced public symbol(s)
 
@@ -289,7 +289,7 @@ Categories: dead-code, error, lint, markers, weak-code
 ## UMDR42-057 [MEDIUM] (dead-code) — 3 unreferenced public symbol(s)
 
 - **File:** `src/webpent/recon/autonomous_crawler.py` (line 228))
-- **Detail:** handle_starttag (FunctionDef, line 228); handle_endtag (FunctionDef, line 261); handle_data (FunctionDef, line 265)
+- **Detail:** handle_starttag (FunctionDef, line 228); handle_data (FunctionDef, line 265); handle_endtag (FunctionDef, line 261)
 
 ## UMDR42-058 [MEDIUM] (dead-code) — 1 unreferenced public symbol(s)
 
@@ -394,7 +394,7 @@ Categories: dead-code, error, lint, markers, weak-code
 ## UMDR42-078 [MEDIUM] (dead-code) — 3 unreferenced public symbol(s)
 
 - **File:** `src/webpent/shared/http_discovery.py` (line 140))
-- **Detail:** handle_starttag (FunctionDef, line 140); handle_endtag (FunctionDef, line 186); handle_data (FunctionDef, line 182)
+- **Detail:** handle_starttag (FunctionDef, line 140); handle_data (FunctionDef, line 182); handle_endtag (FunctionDef, line 186)
 
 ## UMDR42-079 [MEDIUM] (dead-code) — 1 unreferenced public symbol(s)
 
