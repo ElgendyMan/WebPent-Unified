@@ -2303,3 +2303,4 @@ advisory بالكامل: لا سلطة تنفيذ جديدة، لا شبكة م�
 ## 0.2.x — قبل 2026-10-14
 
 - بناء الإطار الأساسي: بروكسي، مصادر، validators، إسناد، CLI.
+Published v0.59.0 (Release 480514428, CI run 49121579148 green on 7bc9ba4 — read from the API).
