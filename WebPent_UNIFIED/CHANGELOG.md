@@ -1,3 +1,35 @@
+## [0.59.0] — UM-DR-61 (2026-12-13)
+The blind-families-over-OAST window on the green v0.58.0 base: the existing
+OAST stack (bridge nonce sessions, the local collector, the canonical blind
+validators, CausalGuard) becomes MEASURED blind coverage through one
+orchestration layer — no second server, no second collector, no second
+confirmation authority (the records and evidence under
+`deliverables/umdr61/`).
+- **WP-3 (the seven-part nonce):** `_nonce_for` MACs engagement/target/
+  identity/experiment/time-window together with the hypothesis id and the
+  engine secret; a moved window mints a different nonce; a bound arm()
+  without a usable window refuses fail-closed.
+- **WP-1..WP-6 (the layer):** `src/webpent/production/blind_orchestrator.py`
+  over the existing stack; the six states exactly one per result
+  (`provider_unavailable`, `no_callback_observed`,
+  `callback_observed_unverified`, `validator_refuted`, `confirmed`,
+  `inconclusive`); the seven privacy controls measured; command-injection
+  DETECTION ONLY (a bounded non-destructive canary; destructive shapes
+  refused and never executed).
+- **WP-2 (the families):** SSRF, XXE, SQLi-OOB, SQLi-timing, blind XSS and
+  command-injection detection each measured live through the REAL collector:
+  the vulnerable case confirmed, the clean/noise case zero promotions, the
+  independent replay with a fresh nonce confirmed. Three families named
+  not-implemented with their reasons (template-injection, deserialization,
+  SSTI).
+- **The matrix (the master plan §10 item 14):**
+  `deliverables/umdr61/BLIND_OAST_FAMILY_MATRIX.md` from the live
+  measurement (18 records; the raw evidence manifest digest bound in its
+  header).
+- **The suite:** 10717 collected / 10717 started / 10708 passed / 0 failed
+  on the clean head `9cf2b30` (tree_clean=TRUE); BUILD_INFO re-bound from
+  the machine record.
+
 ## [0.58.0] — UM-DR-60 (2026-12-11)
 The research-autonomy wiring window on the green v0.57.0 base: the
 adaptive engine (`select_adaptive`, `partition_safe_parallel`,

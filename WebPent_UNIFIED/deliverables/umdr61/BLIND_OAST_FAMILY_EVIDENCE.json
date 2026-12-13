@@ -1,0 +1,529 @@
+{
+  "binding": {
+    "engagement_id": "eng-61-matrix",
+    "experiment": "exp-matrix",
+    "identity": "identity-61-matrix",
+    "registered_at": 1000.0,
+    "target": "http://target-61.lab",
+    "window_seconds": 300.0
+  },
+  "budget": {
+    "per_case_requests": "1 candidate + 1 control + 1 baseline (bounded; no spray)",
+    "poll_timeout_seconds": 3.0,
+    "probe_delay_seconds": "1.2 (the timing lab's measured delay only)"
+  },
+  "environment": {
+    "bridge": "webpent.oast.bridge.OastVerificationBridge (seven-part nonces)",
+    "collector": "webpent.oast.server.OastCollectorServer (loopback 127.0.0.1, zone oast.test)",
+    "guard": "webpent.cqa_v2.causal_guard.guarded_causal_evaluate (the existing authority)",
+    "orchestrator": "webpent.production.blind_orchestrator (this window's layer)",
+    "python": "3.12.16",
+    "validators": "webpent.production.oob_validator + webpent.production.validators (the existing canonical set)"
+  },
+  "generated_at": "2026-12-12T18:37:28.845270+00:00",
+  "matrix": [
+    {
+      "controls": [
+        "spoofed callbacks dropped by the nonce binding",
+        "cross-binding replay blocked (a different binding mints a different nonce)",
+        "windowed nonces (a moved window mints a different nonce)",
+        "out-of-window callbacks dropped by the canonical window matcher",
+        "duplicate callbacks deduped by evidence digest",
+        "shared DNS resolver routes by leading label",
+        "collector records carry digests only (no raw secrets)"
+      ],
+      "family": "blind_ssrf",
+      "label": "Blind SSRF (DNS/HTTP callback correlation)",
+      "measured": {
+        "clean_case_state": "validator_refuted",
+        "guard_branch_vuln": "CONFIRMED_CONTENT_DIFFERENTIAL",
+        "guard_verdict_vuln": "CONFIRMED",
+        "replay_fresh_nonce": true,
+        "replay_state": "confirmed",
+        "validator_outcome_vuln": "CONFIRMED",
+        "vulnerable_case_state": "confirmed"
+      },
+      "mode": "callback",
+      "protection": "internal-address protection declared: an internal address is never inferred; the callback carries the observed host only",
+      "six_states_vocabulary": [
+        "provider_unavailable",
+        "no_callback_observed",
+        "callback_observed_unverified",
+        "validator_refuted",
+        "confirmed",
+        "inconclusive"
+      ],
+      "status": "implemented",
+      "validator_key": "BLIND_SSRF"
+    },
+    {
+      "controls": [
+        "spoofed callbacks dropped by the nonce binding",
+        "cross-binding replay blocked (a different binding mints a different nonce)",
+        "windowed nonces (a moved window mints a different nonce)",
+        "out-of-window callbacks dropped by the canonical window matcher",
+        "duplicate callbacks deduped by evidence digest",
+        "shared DNS resolver routes by leading label",
+        "collector records carry digests only (no raw secrets)"
+      ],
+      "family": "blind_xxe",
+      "label": "XXE (safe parser-behavior demonstration)",
+      "measured": {
+        "clean_case_state": "validator_refuted",
+        "guard_branch_vuln": "CONFIRMED_CONTENT_DIFFERENTIAL",
+        "guard_verdict_vuln": "CONFIRMED",
+        "replay_fresh_nonce": true,
+        "replay_state": "confirmed",
+        "validator_outcome_vuln": "CONFIRMED",
+        "vulnerable_case_state": "confirmed"
+      },
+      "mode": "callback",
+      "protection": "external entities resolve to the collector zone only; no file:// or internal-resource probing",
+      "six_states_vocabulary": [
+        "provider_unavailable",
+        "no_callback_observed",
+        "callback_observed_unverified",
+        "validator_refuted",
+        "confirmed",
+        "inconclusive"
+      ],
+      "status": "implemented",
+      "validator_key": "XXE_OOB"
+    },
+    {
+      "controls": [
+        "spoofed callbacks dropped by the nonce binding",
+        "cross-binding replay blocked (a different binding mints a different nonce)",
+        "windowed nonces (a moved window mints a different nonce)",
+        "out-of-window callbacks dropped by the canonical window matcher",
+        "duplicate callbacks deduped by evidence digest",
+        "shared DNS resolver routes by leading label",
+        "collector records carry digests only (no raw secrets)"
+      ],
+      "family": "blind_sqli_oob",
+      "label": "Blind SQLi (out-of-band channel)",
+      "measured": {
+        "clean_case_state": "validator_refuted",
+        "guard_branch_vuln": "CONFIRMED_CONTENT_DIFFERENTIAL",
+        "guard_verdict_vuln": "CONFIRMED",
+        "replay_fresh_nonce": true,
+        "replay_state": "confirmed",
+        "validator_outcome_vuln": "CONFIRMED",
+        "vulnerable_case_state": "confirmed"
+      },
+      "mode": "callback",
+      "protection": "bounded DNS-exfil markers only (the oob_probe_payloads shapes); the callback is an observation",
+      "six_states_vocabulary": [
+        "provider_unavailable",
+        "no_callback_observed",
+        "callback_observed_unverified",
+        "validator_refuted",
+        "confirmed",
+        "inconclusive"
+      ],
+      "status": "implemented",
+      "validator_key": "BLIND_SQLI"
+    },
+    {
+      "controls": [
+        "spoofed callbacks dropped by the nonce binding",
+        "cross-binding replay blocked (a different binding mints a different nonce)",
+        "windowed nonces (a moved window mints a different nonce)",
+        "out-of-window callbacks dropped by the canonical window matcher",
+        "duplicate callbacks deduped by evidence digest",
+        "shared DNS resolver routes by leading label",
+        "collector records carry digests only (no raw secrets)"
+      ],
+      "family": "blind_sqli_timing",
+      "label": "Blind SQLi (time-based)",
+      "measured": {
+        "clean_case_state": "validator_refuted",
+        "guard_branch_vuln": "CONFIRMED_CONTENT_DIFFERENTIAL",
+        "guard_verdict_vuln": "CONFIRMED",
+        "replay_fresh_nonce": true,
+        "replay_state": "confirmed",
+        "validator_outcome_vuln": "CONFIRMED",
+        "vulnerable_case_state": "confirmed"
+      },
+      "mode": "timing",
+      "protection": "the timing differential is the evidence (candidate delay vs baseline/control); bounded per-probe delay",
+      "six_states_vocabulary": [
+        "provider_unavailable",
+        "no_callback_observed",
+        "callback_observed_unverified",
+        "validator_refuted",
+        "confirmed",
+        "inconclusive"
+      ],
+      "status": "implemented",
+      "validator_key": "SQLI"
+    },
+    {
+      "controls": [
+        "spoofed callbacks dropped by the nonce binding",
+        "cross-binding replay blocked (a different binding mints a different nonce)",
+        "windowed nonces (a moved window mints a different nonce)",
+        "out-of-window callbacks dropped by the canonical window matcher",
+        "duplicate callbacks deduped by evidence digest",
+        "shared DNS resolver routes by leading label",
+        "collector records carry digests only (no raw secrets)"
+      ],
+      "family": "blind_xss",
+      "label": "Blind XSS (isolated callback + browser-context correlation)",
+      "measured": {
+        "clean_case_state": "inconclusive",
+        "guard_branch_vuln": "CONFIRMED_CONTENT_DIFFERENTIAL",
+        "guard_verdict_vuln": "CONFIRMED",
+        "replay_fresh_nonce": true,
+        "replay_state": "confirmed",
+        "validator_outcome_vuln": "CONFIRMED",
+        "vulnerable_case_state": "confirmed"
+      },
+      "mode": "reflection",
+      "protection": "the beacon is an observation; the confirmation is the unencoded executable reflection (the existing XSS validator)",
+      "six_states_vocabulary": [
+        "provider_unavailable",
+        "no_callback_observed",
+        "callback_observed_unverified",
+        "validator_refuted",
+        "confirmed",
+        "inconclusive"
+      ],
+      "status": "implemented",
+      "validator_key": "XSS"
+    },
+    {
+      "controls": [
+        "spoofed callbacks dropped by the nonce binding",
+        "cross-binding replay blocked (a different binding mints a different nonce)",
+        "windowed nonces (a moved window mints a different nonce)",
+        "out-of-window callbacks dropped by the canonical window matcher",
+        "duplicate callbacks deduped by evidence digest",
+        "shared DNS resolver routes by leading label",
+        "collector records carry digests only (no raw secrets)"
+      ],
+      "family": "command_injection",
+      "label": "Command injection (DETECTION ONLY \u2014 bounded canary)",
+      "measured": {
+        "clean_case_state": "validator_refuted",
+        "guard_branch_vuln": "CONFIRMED_CONTENT_DIFFERENTIAL",
+        "guard_verdict_vuln": "CONFIRMED",
+        "replay_fresh_nonce": true,
+        "replay_state": "confirmed",
+        "validator_outcome_vuln": "CONFIRMED",
+        "vulnerable_case_state": "confirmed"
+      },
+      "mode": "callback",
+      "protection": "detection only: a bounded non-destructive canary; no arbitrary execution, no persistence; destructive shapes refused fail-closed",
+      "six_states_vocabulary": [
+        "provider_unavailable",
+        "no_callback_observed",
+        "callback_observed_unverified",
+        "validator_refuted",
+        "confirmed",
+        "inconclusive"
+      ],
+      "status": "implemented",
+      "validator_key": "BLIND_SSRF"
+    },
+    {
+      "controls": null,
+      "family": "blind_template_injection",
+      "label": "blind_template_injection",
+      "measured": null,
+      "mode": null,
+      "not_implemented_reason": "no sound non-destructive proof contract distinguishable from reflected XSS in this window; deferred to the protocol window",
+      "protection": null,
+      "six_states_vocabulary": null,
+      "status": "not_implemented",
+      "validator_key": null
+    },
+    {
+      "controls": null,
+      "family": "blind_deserialization",
+      "label": "blind_deserialization",
+      "measured": null,
+      "mode": null,
+      "not_implemented_reason": "gadget-chain proof would require state mutation; a callback alone is an observation (WP-4) and cannot confirm a class",
+      "protection": null,
+      "six_states_vocabulary": null,
+      "status": "not_implemented",
+      "validator_key": null
+    },
+    {
+      "controls": null,
+      "family": "blind_ssti",
+      "label": "blind_ssti",
+      "measured": null,
+      "mode": null,
+      "not_implemented_reason": "rendered-output proof requires a parser channel the lab does not carry; refusing to claim it without a measured contract",
+      "protection": null,
+      "six_states_vocabulary": null,
+      "status": "not_implemented",
+      "validator_key": null
+    }
+  ],
+  "raw_evidence_manifest": {
+    "digest": "b74c42a89225241d7ea68dacebd66abb4e7f06c7f4f4fe8f1cfc9d10625a0f64",
+    "note": "the raw per-case records above; digests only, no secrets (the collector stores body_sha256_16 previews)",
+    "record_count": 18
+  },
+  "records": [
+    {
+      "binding_digest": "14318a689de2d2ef",
+      "callback_observed": true,
+      "case": "blind_ssrf-vuln",
+      "family": "blind_ssrf",
+      "guard_branch": "CONFIRMED_CONTENT_DIFFERENTIAL",
+      "guard_verdict": "CONFIRMED",
+      "nonce": "2ae2e1eb5bf911729d08",
+      "notes": [],
+      "replay": null,
+      "state": "confirmed",
+      "validator_outcome": "CONFIRMED"
+    },
+    {
+      "binding_digest": "14318a689de2d2ef",
+      "callback_observed": false,
+      "case": "blind_ssrf-clean",
+      "family": "blind_ssrf",
+      "guard_branch": null,
+      "guard_verdict": null,
+      "nonce": "18e88b298c915cc1c8a6",
+      "notes": [],
+      "replay": null,
+      "state": "validator_refuted",
+      "validator_outcome": "REFUTED"
+    },
+    {
+      "binding_digest": "53fa13e0ec214c0c",
+      "callback_observed": true,
+      "case": "blind_ssrf-vuln:replay:blind_ssrf-replay",
+      "family": "blind_ssrf",
+      "guard_branch": "CONFIRMED_CONTENT_DIFFERENTIAL",
+      "guard_verdict": "CONFIRMED",
+      "nonce": "b51109b9fa6c9d13feb2",
+      "notes": [],
+      "replay": {
+        "fresh_seed": "blind_ssrf-replay",
+        "replay_of": "blind_ssrf-vuln"
+      },
+      "state": "confirmed",
+      "validator_outcome": "CONFIRMED"
+    },
+    {
+      "binding_digest": "14318a689de2d2ef",
+      "callback_observed": true,
+      "case": "blind_xxe-vuln",
+      "family": "blind_xxe",
+      "guard_branch": "CONFIRMED_CONTENT_DIFFERENTIAL",
+      "guard_verdict": "CONFIRMED",
+      "nonce": "42912aae877b9cc1b985",
+      "notes": [],
+      "replay": null,
+      "state": "confirmed",
+      "validator_outcome": "CONFIRMED"
+    },
+    {
+      "binding_digest": "14318a689de2d2ef",
+      "callback_observed": false,
+      "case": "blind_xxe-clean",
+      "family": "blind_xxe",
+      "guard_branch": null,
+      "guard_verdict": null,
+      "nonce": "44386f76a58ae6a6786a",
+      "notes": [],
+      "replay": null,
+      "state": "validator_refuted",
+      "validator_outcome": "REFUTED"
+    },
+    {
+      "binding_digest": "9a5fe699f8cd3299",
+      "callback_observed": true,
+      "case": "blind_xxe-vuln:replay:blind_xxe-replay",
+      "family": "blind_xxe",
+      "guard_branch": "CONFIRMED_CONTENT_DIFFERENTIAL",
+      "guard_verdict": "CONFIRMED",
+      "nonce": "40084f8380f045864e35",
+      "notes": [],
+      "replay": {
+        "fresh_seed": "blind_xxe-replay",
+        "replay_of": "blind_xxe-vuln"
+      },
+      "state": "confirmed",
+      "validator_outcome": "CONFIRMED"
+    },
+    {
+      "binding_digest": "14318a689de2d2ef",
+      "callback_observed": true,
+      "case": "blind_sqli_oob-vuln",
+      "family": "blind_sqli_oob",
+      "guard_branch": "CONFIRMED_CONTENT_DIFFERENTIAL",
+      "guard_verdict": "CONFIRMED",
+      "nonce": "eb7aa7d7e233737048e9",
+      "notes": [],
+      "replay": null,
+      "state": "confirmed",
+      "validator_outcome": "CONFIRMED"
+    },
+    {
+      "binding_digest": "14318a689de2d2ef",
+      "callback_observed": false,
+      "case": "blind_sqli_oob-clean",
+      "family": "blind_sqli_oob",
+      "guard_branch": null,
+      "guard_verdict": null,
+      "nonce": "11c938660b11fb63b76c",
+      "notes": [],
+      "replay": null,
+      "state": "validator_refuted",
+      "validator_outcome": "REFUTED"
+    },
+    {
+      "binding_digest": "8da97069473c03bf",
+      "callback_observed": true,
+      "case": "blind_sqli_oob-vuln:replay:blind_sqli_oob-replay",
+      "family": "blind_sqli_oob",
+      "guard_branch": "CONFIRMED_CONTENT_DIFFERENTIAL",
+      "guard_verdict": "CONFIRMED",
+      "nonce": "91ab2b0c6ea0ea389c61",
+      "notes": [],
+      "replay": {
+        "fresh_seed": "blind_sqli_oob-replay",
+        "replay_of": "blind_sqli_oob-vuln"
+      },
+      "state": "confirmed",
+      "validator_outcome": "CONFIRMED"
+    },
+    {
+      "binding_digest": "14318a689de2d2ef",
+      "callback_observed": false,
+      "case": "blind_sqli_timing-vuln",
+      "family": "blind_sqli_timing",
+      "guard_branch": "CONFIRMED_CONTENT_DIFFERENTIAL",
+      "guard_verdict": "CONFIRMED",
+      "nonce": "061f7c2696eb35826a1a",
+      "notes": [],
+      "replay": null,
+      "state": "confirmed",
+      "validator_outcome": "CONFIRMED"
+    },
+    {
+      "binding_digest": "14318a689de2d2ef",
+      "callback_observed": false,
+      "case": "blind_sqli_timing-clean",
+      "family": "blind_sqli_timing",
+      "guard_branch": null,
+      "guard_verdict": null,
+      "nonce": "7bb0d2d107c627c9c8f0",
+      "notes": [],
+      "replay": null,
+      "state": "validator_refuted",
+      "validator_outcome": "REFUTED"
+    },
+    {
+      "binding_digest": "814b8732a20a4851",
+      "callback_observed": false,
+      "case": "blind_sqli_timing-vuln:replay:blind_sqli_timing-replay",
+      "family": "blind_sqli_timing",
+      "guard_branch": "CONFIRMED_CONTENT_DIFFERENTIAL",
+      "guard_verdict": "CONFIRMED",
+      "nonce": "dfd3834fb0f081426742",
+      "notes": [],
+      "replay": {
+        "fresh_seed": "blind_sqli_timing-replay",
+        "replay_of": "blind_sqli_timing-vuln"
+      },
+      "state": "confirmed",
+      "validator_outcome": "CONFIRMED"
+    },
+    {
+      "binding_digest": "14318a689de2d2ef",
+      "callback_observed": true,
+      "case": "blind_xss-vuln",
+      "family": "blind_xss",
+      "guard_branch": "CONFIRMED_CONTENT_DIFFERENTIAL",
+      "guard_verdict": "CONFIRMED",
+      "nonce": "da90099817313454e2d7",
+      "notes": [],
+      "replay": null,
+      "state": "confirmed",
+      "validator_outcome": "CONFIRMED"
+    },
+    {
+      "binding_digest": "14318a689de2d2ef",
+      "callback_observed": false,
+      "case": "blind_xss-clean",
+      "family": "blind_xss",
+      "guard_branch": null,
+      "guard_verdict": null,
+      "nonce": "a82b4eee127f934a896b",
+      "notes": [],
+      "replay": null,
+      "state": "inconclusive",
+      "validator_outcome": "INCONCLUSIVE"
+    },
+    {
+      "binding_digest": "f407af457abe1d48",
+      "callback_observed": true,
+      "case": "blind_xss-vuln:replay:blind_xss-replay",
+      "family": "blind_xss",
+      "guard_branch": "CONFIRMED_CONTENT_DIFFERENTIAL",
+      "guard_verdict": "CONFIRMED",
+      "nonce": "f3b0a4c8c059cc89b62e",
+      "notes": [],
+      "replay": {
+        "fresh_seed": "blind_xss-replay",
+        "replay_of": "blind_xss-vuln"
+      },
+      "state": "confirmed",
+      "validator_outcome": "CONFIRMED"
+    },
+    {
+      "binding_digest": "14318a689de2d2ef",
+      "callback_observed": true,
+      "case": "command_injection-vuln",
+      "family": "command_injection",
+      "guard_branch": "CONFIRMED_CONTENT_DIFFERENTIAL",
+      "guard_verdict": "CONFIRMED",
+      "nonce": "3a4a33d7d58e86ee528c",
+      "notes": [],
+      "replay": null,
+      "state": "confirmed",
+      "validator_outcome": "CONFIRMED"
+    },
+    {
+      "binding_digest": "14318a689de2d2ef",
+      "callback_observed": false,
+      "case": "command_injection-clean",
+      "family": "command_injection",
+      "guard_branch": null,
+      "guard_verdict": null,
+      "nonce": "3601241c47b1d29c9850",
+      "notes": [],
+      "replay": null,
+      "state": "validator_refuted",
+      "validator_outcome": "REFUTED"
+    },
+    {
+      "binding_digest": "776bddb20e04a2a2",
+      "callback_observed": true,
+      "case": "command_injection-vuln:replay:command_injection-replay",
+      "family": "command_injection",
+      "guard_branch": "CONFIRMED_CONTENT_DIFFERENTIAL",
+      "guard_verdict": "CONFIRMED",
+      "nonce": "3ee1f525c2d4a2137ff3",
+      "notes": [],
+      "replay": {
+        "fresh_seed": "command_injection-replay",
+        "replay_of": "command_injection-vuln"
+      },
+      "state": "confirmed",
+      "validator_outcome": "CONFIRMED"
+    }
+  ],
+  "schema": "webpent.umdr61.blind-oast-matrix.v1",
+  "tools": {
+    "harness": "tests/test_umdr61_blind_orchestrator.py fixtures"
+  }
+}

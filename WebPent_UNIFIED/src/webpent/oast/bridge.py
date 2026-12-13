@@ -95,17 +95,82 @@ class _HypothesisSession:
     nonce: str
     finding_id: str
     payload_host: str | None
+    binding: dict[str, Any] | None = None
     seen_digests: set[str] = field(default_factory=set)
 
 
-def _nonce_for(hypothesis_id: str, secret: str) -> str:
+def _nonce_for(
+    hypothesis_id: str,
+    secret: str,
+    binding: dict[str, Any] | None = None,
+) -> str:
+    """HMAC nonce over the hypothesis id and the full experiment binding.
+
+    UM-DR-61 WP-3: the nonce binds (engagement, target, identity,
+    experiment, time window) TOGETHER with the hypothesis id and the
+    engine-held secret. When ``binding`` carries those fields the MAC
+    input includes every one of them, so the same hypothesis id under a
+    different engagement/target/identity/experiment — or outside its own
+    time window — derives a DIFFERENT nonce, and every callback is
+    evaluated against the window it was minted for.
+
+    Backward compatibility is deliberate and named: a caller with no
+    binding gets the legacy two-part MAC (hypothesis, secret). The
+    bridge itself always passes the binding it was armed with, so
+    bridge-minted nonces are always fully bound.
+    """
+    if binding:
+        parts = [
+            _BRIDGE_SECRET_CONTEXT,
+            hypothesis_id,
+            str(binding.get("engagement_id", "") or ""),
+            str(binding.get("target", "") or ""),
+            str(binding.get("identity", "") or ""),
+            str(binding.get("experiment", "") or ""),
+            _window_token(binding),
+        ]
+        mac_input = ":".join(parts)
+    else:
+        mac_input = f"{_BRIDGE_SECRET_CONTEXT}:{hypothesis_id}"
     digest = hmac.new(
         secret.encode("utf-8"),
-        f"{_BRIDGE_SECRET_CONTEXT}:{hypothesis_id}".encode("utf-8"),
+        mac_input.encode("utf-8"),
         hashlib.sha256,
     ).hexdigest()
     # interactsh-style subdomain label: lowercase alphanumeric, bounded
     return digest[:20]
+
+
+def _window_token(binding: dict[str, Any]) -> str:
+    """The time-window component of the nonce MAC input.
+
+    ``window_seconds`` (with ``registered_at``) quantises the window the
+    nonce was minted for; a bare ``window_start``/``window_end`` pair is
+    accepted verbatim (same shape the orchestrator records). The value
+    is EMPTY only when the caller supplied no window at all — which
+    ``OastVerificationBridge.arm`` refuses for bound sessions.
+    """
+    seconds = binding.get("window_seconds")
+    registered = binding.get("registered_at")
+    if seconds is not None and registered is not None:
+        try:
+            start = float(registered)
+            length = float(seconds)
+        except (TypeError, ValueError):
+            return ""
+        if length <= 0:
+            return ""
+        # quantised bucket: the nonce the window was minted in
+        bucket = int(start // max(length, 1e-9))
+        return f"w{int(length)}b{bucket}"
+    start = binding.get("window_start")
+    end = binding.get("window_end")
+    if start is None or end is None:
+        return ""
+    try:
+        return f"w{float(start):.6f}-{float(end):.6f}"
+    except (TypeError, ValueError):
+        return ""
 
 
 class OastVerificationBridge:
@@ -118,6 +183,7 @@ class OastVerificationBridge:
         secret: str,
         poll_timeout_seconds: float = 5.0,
         max_attempts: int = 3,
+        default_binding: dict[str, Any] | None = None,
     ) -> None:
         if not secret:
             raise ValueError("oast bridge requires an engine-held secret")
@@ -125,20 +191,48 @@ class OastVerificationBridge:
         self._secret = secret
         self._poll_timeout = poll_timeout_seconds
         self._max_attempts = max_attempts
+        self._default_binding = (
+            dict(default_binding) if default_binding else None
+        )
         self._sessions: dict[str, _HypothesisSession] = {}
 
     # -- session lifecycle -------------------------------------------
 
-    def arm(self, hypothesis_id: str) -> str | None:
+    def arm(self, hypothesis_id: str, binding: dict[str, Any] | None = None) -> str | None:
         """Open an OAST session for one hypothesis; returns the nonce.
 
         Fail-soft: a provider that cannot open a session (no network
         collab domain, offline mode) returns None — the investigation
         continues with in-band evidence only.
+
+        UM-DR-61 WP-3: ``binding`` (or the bridge's ``default_binding``)
+        carries engagement/target/identity/experiment + the time window;
+        the nonce MACs over ALL of them (``_nonce_for``). A caller that
+        supplies a binding WITHOUT a usable window is refused — a bound
+        session without its window cannot be evaluated against the
+        window it was minted for (fail-closed, named in the matrix).
+
+        The idempotency rule of the legacy arm() survives ONLY for the
+        SAME binding: re-arming ``h-1`` with a DIFFERENT binding mints a
+        different session (the seven-part nonce would differ anyway, and
+        returning the old session would silently evaluate a new window
+        against the old nonce).
         """
-        if hypothesis_id in self._sessions:
-            return self._sessions[hypothesis_id].nonce
-        nonce = _nonce_for(hypothesis_id, self._secret)
+        merged: dict[str, Any] | None = None
+        if binding or self._default_binding:
+            merged = {**(self._default_binding or {}), **(binding or {})}
+            if not _window_token(merged):
+                return None
+        existing = self._sessions.get(hypothesis_id)
+        if existing is not None:
+            if existing.binding == merged or (
+                existing.binding is None and merged is None
+            ):
+                return existing.nonce
+            # a different binding for the same hypothesis id: the old
+            # session is closed and a fresh one is minted for it.
+            self.disarm(hypothesis_id)
+        nonce = _nonce_for(hypothesis_id, self._secret, merged)
         finding_id = f"oast-{nonce}"
         payload_host = self._provider.open(finding_id)
         if not payload_host:
@@ -148,6 +242,7 @@ class OastVerificationBridge:
             nonce=nonce,
             finding_id=finding_id,
             payload_host=payload_host,
+            binding=merged,
         )
         return nonce
 
