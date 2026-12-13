@@ -37,3 +37,17 @@
   guessed.
 - All verdict vocabularies in the matrix are the OBSERVED tri-states
   from the labs; no 2xx/101 alone was ever treated as authorization.
+
+## Post-close append (2026-12-14, the follow-up session)
+
+6. **CI 255/257 failed on the merge head.** Root cause named from
+   the API logs: the merge `67434f9` carries BUILD_INFO
+   byte-identical to second parent `d79fea5` (hash-verified), but
+   `_merge_carries_qualified` was written in umdr61 — before the WP
+   class existed — so the merge was blamed as "subject does not
+   declare a re-baseline". Fix in `e8767ef`: the WP class is now
+   also a qualified carry; the strict two-parents and
+   byte-identical conditions unchanged. Battery 48 read from the
+   API: **completed success** — juiceshop run1 findings=16
+   confirmed=0 elapsed=229.8s vs battery 47's 16/0 225.2s: zero
+   regressions.

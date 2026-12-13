@@ -19,12 +19,32 @@
     "number": 48,
     "id": 49172879946,
     "head": "165a47f2",
-    "status_at_close": "in_progress (conclusion to be read from the API)"
+    "status_at_close": "completed success (read from the API 2026-12-14)",
+    "comparison_vs_47": {
+      "battery_48": {
+        "findings": 16,
+        "confirmed": 0,
+        "elapsed_s": 229.768,
+        "head": "165a47f2"
+      },
+      "battery_47": {
+        "findings": 16,
+        "confirmed": 0,
+        "elapsed_s": 225.233,
+        "head": "e27e4558"
+      },
+      "regressions": 0
+    }
   },
   "artifacts": [
     "deliverables/umdr62/FAMILY_DEPTH_MATRIX.md",
     "deliverables/umdr62/FAMILY_DEPTH_EVIDENCE.json",
     "deliverables/umdr62/FULL_SUITE_EVIDENCE.json",
     "deliverables/umdr62/DRIFT_REGISTER.md"
-  ]
+  ],
+  "merge_carry_repair": {
+    "head": "e8767ef",
+    "cause": "CI 255/257 blamed merge 67434f9: the merge carries BUILD_INFO byte-identical to second parent d79fea5, but _merge_carries_qualified (umdr61-era) did not know the WP class",
+    "fix": "the WP class added to _merge_carries_qualified; strict (a)+(b) unchanged; verified: gate PASS + umdr36_1 24/24 on the merge head"
+  }
 }
