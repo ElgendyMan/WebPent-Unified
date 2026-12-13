@@ -302,6 +302,30 @@ def _live_collected_count() -> int | None:
     return None
 
 
+
+def _merge_carries_qualified(sha: str) -> bool:
+    """UM-DR-61 merge-carry rule: True when (a) sha is a merge (two
+    parents), (b) the merge's BUILD_INFO.json is byte-identical to the
+    second parent's (a pure carry), and (c) that second parent's subject
+    is itself a qualified declared decision ("Update project to v...",
+    "Publish v...", a re-freeze/re-baseline, or a publication record)."""
+    parents = _git(["rev-parse", f"{sha}^@"]).stdout.split()
+    if len(parents) != 2:
+        return False
+    second = parents[1]
+    a = _git(["show", f"{sha}:WebPent_UNIFIED/BUILD_INFO.json"]).stdout
+    b = _git(["show", f"{second}:WebPent_UNIFIED/BUILD_INFO.json"]).stdout
+    if a != b:
+        return False
+    subject = _git(["log", "-1", "--format=%s", second]).stdout.strip()
+    return bool(
+        subject.startswith("BUILD_INFO re-freeze")
+        or subject.startswith("BUILD_INFO re-baseline")
+        or re.match(r"^Update project to v\d", subject)
+        or re.match(r"^Publish v\d", subject)
+        or re.match(r"^docs\(umdr\d+\): the v\d+\.\d+\.\d+ "
+                    r"publication record", subject))
+
 def evaluate(info: dict, *, root: Path | None = None,
              collected_probe: int | None | object = None,
              evidence_record: dict | None = None) -> tuple[list[str], list[str]]:
@@ -669,6 +693,7 @@ def evaluate(info: dict, *, root: Path | None = None,
                     failures.append("current_release.source_revision != "
                                     "provenance.source_revision")
 
+
     # --- 6. provenance stability ---------------------------------------
     # UM-DR-38: discipline scoped to THIS branch's authored commits
     # (--first-parent); merged mission ancestors were disciplined in
@@ -756,6 +781,18 @@ def evaluate(info: dict, *, root: Path | None = None,
             # / re-freeze touching ONLY BUILD_INFO.json) does not fit;
             # the subject names the version and the artifact, which is
             # exactly the declaration the gate asks for.
+            continue
+        elif _merge_carries_qualified(sha):
+            # UM-DR-61 (2026-12-13): the merge-carry rule. A merge commit
+            # is NOT an authorship event: when the merge's BUILD_INFO.json
+            # is byte-identical to the second parent's (the branch's own
+            # qualified commit already declared that exact content on the
+            # branch — its discipline was enforced by the branch's own
+            # push ritual), the merge only CARRIES the declared content
+            # onto main. The gate exists to catch SILENT drift — writing
+            # new content silently. A byte-equal carry writes nothing.
+            # Same precedent class as the publication-record rule above:
+            # the subject of the carried commit declares the version.
             continue
         else:
             bad.append(f"{sha[:12]}: subject does not declare a re-baseline "
