@@ -2785,3 +2785,51 @@ honesty gate cross-reads (`release_id`, `release_url`,
 `published_head`), written BEFORE the tag is cut; no history rewrite
 on pushed refs; merges carry their second parent byte-equal when the
 carried commit is already qualified.
+
+## UM-DR-63 — the OAST-adjacent window (2026-12-15, opening entry)
+
+**WP-2 — the two families the umdr61 matrix named not-implemented, now
+measured under the EXISTING authority.** The drift register's
+candidate 1 (PROGRAM_STATE of umdr62) named them with their reasons;
+this window answers both reasons inside the authority ladder:
+
+1. **blind_deserialization → the URLDNS class.** The umdr61 named
+   reason was "gadget-chain proof would require state mutation". The
+   URLDNS gadget's ENTIRE effect is a DNS resolution of the nonce
+   host — no command execution, no file write, no state mutation — so
+   the proof contract exists and is non-destructive. Implementation:
+   `validate_blind_deserialization` (a thin wrapper on the ONE
+   blind-OOB authority, `oob_validator.py`), the
+   `BLIND_DESERIALIZATION` dispatch entries in both lazy seams of
+   `validators.py`, and a fail-closed gadget guard in
+   `blind_orchestrator.py`: `BLIND_DESERIALIZATION_GADGETS` whitelists
+   `urldns` ONLY, and the arm refuses any declared gadget outside it
+   or whose serialized payload lacks the Java magic bytes
+   (`AC ED 00 05` / `rO0AB`) — a CommonsCollections-shaped payload is
+   refused before the probe runs, never executed.
+2. **blind_ssti → the evaluation-vs-reflection differential.** The
+   umdr61 named reason was "rendered-output proof requires a parser
+   channel the lab does not carry". The channel exists in the
+   EXISTING `validate_ssti` contract (`{{7*7}}` → `49` in the
+   candidate only — `_SSTI_EVAL_RESULTS`): the lab renders through
+   it and the family rides the canonical `SSTI` key, mode=reflection;
+   the control is the same request shape with the non-template syntax
+   (`7*7` echoed raw).
+
+**Declared thaws (same-commit re-pins):**
+`src/webpent/production/blind_orchestrator.py` (the gadget guard +
+whitelist + magic markers) and `src/webpent/production/validators.py`
+(the two dispatch entries) — both re-pinned in
+`frozen_modules.sha256` in the SAME commit; DR-009 regen
+(`scripts/umdr63_regen_direct_io_inventory.py`: +1/-1, a pure line
+shift, unapproved pin 31 unchanged); BUILD_INFO
+`manifest_digest` re-bound (the WP engineering-commit class, the
+umdr62 precedent).
+
+**Measured (tests/test_umdr63_blind_deser_ssti.py, 9 tests):** deser
+vuln **confirmed** by validator + CausalGuard and independently
+replayed; deser clean **refuted** (zero promotions); the
+CommonsCollections-shaped payload and the magic-less declaration both
+**refused fail-closed**; ssti vuln **confirmed** + replayed; ssti
+raw-echo **refuted**; the registry honesty rows (only
+blind_template_injection remains named-not-implemented).

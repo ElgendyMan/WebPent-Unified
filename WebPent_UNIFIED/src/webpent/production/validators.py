@@ -1277,6 +1277,7 @@ VALIDATORS = {
 # fallback inside run_validator still routes correctly.
 try:  # noqa: SIM105 — circular-import order guard, deliberate
     from webpent.production.oob_validator import (  # noqa: E402
+        validate_blind_deserialization,
         validate_blind_sqli,
         validate_blind_ssrf,
         validate_xxe_oob,
@@ -1288,6 +1289,10 @@ try:  # noqa: SIM105 — circular-import order guard, deliberate
     VALIDATORS["BLIND_SSRF"] = validate_blind_ssrf
     VALIDATORS["XXE_OOB"] = validate_xxe_oob
     VALIDATORS["BLIND_SQLI"] = validate_blind_sqli
+    # UM-DR-63 (2026-12-15): the blind_deserialization family — the
+    # URLDNS non-destructive contract — rides the same seam (see the
+    # lazy fallback inside run_validator for the reverse import order).
+    VALIDATORS["BLIND_DESERIALIZATION"] = validate_blind_deserialization
     # UM-DR-25: the session-pool privilege-differential family
     # (production/privilege_validator.py, 2026-10-25 Proposal 5) —
     # merged with its validator and tests but never registered, same
@@ -1361,6 +1366,7 @@ def run_validator(vulnerability_class: str, *, baseline: dict, candidate: dict,
         # oob_validator imports symbols from THIS module (a top-level
         # import would be circular).
         from webpent.production.oob_validator import (
+            validate_blind_deserialization,
             validate_blind_sqli,
             validate_blind_ssrf,
             validate_xxe_oob,
@@ -1370,6 +1376,7 @@ def run_validator(vulnerability_class: str, *, baseline: dict, candidate: dict,
             "BLIND_SSRF": validate_blind_ssrf,
             "XXE_OOB": validate_xxe_oob,
             "BLIND_SQLI": validate_blind_sqli,
+            "BLIND_DESERIALIZATION": validate_blind_deserialization,
             "PRIVILEGE_DIFFERENTIAL": None,  # resolved lazily below
         }
         from webpent.production.privilege_validator import (

@@ -303,9 +303,38 @@ def validate_blind_sqli(
     )
 
 
+def validate_blind_deserialization(
+    *,
+    baseline: dict[str, Any],
+    candidate: dict[str, Any],
+    negative_control: dict[str, Any],
+    **kwargs: Any,
+) -> ValidationResult:
+    """UM-DR-63 (2026-12-15): the blind_deserialization family rides the
+    ONE blind-OOB authority under the strictest non-destructive contract
+    the deserialization world offers — the URLDNS class. A URLDNS
+    gadget's entire effect is a DNS resolution of the nonce host: no
+    command execution, no file write, no state mutation on the target —
+    which is exactly what the umdr61 named reason demanded ("gadget-
+    chain proof would require state mutation"). The confirmation
+    differential is unchanged: a callback under the candidate's token
+    inside the window with the control (a same-magic-bytes payload
+    WITHOUT the gadget — an unserializable marker object) silent.
+    Fail-closed guard rides the orchestrator's gadget whitelist, not
+    here: this validator judges evidence, the arm shapes the payload."""
+    return validate_blind_oob_confirmation(
+        baseline=baseline,
+        candidate=candidate,
+        negative_control=negative_control,
+        vulnerability_class="BLIND_DESERIALIZATION",
+        **kwargs,
+    )
+
+
 __all__ = [
     "validate_blind_oob_confirmation",
     "validate_blind_ssrf",
     "validate_xxe_oob",
     "validate_blind_sqli",
+    "validate_blind_deserialization",
 ]

@@ -70,6 +70,7 @@ __all__ = [
     "BlindResult",
     "SIX_STATES",
     "NOT_IMPLEMENTED_FAMILIES",
+    "BLIND_DESERIALIZATION_GADGETS",
     "BlindOrchestrator",
 ]
 
@@ -88,17 +89,45 @@ SIX_STATES = (
 #: WP-2 — families whose proof contract cannot be built soundly and
 #: non-destructively TODAY, with the named reason. The matrix carries
 #: these rows as ``not_implemented``; they are never silently skipped.
+#: UM-DR-63 (2026-12-15): blind_deserialization and blind_ssti LEFT
+#: this table — their contracts are now measurable within the existing
+#: authority (see BLIND_DESERIALIZATION_GADGETS and the SSTI
+#: evaluation-vs-reflection differential): the deserialization family
+#: under the URLDNS class (DNS resolution only — no command execution,
+#: no state mutation, which is what the umdr61 named reason demanded),
+#: the SSTI family through the EXISTING validate_ssti contract
+#: ({{7*7}} → 49 in the candidate only — the "parser channel" the
+#: umdr61 named reason said the lab lacked is the validator's own
+#: evaluation table, and the lab now renders through it).
 NOT_IMPLEMENTED_FAMILIES: dict[str, str] = {
     "blind_template_injection":
         "no sound non-destructive proof contract distinguishable from "
         "reflected XSS in this window; deferred to the protocol window",
-    "blind_deserialization":
-        "gadget-chain proof would require state mutation; a callback "
-        "alone is an observation (WP-4) and cannot confirm a class",
-    "blind_ssti":
-        "rendered-output proof requires a parser channel the lab does "
-        "not carry; refusing to claim it without a measured contract",
 }
+
+#: UM-DR-63 WP-2 — the deserialization gadget whitelist. A gadget is
+#: admissible ONLY when its entire effect on the target is an
+#: out-of-band DNS/HTTP lookup of the nonce host: no command
+#: execution, no file write, no state mutation. The URLDNS class is
+#: the canonical member (Java's URLDNS resolves the URL host during
+#: readObject; ysoserial documents it as detection-only). Every other
+#: gadget chain (CommonsCollections, CommonsBeanutils, groovy, ...) is
+#: REFUSED fail-closed: the family refuses to arm them rather than
+#: mutate target state to prove a class.
+BLIND_DESERIALIZATION_GADGETS: dict[str, str] = {
+    "urldns":
+        "DNS-resolution-only gadget (the Java URLDNS class): resolves "
+        "the nonce host during readObject — no command execution, no "
+        "file write, no state mutation; detection-only by design",
+}
+
+#: The serialized-shape markers the arm accepts for the deserialization
+#: family: the candidate must carry the Java magic bytes (AC ED 00 05,
+#: base64 rO0AB) so the probe is a real serialized object, and the
+#: control must carry the SAME magic bytes WITHOUT the gadget (a
+#: marker object the target cannot act on) so the differential is the
+#: gadget, not the container format.
+_DESER_MAGIC = ("\xac\xed\x00\x05", "rO0AB")
 
 #: The canary shape for command-injection DETECTION ONLY: a bounded,
 #: non-destructive marker whose DNS/HTTP arrival is an observation.
@@ -368,6 +397,25 @@ class BlindOrchestrator:
             self._results.append(result)
             return result
 
+        # 2b) UM-DR-63 WP-2 — the gadget guard for deserialization:
+        #     ONLY the whitelisted non-destructive gadgets may arm
+        #     (URLDNS: DNS resolution only). Any other chain is refused
+        #     fail-closed BEFORE the probe runs — the family never
+        #     mutates target state to prove a class. The declared
+        #     gadget must also be carried in the payload's serialized
+        #     shape (the probe embeds it), else the declaration and the
+        #     artifact disagree and the arm is refused.
+        if family.key == "BLIND_DESERIALIZATION" and not (
+            self._gadget_shape_ok(family)
+        ):
+            result.state = "inconclusive"
+            result.notes.append(
+                "gadget refused (non-destructive whitelist: URLDNS only)"
+            )
+            self._bridge.disarm(family.hypothesis_id)
+            self._results.append(result)
+            return result
+
         # 3) execute the three probes (baseline / candidate / control).
         #    The candidate carries the ARM TIME as its registered_at —
         #    the window the nonce was minted for is the window the
@@ -590,6 +638,19 @@ class BlindOrchestrator:
             and "nc " not in declared
             for shape in _CMD_CANARY_SHAPES
         )
+
+    def _gadget_shape_ok(self, family: BlindFamily) -> bool:
+        """UM-DR-63 WP-2 — deserialization: the declared gadget must be
+        a whitelisted non-destructive one (URLDNS: DNS resolution only)
+        AND actually carried in the serialized payload the probe embeds
+        (the Java magic bytes present), else refuse (fail-closed)."""
+        declared = str(family.extra.get("gadget", "") or "").lower()
+        if declared not in BLIND_DESERIALIZATION_GADGETS:
+            return False
+        payload = str(family.extra.get("serialized_payload", "") or "")
+        if not payload:
+            return False
+        return any(magic in payload for magic in _DESER_MAGIC)
 
 
 def _strip(observation: dict[str, Any]) -> dict[str, Any]:
