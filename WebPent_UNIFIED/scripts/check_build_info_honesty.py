@@ -303,6 +303,54 @@ def _live_collected_count() -> int | None:
 
 
 
+def _bi_value_diff_keys(sha: str) -> set[str]:
+    """UM-DR-63 (2026-12-15): the SEMANTIC BUILD_INFO diff keys of a
+    commit — the keys whose VALUES differ between the commit's parent
+    and the commit, computed by parsing both sides, not by regexing the
+    textual diff. A pure reformat (indentation, key order) changes NO
+    values and returns an empty set; a silent value drift on any key
+    still returns that key. This replaces the textual ``^[+-]"key":``
+    scan in the WP engineering-commit rule, which counted every key in
+    a reformatted file as changed even when the values were identical
+    (a json.dump rewrite re-indents the whole file). The semantic rule
+    is STRICTER where it matters (a real value change is always caught,
+    including inside reformatting) and immune to formatting noise."""
+    import json as _json
+
+    def _load(ref: str) -> dict | None:
+        try:
+            out = _git(["show", f"{ref}:{BI_PATHS[0]}"]).stdout
+            return _json.loads(out)
+        except Exception:
+            return None
+
+    def _walk(old, new, prefix: str = "") -> set[str]:
+        keys: set[str] = set()
+        if isinstance(old, dict) and isinstance(new, dict):
+            for k in old.keys() | new.keys():
+                name = f"{prefix}{k}"
+                if k not in old or k not in new:
+                    keys.add(name)
+                else:
+                    keys |= _walk(old[k], new[k], f"{name}.")
+        elif old != new:
+            keys.add(prefix.rstrip("."))
+        return keys
+
+    parents = _git(["rev-parse", f"{sha}^@"]).stdout.split()
+    old = _load(parents[0]) if parents else {}
+    new = _load(sha)
+    if new is None:
+        # unparseable/absent on either side: every textual key is the
+        # honest report (fail-closed, the pre-63 behaviour)
+        return {
+            m.group(1) for m in re.finditer(
+                r'^[+-]\s*"([a-z_0-9]+)":',
+                _git(["show", sha, "--", "BUILD_INFO.json"]).stdout,
+                re.MULTILINE)}
+    return _walk(old or {}, new)
+
+
 def _merge_carries_qualified(sha: str) -> bool:
     """UM-DR-61 merge-carry rule: True when (a) sha is a merge (two
     parents), (b) the merge's BUILD_INFO.json is byte-identical to the
@@ -814,16 +862,18 @@ def evaluate(info: dict, *, root: Path | None = None,
             # as the umdr61 rules: the gate exists to catch silent drift,
             # and a named-WP thaw with its re-pin in the same commit is
             # a declared decision, not drift.
-            changed_wp = {
-                m.group(1) for m in re.finditer(
-                    r'^[+-]\s*"([a-z_0-9]+)":',
-                    _git(["show", sha, "--", "BUILD_INFO.json"]).stdout,
-                    re.MULTILINE)}
-            if not changed_wp <= {"manifest_digest",
-                                  "manifest_digest_note"}:
+            changed_wp = _bi_value_diff_keys(sha)
+            # the semantic diff reports dotted paths (provenance.
+            # manifest_digest); the allowed set is the leaf names of
+            # the re-bind keys wherever they live in the tree
+            changed_leaves = {k.rsplit(".", 1)[-1] for k in changed_wp}
+            if not changed_leaves <= {"manifest_digest",
+                                      "manifest_digest_note"}:
+                extra = sorted(
+                    changed_leaves
+                    - {"manifest_digest", "manifest_digest_note"})
                 bad.append(f"{sha[:12]}: WP engineering commit modified "
-                           f"non-rebind BUILD_INFO fields: "
-                           f"{sorted(changed_wp - {'manifest_digest', 'manifest_digest_note'})}")
+                           f"non-rebind BUILD_INFO fields: {extra}")
             continue
         elif _merge_carries_qualified(sha):
             # UM-DR-61 (2026-12-13): the merge-carry rule. A merge commit
