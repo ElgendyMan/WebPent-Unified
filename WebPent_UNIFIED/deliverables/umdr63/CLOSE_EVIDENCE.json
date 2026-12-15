@@ -1,0 +1,30 @@
+{
+  "window": "UM-DR-63 — the OAST-adjacent window",
+  "closed_at": "2026-12-15",
+  "landing_commit": "26b6d82",
+  "repair_commit": "fdf5bb0",
+  "close_push": "the close entry (this commit)",
+  "ci": {
+    "ci_264_on_repair_head": "completed success (read from the API)",
+    "ci_261_262_red_root_cause": "the WP-class BUILD_INFO check read the textual diff; json.dump reformatting made every key look changed",
+    "local_gates_exit": 0
+  },
+  "battery": {
+    "number_49_on_pre_window_head": "completed success (read from the API)",
+    "note": "the window-head battery run, if triggered by the close push, is read from the API at the next session (RESUME.md law 1)"
+  },
+  "measured": {
+    "blind_deserialization": "implemented (URLDNS class): vuln confirmed + replayed; clean refuted; CommonsCollections shape refused fail-closed; magic-less declaration refused",
+    "blind_ssti": "implemented (the EXISTING validate_ssti contract): vuln confirmed + replayed; raw-echo refuted",
+    "not_implemented_remaining": ["blind_template_injection"],
+    "tests": "tests/test_umdr63_blind_deser_ssti.py 9/9; umdr61+oast adjacent suites 43/43"
+  },
+  "protocol": {
+    "declared_thaws_same_commit_repin": [
+      "src/webpent/production/blind_orchestrator.py",
+      "src/webpent/production/validators.py"
+    ],
+    "dr009_regen": "+1/-1 line shift, unapproved pin 31 unchanged",
+    "ruff_ratchet": "8123 = 8123"
+  }
+}

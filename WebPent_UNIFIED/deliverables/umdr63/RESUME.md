@@ -25,7 +25,15 @@
   checkpoint was written — their conclusions must be read from the
   API, not assumed.
 
-## What remains for the close
+## CLOSE UPDATE (2026-12-15, same day)
+- CI 264 on the repair head fdf5bb0: **completed success** (API).
+- The window is CLOSED. CLOSE_EVIDENCE.json + the close drift entry
+  are in this push. The ONLY open item for a follow-up session: read
+  the window-head battery run from the API if the close push triggered
+  one (workflow umdr49_real_battery.yml, last known: battery 49 on
+  095f713 completed success), then append the comparison row.
+
+## (pre-close) What remains for the close
 1. Read CI 261/262 from the API. If red: fix-first (the honesty
    gate's WP class knows `feat(umdr63): WP-2 ...` subjects in both
    the direct walk and the merge carry — the umdr62 repair

@@ -2833,3 +2833,21 @@ CommonsCollections-shaped payload and the magic-less declaration both
 **refused fail-closed**; ssti vuln **confirmed** + replayed; ssti
 raw-echo **refuted**; the registry honesty rows (only
 blind_template_injection remains named-not-implemented).
+
+## UM-DR-63 — close entry (2026-12-15)
+
+**The window closes green.** CI 264 on the repair head `fdf5bb0`:
+**completed success** (read from the API). The window's one mid-flight
+repair: CI 261/262 blamed the WP-2 commit's BUILD_INFO rewrite because
+the WP-class check read the TEXTUAL diff — a json.dump reformat made
+every key look changed. The repair went SEMANTIC
+(`_bi_value_diff_keys`: parse parent-vs-commit, report only keys whose
+VALUES differ — proven to catch real drift anywhere in the tree while
+immune to formatting noise). Battery 49 (on `095f713`, the pre-window
+head) read from the API: **completed success**; the window-head
+battery read rides the next session's API read if a new run was
+triggered by the close push.
+
+**Deliverables:** deliverables/umdr63/OAST_ADJACENT_FAMILY_MATRIX.md
+(the two families measured, the gadget guard's refusal rows, the
+honest engineering notes), PROGRAM_STATE.md, RESUME.md.
