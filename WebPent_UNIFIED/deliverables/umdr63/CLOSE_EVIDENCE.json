@@ -1,5 +1,5 @@
 {
-  "window": "UM-DR-63 — the OAST-adjacent window",
+  "window": "UM-DR-63 \u2014 the OAST-adjacent window",
   "closed_at": "2026-12-15",
   "landing_commit": "26b6d82",
   "repair_commit": "fdf5bb0",
@@ -7,16 +7,65 @@
   "ci": {
     "ci_264_on_repair_head": "completed success (read from the API)",
     "ci_261_262_red_root_cause": "the WP-class BUILD_INFO check read the textual diff; json.dump reformatting made every key look changed",
-    "local_gates_exit": 0
+    "local_gates_exit": 0,
+    "ci_265_on_close_head": "completed success (read from the API, 2026-12-16, head 6632723)"
   },
   "battery": {
-    "number_49_on_pre_window_head": "completed success (read from the API)",
-    "note": "the window-head battery run, if triggered by the close push, is read from the API at the next session (RESUME.md law 1)"
+    "number_50_on_close_head": {
+      "id": 49646004831,
+      "head": "6632723",
+      "conclusion": "completed success (read from the API)",
+      "juiceshop_run1": {
+        "findings": 16,
+        "confirmed": 0,
+        "elapsed_s": 249.708
+      },
+      "webgoat_run1": {
+        "findings": 0,
+        "confirmed": 0,
+        "elapsed_s": 4.734
+      },
+      "dvwa_run1": {
+        "findings": 0,
+        "confirmed": 0,
+        "elapsed_s": 4.857
+      }
+    },
+    "number_49_on_pre_window_head": {
+      "id": 49337081222,
+      "head": "095f713",
+      "conclusion": "completed success (read from the API)",
+      "juiceshop_run1": {
+        "findings": 16,
+        "confirmed": 0,
+        "elapsed_s": 200.707
+      },
+      "webgoat_run1": {
+        "findings": 0,
+        "confirmed": 0,
+        "elapsed_s": 4.58
+      },
+      "dvwa_run1": {
+        "findings": 0,
+        "confirmed": 0,
+        "elapsed_s": 4.684
+      }
+    },
+    "comparison": {
+      "findings": "16 -> 16",
+      "confirmed": "0 -> 0",
+      "elapsed_delta_s": 49.001,
+      "verdict": "zero regressions",
+      "elapsed_note": "across batteries 47-50 the juiceshop elapsed ranges 200.707-249.708s (47: 225.2s, 48: 229.8s); battery 50 is at the top of the observed band \u2014 recorded as measured"
+    },
+    "number_49_note": "the pre-window head's battery, read 2026-12-15"
   },
   "measured": {
     "blind_deserialization": "implemented (URLDNS class): vuln confirmed + replayed; clean refuted; CommonsCollections shape refused fail-closed; magic-less declaration refused",
     "blind_ssti": "implemented (the EXISTING validate_ssti contract): vuln confirmed + replayed; raw-echo refuted",
-    "not_implemented_remaining": ["blind_template_injection"],
+    "not_implemented_remaining": [
+      "blind_template_injection"
+    ],
     "tests": "tests/test_umdr63_blind_deser_ssti.py 9/9; umdr61+oast adjacent suites 43/43"
   },
   "protocol": {

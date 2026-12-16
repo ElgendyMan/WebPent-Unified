@@ -2851,3 +2851,16 @@ triggered by the close push.
 **Deliverables:** deliverables/umdr63/OAST_ADJACENT_FAMILY_MATRIX.md
 (the two families measured, the gadget guard's refusal rows, the
 honest engineering notes), PROGRAM_STATE.md, RESUME.md.
+
+## UM-DR-63 — post-close append (2026-12-16, the follow-up session)
+
+7. **The close head is green on both gates, read from the API.** CI
+   265 on the close head `6632723`: **completed success**. Battery 50
+   (id 49646004831, head `6632723`): **completed success** — juiceshop
+   run1 findings=16 confirmed=0 elapsed=249.708s vs battery 49's
+   16/0 200.707s: **zero regressions** (findings and confirmed
+   identical; webgoat and dvwa 0/0 on both). The elapsed value sits
+   49.0s above battery 49; across batteries 47–50 the juiceshop
+   elapsed ranges 200.707–249.708s (47: 225.2s, 48: 229.8s), so this
+   run is at the top of the observed band — recorded as measured, not
+   smoothed. No repair was needed this session.
