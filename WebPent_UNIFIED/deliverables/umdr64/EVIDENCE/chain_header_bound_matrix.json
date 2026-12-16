@@ -1,0 +1,215 @@
+{
+  "summary": {
+    "shapes": 20,
+    "before_accepted": 20,
+    "before_refused": 0,
+    "after_accepted": 2,
+    "after_refused": 18,
+    "selector_not_dispatched": 18,
+    "canonical_form_rejected": 18,
+    "pre_window_commit": "215c1bd",
+    "engine_at_head": "10c10f5"
+  },
+  "rows": [
+    {
+      "shape": "declared_vocabulary",
+      "carries": "X-Session + X-Forwarded-For, both declared",
+      "before": "accepted",
+      "before_detail": "",
+      "after": "accepted",
+      "after_detail": "",
+      "selector": "dispatchable",
+      "canonical_form": "kept"
+    },
+    {
+      "shape": "always_allowed_only",
+      "carries": "X-User + Content-Type, nothing declared",
+      "before": "accepted",
+      "before_detail": "",
+      "after": "accepted",
+      "after_detail": "",
+      "selector": "dispatchable",
+      "canonical_form": "kept"
+    },
+    {
+      "shape": "cookie_beside_session",
+      "carries": "Cookie beside a declared session",
+      "before": "accepted",
+      "before_detail": "",
+      "after": "refused",
+      "after_detail": "composite chain 'umdr64_matrix': step 0: role baseline: header 'Cookie' is outside the chain's declared header vocabulary \u2014 a declared step carries only ['content-type', 'x-forwarded-for', 'x-session', 'x-user'] (session_header='X-Session', bypass_signal_headers=['X-Forwarded-For'])",
+      "selector": "not dispatched: composite chain 'umdr64_matrix': step 0: role baseline: header 'Cookie' is outside the chain's declared header vocabulary \u2014 a declared step carries only ['content-type', 'x-forwarded-for', 'x-session'",
+      "canonical_form": "rejected: invalid_composite_chain_contract:composite chain 'umdr64_matrix': step 0: role baseline: header 'Cookie' is outside the chain's declared header vocabulary \u2014 a declared step carries only ['conte"
+    },
+    {
+      "shape": "authorization_beside_session",
+      "carries": "Authorization beside a declared session",
+      "before": "accepted",
+      "before_detail": "",
+      "after": "refused",
+      "after_detail": "composite chain 'umdr64_matrix': step 0: role baseline: header 'Authorization' is outside the chain's declared header vocabulary \u2014 a declared step carries only ['content-type', 'x-forwarded-for', 'x-session', 'x-user'] (session_header='X-Session', bypass_signal_headers=['X-Forwarded-For'])",
+      "selector": "not dispatched: composite chain 'umdr64_matrix': step 0: role baseline: header 'Authorization' is outside the chain's declared header vocabulary \u2014 a declared step carries only ['content-type', 'x-forwarded-for', 'x-s",
+      "canonical_form": "rejected: invalid_composite_chain_contract:composite chain 'umdr64_matrix': step 0: role baseline: header 'Authorization' is outside the chain's declared header vocabulary \u2014 a declared step carries only "
+    },
+    {
+      "shape": "x_original_url_beside_session",
+      "carries": "X-Original-URL beside a declared session",
+      "before": "accepted",
+      "before_detail": "",
+      "after": "refused",
+      "after_detail": "composite chain 'umdr64_matrix': step 0: role baseline: header 'X-Original-URL' is outside the chain's declared header vocabulary \u2014 a declared step carries only ['content-type', 'x-forwarded-for', 'x-session', 'x-user'] (session_header='X-Session', bypass_signal_headers=['X-Forwarded-For'])",
+      "selector": "not dispatched: composite chain 'umdr64_matrix': step 0: role baseline: header 'X-Original-URL' is outside the chain's declared header vocabulary \u2014 a declared step carries only ['content-type', 'x-forwarded-for', 'x-",
+      "canonical_form": "rejected: invalid_composite_chain_contract:composite chain 'umdr64_matrix': step 0: role baseline: header 'X-Original-URL' is outside the chain's declared header vocabulary \u2014 a declared step carries only"
+    },
+    {
+      "shape": "x_rewrite_url_beside_session",
+      "carries": "X-Rewrite-URL beside a declared session",
+      "before": "accepted",
+      "before_detail": "",
+      "after": "refused",
+      "after_detail": "composite chain 'umdr64_matrix': step 0: role baseline: header 'X-Rewrite-URL' is outside the chain's declared header vocabulary \u2014 a declared step carries only ['content-type', 'x-forwarded-for', 'x-session', 'x-user'] (session_header='X-Session', bypass_signal_headers=['X-Forwarded-For'])",
+      "selector": "not dispatched: composite chain 'umdr64_matrix': step 0: role baseline: header 'X-Rewrite-URL' is outside the chain's declared header vocabulary \u2014 a declared step carries only ['content-type', 'x-forwarded-for', 'x-s",
+      "canonical_form": "rejected: invalid_composite_chain_contract:composite chain 'umdr64_matrix': step 0: role baseline: header 'X-Rewrite-URL' is outside the chain's declared header vocabulary \u2014 a declared step carries only "
+    },
+    {
+      "shape": "x_api_key_beside_session",
+      "carries": "X-Api-Key beside a declared session",
+      "before": "accepted",
+      "before_detail": "",
+      "after": "refused",
+      "after_detail": "composite chain 'umdr64_matrix': step 0: role baseline: header 'X-Api-Key' is outside the chain's declared header vocabulary \u2014 a declared step carries only ['content-type', 'x-forwarded-for', 'x-session', 'x-user'] (session_header='X-Session', bypass_signal_headers=['X-Forwarded-For'])",
+      "selector": "not dispatched: composite chain 'umdr64_matrix': step 0: role baseline: header 'X-Api-Key' is outside the chain's declared header vocabulary \u2014 a declared step carries only ['content-type', 'x-forwarded-for', 'x-sessi",
+      "canonical_form": "rejected: invalid_composite_chain_contract:composite chain 'umdr64_matrix': step 0: role baseline: header 'X-Api-Key' is outside the chain's declared header vocabulary \u2014 a declared step carries only ['co"
+    },
+    {
+      "shape": "x_forwarded_host_beside_session",
+      "carries": "X-Forwarded-Host beside a declared session",
+      "before": "accepted",
+      "before_detail": "",
+      "after": "refused",
+      "after_detail": "composite chain 'umdr64_matrix': step 0: role baseline: header 'X-Forwarded-Host' is outside the chain's declared header vocabulary \u2014 a declared step carries only ['content-type', 'x-forwarded-for', 'x-session', 'x-user'] (session_header='X-Session', bypass_signal_headers=['X-Forwarded-For'])",
+      "selector": "not dispatched: composite chain 'umdr64_matrix': step 0: role baseline: header 'X-Forwarded-Host' is outside the chain's declared header vocabulary \u2014 a declared step carries only ['content-type', 'x-forwarded-for', '",
+      "canonical_form": "rejected: invalid_composite_chain_contract:composite chain 'umdr64_matrix': step 0: role baseline: header 'X-Forwarded-Host' is outside the chain's declared header vocabulary \u2014 a declared step carries on"
+    },
+    {
+      "shape": "x_real_ip_beside_session",
+      "carries": "X-Real-IP beside a declared session",
+      "before": "accepted",
+      "before_detail": "",
+      "after": "refused",
+      "after_detail": "composite chain 'umdr64_matrix': step 0: role baseline: header 'X-Real-IP' is outside the chain's declared header vocabulary \u2014 a declared step carries only ['content-type', 'x-forwarded-for', 'x-session', 'x-user'] (session_header='X-Session', bypass_signal_headers=['X-Forwarded-For'])",
+      "selector": "not dispatched: composite chain 'umdr64_matrix': step 0: role baseline: header 'X-Real-IP' is outside the chain's declared header vocabulary \u2014 a declared step carries only ['content-type', 'x-forwarded-for', 'x-sessi",
+      "canonical_form": "rejected: invalid_composite_chain_contract:composite chain 'umdr64_matrix': step 0: role baseline: header 'X-Real-IP' is outside the chain's declared header vocabulary \u2014 a declared step carries only ['co"
+    },
+    {
+      "shape": "proxy_authorization_beside_session",
+      "carries": "Proxy-Authorization beside a declared session",
+      "before": "accepted",
+      "before_detail": "",
+      "after": "refused",
+      "after_detail": "composite chain 'umdr64_matrix': step 0: role baseline: header 'Proxy-Authorization' is outside the chain's declared header vocabulary \u2014 a declared step carries only ['content-type', 'x-forwarded-for', 'x-session', 'x-user'] (session_header='X-Session', bypass_signal_headers=['X-Forwarded-For'])",
+      "selector": "not dispatched: composite chain 'umdr64_matrix': step 0: role baseline: header 'Proxy-Authorization' is outside the chain's declared header vocabulary \u2014 a declared step carries only ['content-type', 'x-forwarded-for'",
+      "canonical_form": "rejected: invalid_composite_chain_contract:composite chain 'umdr64_matrix': step 0: role baseline: header 'Proxy-Authorization' is outside the chain's declared header vocabulary \u2014 a declared step carries"
+    },
+    {
+      "shape": "host_on_step",
+      "carries": "Host on a step beside a declared session",
+      "before": "accepted",
+      "before_detail": "",
+      "after": "refused",
+      "after_detail": "step 0: role baseline: transport-framing header(s) ['Host'] are never carried by a declared step",
+      "selector": "not dispatched: step 0: role baseline: transport-framing header(s) ['Host'] are never carried by a declared step",
+      "canonical_form": "rejected: invalid_composite_chain_contract:step 0: role baseline: transport-framing header(s) ['Host'] are never carried by a declared step"
+    },
+    {
+      "shape": "transfer_encoding_on_step",
+      "carries": "Transfer-Encoding on a step beside a declared session",
+      "before": "accepted",
+      "before_detail": "",
+      "after": "refused",
+      "after_detail": "step 0: role baseline: transport-framing header(s) ['Transfer-Encoding'] are never carried by a declared step",
+      "selector": "not dispatched: step 0: role baseline: transport-framing header(s) ['Transfer-Encoding'] are never carried by a declared step",
+      "canonical_form": "rejected: invalid_composite_chain_contract:step 0: role baseline: transport-framing header(s) ['Transfer-Encoding'] are never carried by a declared step"
+    },
+    {
+      "shape": "undeclared_session_header",
+      "carries": "X-Session carried, declared by nobody",
+      "before": "accepted",
+      "before_detail": "",
+      "after": "refused",
+      "after_detail": "composite chain 'umdr64_matrix': step 0: role baseline: header 'X-Session' is outside the chain's declared header vocabulary \u2014 a declared step carries only ['content-type', 'x-user'] (session_header=None, bypass_signal_headers=[])",
+      "selector": "not dispatched: composite chain 'umdr64_matrix': step 0: role baseline: header 'X-Session' is outside the chain's declared header vocabulary \u2014 a declared step carries only ['content-type', 'x-user'] (session_header=N",
+      "canonical_form": "rejected: invalid_composite_chain_contract:composite chain 'umdr64_matrix': step 0: role baseline: header 'X-Session' is outside the chain's declared header vocabulary \u2014 a declared step carries only ['co"
+    },
+    {
+      "shape": "undeclared_bypass_signal",
+      "carries": "X-Forwarded-For carried, declared by nobody",
+      "before": "accepted",
+      "before_detail": "",
+      "after": "refused",
+      "after_detail": "composite chain 'umdr64_matrix': step 0: role baseline: header 'X-Forwarded-For' is outside the chain's declared header vocabulary \u2014 a declared step carries only ['content-type', 'x-session', 'x-user'] (session_header='X-Session', bypass_signal_headers=[])",
+      "selector": "not dispatched: composite chain 'umdr64_matrix': step 0: role baseline: header 'X-Forwarded-For' is outside the chain's declared header vocabulary \u2014 a declared step carries only ['content-type', 'x-session', 'x-user'",
+      "canonical_form": "rejected: invalid_composite_chain_contract:composite chain 'umdr64_matrix': step 0: role baseline: header 'X-Forwarded-For' is outside the chain's declared header vocabulary \u2014 a declared step carries onl"
+    },
+    {
+      "shape": "value_carries_crlf",
+      "carries": "a session value carrying CR/LF + a second header",
+      "before": "accepted",
+      "before_detail": "",
+      "after": "refused",
+      "after_detail": "step 0: role baseline: the value of header(s) ['X-Session'] carries a control character \u2014 a declared step never injects a header or a request line",
+      "selector": "not dispatched: step 0: role baseline: the value of header(s) ['X-Session'] carries a control character \u2014 a declared step never injects a header or a request line",
+      "canonical_form": "rejected: invalid_composite_chain_contract:step 0: role baseline: the value of header(s) ['X-Session'] carries a control character \u2014 a declared step never injects a header or a request line"
+    },
+    {
+      "shape": "host_declared_as_session",
+      "carries": "Host declared AS the session header",
+      "before": "accepted",
+      "before_detail": "",
+      "after": "refused",
+      "after_detail": "step 0: role baseline: transport-framing header(s) ['Host'] are never carried by a declared step",
+      "selector": "not dispatched: step 0: role baseline: transport-framing header(s) ['Host'] are never carried by a declared step",
+      "canonical_form": "rejected: invalid_composite_chain_contract:step 0: role baseline: transport-framing header(s) ['Host'] are never carried by a declared step"
+    },
+    {
+      "shape": "transfer_encoding_declared_as_bypass",
+      "carries": "Transfer-Encoding declared as a bypass signal",
+      "before": "accepted",
+      "before_detail": "",
+      "after": "refused",
+      "after_detail": "step 0: role baseline: transport-framing header(s) ['Transfer-Encoding'] are never carried by a declared step",
+      "selector": "not dispatched: step 0: role baseline: transport-framing header(s) ['Transfer-Encoding'] are never carried by a declared step",
+      "canonical_form": "rejected: invalid_composite_chain_contract:step 0: role baseline: transport-framing header(s) ['Transfer-Encoding'] are never carried by a declared step"
+    },
+    {
+      "shape": "session_name_with_trailing_newline",
+      "carries": "a session header NAME ending in a newline",
+      "before": "accepted",
+      "before_detail": "",
+      "after": "refused",
+      "after_detail": "composite chain 'umdr64_matrix': session_header 'X-Session\\n' is not a header name",
+      "selector": "not dispatched: composite chain 'umdr64_matrix': session_header 'X-Session\\n' is not a header name",
+      "canonical_form": "rejected: invalid_composite_chain_contract:composite chain 'umdr64_matrix': session_header 'X-Session\\n' is not a header name"
+    },
+    {
+      "shape": "bypass_set_of_five",
+      "carries": "five bypass signal names declared",
+      "before": "accepted",
+      "before_detail": "",
+      "after": "refused",
+      "after_detail": "composite chain 'umdr64_matrix': bypass_signal_headers declares more than 4 names",
+      "selector": "not dispatched: composite chain 'umdr64_matrix': bypass_signal_headers declares more than 4 names",
+      "canonical_form": "rejected: invalid_composite_chain_contract:composite chain 'umdr64_matrix': bypass_signal_headers declares more than 4 names"
+    },
+    {
+      "shape": "x_user_declared_as_session",
+      "carries": "X-User declared as the session header",
+      "before": "accepted",
+      "before_detail": "",
+      "after": "refused",
+      "after_detail": "composite chain 'umdr64_matrix': session_header 'X-User' is carried without a declaration and is never declared",
+      "selector": "not dispatched: composite chain 'umdr64_matrix': session_header 'X-User' is carried without a declaration and is never declared",
+      "canonical_form": "rejected: invalid_composite_chain_contract:composite chain 'umdr64_matrix': session_header 'X-User' is carried without a declaration and is never declared"
+    }
+  ]
+}

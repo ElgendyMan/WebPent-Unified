@@ -2933,3 +2933,35 @@ name. The umdr60 suite's own contract now declares its vocabulary
 working tree: EXIT=0 (839 passed in the contract-bound suites; ruff
 ratchet 8123 = 8123; dead-code 148 ≤ 149; frozen manifest: all pins
 match). CI and the battery are read from the API after the push.
+
+
+## UM-DR-64 — close entry (2026-12-16)
+
+**The window closes green, read from the API.** CI 267 on the WP-1
+head `10c10f5`: **completed success**. Battery 51 (id
+49725050816, head `10c10f5`): **completed success** — juiceshop run1
+findings=16 confirmed=0
+elapsed=340.867s vs battery 50's
+16/0
+249.708s: **zero regressions** on findings and
+confirmed (elapsed delta +91.159s, computed in code). The juiceshop elapsed rose +91.159s; located in the job logs: the six largest silent stretches are the same six per-finding sqlmap verification steps in both runs, and their sum rose from 228.3s to 317.0s (+88.7s) — the verification wall-clock on the runner, while the logs are otherwise the same shape (1881 lines each, the same findings) and neither log contains a header-bound refusal or any chain contract.
+CI 266 on UM-DR-63's
+post-close record head `215c1bd`: **success**.
+
+**Measured on 20 contract shapes (scripts/umdr64_bound_matrix.py):**
+before the window 20 accepted and
+0 refused; after it 2
+accepted and 18 refused by name — the selector
+dispatches none of the refused shapes
+(18 not dispatched) and the canonical
+form rejects them all (18 rejected).
+
+**Residual named by this window (§7.1 of the evidence):** the explicit
+request specs of a plain hypothesis are not name-bounded — the bound
+governs the declared chain contract; `execute_real_request` still takes
+arbitrary header names for a plain hypothesis (only `X-User` is governed
+there, by the M4 identity binding).
+
+**Deliverables:** deliverables/umdr64/CHAIN_HEADER_BOUND_EVIDENCE.md,
+EVIDENCE/chain_header_bound_matrix.{json,md}, CLOSE_EVIDENCE.json,
+STATUS.md, RESUME.md, PROGRAM_STATE.md.

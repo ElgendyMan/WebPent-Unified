@@ -1,0 +1,178 @@
+{
+  "window": "UM-DR-64 \u2014 the chain header-bound window",
+  "opened": "2026-12-16",
+  "residual": "UM-DR-60 residual 1: bounding the free-form headers a declared chain step may carry beyond its session and the target's declared bypass signal",
+  "commits": {
+    "wp1_head": "10c10f5",
+    "close_commit": "this commit (its own CI is read at the next API read)"
+  },
+  "frozen_modules_touched": [],
+  "version": "v0.59.0 (unchanged)",
+  "local_gates_on_wp1_tree": {
+    "exit": 0,
+    "contract_bound_suite_passed": 839,
+    "ruff_ratchet": "8123 = 8123",
+    "dead_code": "148 <= 149",
+    "frozen_manifest": "all pins match"
+  },
+  "tests": {
+    "new_file": "tests/test_umdr64_chain_header_bound.py",
+    "new_tests": 40,
+    "three_chain_files_together": 92
+  },
+  "measured_matrix": {
+    "shapes": 20,
+    "before_accepted": 20,
+    "before_refused": 0,
+    "after_accepted": 2,
+    "after_refused": 18,
+    "selector_not_dispatched": 18,
+    "canonical_form_rejected": 18,
+    "pre_window_commit": "215c1bd",
+    "engine_at_head": "10c10f5"
+  },
+  "ci": {
+    "ci_267_on_wp1_head_10c10f5": {
+      "number": 267,
+      "id": 49724800440,
+      "head": "10c10f5f",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    "ci_266_on_umdr63_post_close_head_215c1bd": {
+      "number": 266,
+      "id": 49721967407,
+      "head": "215c1bd9",
+      "status": "completed",
+      "conclusion": "success"
+    }
+  },
+  "battery": {
+    "number_51_on_wp1_head": {
+      "id": 49725050816,
+      "number": 51,
+      "head": "10c10f5f",
+      "status": "completed",
+      "conclusion": "success",
+      "metrics": {
+        "juiceshop": {
+          "findings": 16,
+          "confirmed": 0,
+          "elapsed_s": 340.867
+        },
+        "webgoat": {
+          "findings": 0,
+          "confirmed": 0,
+          "elapsed_s": 5.484
+        },
+        "dvwa": {
+          "findings": 0,
+          "confirmed": 0,
+          "elapsed_s": 5.659
+        }
+      },
+      "jobs": [
+        [
+          "real-ground",
+          "success"
+        ]
+      ]
+    },
+    "number_50_on_umdr63_close_head": {
+      "id": 49646004831,
+      "number": 50,
+      "head": "66327233",
+      "status": "completed",
+      "conclusion": "success",
+      "metrics": {
+        "juiceshop": {
+          "findings": 16,
+          "confirmed": 0,
+          "elapsed_s": 249.708
+        },
+        "webgoat": {
+          "findings": 0,
+          "confirmed": 0,
+          "elapsed_s": 4.734
+        },
+        "dvwa": {
+          "findings": 0,
+          "confirmed": 0,
+          "elapsed_s": 4.857
+        }
+      },
+      "jobs": [
+        [
+          "real-ground",
+          "success"
+        ]
+      ]
+    },
+    "comparison": {
+      "verdict": "zero regressions",
+      "targets": {
+        "dvwa": {
+          "findings": "0 -> 0",
+          "confirmed": "0 -> 0",
+          "elapsed_s": 0.802
+        },
+        "juiceshop": {
+          "findings": "16 -> 16",
+          "confirmed": "0 -> 0",
+          "elapsed_s": 91.159
+        },
+        "webgoat": {
+          "findings": "0 -> 0",
+          "confirmed": "0 -> 0",
+          "elapsed_s": 0.75
+        }
+      }
+    },
+    "elapsed_attribution": {
+      "elapsed_delta_s": 91.159,
+      "battery_new": {
+        "log_lines": 1881,
+        "log_span_s": 431.8,
+        "largest_gaps_s": [
+          71.5,
+          68.1,
+          60.4,
+          48.3,
+          48.3,
+          20.3
+        ],
+        "largest_gaps_sum_s": 317.0
+      },
+      "battery_prev": {
+        "log_lines": 1881,
+        "log_span_s": 350.7,
+        "largest_gaps_s": [
+          53.3,
+          52.1,
+          41.4,
+          33.0,
+          32.9,
+          15.5
+        ],
+        "largest_gaps_sum_s": 228.3
+      },
+      "largest_gaps_delta_s": 88.7,
+      "where": "in both logs the six largest silent stretches are the same six per-finding sqlmap verification steps (the identical output sizes in the same order)",
+      "refusals_in_log_new": {
+        "header_outside_vocabulary": 0,
+        "invalid_composite_chain_contract": 0,
+        "transport_framing_refused": 0,
+        "value_control_char_refused": 0,
+        "chain_contract_mentions": 0
+      },
+      "refusals_in_log_prev": {
+        "header_outside_vocabulary": 0,
+        "invalid_composite_chain_contract": 0,
+        "transport_framing_refused": 0,
+        "value_control_char_refused": 0,
+        "chain_contract_mentions": 0
+      }
+    }
+  },
+  "read_from": "GitHub API (runs, jobs, job logs) on 2026-12-16"
+}
