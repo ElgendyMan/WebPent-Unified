@@ -37,6 +37,7 @@ new kind requires new SKG evidence kinds, not a template entry.
 """
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from typing import Any
@@ -83,6 +84,32 @@ _REQUEST_METHODS: frozenset[str] = frozenset(
     {"GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"})
 #: a request spec is a binding, not a payload depot
 _MAX_REQUEST_SPEC_TEXT = 4000
+#: UM-DR-64 (2026-12-16, UM-DR-60 residual 1) — the HEADER BOUND of a
+#: declared chain step. A step may carry exactly four kinds of header:
+#: the vault-bound identity header (X-User), the content type, the
+#: chain's ONE declared session header and the chain's declared bypass
+#: signal headers. Everything else is refused BY NAME — a contract can
+#: no longer smuggle a Cookie, an Authorization, an X-Original-URL or
+#: any other free-form header beside its session and its bypass signal.
+#: The always-allowed names need no declaration; comparison is
+#: case-insensitive (HTTP header names are).
+_STEP_ALWAYS_ALLOWED_HEADERS: frozenset[str] = frozenset({
+    "content-type", "x-user"})
+#: transport framing is the client's, never the contract's: these are
+#: refused on a declared step even when a chain declares them as its
+#: session header or a bypass signal (a contract never frames the
+#: transport — that is the request-smuggling shape, not a session).
+_TRANSPORT_FRAMING_HEADERS: frozenset[str] = frozenset({
+    "host", "content-length", "transfer-encoding", "connection"})
+#: a chain's bypass signal is a small, named set — never a free list
+_MAX_BYPASS_SIGNAL_HEADERS = 4
+#: RFC 9110 header-name token (no spaces, no separators, no control).
+#: Matched with fullmatch: a `$`-anchored match would admit a name that
+#: ends in a newline (Python's ``$`` tolerates a trailing newline).
+_HEADER_NAME_RE = re.compile(r"[!#$%&'*+\-.^_`|~0-9A-Za-z]+")
+#: a header VALUE never carries these: CR/LF/NUL is the injection shape
+#: (a second header, or a second request line, behind the declared one)
+_HEADER_VALUE_REFUSED_CHARS = ("\r", "\n", "\x00")
 
 
 def _validate_request_specs(
@@ -118,6 +145,23 @@ def _validate_request_specs(
             and len(value) <= _MAX_REQUEST_SPEC_TEXT
             for key, value in headers.items()),
             f"step {step_index}: role {role}: headers must map text to text")
+        # UM-DR-64: transport framing is refused here already — it is
+        # never admissible, whatever the chain declares. The NAME bound
+        # against the chain's declared session header and bypass signal
+        # is the chain's check (CompositeChainSpec.__post_init__): only
+        # the chain knows what its session and its bypass signal are.
+        framed = sorted(str(key) for key in headers
+                        if str(key).lower() in _TRANSPORT_FRAMING_HEADERS)
+        _require(not framed,
+                 f"step {step_index}: role {role}: transport-framing "
+                 f"header(s) {framed} are never carried by a declared step")
+        injected = sorted(
+            str(key) for key, value in headers.items()
+            if any(ch in str(value) for ch in _HEADER_VALUE_REFUSED_CHARS))
+        _require(not injected,
+                 f"step {step_index}: role {role}: the value of header(s) "
+                 f"{injected} carries a control character — a declared step "
+                 f"never injects a header or a request line")
         body = spec.get("body")
         _require(body is None or (
             isinstance(body, (str, dict))
@@ -235,6 +279,15 @@ class CompositeChainSpec:
     composite_security_impact: str = ""
     negative_alternative: str = ""
     safe_stop_conditions: tuple[str, ...] = ()
+    # UM-DR-64 (the header bound, UM-DR-60 residual 1): the chain's
+    # declared header vocabulary. ``session_header`` is the ONE header
+    # name that carries a step's session; ``bypass_signal_headers`` are
+    # the header names of the bypass signal the chain's discriminating
+    # experiment depends on. A step may carry only these two plus X-User
+    # and Content-Type (``_STEP_ALWAYS_ALLOWED_HEADERS``). Undeclared,
+    # a chain's steps carry nothing beyond the always-allowed names.
+    session_header: str | None = None
+    bypass_signal_headers: tuple[str, ...] = ()
 
     def __post_init__(self) -> None:
         """The §6 contract gate: no chain is created without the nine.
@@ -286,6 +339,70 @@ class CompositeChainSpec:
                         f"{step.step_index} depends on {dep} — dependencies "
                         "must point at EARLIER steps only"
                     )
+        self._validate_header_bound()
+
+    def _check_declared_name(self, name: Any, field: str, where: str) -> None:
+        """One declared header name: a real header name, never transport
+        framing, never one of the always-allowed names (those are carried
+        without a declaration, so declaring one means nothing)."""
+        _require(isinstance(name, str)
+                 and _HEADER_NAME_RE.fullmatch(name) is not None,
+                 f"{where}: {field} {name!r} is not a header name")
+        lowered = str(name).lower()
+        _require(lowered not in _TRANSPORT_FRAMING_HEADERS,
+                 f"{where}: {field} {name!r} is transport framing — a chain "
+                 "never declares it (the client frames the transport)")
+        _require(lowered not in _STEP_ALWAYS_ALLOWED_HEADERS,
+                 f"{where}: {field} {name!r} is carried without a declaration "
+                 "and is never declared")
+
+    def _validate_header_bound(self) -> None:
+        """UM-DR-64 — the header bound (UM-DR-60 residual 1).
+
+        A declared chain step may carry ONLY the vault-bound identity
+        header (X-User), the content type, the chain's ONE declared
+        session header and the chain's declared bypass signal headers.
+        The declarations are validated first (real header names, none of
+        them transport framing, a small distinct bypass set), then every
+        step's every role is checked BY NAME against the declared
+        vocabulary. A header outside it is refused with its own name and
+        the allowed set — never dropped silently, because a dropped
+        header would execute an experiment other than the declared one.
+        """
+        where = f"composite chain {self.chain_id!r}"
+        if self.session_header is not None:
+            self._check_declared_name(
+                self.session_header, "session_header", where)
+        lowered_bypass: list[str] = []
+        for name in self.bypass_signal_headers:
+            self._check_declared_name(
+                name, "bypass_signal_headers", where)
+            lowered_bypass.append(str(name).lower())
+        _require(len(lowered_bypass) <= _MAX_BYPASS_SIGNAL_HEADERS,
+                 f"{where}: bypass_signal_headers declares more than "
+                 f"{_MAX_BYPASS_SIGNAL_HEADERS} names")
+        _require(len(set(lowered_bypass)) == len(lowered_bypass),
+                 f"{where}: bypass_signal_headers repeats a name")
+        session = (
+            str(self.session_header).lower()
+            if self.session_header is not None else None)
+        _require(session not in lowered_bypass,
+                 f"{where}: session_header {self.session_header!r} is also "
+                 "declared as a bypass signal")
+        allowed = (
+            set(_STEP_ALWAYS_ALLOWED_HEADERS) | set(lowered_bypass)
+            | ({session} if session else set()))
+        for step in self.steps:
+            for role, spec in (step.request_specs or {}).items():
+                for key in (spec.get("headers") or {}):
+                    if str(key).lower() not in allowed:
+                        raise ValueError(
+                            f"{where}: step {step.step_index}: role {role}: "
+                            f"header {key!r} is outside the chain's declared "
+                            "header vocabulary — a declared step carries only "
+                            f"{sorted(allowed)} (session_header="
+                            f"{self.session_header!r}, bypass_signal_headers="
+                            f"{list(self.bypass_signal_headers)})")
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -307,6 +424,8 @@ class CompositeChainSpec:
             "composite_security_impact": self.composite_security_impact,
             "negative_alternative": self.negative_alternative,
             "safe_stop_conditions": list(self.safe_stop_conditions),
+            "session_header": self.session_header,
+            "bypass_signal_headers": list(self.bypass_signal_headers),
         }
 
 
@@ -398,6 +517,12 @@ def chain_spec_from_dict(data: dict[str, Any]) -> CompositeChainSpec:
             isinstance(key, str) and isinstance(value, str)
             for key, value in identity_matrix.items()):
         raise ValueError(f"{where}: identity_matrix must map principals to sessions")
+    # UM-DR-64: the header vocabulary is re-read from the contract and
+    # validated by the constructor — a contract that carries a session
+    # header or a bypass signal must have declared it, by name.
+    session_header = data.get("session_header")
+    if session_header is not None and not isinstance(session_header, str):
+        raise ValueError(f"{where}: session_header must be a header name or absent")
     return CompositeChainSpec(
         chain_id=_contract_text(data, "chain_id", "composite chain contract"),
         kind=_contract_text(data, "kind", where),
@@ -415,6 +540,8 @@ def chain_spec_from_dict(data: dict[str, Any]) -> CompositeChainSpec:
         composite_security_impact=str(data.get("composite_security_impact") or ""),
         negative_alternative=str(data.get("negative_alternative") or ""),
         safe_stop_conditions=_contract_tuple(data, "safe_stop_conditions"),
+        session_header=session_header,
+        bypass_signal_headers=_contract_tuple(data, "bypass_signal_headers"),
     )
 
 

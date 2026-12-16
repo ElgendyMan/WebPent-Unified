@@ -2864,3 +2864,72 @@ honest engineering notes), PROGRAM_STATE.md, RESUME.md.
    elapsed ranges 200.707–249.708s (47: 225.2s, 48: 229.8s), so this
    run is at the top of the observed band — recorded as measured, not
    smoothed. No repair was needed this session.
+
+
+## UM-DR-64 — the chain header-bound window (2026-12-16, opening entry)
+
+**WP-1 — UM-DR-60 residual 1, closed at the contract gate.** The
+umdr60 close entry carried the residual forward in these words:
+"Bounding the free-form headers a declared chain step may carry beyond
+its session and the target's declared bypass signal." Windows 61–63
+did not touch it — the register names it only in that entry.
+
+**The gap as measured before the window.** `_validate_request_specs`
+checked a step's headers only as "text to text": every name was
+admissible. The official path then sent the spec's headers verbatim
+(`autonomous_validation_v1._execute_real_triple`:
+`request_headers = dict(spec.get("headers") or {})`), so a contract
+could carry a `Cookie`, an `Authorization`, an `X-Original-URL` or a
+`Host` beside its session and its bypass signal.
+
+**The bound (src/webpent/researcher/composite_chain_engine.py — not a
+frozen module: no thaw, no re-pin, BUILD_INFO untouched):**
+
+1. A chain DECLARES its header vocabulary: `session_header` (the one
+   header name that carries a step's session) and
+   `bypass_signal_headers` (a small, distinct set — at most four
+   names). The declarations travel in `to_dict()` and are re-read by
+   `chain_spec_from_dict()`, so a contract re-read from state is
+   bounded again.
+2. A step's every role's every header NAME must be in the declared
+   vocabulary plus the two always-allowed names (`X-User`, the
+   vault-bound identity header, and `Content-Type`). Anything else is
+   refused BY NAME with the allowed set — never dropped (a dropped
+   header would execute an experiment other than the declared one).
+   Comparison is case-insensitive (HTTP header names are).
+3. The declarations themselves are bounded: a declared name must be an
+   RFC 9110 token matched as a WHOLE string (a name ending in a
+   newline is refused — a `$`-anchored match would admit it), never a
+   transport-framing name, never one of the always-allowed names; the
+   session header is never also a bypass signal.
+4. Transport framing (`Host`, `Content-Length`, `Transfer-Encoding`,
+   `Connection`) is refused on the step at construction — even when a
+   chain declares it. A contract never frames the transport.
+5. A header VALUE never carries CR, LF or NUL — the injection shape (a
+   second header, or a second request line, behind the declared one).
+
+**The official path refuses by name.** Both production callers rebuild
+a contract through the engine's constructor and refuse an invalid one
+with its cause: `AutonomousExperimentSelector.chain_spec` returns the
+cause instead of the contract (never dispatched), and
+`advisory_registration` rejects with
+`invalid_composite_chain_contract:<cause>`. No production module
+composes a chain contract from scratch; chain contracts arrive as
+state and are bounded on re-read.
+
+**Measured (tests/test_umdr64_chain_header_bound.py, 40 tests):** the
+declared vocabulary passes unchanged (session + bypass signal + X-User
++ Content-Type); `Cookie`, `Authorization`, `X-Original-URL`,
+`X-Rewrite-URL`, `X-Api-Key`, `X-Forwarded-Host`, `X-Real-IP` and
+`Proxy-Authorization` are each refused beside a declared session; an
+undeclared session header and an undeclared bypass signal are refused
+by name; framing is refused as a session header, as a bypass signal
+and on the step; a bypass set of five names and a repeated name are
+refused; a contract whose export was stripped of its declaration is
+refused on re-read; a header value carrying CR/LF/NUL is refused by
+name. The umdr60 suite's own contract now declares its vocabulary
+(`session_header="X-Session"`,
+`bypass_signal_headers=("X-Forwarded-For",)`). Local gates on the
+working tree: EXIT=0 (839 passed in the contract-bound suites; ruff
+ratchet 8123 = 8123; dead-code 148 ≤ 149; frozen manifest: all pins
+match). CI and the battery are read from the API after the push.

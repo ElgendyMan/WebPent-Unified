@@ -467,6 +467,13 @@ def _chain_hypothesis(target_url, *, sessions=("sess-low", "sess-role"),
         steps=steps,
         identity_matrix={"low_privilege": "session:low_privilege",
                          "authorized_role": "session:authorized_role"},
+        # UM-DR-64 (the header bound): the suite's own contract DECLARES
+        # its header vocabulary — the one header that carries a step's
+        # session, and the bypass signal its discriminating experiment
+        # depends on. A step may carry nothing else beyond X-User and
+        # Content-Type (tests/test_umdr64_chain_header_bound.py).
+        session_header="X-Session",
+        bypass_signal_headers=("X-Forwarded-For",),
         target_url=target_path or target_url,
         initial_conditions=("the workflow object exists in pending",),
         identity_requirements=(
