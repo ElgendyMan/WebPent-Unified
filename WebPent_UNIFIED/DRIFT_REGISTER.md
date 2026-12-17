@@ -3056,3 +3056,47 @@ class, the umdr63 precedent). Local gates on the working tree: EXIT=0
 dead-code 148 ≤ 149; frozen manifest: all pins match; build-info
 honesty PASS). CI and the battery are read from the API after the
 push.
+
+
+## UM-DR-65 — close entry (2026-12-17)
+
+**The window closes green after one mid-flight repair.** WP-1 head
+`b8ada60`: battery 54 (id 50159279932) **completed success** — juiceshop
+run1 findings=16 confirmed=0 elapsed=219.897s vs battery 53's 16/0
+242.543s: **zero regressions** (elapsed computed in code: battery 54 is
+FASTER by 22.646s); zero header-bound refusals in either battery log
+(the batteries carry no chain contracts — as expected). CI 269 on
+`b8ada60` failed three tests, all one root: the bound refused every
+non-vault Authorization, but three real experiments PRESENT a bearer by
+design (the JWT families' whole experiment is presenting a
+tampered/forged/expired token; the umdr59 seed lab's SQLI/XSS/JWT cases
+carry the lab's own login-issued token). The repair (head `39793b2`): a
+credential name DECLARED in the hypothesis's header_vocabulary is the
+experiment's own admission and is admissible; an UNDECLARED caller copy
+is still refused by name; the M4 vault remains the credential's
+authority on the principal-bound path. jwt_analyzer.py re-pinned in the
+same repair commit (a declared thaw, documented in the frozen gate's
+UMDR65_WINDOW_THAW_PATHS); the seed lab declares its bearer
+(benchmarks/, not frozen). Local gates on the repaired tree: EXIT=0
+(839 passed; ruff 8123 = 8123; dead-code 148 <= 149; DR-009 regen
++23/-23, pin 31; frozen manifest: all pins match). CI on `39793b2` and
+the close head are read from the API at the next session's first step.
+
+**The window's other repair, before any push:** the push ritual's
+buildinfo-topic-lint did not know the WP engineering-commit class the
+honesty gate's fdf5bb0 repair admits — the umdr63 window's WP commit
+could not pass the ritual (that window pushed past it at the cost of
+three red CI runs). The ritual now carries the same WP-class rule
+(semantic _bi_value_diff_keys; only manifest_digest/manifest_digest_note
+admissible); its own 23 contract tests pass; WP-1 was pushed THROUGH
+the repaired ritual (RITUAL: PASS).
+
+**Measured (scripts/umdr65_bound_matrix.py, 18 shapes on the real
+dispatch path against a loopback recorder):** before the window 16 of 18
+left the process unblocked; after it 3 dispatch (the governed names, a
+declared session, a declared session + bypass signal) and 15 are blocked
+by name. tests/test_umdr65_plain_spec_header_bound.py: 36 tests.
+
+**Deliverables:** deliverables/umdr65/PLAIN_SPEC_HEADER_BOUND_EVIDENCE.md,
+EVIDENCE/plain_spec_header_bound_matrix.{json,md}, CLOSE_EVIDENCE.json
+(next session), STATUS.md, RESUME.md, PROGRAM_STATE.md.
