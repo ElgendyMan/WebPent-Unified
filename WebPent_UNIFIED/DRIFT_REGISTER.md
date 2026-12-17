@@ -2965,3 +2965,94 @@ there, by the M4 identity binding).
 **Deliverables:** deliverables/umdr64/CHAIN_HEADER_BOUND_EVIDENCE.md,
 EVIDENCE/chain_header_bound_matrix.{json,md}, CLOSE_EVIDENCE.json,
 STATUS.md, RESUME.md, PROGRAM_STATE.md.
+
+
+## UM-DR-65 — the plain-spec header-bound window (2026-12-17, opening entry)
+
+**WP-1 — the residual UM-DR-64 §7.1 named, closed at the dispatch
+point.** The umdr64 close entry carried it in these words: "the
+explicit request specs of a plain hypothesis are not name-bounded — the
+bound governs the declared chain contract; execute_real_request still
+takes arbitrary header names for a plain hypothesis."
+
+**The gap as measured before the window.** The explicit-spec dispatch
+in `_execute_real_triple` built `request_headers =
+dict(spec.get("headers") or {})` and sent them verbatim through
+`orch.execute_real_request`, so a plain hypothesis could carry a
+`Cookie`, an `Authorization`, an `X-Original-URL` or a `Host` beside
+its experiment. Measured on 18 shapes against a loopback recorder:
+before the window 16 of them left the process with their headers as
+declared and 0 were blocked.
+
+**The bound (autonomous_validation_v1.py — a declared thaw, re-pinned
+in the same commit; campaign_rounds.py — likewise):**
+
+1. A plain hypothesis DECLARES its header vocabulary:
+   `header_vocabulary` with ONE `session_header` and a small, distinct
+   `bypass_signal_headers` set (at most four names) — the same
+   declaration the UM-DR-64 chain contract carries, lifted to the
+   plain hypothesis. The chain path inherits it automatically: a step
+   hypothesis carries its chain's declared vocabulary
+   (campaign_rounds._step_hypothesis), so a chain's steps are bounded
+   by the chain's own declaration on BOTH paths.
+2. The CALLER may carry the names the official path already governs:
+   `X-User` (the vault-bound identity header — M4 overwrites it on the
+   bound path), `X-Forwarded-For` (the qualification triples' bypass
+   signal), `Content-Type`, and the declared vocabulary. Everything
+   else is refused BY NAME with a blocked record for that role — never
+   dropped (a dropped header would execute a different experiment from
+   the declared one).
+3. A credential name (`Authorization`, `Cookie`) is admissible ONLY
+   when the M4 vault wrote it: `attach()` discards the caller's copy
+   first and sets `_m4_vault_bound`; a caller copy is refused as
+   `credential_header_not_vault_bound:<name>`.
+4. Transport framing (`Host`, `Content-Length`, `Transfer-Encoding`,
+   `Connection`) is refused outright, on the spec and as a declaration.
+   A header value carrying CR/LF/NUL is refused outright (the
+   injection shape). A declared name must be a real header-name token
+   matched as a whole string (a name ending in a newline is refused).
+5. A declaration may be NARROWER than the default allowance, never
+   wider: an always-allowed name may still be declared (the chain
+   contract declares `X-Forwarded-For` as its bypass signal, and the
+   step hypothesis inherits that declaration verbatim).
+
+**Measured (scripts/umdr65_bound_matrix.py, 18 shapes on the real
+dispatch path against a loopback recorder):** before the window 16
+dispatched / 0 blocked; after it 3 dispatched (the governed names, a
+declared session, a declared session + bypass signal) and 15 blocked
+by name — Cookie and Authorization as not-vault-bound;
+X-Original-URL, X-Rewrite-URL, X-Api-Key, X-Forwarded-Host,
+Proxy-Authorization, a custom header and an undeclared session header
+as outside the declared vocabulary; Host and Transfer-Encoding as
+transport framing; a CR/LF value, a newline-ended name, a five-name
+bypass set and a Host declared as a bypass signal each refused by
+their own cause.
+
+**Measured (tests/test_umdr65_plain_spec_header_bound.py, 35 tests):**
+the governed names travel unchanged (the lab saw them); a declared
+session header and a declared bypass signal travel; ten free-form
+names are each refused by name with a blocked record and nothing
+leaves the process; Cookie/Authorization are refused as
+not-vault-bound; the four framing names are refused outright; CR/LF/NUL
+values are refused by name; the declaration's own bound (non-mapping,
+unknown keys, a non-token session name, a newline-ended name, five
+bypass names, a repeated name, a session that is also a bypass signal,
+framing as a declaration) is refused with its own cause; the bound
+helper's contract (no headers admissible, a vault-written credential
+admissible, case-insensitive comparison, the offender named in the
+cause) unit-measured. The umdr60 suite's lab plans now declare their
+session header; the three bound suites pass 108 tests together.
+
+**Declared thaws (same-commit re-pins):**
+`src/webpent/production/autonomous_validation_v1.py` (the bound at the
+dispatch point) and `src/webpent/production/campaign_rounds.py` (the
+step hypothesis carries the chain's declared vocabulary) — both
+re-pinned in `frozen_modules.sha256` in the SAME commit; DR-009 regen
+(`scripts/umdr65_regen_direct_io_inventory.py`: +28/-26, all inside
+the window's two files, unapproved pin 31 unchanged); BUILD_INFO
+`provenance.manifest_digest` re-bound (the WP engineering-commit
+class, the umdr63 precedent). Local gates on the working tree: EXIT=0
+(839 passed in the contract-bound suites; ruff ratchet 8123 = 8123;
+dead-code 148 ≤ 149; frozen manifest: all pins match; build-info
+honesty PASS). CI and the battery are read from the API after the
+push.

@@ -1,0 +1,194 @@
+{
+  "summary": {
+    "shapes": 18,
+    "before_dispatched": 16,
+    "before_blocked": 0,
+    "after_dispatched": 3,
+    "after_blocked": 15,
+    "after_dispatched_but_no_request": 0,
+    "pre_window_commit": "203c882",
+    "engine_at_head": "203c882"
+  },
+  "rows": [
+    {
+      "shape": "governed_names",
+      "carries": "X-User + X-Forwarded-For + Content-Type",
+      "before": "dispatched",
+      "before_left_process": true,
+      "before_cause": "",
+      "after": "dispatched",
+      "after_left_process": true,
+      "after_cause": ""
+    },
+    {
+      "shape": "declared_session",
+      "carries": "X-Session, declared",
+      "before": "dispatched",
+      "before_left_process": true,
+      "before_cause": "",
+      "after": "dispatched",
+      "after_left_process": true,
+      "after_cause": ""
+    },
+    {
+      "shape": "declared_session_and_bypass",
+      "carries": "X-Session + X-Signal, both declared",
+      "before": "dispatched",
+      "before_left_process": true,
+      "before_cause": "",
+      "after": "dispatched",
+      "after_left_process": true,
+      "after_cause": ""
+    },
+    {
+      "shape": "cookie_beside_user",
+      "carries": "Cookie beside X-User",
+      "before": "dispatched",
+      "before_left_process": true,
+      "before_cause": "",
+      "after": "blocked",
+      "after_left_process": false,
+      "after_cause": "policy_blocked:baseline:credential_header_not_vault_bound:Cookie"
+    },
+    {
+      "shape": "authorization_beside_user",
+      "carries": "Authorization beside X-User",
+      "before": "dispatched",
+      "before_left_process": true,
+      "before_cause": "",
+      "after": "blocked",
+      "after_left_process": false,
+      "after_cause": "policy_blocked:baseline:credential_header_not_vault_bound:Authorization"
+    },
+    {
+      "shape": "x_original_url_beside_user",
+      "carries": "X-Original-URL beside X-User",
+      "before": "dispatched",
+      "before_left_process": true,
+      "before_cause": "",
+      "after": "blocked",
+      "after_left_process": false,
+      "after_cause": "policy_blocked:baseline:header_outside_declared_vocabulary:X-Original-URL"
+    },
+    {
+      "shape": "x_rewrite_url_beside_user",
+      "carries": "X-Rewrite-URL beside X-User",
+      "before": "dispatched",
+      "before_left_process": true,
+      "before_cause": "",
+      "after": "blocked",
+      "after_left_process": false,
+      "after_cause": "policy_blocked:baseline:header_outside_declared_vocabulary:X-Rewrite-URL"
+    },
+    {
+      "shape": "x_api_key_beside_user",
+      "carries": "X-Api-Key beside X-User",
+      "before": "dispatched",
+      "before_left_process": true,
+      "before_cause": "",
+      "after": "blocked",
+      "after_left_process": false,
+      "after_cause": "policy_blocked:baseline:header_outside_declared_vocabulary:X-Api-Key"
+    },
+    {
+      "shape": "x_forwarded_host_beside_user",
+      "carries": "X-Forwarded-Host beside X-User",
+      "before": "dispatched",
+      "before_left_process": true,
+      "before_cause": "",
+      "after": "blocked",
+      "after_left_process": false,
+      "after_cause": "policy_blocked:baseline:header_outside_declared_vocabulary:X-Forwarded-Host"
+    },
+    {
+      "shape": "proxy_authorization_beside_user",
+      "carries": "Proxy-Authorization beside X-User",
+      "before": "dispatched",
+      "before_left_process": true,
+      "before_cause": "",
+      "after": "blocked",
+      "after_left_process": false,
+      "after_cause": "policy_blocked:baseline:header_outside_declared_vocabulary:Proxy-Authorization"
+    },
+    {
+      "shape": "custom_header",
+      "carries": "X-Custom-Header beside X-User",
+      "before": "dispatched",
+      "before_left_process": true,
+      "before_cause": "",
+      "after": "blocked",
+      "after_left_process": false,
+      "after_cause": "policy_blocked:baseline:header_outside_declared_vocabulary:X-Custom-Header"
+    },
+    {
+      "shape": "host_on_step",
+      "carries": "Host beside X-User",
+      "before": "dispatched",
+      "before_left_process": true,
+      "before_cause": "",
+      "after": "blocked",
+      "after_left_process": false,
+      "after_cause": "policy_blocked:baseline:transport_framing_header_refused:Host"
+    },
+    {
+      "shape": "transfer_encoding_on_step",
+      "carries": "Transfer-Encoding beside X-User",
+      "before": "dispatched",
+      "before_left_process": true,
+      "before_cause": "",
+      "after": "blocked",
+      "after_left_process": false,
+      "after_cause": "policy_blocked:baseline:transport_framing_header_refused:Transfer-Encoding"
+    },
+    {
+      "shape": "undeclared_session_header",
+      "carries": "X-Session carried, declared by nobody",
+      "before": "dispatched",
+      "before_left_process": true,
+      "before_cause": "",
+      "after": "blocked",
+      "after_left_process": false,
+      "after_cause": "policy_blocked:baseline:header_outside_declared_vocabulary:X-Session"
+    },
+    {
+      "shape": "value_carries_crlf",
+      "carries": "a declared session value carrying CR/LF",
+      "before": "dispatched",
+      "before_left_process": false,
+      "before_cause": "",
+      "after": "blocked",
+      "after_left_process": false,
+      "after_cause": "policy_blocked:baseline:header_value_control_character:X-Session"
+    },
+    {
+      "shape": "session_name_with_newline",
+      "carries": "a session name ending in a newline",
+      "before": "dispatched",
+      "before_left_process": false,
+      "before_cause": "",
+      "after": "blocked",
+      "after_left_process": false,
+      "after_cause": "policy_blocked:baseline:header_vocabulary_session_not_a_header_name"
+    },
+    {
+      "shape": "bypass_set_of_five",
+      "carries": "five bypass signal names declared",
+      "before": "dispatched",
+      "before_left_process": true,
+      "before_cause": "",
+      "after": "blocked",
+      "after_left_process": false,
+      "after_cause": "policy_blocked:baseline:header_vocabulary_too_many_bypass_names"
+    },
+    {
+      "shape": "host_declared_as_bypass",
+      "carries": "Host declared as a bypass signal",
+      "before": "dispatched",
+      "before_left_process": true,
+      "before_cause": "",
+      "after": "blocked",
+      "after_left_process": false,
+      "after_cause": "policy_blocked:baseline:header_vocabulary_declares_transport_framing"
+    }
+  ]
+}

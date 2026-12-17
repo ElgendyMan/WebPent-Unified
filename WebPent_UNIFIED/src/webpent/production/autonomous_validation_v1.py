@@ -1226,6 +1226,142 @@ _M4_PRINCIPAL_FAMILIES = frozenset(
     {"IDOR", "BOLA", "OBJECT_AUTHORIZATION", "FUNCTION_AUTHORIZATION",
      "TENANT_ISOLATION", "PROPERTY_AUTHORIZATION", "STATE_INVARIANT"})
 
+# UM-DR-65 (2026-12-17, UM-DR-64 §7.1 residual): the header bound of a
+# plain hypothesis' explicit request spec. Before the window the dispatch
+# sent ``dict(spec.get("headers"))`` verbatim, so a plain hypothesis
+# could carry a Cookie, an Authorization, a Host or an X-Original-URL.
+# The caller may declare only the identity and bypass-signal names the
+# official path already governs; credential-shaped names are carried
+# ONLY when the M4 vault wrote them (attach() discards the caller's copy
+# first and sets _m4_vault_bound). Everything else is refused BY NAME —
+# never dropped: a dropped header would execute a different experiment
+# from the declared one (the same law as the UM-DR-64 chain bound).
+_PLAIN_SPEC_CALLER_HEADERS: frozenset[str] = frozenset({
+    "x-user",                 # the vault-bound identity header (M4 overwrites it)
+    "x-forwarded-for",        # the qualification triples' bypass signal
+    "content-type",           # the spec's own content_type derives it
+})
+#: credential-shaped names the M4 vault may write into a spec (attach()
+#: pops the caller's copy before writing its own); a caller copy of
+#: these is always refused
+_PLAIN_SPEC_VAULT_WRITTEN_HEADERS: frozenset[str] = frozenset({
+    "authorization", "cookie"})
+#: transport framing is the client's, never the hypothesis's (a contract
+#: never frames the transport — the request-smuggling shape)
+_PLAIN_SPEC_TRANSPORT_FRAMING_HEADERS: frozenset[str] = frozenset({
+    "host", "content-length", "transfer-encoding", "connection"})
+#: a header VALUE never carries these: CR/LF/NUL is the injection shape
+#: (a second header, or a second request line, behind the declared one)
+_PLAIN_SPEC_VALUE_REFUSED_CHARS = ("\r", "\n", "\x00")
+#: the hypothesis-declared vocabulary's two keys (the same declaration
+#: the UM-DR-64 chain contract carries, lifted to the plain hypothesis)
+_HEADER_VOCABULARY_KEYS: frozenset[str] = frozenset(
+    {"session_header", "bypass_signal_headers"})
+#: at most this many bypass-signal names (the chain bound's own limit)
+_MAX_PLAIN_SPEC_BYPASS_HEADERS = 4
+#: an RFC 9110 header-name token, matched as a WHOLE string (a name
+#: ending in a newline is not a header name)
+_PLAIN_SPEC_HEADER_NAME_CHARS = frozenset(
+    "!#$%&'*+-.^_`|~0123456789"
+    "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ")
+
+
+def _plain_spec_declared_names(
+        hypothesis: dict[str, Any]) -> tuple[str | None, tuple[str, ...], str | None]:
+    """The hypothesis's declared header vocabulary, validated.
+
+    Returns ``(session_header, bypass_signal_headers, cause)`` — the ONE
+    header name that carries a request's session, the small set of bypass
+    signal names its discriminating experiment depends on (the same
+    declaration the UM-DR-64 chain contract carries, lifted to the plain
+    hypothesis), and a fail-closed CAUSE when the declaration itself is
+    invalid (never None together with a cause). An absent/empty
+    declaration is valid: an undeclared hypothesis carries only the
+    always-allowed names.
+    """
+    vocabulary = hypothesis.get("header_vocabulary")
+    if vocabulary is None:
+        return None, (), None
+    if not isinstance(vocabulary, dict):
+        return None, (), "header_vocabulary_not_a_mapping"
+    unknown = sorted(set(vocabulary) - _HEADER_VOCABULARY_KEYS)
+    if unknown:
+        return None, (), f"header_vocabulary_unknown_keys:{unknown}"
+    session = vocabulary.get("session_header")
+    if session is not None and (
+            not isinstance(session, str) or not session
+            or not set(session) <= _PLAIN_SPEC_HEADER_NAME_CHARS):
+        return None, (), "header_vocabulary_session_not_a_header_name"
+    bypass = vocabulary.get("bypass_signal_headers") or ()
+    if isinstance(bypass, str) or not isinstance(bypass, (list, tuple)):
+        return None, (), "header_vocabulary_bypass_not_a_list"
+    names: list[str] = []
+    for item in bypass:
+        if (not isinstance(item, str) or not item
+                or not set(item) <= _PLAIN_SPEC_HEADER_NAME_CHARS):
+            return None, (), "header_vocabulary_bypass_not_a_header_name"
+        names.append(item)
+    lowered = [name.lower() for name in names]
+    if len(lowered) > _MAX_PLAIN_SPEC_BYPASS_HEADERS:
+        return None, (), "header_vocabulary_too_many_bypass_names"
+    if len(set(lowered)) != len(lowered):
+        return None, (), "header_vocabulary_bypass_repeats_a_name"
+    if session is not None and session.lower() in lowered:
+        return None, (), "header_vocabulary_session_is_also_a_bypass_signal"
+    # An always-allowed name declared as the session header or a bypass
+    # signal is ADMITTED, not refused: the chain contract (UM-DR-64)
+    # declares X-Forwarded-For as its bypass signal, and the step
+    # hypothesis inherits that declaration verbatim — a declaration may
+    # be narrower than the default allowance, never wider.
+    for name in lowered:
+        if name in _PLAIN_SPEC_TRANSPORT_FRAMING_HEADERS:
+            return None, (), "header_vocabulary_declares_transport_framing"
+    return session, tuple(names), None
+
+
+def _plain_spec_header_bound(spec: dict[str, Any],
+                             session_header: str | None,
+                             bypass_signal_headers: tuple[str, ...],
+                             ) -> str | None:
+    """UM-DR-65: validate a plain hypothesis' explicit request spec
+    headers at the dispatch point. Returns None when every header is
+    admissible, or the fail-closed cause naming the first offender.
+
+    Fail-closed by NAME (the header is never silently dropped): the
+    caller may carry ``X-User`` (the vault-bound identity header — M4
+    overwrites it on the bound path), ``X-Forwarded-For`` (the
+    qualification triples' bypass signal), ``Content-Type``, and the
+    names the hypothesis DECLARED (``header_vocabulary`` — a session
+    header and its bypass signals, the same declaration the UM-DR-64
+    chain contract carries). An ``Authorization``/``Cookie`` is
+    admissible only when the M4 vault wrote it (``_m4_vault_bound`` —
+    attach() already discarded the caller's copy). Transport framing
+    and control characters in values are refused outright.
+    """
+    vault_bound = bool(spec.get("_m4_vault_bound"))
+    declared = set(bypass_signal_headers)
+    if session_header is not None:
+        declared.add(session_header)
+    declared_lower = {name.lower() for name in declared}
+    headers = spec.get("headers")
+    if not isinstance(headers, dict):
+        return None if headers is None else "spec_headers_not_a_mapping"
+    for key, value in headers.items():
+        name = str(key).lower()
+        if name in _PLAIN_SPEC_TRANSPORT_FRAMING_HEADERS:
+            return f"transport_framing_header_refused:{str(key)[:64]}"
+        if not isinstance(value, str) or any(
+                ch in value for ch in _PLAIN_SPEC_VALUE_REFUSED_CHARS):
+            return f"header_value_control_character:{str(key)[:64]}"
+        if name in _PLAIN_SPEC_CALLER_HEADERS or name in declared_lower:
+            continue
+        if name in _PLAIN_SPEC_VAULT_WRITTEN_HEADERS:
+            if vault_bound:
+                continue
+            return f"credential_header_not_vault_bound:{str(key)[:64]}"
+        return f"header_outside_declared_vocabulary:{str(key)[:64]}"
+    return None
+
 
 class _M4NotApplicable(Exception):
     """Internal control-flow marker: M4 does not apply to this family (R1)."""
@@ -1462,6 +1598,31 @@ class AutonomousValidationIntelligence:
                         "real_http": False, "authorized": False,
                         "evidence_origin": "m4_blocked",
                         "blocked": True, "block_reason": block_reason,
+                        "request_url_digest": sha256_text(url)[:16],
+                    }
+                    continue
+                # UM-DR-65: the header bound of a plain hypothesis'
+                # explicit request spec, checked at the dispatch point —
+                # the same law as the UM-DR-64 chain bound, refused BY
+                # NAME and never dropped (a dropped header would execute
+                # a different experiment from the declared one). The
+                # hypothesis's DECLARED vocabulary (header_vocabulary:
+                # one session header + its bypass signals) is admissible
+                # beside the always-allowed names; a vault-written
+                # Authorization/Cookie (_m4_vault_bound) is admissible; a
+                # caller copy is not. The bound reads the spec AFTER the
+                # M4 block/attach path.
+                _session_h, _bypass_h, _vocab_cause = _plain_spec_declared_names(
+                    hypothesis)
+                header_cause = _vocab_cause or _plain_spec_header_bound(
+                    spec, _session_h, _bypass_h)
+                if header_cause is not None:
+                    hypothesis["_spec_header_block_reason"] = header_cause
+                    raw[role] = {
+                        "status_code": 0, "response_body": "", "headers": {},
+                        "real_http": False, "authorized": False,
+                        "evidence_origin": "spec_header_bound",
+                        "blocked": True, "block_reason": header_cause,
                         "request_url_digest": sha256_text(url)[:16],
                     }
                     continue

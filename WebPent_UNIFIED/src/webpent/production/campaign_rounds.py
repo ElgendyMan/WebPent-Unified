@@ -489,6 +489,16 @@ class CampaignRounds:
         the registry class the chain kind validates under, and the step's
         own executable binding as its explicit request specs."""
         candidate = step.request_spec("candidate") or {}
+        # UM-DR-65: the step hypothesis carries the chain's DECLARED
+        # header vocabulary (session_header + bypass_signal_headers) so
+        # the plain-spec header bound admits exactly what the chain
+        # declared — the same names the UM-DR-64 contract bound governs.
+        vocabulary: dict[str, Any] = {}
+        if getattr(spec, "session_header", None):
+            vocabulary["session_header"] = spec.session_header
+        if getattr(spec, "bypass_signal_headers", None):
+            vocabulary["bypass_signal_headers"] = list(
+                spec.bypass_signal_headers)
         return {
             "id": f"{chain_hypothesis.get('id')}#step{step.step_index}",
             "vulnerability_class": chain_vuln_class(spec.kind),
@@ -498,6 +508,7 @@ class CampaignRounds:
             "statement": step.discriminating_experiment,
             "session_id": spec.identity_matrix.get(step.principal),
             "principal_id": step.principal,
+            "header_vocabulary": vocabulary,
             "requests": {role: step.request_spec(role) for role in ROLES},
         }
 

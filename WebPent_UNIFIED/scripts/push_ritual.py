@@ -347,6 +347,50 @@ def _changed_bi_keys(sha: str) -> set[str]:
     }
 
 
+def _bi_value_diff_keys(sha: str) -> set[str]:
+    """UM-DR-65 (2026-12-17): the SEMANTIC BUILD_INFO diff keys of a
+    commit — parse the parent's and the commit's BUILD_INFO and report
+    only keys whose VALUES differ (dotted paths). The fdf5bb0 repair
+    gave check_build_info_honesty this exact helper because the textual
+    scan counted every key of a json.dump-reformatted file as changed;
+    the ritual's topic gate now measures the same truth (a formatting
+    rewrite changes no VALUES, so it reports no keys)."""
+    import json as _json  # noqa: PLC0415 — local, like the honesty gate's
+
+    def _load(ref: str) -> dict | None:
+        try:
+            return _json.loads(
+                _git(["show", f"{ref}:{BI_REPO_PATH}"]).stdout)
+        except Exception:  # noqa: BLE001 — any load failure falls back
+            return None
+
+    def _walk(old, new, prefix: str = "") -> set[str]:
+        keys: set[str] = set()
+        if isinstance(old, dict) and isinstance(new, dict):
+            for key in old.keys() | new.keys():
+                name = f"{prefix}{key}"
+                if key not in old or key not in new:
+                    keys.add(name)
+                else:
+                    keys |= _walk(old[key], new[key], f"{name}.")
+        elif old != new:
+            keys.add(prefix.rstrip("."))
+        return keys
+
+    parents = _git(["rev-parse", f"{sha}^@"]).stdout.split()
+    old = _load(parents[0]) if parents else {}
+    new = _load(sha)
+    if new is None:
+        return _changed_bi_keys(sha)
+    return _walk(old or {}, new)
+
+
+#: UM-DR-65: the WP engineering-commit class the honesty gate admits
+#: (its gate 6, the UM-DR-62/63 broadening) — re-bind-only keys
+_RE_WP_CLASS = re.compile(r"^(fix|feat)\(umdr\d+\): (WP-\d|declare |the )")
+_WP_REBIND_KEYS = {"manifest_digest", "manifest_digest_note"}
+
+
 def _qualifying_bi_touch(subject: str, sha: str) -> list[str]:
     """The topic law, mirroring check_build_info_honesty gate 6."""
     files = [
@@ -373,6 +417,21 @@ def _qualifying_bi_touch(subject: str, sha: str) -> list[str]:
     elif (_RE_PUBLISH_UPDATE.match(subject) or _RE_PUBLISH_VERB.match(subject)
           or _RE_PUB_RECORD.match(subject)):
         pass  # the declared publication conventions
+    elif _RE_WP_CLASS.match(subject):
+        # UM-DR-65 (2026-12-17): the WP engineering-commit class, the
+        # SAME rule the honesty gate's fdf5bb0 repair admitted — a
+        # window's engineering commit (WP-N or a named follow-up) may
+        # carry the same-commit re-pin's manifest re-bind and NOTHING
+        # else in BUILD_INFO, measured SEMANTICALLY (dotted-path leaves
+        # map onto the allowed set). Any other BUILD_INFO change inside
+        # an engineering commit is silent drift and still fails.
+        changed = _bi_value_diff_keys(sha)
+        changed_leaves = {key.rsplit(".", 1)[-1] for key in changed}
+        if not changed_leaves <= _WP_REBIND_KEYS:
+            extra = sorted(changed_leaves - _WP_REBIND_KEYS)
+            problems.append(
+                f"WP engineering commit modified non-rebind BUILD_INFO "
+                f"fields: {extra}")
     else:
         problems.append(
             "subject does not declare a re-baseline or re-freeze")

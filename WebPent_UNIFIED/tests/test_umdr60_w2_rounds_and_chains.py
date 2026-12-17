@@ -237,11 +237,16 @@ class TestConcurrentRequestPhase:
              "path": "/slow/a", "api_type": "rest",
              "information_value": 0.9, "session_id": "sess-alpha",
              "principal_id": "principal-a",
+             # UM-DR-65: the lab plan DECLARES its session header, so the
+             # plain-spec header bound admits it (the same law the chain
+             # contract follows).
+             "header_vocabulary": {"session_header": "X-Session"},
              "requests": _requests("/slow/a", "sess-alpha")},
             {"id": "w2_parallel_b", "vulnerability_class": "AUTH_BYPASS",
              "path": "/slow/b", "api_type": "rest",
              "information_value": 0.8, "session_id": "sess-beta",
              "principal_id": "principal-b",
+             "header_vocabulary": {"session_header": "X-Session"},
              "requests": _requests("/slow/b", "sess-beta")},
         ]
 
