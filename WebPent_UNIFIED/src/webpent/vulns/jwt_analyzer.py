@@ -147,6 +147,16 @@ class JWTVariant:
             "method": "GET",
             "information_value": 0.95,
             "requests": requests,
+            # UM-DR-65: the experiment DECLARES the credential-shaped
+            # name it presents (Cookie for a cookie-located token, the
+            # source header name otherwise) — presenting a tampered/
+            # forged/expired token IS the experiment, so the plain-spec
+            # header bound admits the declared name. An undeclared
+            # caller copy is still refused by name.
+            "header_vocabulary": (
+                {"session_header": "Cookie"}
+                if src.location == "cookie"
+                else {"bypass_signal_headers": [src.name]}),
             "family_contract_version": "v1",
             "executable": True,
             "hypothesis_template": (

@@ -102,6 +102,22 @@ UMDR62_WINDOW_THAW_PATHS = frozenset(
     }
 )
 
+# UM-DR-65 (2026-12-17, the plain-spec header-bound window): the
+# window's declared thaws — autonomous_validation_v1.py (the header
+# bound at the explicit dispatch point + the header_vocabulary
+# declaration, WP-1) re-pinned in the same code commit, and
+# jwt_analyzer.py (the as_hypothesis projection declares the
+# credential-shaped name it presents — the CI 269 repair) re-pinned in
+# the same repair commit. Both carried by the register's UM-DR-65
+# entries; regression proof: tests/test_umdr65_plain_spec_header_bound.py
+# (36 tests) + the three CI 269 failures now green.
+UMDR65_WINDOW_THAW_PATHS = frozenset(
+    {
+        "src/webpent/production/autonomous_validation_v1.py",
+        "src/webpent/vulns/jwt_analyzer.py",
+    }
+)
+
 R3_RULING_THAW_PATHS = frozenset(
     {
         "src/webpent/api/app.py",
@@ -1581,6 +1597,7 @@ def test_baseline_disagrees_only_on_documented_unfreeze_paths() -> None:
     expected_drift = (
         DOCUMENTED_UNFROZEN_PATHS
         | UMDR62_WINDOW_THAW_PATHS
+        | UMDR65_WINDOW_THAW_PATHS
         | R3_RULING_THAW_PATHS
         | M2_RULING_THAW_PATHS
         | M2A_CONDITIONAL_THAW_PATHS

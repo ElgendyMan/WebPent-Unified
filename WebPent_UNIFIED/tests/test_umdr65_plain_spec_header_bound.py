@@ -202,6 +202,27 @@ class TestTheBoundAtTheDispatchPoint:
                 for cause in causes)
             assert len(seen) == 0
 
+    def test_a_declared_credential_is_the_experiment_admission(
+            self, lab_target):
+        """The CI repair's law (UM-DR-65): a credential name DECLARED in
+        the hypothesis's header_vocabulary is admissible — presenting a
+        tampered/forged/expired bearer IS the JWT families' experiment,
+        and a seeded lab's session material is its own login-issued
+        token. The declaration is the experiment's own admission, never
+        a smuggled header; an UNDECLARED caller copy is still refused
+        (the test above), and the M4 vault remains the credential's
+        authority on the principal-bound path."""
+        target, seen = lab_target
+        hypothesis = _plain_hypothesis(
+            target, {"Authorization": "Bearer tampered"},
+            vocabulary={"bypass_signal_headers": ["Authorization"]})
+        result = _run(target, hypothesis)
+        assert _blocked_reasons(result) == []
+        assert len(seen) == 3
+        for request in seen:
+            assert request["headers"].get("authorization") == \
+                "Bearer tampered"
+
     @pytest.mark.parametrize("framing", [
         "Host", "Content-Length", "Transfer-Encoding", "Connection",
     ])

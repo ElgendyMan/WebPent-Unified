@@ -604,6 +604,15 @@ def _case(case_id: str, vulnerability_class: str, defective_key: str, wstg: str,
                        if spec.get("principal_alias")},
         "wstg": wstg,
         "requests": requests,
+        # UM-DR-65: a case whose specs carry the lab's own login-issued
+        # bearer DECLARES it — the seeded lab's session material is its
+        # own token, so the plain-spec header bound admits the declared
+        # name; an undeclared caller copy would be refused by name.
+        "header_vocabulary": (
+            {"bypass_signal_headers": ["Authorization"]}
+            if any("Authorization" in (spec.get("headers") or {})
+                   for spec in requests.values())
+            else {}),
         "expected_outcome": {
             "vulnerable_twin": ("INCONCLUSIVE" if vulnerability_class == "XSS_EXECUTION"
                                 else "CONFIRMED"),
@@ -790,6 +799,9 @@ def build_seed_hypotheses(*, defective: frozenset[str] | set[str],
                 "vulnerable_twin" if vulnerable else "clean_twin"],
             "ground_truth_vulnerable": vulnerable,
             "requests": requests,
+            # UM-DR-65: the case's declared header vocabulary (the lab's
+            # own login-issued bearer) travels with the hypothesis.
+            "header_vocabulary": dict(case.get("header_vocabulary") or {}),
             "metadata": metadata,
         })
     return hypotheses

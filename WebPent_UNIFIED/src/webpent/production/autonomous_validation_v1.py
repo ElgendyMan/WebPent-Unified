@@ -1316,6 +1316,13 @@ def _plain_spec_declared_names(
     for name in lowered:
         if name in _PLAIN_SPEC_TRANSPORT_FRAMING_HEADERS:
             return None, (), "header_vocabulary_declares_transport_framing"
+    # A credential name in the DECLARATION is the experiment's own
+    # admission that it presents a token (UM-DR-65 CI repair): the JWT
+    # families' whole experiment IS presenting a tampered/forged/expired
+    # bearer, and a seeded lab's session material is its own login-issued
+    # token. A DECLARED credential is therefore admissible; an UNDECLARED
+    # caller copy is still refused at the dispatch point (the M4 vault
+    # remains the credential's authority on the principal-bound path).
     return session, tuple(names), None
 
 
@@ -1356,7 +1363,15 @@ def _plain_spec_header_bound(spec: dict[str, Any],
         if name in _PLAIN_SPEC_CALLER_HEADERS or name in declared_lower:
             continue
         if name in _PLAIN_SPEC_VAULT_WRITTEN_HEADERS:
-            if vault_bound:
+            # UM-DR-65 CI repair: a credential name is admissible when
+            # the M4 vault wrote it (attach() discarded the caller's
+            # copy first) OR when the hypothesis DECLARED it in its
+            # header_vocabulary (the JWT families' whole experiment is
+            # presenting a tampered/forged/expired bearer; a seeded
+            # lab's session material is its own login-issued token). An
+            # UNDECLARED caller copy is refused — the declaration is the
+            # experiment's own admission, never a smuggled header.
+            if vault_bound or name in declared_lower:
                 continue
             return f"credential_header_not_vault_bound:{str(key)[:64]}"
         return f"header_outside_declared_vocabulary:{str(key)[:64]}"
