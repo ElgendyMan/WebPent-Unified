@@ -3270,3 +3270,33 @@ suites passed; ruff ratchet 8123 = 8123 — one new E702 in the frozen
 file was fixed before the gates ran; dead-code 148 <= 149; frozen
 manifest: all pins match; build-info honesty PASS). CI and the battery
 are read from the API after the push.
+
+
+## UM-DR-67 — close entry (2026-12-18)
+
+**The window closes on a green battery.** WP-1 head `5ff41f7`:
+battery 57 (id 50310591816) **completed success** — juiceshop run1
+findings=16 confirmed=0 elapsed=239.851s vs battery 56's 16/0
+249.891s: **zero result regressions**, faster by 10.040s; the job-log
+scan clean (0 refused/not_dispatched across every guard counter).
+
+**The candidate closed, measured:** the umdr66 close's named
+candidate — the registered candidates' semantics join the loop's LLM
+context projection. Before the window the projection had NO
+registered_candidates block (0 entries visible); after, the block
+carries 3 entries on the measured campaign, every entry with its
+candidate_id, signature, coverage_cell and the LEDGER's own
+eligibility verdicts (repeat_allowed, cell_closed_by_clean_negative).
+Bounded by MAX_LLM_CONTEXT_ENTRIES; ids and verdicts only; ADVISORY
+ONLY — the selection stays the loop's own adaptive order, never taken
+from the projection.
+
+**The window's deliverables:**
+deliverables/umdr67/REGISTERED_CANDIDATES_PROJECTION_EVIDENCE.md,
+EVIDENCE/registered_candidates_projection_matrix.{json,md},
+CLOSE_EVIDENCE.json, STATUS.md, RESUME.md, PROGRAM_STATE.md.
+
+**Carried forward:** the external chain anchor (umdr60 residual 2,
+needs an authorized target); blind_template_injection (needs a
+browser channel); wiring an actual model into the loop's advisory
+step (the projection is the bounded context; a brain-path decision).
