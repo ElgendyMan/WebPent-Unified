@@ -132,6 +132,39 @@ class CampaignRounds:
         ranking = avi.selector.rank(pool, plan_prefix=avi.campaign_id)
         by_id = ranking["by_id"]
         artifact = ranking["record"]
+        # UM-DR-66 (2026-12-18, the umdr60 residual 3): the round
+        # REGISTERS its candidates in the research loop BEFORE any
+        # decision runs, so the loop's own step — stage 1 of every
+        # decision, advisory only — ranks the campaign's real plans and
+        # its loop-level orders (legacy_order/adaptive_order) are
+        # POPULATED on the live campaign instead of empty. The
+        # candidate_id is the plan id (the loop's vocabulary), the
+        # signature the plan's experiment_sig and the cell its coverage
+        # cell, so the loop's repeat guard and clean-negative rule read
+        # the same design language the campaign's own selector reads.
+        # Re-registration of an id the loop already carries is idempotent
+        # (the dict write overwrites the same key); an orchestrator
+        # without a research loop is left untouched (the decision's
+        # stage-1 fallback stays as it was).
+        research_loop = getattr(avi.orch, "research_loop", None)
+        if research_loop is not None and hasattr(
+                research_loop, "register_candidate"):
+            for pid in artifact["legacy_order"]:
+                plan = by_id[pid][0]
+                hypothesis = by_id[pid][1]
+                try:
+                    research_loop.register_candidate(
+                        pid, [str(hypothesis.get("id", pid))],
+                        plan["experiment_sig"],
+                        coverage_cell=plan["coverage_cell"],
+                        distinct_actor=bool(hypothesis.get("principal_id")),
+                        distinct_parameter=bool(hypothesis.get("parameter")),
+                        independent_negative_control=True,
+                        addresses_open_question=False)
+                except (AttributeError, KeyError, TypeError, ValueError):
+                    # a candidate that cannot register is skipped by
+                    # name — the round itself never fails on the loop
+                    continue
         bare = {pid: by_id[pid][0]["hypothesis_id"] for pid in by_id}
         record: dict[str, Any] = {
             "round": len(avi.campaign_rounds) + 1,

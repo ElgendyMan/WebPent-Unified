@@ -3100,3 +3100,73 @@ by name. tests/test_umdr65_plain_spec_header_bound.py: 36 tests.
 **Deliverables:** deliverables/umdr65/PLAIN_SPEC_HEADER_BOUND_EVIDENCE.md,
 EVIDENCE/plain_spec_header_bound_matrix.{json,md}, CLOSE_EVIDENCE.json
 (next session), STATUS.md, RESUME.md, PROGRAM_STATE.md.
+
+
+## UM-DR-66 — the loop-candidate registration window (2026-12-18, opening entry)
+
+**WP-1 — the residual UM-DR-60 numbered 3, closed at the round seam.**
+The umdr60 close entry carried it forward in these words: "Registering
+campaign candidates in the loop so that the live trace's loop-level
+orders are populated." The window's honest disclosure said the same
+from the other side: "the campaign registers no candidates in the loop
+(the loop-level orders are measured on the frozen fixture and in the
+tests, not on the live campaign)."
+
+**The gap as measured before the window.** ``CampaignRounds._round``
+ranked the pool with the campaign's own selector and never touched the
+orchestrator's research loop. Stage 1 of every decision
+(``orch.research_step()``) ranked the loop's ``_candidates`` — which
+the campaign never filled — so the live campaign's
+``research_loop_selection.legacy_order`` and ``adaptive_order`` were
+ALWAYS EMPTY. Measured on the live campaign path (run_campaign against
+a loopback lab, pool of 3): before the window 0 of 3 decisions carried
+populated loop orders, 0 plan ids, 0 registered candidates.
+
+**The registration (campaign_rounds.py — a declared thaw, re-pinned in
+the same commit):** the round REGISTERS its plans in the research loop
+BEFORE any decision runs. candidate_id = the plan id (the loop's own
+vocabulary); signature = the plan's ``experiment_sig`` and cell = its
+``coverage_cell`` — the same design language the campaign's own
+selector and the ledger's repeat guard read, so the loop's guard
+decisions and the campaign's agree by construction. Registration is
+idempotent across rounds (a plan that stays in the pool re-registers
+under the same id; the dict write overwrites, never duplicates). An
+orchestrator without a research loop is untouched — the decision's
+stage-1 fallback stays as it was; the round never fails on the loop.
+
+**The law that does NOT change:** the loop's decision stays ADVISORY
+ONLY (the umdr60 law). The selected plan of every decision is the
+campaign's OWN selector's choice — never taken from the loop. The
+registration populates the loop's view; it does not hand the loop the
+steering wheel.
+
+**Measured (scripts/umdr66_matrix.py, the live campaign path):** after
+the window 3 of 3 decisions carry populated loop orders (legacy AND
+adaptive), 3 distinct plan ids appear in the loop's orders, and the
+loop holds exactly 3 registered candidates — the round's own plans.
+
+**Measured (tests/test_umdr66_loop_candidate_registration.py, 7 tests
+on the live campaign path):** the loop orders carry the campaign's plan
+ids (the residual's own measure); the loop's artifact names the ONE
+ledger the campaign's feedback port writes; the loop selection stays
+advisory (the decision's own selection remains the campaign's selector
+artifact); a ledger-barred plan is absent from the loop's adaptive
+order BY NAME (repeat_guard_failed_signature_on_cell — the loop's
+guard reads the same ledger); an orchestrator without a registerable
+loop falls back unchanged; registration is idempotent across rounds (3
+candidates, never 6); the registered cell IS the plan's cell (signature
+and cell agree with the selector's own computation). The adjacent
+suites pass unchanged — umdr60 (rounds + chains), umdr65 (the header
+bound) and the push ritual's own contract tests, 92 tests together.
+
+**Declared thaw (same-commit re-pin):** `campaign_rounds.py` (the
+registration at the round seam) — re-pinned in `frozen_modules.sha256`
+in the SAME commit; DR-009 regen
+(`scripts/umdr66_regen_direct_io_inventory.py`: +7/-6, all inside the
+window's file, unapproved pin 31 unchanged); BUILD_INFO
+`provenance.manifest_digest` re-bound (the WP engineering-commit
+class). Local gates on the working tree: EXIT=0 (839 passed in the
+contract-bound suites; ruff ratchet 8123 = 8123 — the window's own new
+file linted clean after an import-order fix; dead-code 148 ≤ 149;
+frozen manifest: all pins match; build-info honesty PASS). CI and the
+battery are read from the API after the push.
