@@ -3170,3 +3170,36 @@ contract-bound suites; ruff ratchet 8123 = 8123 — the window's own new
 file linted clean after an import-order fix; dead-code 148 ≤ 149;
 frozen manifest: all pins match; build-info honesty PASS). CI and the
 battery are read from the API after the push.
+
+
+## UM-DR-66 — close entry (2026-12-18)
+
+**The window closes on a green battery with the WP head's CI read
+named for the next session's first step.** WP-1 head `436d6b1`:
+battery 55 (id 50194589154) **completed success** — juiceshop run1
+findings=16 confirmed=0 elapsed=280.191s vs battery 54's 16/0
+219.897s: **zero result regressions**; the elapsed is +60.294s vs
+battery 54 but INSIDE the recorded band (batteries 50-55, read from
+the API: 249.708 / 340.867 / 255.718 / 242.543 / 219.897 / 280.191) —
+recorded as measured, not smoothed. CI 272 on `436d6b1` was in
+progress at the time of this write; the next session's first API read
+concludes it (fix-first if red).
+
+**The residual closed, measured:** the umdr60 residual 3 —
+"Registering campaign candidates in the loop so that the live trace's
+loop-level orders are populated." Before the window the live
+campaign's loop-level orders were ALWAYS EMPTY (the loop ranked
+``_candidates`` the campaign never filled): measured 0 of 3 decisions
+with populated orders. After the round registers its plans (candidate
+_id = the plan id, signature = the experiment_sig, cell = the
+coverage_cell — the same design language the campaign's own selector
+and the ledger's repeat guard read): 3 of 3 decisions carry populated
+orders, 3 distinct plan ids, exactly 3 registered candidates. The law
+unchanged: the loop's decision stays ADVISORY ONLY — the selected plan
+of every decision is the campaign's OWN selector's choice, never taken
+from the loop.
+
+**The window's deliverables:**
+deliverables/umdr66/LOOP_CANDIDATE_REGISTRATION_EVIDENCE.md,
+EVIDENCE/loop_candidate_registration_matrix.{json,md},
+CLOSE_EVIDENCE.json, STATUS.md, RESUME.md, PROGRAM_STATE.md.
