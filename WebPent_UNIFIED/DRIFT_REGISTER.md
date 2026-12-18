@@ -3203,3 +3203,70 @@ from the loop.
 deliverables/umdr66/LOOP_CANDIDATE_REGISTRATION_EVIDENCE.md,
 EVIDENCE/loop_candidate_registration_matrix.{json,md},
 CLOSE_EVIDENCE.json, STATUS.md, RESUME.md, PROGRAM_STATE.md.
+
+
+## UM-DR-67 — the registered-candidates projection window (2026-12-18, opening entry)
+
+**WP-1 — the candidate the umdr66 close named, closed at the projection
+seam.** The umdr66 close carried it forward in these words: "The loop's
+LLM context projection is not extended with the candidates' semantics
+(the registration carries the plan ids, signatures and cells; enriching
+the projection is a separate, brain-path decision)."
+
+**The gap as measured before the window.**
+``ResearchControlLoop.llm_context_projection`` carried the graph's
+hypotheses, open questions and the portfolio state — but NOT the
+registered candidates: an advisory reader saw the evidence graph yet
+not WHAT the campaign registered or what the ledger allows. Measured
+on the live campaign path (run_campaign against a loopback lab, pool
+of 3): before the window the projection had NO registered_candidates
+block and 0 registered entries visible.
+
+**The block (research_loop.py — a declared thaw, re-pinned in the same
+commit):** every registered candidate joins the projection with its
+candidate_id, signature and coverage_cell (the UM-DR-66 registration's
+own fields — the same design language the campaign's selector and the
+ledger's repeat guard read) plus the LEDGER's own eligibility verdicts
+read live: repeat_allowed and cell_closed_by_clean_negative. The
+advisory context states what is registered AND what the evidence
+allows. Bounded by MAX_LLM_CONTEXT_ENTRIES like every other block (a
+pool larger than the bound lists the first MAX and the count field
+states the true total); the values are ids, signatures, cells and
+booleans only — no payload text, no headers, no target bodies. A loop
+with nothing registered projects an EMPTY list, never a missing key.
+
+**The law that does NOT change:** the projection is ADVISORY ONLY (the
+umdr60/umdr66 law). The selection stays the loop's own adaptive order
+over the same ledger — never taken from the projection. The projection
+informs; it does not steer.
+
+**Measured (scripts/umdr67_matrix.py, the live campaign path):** after
+the window the projection carries the block with 3 registered entries,
+every entry carrying both ledger verdicts — before: no block, 0
+entries. The registration seam itself is unchanged (3 candidates
+before and after).
+
+**Measured (tests/test_umdr67_registered_candidates_projection.py, 6
+tests on the live campaign path):** the live campaign's projection
+carries the plans with signature, cell and both verdicts; the block is
+bounded by MAX_LLM_CONTEXT_ENTRIES (35 extras list 30, the count field
+states 38); nothing registered means an empty block, never a missing
+key; the ledger verdicts flow into the projection (a failed design
+shows repeat_allowed=False; a clean-negative cell shows
+cell_closed_by_clean_negative=True); the loop's own decision stays
+advisory (llm_advisory_only True; the selected candidate is its
+adaptive order's head); the block carries no secret material. The
+adjacent suites pass unchanged — umdr66 (the registration), umdr60
+(rounds + chains), umdr65 (the header bound), 76 tests together.
+
+**Declared thaw (same-commit re-pin):** `research_loop.py` (the
+projection block) — re-pinned in `frozen_modules.sha256` in the SAME
+commit; DR-009 regen (`scripts/umdr67_regen_direct_io_inventory.py`:
++0/-0 — the window's file changed no I/O surface, the record set is
+identical; unapproved pin 31 unchanged); BUILD_INFO
+`provenance.manifest_digest` re-bound (the WP engineering-commit
+class). Local gates on the working tree: EXIT=0 (the contract-bound
+suites passed; ruff ratchet 8123 = 8123 — one new E702 in the frozen
+file was fixed before the gates ran; dead-code 148 <= 149; frozen
+manifest: all pins match; build-info honesty PASS). CI and the battery
+are read from the API after the push.

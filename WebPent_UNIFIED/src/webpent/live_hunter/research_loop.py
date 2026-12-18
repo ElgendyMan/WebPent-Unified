@@ -198,6 +198,26 @@ class ResearchControlLoop:
             "outcome_history_summary":out_sum,"replan_count":len(self.replan_events),
             "return_to_exploitation_count":len(self.return_to_exploitation_events),"decision_count":self._decision_count,
             "context_bounded_by":self.MAX_LLM_CONTEXT_ENTRIES})
+        # UM-DR-67 (2026-12-18, the umdr66 close's named candidate): the
+        # registered candidates' own semantics join the projection —
+        # the campaign's plans (registered by CampaignRounds._round since
+        # UM-DR-66) with the signature, the coverage cell and the LEDGER's
+        # own eligibility verdict (repeat guard + clean-negative cell),
+        # so the advisory context states what is registered AND what the
+        # evidence allows. Bounded by MAX_LLM_CONTEXT_ENTRIES like every
+        # other block; the values are ids and verdicts only (no payload
+        # text); ADVISORY ONLY — the selection stays the loop's own
+        # adaptive order, never taken from this block.
+        registered=[]
+        for cid,cd in list(self._candidates.items())[:self.MAX_LLM_CONTEXT_ENTRIES]:
+            sig=cd["signature"]
+            cell=self._candidate_cells.get(cid,f"{sig}|{cid}")
+            registered.append({"candidate_id":cid,"signature":sig,"coverage_cell":cell,
+                "repeat_allowed":self.experiment_ledger.repeat_allowed(sig,cell),
+                "cell_closed_by_clean_negative":self.experiment_ledger.cell_closed(cell)})
+        proj.update({"registered_candidates":registered,
+            "registered_candidates_bounded_by":self.MAX_LLM_CONTEXT_ENTRIES,
+            "registered_candidates_count":len(self._candidates)})
         return proj
     def long_horizon_metrics(self):
         hyps=list(self.graph._hypotheses.values()); competing=sum(1 for h in hyps if h.confidence<0.7 and h.refutation_count==0)
