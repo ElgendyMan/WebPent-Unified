@@ -3394,3 +3394,34 @@ the window's own new files linted clean, one I001 import order
 auto-fixed; dead-code 148 <= 149; frozen manifest: all pins match;
 build-info honesty PASS). CI and the battery are read from the API
 after the push.
+
+
+## UM-DR-68 — the CVE gate fix-first entry (2026-12-23)
+
+**CI 276 (the WP head `de33472`) failed at the Dependency CVE gate —
+NOT this window's code: three new advisories published between
+2026-12-18 and 2026-12-23.** The gate's own preferred path was taken:
+
+- **CVE-2026-150312 (pypdf 6.21.4) — CLOSED** by the locked-dep bump
+  6.21.4 -> 7.2.0 (the only usage is the lazy PdfReader import in
+  scripts/ingest_payloads.py; smoke-tested on a valid PDF: extract_text
+  identical).
+- **CVE-2026-145808 (transformers 5.15.0) — CLOSED** by 5.15.0 ->
+  5.25.0, unlocked through sentence-transformers 6.1.0 -> 6.3.0 (6.1.0
+  caps huggingface-hub <2.0 while transformers 5.25.0 needs hub >=2.4;
+  6.3.0 allows both).
+- **CVE-2026-137940 (pillow 13.0.0) — WAIVED with an approved risk
+  decision** (scripts/quality/cve_allowlist.json, the chromadb
+  precedent): 13.0.0 is the LATEST and ONLY 13.x release on PyPI
+  (verified via the PyPI JSON API on 2026-12-23); no fix version
+  exists; Pillow is a pure transitive lock entry — no module under
+  src/ or scripts/ imports PIL directly (verified by grep) and the
+  engine never passes untrusted image data to it. Re-evaluate on the
+  next Pillow release.
+
+Verified locally on the fixed lock: the deps gate
+(scripts/check_deps_gate.py) **PASS** (6 vulns — 5 chromadb
+pre-existing waivers + 1 pillow new waiver; zero BLOCK); the contract
+suites on the bumped dependency set: **840 passed, 0 failed**; the
+window's wiring suite 13/13; build-info honesty PASS. pyproject.toml,
+uv.lock and the allowlist are NOT frozen — no re-pin needed.

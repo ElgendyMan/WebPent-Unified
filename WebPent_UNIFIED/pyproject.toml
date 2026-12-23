@@ -70,8 +70,8 @@ dependencies = [
     "langchain-anthropic==1.7.5",
     "langchain-chroma==1.1.0",
     "chromadb==1.5.9",
-    "sentence-transformers==6.1.0",
-    "pypdf==6.21.4",
+    "sentence-transformers==6.3.0",  # UM-DR-68 fix-first: CVE-2026-145808 needs transformers 5.25.0 (hub>=2.4), impossible under 6.1.0 (hub<2.0)
+    "pypdf==7.2.0",  # UM-DR-68 fix-first: CVE-2026-150312 (fix 7.2.0)
     "pydantic==2.13.5",
     "pydantic-settings==2.15.0",
     "python-dotenv==1.2.4",
