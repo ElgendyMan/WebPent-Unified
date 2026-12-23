@@ -1466,6 +1466,28 @@ class AutonomousValidationIntelligence:
         self.campaign_rounds: list[dict[str, Any]] = []
         self.competing_hypotheses: list[dict[str, Any]] = []
         self.composite_chains: list[dict[str, Any]] = []
+        # UM-DR-68 (the brain-path wiring): the advisory selection bridge
+        # (lazy — the offline default is the deterministic-mock advisory;
+        # a real provider is injected at the property below).
+        self._advisory_bridge: Any | None = None
+
+    @property
+    def advisory_selection_bridge(self) -> Any:
+        """UM-DR-68: the wiring point of the loop's advisory "brain".
+
+        The bridge reads the loop's bounded context projection (the
+        umdr67 block: registered candidates + the ledger's verdicts) and
+        proposes ONE selection hint for ``research_step``. ADVISORY
+        ONLY: the loop honors the hint solely within its own adaptive
+        order (the hard law); the executed experiment comes from the
+        deterministic selector, as before.
+        """
+        if self._advisory_bridge is None:
+            from webpent.production.advisory_selection_bridge import (  # noqa: PLC0415
+                AdvisorySelectionBridge,
+            )
+            self._advisory_bridge = AdvisorySelectionBridge()
+        return self._advisory_bridge
 
     # -- Real execution: 3 real authorized HTTP requests -------------------
     def _execute_real_triple(self, *, target_url: str, hypothesis: dict[str, Any],
@@ -2342,12 +2364,26 @@ class AutonomousValidationIntelligence:
 
         # Stage 1: ResearchLoop step (advisory).
         rl_decision: dict[str, Any] | None = None
+        advisory: dict[str, Any] | None = None
         try:
-            rl_decision = self.orch.research_step()
+            # UM-DR-68 (the brain-path wiring): the advisory bridge
+            # consults the loop's bounded context projection (the umdr67
+            # registered-candidates block with the ledger's verdicts) and
+            # proposes ONE selection hint. ADVISORY ONLY — the loop honors
+            # the hint solely within its own adaptive order (exit (c)); the
+            # executed experiment still comes from the deterministic
+            # selector (Stage 2), so the executed path is unchanged.
+            advisory = self.advisory_selection_bridge.propose_hint(
+                self.orch.research_loop.llm_context_projection())
+            rl_decision = self.orch.research_step(
+                llm_selection_hint=advisory.get("hint"))
             rl_proof = {"decision_number": rl_decision.get("decision_number", decision_number),
-                        "advisory_only": True}
+                        "advisory_only": True,
+                        "advisory_source": advisory.get("advisory_source"),
+                        "advisory_hint_proposed": advisory.get("hint") is not None}
         except (AttributeError, KeyError, RuntimeError, TypeError, ValueError):
             rl_decision = None
+            advisory = None
             rl_proof = {"decision_number": decision_number, "advisory_only": True, "research_loop_fallback": True}
         trace.record(stage="research_loop_step", component="ResearchLoop", proof=rl_proof)
 
@@ -2882,6 +2918,20 @@ class AutonomousValidationIntelligence:
             "research_loop_selection": (
                 rl_decision.get("adaptive_selection")
                 if isinstance(rl_decision, dict) else None),
+            # UM-DR-68: the advisory consultation's own record — source,
+            # whether a hint was proposed, and whether the loop's own law
+            # honored it (the hint counts as honored only when the loop's
+            # selected candidate IS the hint; a hint outside the adaptive
+            # order changes nothing, by law).
+            "advisory_selection": (
+                {"source": advisory.get("advisory_source"),
+                 "hint_proposed": advisory.get("hint") is not None,
+                 "hint_honored": (
+                     advisory.get("hint") is not None
+                     and isinstance(rl_decision, dict)
+                     and rl_decision.get("selected_candidate")
+                     == advisory.get("hint"))}
+                if advisory else None),
             "composite_chain_step": dict(chain_step) if chain_step else None,
             "requests_sent": requests_sent,
             # V1.2 release closure (TEAM-4 BLOCKER 2): full per-decision runtime

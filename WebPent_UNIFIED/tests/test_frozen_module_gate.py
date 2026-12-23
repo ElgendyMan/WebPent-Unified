@@ -1882,6 +1882,15 @@ def test_baseline_disagrees_only_on_documented_unfreeze_paths() -> None:
         # tests/test_umdr61_blind_orchestrator.py (29) +
         # tests/oast/test_nonce_binding.py (12).
         | {"src/webpent/production/blind_orchestrator.py"}
+        # UM-DR-68 (2026-12-23): the advisory selection bridge — the
+        # umdr67 close's named brain-path candidate, wired at campaign
+        # Stage 1. A NEW module (never frozen before): pinned as a NEW
+        # manifest entry, its ONE broad handler (the REAL_API advisory
+        # boundary) registered in the broad-exceptions gate with the
+        # rationale in docs/ACCEPTED_EXCEPTIONS_REGISTER.md entry 17.
+        # Scope completion, NOT a thaw. Proof:
+        # tests/test_umdr68_advisory_bridge_wiring.py.
+        | {"src/webpent/production/advisory_selection_bridge.py"}
         # UM-DR-60 round 8 (2026-12-11, the owner's decision): a declared
         # re-pin of a file this manifest already carried — the SBOM
         # adjudicator's audit gained --no-deps (the input is the

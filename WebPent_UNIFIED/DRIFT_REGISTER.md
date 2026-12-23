@@ -3300,3 +3300,97 @@ CLOSE_EVIDENCE.json, STATUS.md, RESUME.md, PROGRAM_STATE.md.
 needs an authorized target); blind_template_injection (needs a
 browser channel); wiring an actual model into the loop's advisory
 step (the projection is the bounded context; a brain-path decision).
+
+
+## UM-DR-68 — the advisory bridge wiring window (2026-12-23, opening entry)
+
+**WP-1 — the candidate the umdr67 close named, closed at the wiring
+seam.** The umdr67 close carried it forward in these words: "wiring an
+actual model into the loop's advisory step (the projection is the
+bounded context; the wiring is a brain-path decision)."
+
+**The gap as measured before the window.**
+``ResearchControlLoop.step`` accepted an ``llm_selection_hint`` that
+nobody produced: the campaign called ``research_step()`` with no hint
+and the loop's bounded context projection (the umdr67 block: the
+registered candidates with the ledger's verdicts) was computed and
+never handed to any model. Measured on the live campaign path
+(run_campaign against a loopback lab, pool of 3): before the window
+the advisory was never consulted — 0 hints proposed, 0 honored.
+
+**The wiring (a NEW module + one declared thaw):**
+``AdvisorySelectionBridge``
+(src/webpent/production/advisory_selection_bridge.py — new file) reads
+the loop's context projection at the campaign's Stage 1 and proposes
+ONE selection hint for ``research_step``. Offline default — the
+deterministic-mock advisory (the llm_researcher idiom: mock and real
+share one bounded output schema): the first registered plan the LEDGER
+itself still allows. REAL_API path — a client injected at the wiring
+point (the campaign's ``advisory_selection_bridge`` property): the
+prompt carries ids, signatures, cells and verdicts ONLY (never payload
+text, never hypothesis statements); the response parses fail-closed;
+the proposed id is validated against the projection's OWN registered
+ids — a hint the model never saw is DROPPED (injection-resistant); a
+provider failure raises an explicit
+``REAL_API_ADVISORY_SELECTION_FAILED`` error, never masked by a mock
+fallback. The bridge's telemetry is structural only (hint, source,
+counters) — never the raw prompt or response. The Stage-1 consult is
+wired in autonomous_validation_v1.py (a declared thaw, re-pinned in
+the same commit): every decision record carries an advisory_selection
+block (source, hint proposed, hint honored) and the campaign's
+hash-chained trace carries the source at the research_loop_step stage.
+
+**The law that does NOT change:** the hint is ADVISORY ONLY — ``step``
+honors it solely within its own adaptive order over the one experiment
+ledger (a hint outside that order changes nothing, exit (c)); and the
+executed experiment still comes from the deterministic selector
+(Stage 2) — the loop's decision is a recorded advisory artifact, never
+an execution driver.
+
+**Measured (scripts/umdr68_matrix.py, the live campaign path):**
+after the window the advisory is consulted at every decision
+(source deterministic-mock), 3 hints proposed, 3 honored; executed
+selections IDENTICAL before and after (3 = 3) — the executed path and
+the battery are structurally unaffected.
+
+**Measured (tests/test_umdr68_advisory_bridge_wiring.py, 13 tests):**
+the deterministic mock proposes the first ledger-allowed plan; nothing
+allowed means no hint; a poolless projection answers a stable schema;
+the REAL_API path flows a valid id; an unregistered id is DROPPED
+(injection resistance); malformed text fails closed; a provider
+failure raises REAL_API; the prompt is bounded and secrets-clean; the
+loop's own law holds at its seam (a hint inside the adaptive order is
+honored, outside it changes nothing, llm_advisory_only True); the live
+campaign consults the bridge (record + trace); the executed path is
+unchanged offline; the offline default never touches a provider; a
+real client can be injected at the wiring point. The adjacent suites
+pass unchanged — umdr67 (the projection), umdr66 (the registration),
+umdr60 (rounds + chains), umdr65 (the header bound), 82 tests
+together.
+
+**Declared thaw (same-commit re-pin):** `autonomous_validation_v1.py`
+(the Stage-1 wiring + the advisory_selection record block + the lazy
+bridge property) — re-pinned in `frozen_modules.sha256` in the SAME
+commit. The new module advisory_selection_bridge.py is PINNED as a NEW
+manifest entry (the v8 discipline: src files are pinned) and its ONE
+broad handler — the REAL_API advisory boundary, the llm_researcher
+idiom (a provider failure re-raises an explicit REAL_API error, never
+masked) — is REGISTERED deliberately in the broad-exceptions gate
+(tests/test_editable_broad_exceptions_gate.py, with the rationale in
+docs/ACCEPTED_EXCEPTIONS_REGISTER.md entry 17): the first local-gates
+run caught the unregistered handler (2 failures) and the registration
++ pin closed it; the second run caught the undocumented NEW manifest
+entry (the baseline-discipline gate: paths only in the current
+manifest must be documented) and the window's entry joined the
+declared set in tests/test_frozen_module_gate.py — the gates' own
+drift discipline working as designed, twice.
+DR-009 regen (`scripts/umdr68_regen_direct_io_inventory.py`: 1343 ->
+1344 records, +21/-20 — the thawed file's records re-stamped + the
+new module's record; the window added no unapproved direct I/O: pin
+31 unchanged); BUILD_INFO `provenance.manifest_digest` re-bound (the
+WP engineering-commit class). Local gates on the working tree:
+EXIT=0 (the contract-bound suites passed; ruff ratchet 8123 = 8123 —
+the window's own new files linted clean, one I001 import order
+auto-fixed; dead-code 148 <= 149; frozen manifest: all pins match;
+build-info honesty PASS). CI and the battery are read from the API
+after the push.

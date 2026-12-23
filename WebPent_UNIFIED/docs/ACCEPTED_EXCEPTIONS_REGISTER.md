@@ -246,3 +246,9 @@ Two advisory graph nodes follow the UM-DR-36 appmodel_node construction-boundary
 | # | File | Count | Decision | Wraps | Rationale |
 |---|---|---|---|---|---|
 | 16 | `src/webpent/researcher/behavioral_layer.py` | 4 | ACCEPTED | the state-machine extraction, the invariant mining, the contradiction scan, the ranking-evidence projection | The layer's own contract: fail-open forbidden — any internal failure degrades that behavioral channel to empty, which makes every brain-formula behavioral term a NO-OP (measured in W1: `ctx.behavioral=None` is byte-comparable OFF). Advisory only: never an authority, never a confirmation; every rule it mines enters the pool as an InvariantHypothesis through the canonical path. |
+
+## UM-DR-68 (2026-12-23) — the advisory selection bridge's REAL_API boundary
+
+| # | File | Count | Decision | Wraps | Rationale |
+|---|---|---|---|---|---|
+| 17 | `src/webpent/production/advisory_selection_bridge.py` | 1 | ACCEPTED | the REAL_API advisory consult (the provider `generate` call inside `_llm_hint`) | The `llm_researcher` REAL_API idiom: a provider failure is converted to an explicit `REAL_API_ADVISORY_SELECTION_FAILED` error and re-raised — never masked by a mock fallback, never a silently degraded hint. The bridge is ADVISORY ONLY: never a selection authority (the loop's adaptive order is the sole selector, a hint outside it changes nothing) and never an execution driver (the deterministic selector drives execution). The module is manifest-pinned (byte-exact) in the same commit; its telemetry is structural only (hint, source, counters) — never the raw prompt or response. |
