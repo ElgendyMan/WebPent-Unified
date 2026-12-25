@@ -43,10 +43,16 @@ from typing import Any
 from urllib.parse import urlsplit
 
 #: The evidence record's schema stamp (it travels inside campaign records).
-SCHEMA = "umdr57-identity-acquisition/1.0.0"
+#: 1.1.0 (UM-DR-69): the operator-provisioned legal-identity channel joins
+#: the record (``channel`` names which path produced it; the synthetic
+#: path keeps its own shape unchanged).
+SCHEMA = "umdr69-identity-acquisition/1.1.0"
 
 #: The record's honest statuses.
 STATUS_CREATED = "CREATED"
+#: UM-DR-69: the operator-provisioned legal identity was accepted by the
+#: application's own login function (no account was created by the engine).
+STATUS_ACQUIRED = "ACQUIRED"
 STATUS_BLOCKED = "BLOCKED"
 
 # ---------------------------------------------------------------------------
@@ -179,6 +185,10 @@ REQUEST_TIMEOUT = 15.0
 SYNTHETIC_DOMAIN = "example.invalid"
 #: The evidence label of the synthetic account (its address is never recorded).
 IDENTITY_LABEL = "synthetic-account"
+
+#: UM-DR-69: the evidence label of the operator-provisioned legal identity
+#: (its address is never recorded either — the same law).
+PROVISIONED_IDENTITY_LABEL = "authorized-identity"
 
 ClientFactory = Callable[..., Any]
 
@@ -518,6 +528,99 @@ def acquire_synthetic_identity(
     )
 
 
+# ---------------------------------------------------------------------------
+# UM-DR-69: the operator-provisioned legal identity (login-only)
+# ---------------------------------------------------------------------------
+def acquire_provisioned_identity(
+    *,
+    target_url: str,
+    crawled_data: Mapping[str, Any] | None,
+    credentials: Mapping[str, str],
+    client_factory: ClientFactory | None = None,
+    scope_allows: Callable[[str], bool] | None = None,
+) -> IdentityAcquisition:
+    """Log in with the OPERATOR-PROVISIONED legal identity through the
+    application's OWN login function, and measure that the session
+    reached it.
+
+    UM-DR-69 closes a gap the battery measured first-hand (2026-12-25,
+    batteries 63/64 job logs): a blind campaign on an application with
+    NO public self-registration (WebGoat/DVWA in the labs) is BLOCKED
+    at ``registration_endpoint_not_discovered`` and never tests behind
+    the authentication wall, while the operator's legal identity —
+    created through the lab's own features — sits unused. This channel
+    is the lawful closure: the credentials arrive from the OPERATOR
+    (an engagement-scoped file the operator owns — never engine code,
+    never a serialized state channel), live only for the login request,
+    and are never recorded; the application's own login function,
+    discovered from the crawl's recorded surface through the same
+    generic semantic vocabulary, is the only function that ever
+    receives them.
+
+    The laws are unchanged: zero-knowledge (no application-specific
+    path, field name, token key or header scheme is encoded here), the
+    engagement's declared target host only, bounded budgets, and
+    honesty — a login that cannot complete names its ``cause`` and
+    returns ``status="BLOCKED"`` (``provisioned_login_failed:<outcome>``),
+    never a guessed session.
+    """
+    evidence = _new_evidence(target_url)
+    evidence["identity_label"] = PROVISIONED_IDENTITY_LABEL
+    evidence.pop("identity_domain", None)
+    if client_factory is None:
+        from webpent.shared.http import make_safe_httpx_client
+
+        client_factory = make_safe_httpx_client
+    if scope_allows is None:
+        from webpent.shared.engagement_scope import is_engagement_target_host
+
+        scope_allows = is_engagement_target_host
+    host = urlsplit(target_url).hostname or ""
+    if not host or not scope_allows(host):
+        return _blocked("scope_not_declared", evidence)
+
+    username = str(credentials.get("username") or credentials.get("email") or "").strip()
+    password = str(credentials.get("password") or "")
+    if not username or not password:
+        return _blocked("provisioned_identity_incomplete", evidence)
+
+    surface = discover_identity_surface(crawled_data, target_url)
+    scanned = len(crawled_data.get("endpoints") or []) if isinstance(crawled_data, Mapping) else 0
+    evidence["discovery"] = {
+        "endpoints_scanned": scanned,
+        "login_candidates": [_relative(url) for url in surface["login"]],
+        "identity_candidates": [_relative(url) for url in surface["identity"]],
+    }
+    if not surface["login"]:
+        return _blocked("login_endpoint_not_discovered", evidence)
+
+    # only the application's own login function ever receives the
+    # operator's credentials — exactly like the synthetic path's login.
+    body: dict[str, str] = dict.fromkeys(IDENTITY_FIELD_NAMES, username)
+    body[PASSWORD_FIELD_NAME] = password
+    session_answer: dict[str, Any] | None = None
+    for candidate in surface["login"][:MAX_LOGIN_CANDIDATES]:
+        answer = _login(client_factory, candidate, body, evidence)
+        if answer:
+            session_answer = answer
+            break
+    if session_answer is None:
+        cause = str(evidence["login"].get("outcome") or "login_no_session_artifact")
+        return _blocked(f"provisioned_login_failed:{cause}", evidence)
+    evidence["login"]["artifact_kind"] = session_answer["kind"]
+    evidence["login"]["artifact_key"] = session_answer["key"]
+
+    material = _verify_session(client_factory, surface["identity"], session_answer, evidence)
+    if material is None:
+        return _blocked("session_not_accepted_by_application", evidence)
+    evidence["verification"]["transport"] = material.transport
+    evidence["channel"] = "provisioned_legal_login"
+    return IdentityAcquisition(
+        status=STATUS_ACQUIRED, cause="provisioned_legal_login",
+        evidence=evidence, session=material,
+    )
+
+
 def _option_list_paths(crawled_data: Mapping[str, Any] | None, target_url: str) -> dict[str, str]:
     """The crawl's same-origin, safe paths keyed by their bare last segment
     (``securityquestions``): where the application's own option lists live."""
@@ -822,9 +925,11 @@ __all__ = [
     "MAX_VERIFY_PATHS",
     "PASSWORD_CONFIRMATION_NAMES",
     "PASSWORD_FIELD_NAME",
+    "PROVISIONED_IDENTITY_LABEL",
     "REGISTRATION_MARKERS",
     "redact_session_material",
     "SCHEMA",
+    "STATUS_ACQUIRED",
     "STATUS_BLOCKED",
     "STATUS_CREATED",
     "SYNTHETIC_DOMAIN",
@@ -834,6 +939,7 @@ __all__ = [
     "UNSAFE_SEGMENTS",
     "IdentityAcquisition",
     "SessionMaterial",
+    "acquire_provisioned_identity",
     "acquire_synthetic_identity",
     "discover_identity_surface",
     "find_session_artifact",

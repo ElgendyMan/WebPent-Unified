@@ -428,6 +428,24 @@ class Settings(BaseSettings):
             "registration function; default OFF."
         ),
     )
+    # UM-DR-69: the operator-provisioned legal identity — an
+    # engagement-scoped JSON file ({"username"|"email", "password"})
+    # the OPERATOR owns, read in memory only at the login request. The
+    # application's own login function is the only consumer; the values
+    # are never logged, never state, never sealed in a record. Empty =
+    # the channel is off (the default — a blind campaign stays blind).
+    authorized_identity_file: str = Field(
+        default="",
+        validation_alias=AliasChoices(
+            "authorized_identity_file",
+            "AUTHORIZED_IDENTITY_FILE",
+            "WEBPENT_AUTHORIZED_IDENTITY_FILE",
+        ),
+        description=(
+            "Operator-owned JSON file with the engagement's legal identity "
+            "(username/email + password); default empty (off)."
+        ),
+    )
     identity_mailbox_provider: str = Field(
         default="gmail_api",
         validation_alias=AliasChoices(

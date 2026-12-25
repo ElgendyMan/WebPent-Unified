@@ -1,0 +1,182 @@
+{
+  "schema": "umdr69-provisioned-identity-matrix/1.0.0",
+  "measured_at": "2026-12-25",
+  "engine_at_head": "d0b2e58",
+  "the_gap_as_measured": "batteries 63/64 job logs (read first-hand 2026-12-25): webgoat/run1 and dvwa/run1 both identity_acquisition status=BLOCKED cause=registration_endpoint_not_discovered, RESEARCH CAMPAIGN SKIPPED: no_hypotheses, findings 0/0",
+  "rows": [
+    {
+      "shape": "wall_before_channel_off",
+      "record": {
+        "channel": null,
+        "requests": {
+          "registration": 0,
+          "login": 0,
+          "verification": 0
+        },
+        "status": "BLOCKED",
+        "cause": "registration_endpoint_not_discovered",
+        "login": {},
+        "verification": {},
+        "session_present": false,
+        "registered_on_app": 0
+      }
+    },
+    {
+      "shape": "wall_after_channel_on",
+      "record": {
+        "channel": "provisioned_legal_login",
+        "requests": {
+          "registration": 0,
+          "login": 1,
+          "verification": 2
+        },
+        "status": "ACQUIRED",
+        "cause": "provisioned_legal_login",
+        "login": {
+          "path": "/rest/user/login",
+          "status": 200,
+          "outcome": "session_issued",
+          "field_names": [
+            "email",
+            "password",
+            "username"
+          ],
+          "artifact_kind": "json_key",
+          "artifact_key": "authentication.token"
+        },
+        "verification": {
+          "probes": [
+            {
+              "path": "/rest/user/whoami",
+              "anonymous_status": 401,
+              "session_status": 200,
+              "transport": "authorization_bearer",
+              "outcome": "session_reached"
+            }
+          ],
+          "transport": "authorization_bearer"
+        },
+        "session_present": true,
+        "registered_on_app": false
+      }
+    },
+    {
+      "shape": "fallback_before_channel_off",
+      "record": {
+        "status": "CREATED",
+        "cause": null,
+        "channel": null,
+        "provisioned_attempt": null,
+        "requests": {
+          "registration": 1,
+          "login": 1,
+          "verification": 2
+        },
+        "session_present": true,
+        "registered_on_app": true
+      }
+    },
+    {
+      "shape": "fallback_after_wrong_provisioned",
+      "record": {
+        "status": "CREATED",
+        "cause": null,
+        "channel": null,
+        "provisioned_attempt": {
+          "schema": "umdr69-identity-acquisition/1.1.0",
+          "target_url": "http://lab.test",
+          "identity_label": "authorized-identity",
+          "discovery": {
+            "endpoints_scanned": 7,
+            "login_candidates": [
+              "/rest/user/login"
+            ],
+            "identity_candidates": [
+              "/rest/user/whoami",
+              "/api/Users"
+            ]
+          },
+          "registration": {
+            "attempts": []
+          },
+          "login": {
+            "path": "/rest/user/login",
+            "status": 401,
+            "outcome": "login_refused_401",
+            "field_names": [
+              "email",
+              "password",
+              "username"
+            ]
+          },
+          "verification": {},
+          "requests": {
+            "registration": 0,
+            "login": 1,
+            "verification": 0
+          },
+          "status": "BLOCKED",
+          "cause": "provisioned_login_failed:login_refused_401"
+        },
+        "requests": {
+          "registration": 1,
+          "login": 1,
+          "verification": 2
+        },
+        "session_present": true,
+        "registered_on_app": true
+      }
+    },
+    {
+      "shape": "no_login_in_crawl",
+      "record": {
+        "channel": null,
+        "requests": {
+          "registration": 0,
+          "login": 0,
+          "verification": 0
+        },
+        "status": "BLOCKED",
+        "cause": "login_endpoint_not_discovered",
+        "login": {},
+        "verification": {},
+        "session_present": false,
+        "registered_on_app": 0
+      }
+    },
+    {
+      "shape": "undeclared_scope",
+      "record": {
+        "channel": null,
+        "requests": {
+          "registration": 0,
+          "login": 0,
+          "verification": 0
+        },
+        "status": "BLOCKED",
+        "cause": "scope_not_declared",
+        "login": {},
+        "verification": {},
+        "session_present": false,
+        "registered_on_app": 0
+      }
+    }
+  ],
+  "verdicts": {
+    "wall_before": [
+      "BLOCKED",
+      "registration_endpoint_not_discovered"
+    ],
+    "wall_after": [
+      "ACQUIRED",
+      "provisioned_legal_login"
+    ],
+    "wall_after_session_reached": true,
+    "wall_after_no_registration_request": true,
+    "fallback_unchanged": true,
+    "fallback_attempt_recorded": true,
+    "no_login_blocks_unchanged": true,
+    "scope_blocks_before_any_request": true
+  },
+  "the_law_unchanged": "the operator's credentials live only for the login request; the application's own login function is the only consumer; zero-knowledge intact (no application literal anywhere); the synthetic path is the unchanged fallback"
+}

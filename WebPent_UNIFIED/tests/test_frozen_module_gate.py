@@ -1891,6 +1891,20 @@ def test_baseline_disagrees_only_on_documented_unfreeze_paths() -> None:
         # Scope completion, NOT a thaw. Proof:
         # tests/test_umdr68_advisory_bridge_wiring.py.
         | {"src/webpent/production/advisory_selection_bridge.py"}
+        # UM-DR-69 (2026-12-25): the operator-provisioned legal identity
+        # — the declared thaws: the acquisition module (the login-only
+        # channel beside the synthetic registration path; the record's
+        # channel label + STATUS_ACQUIRED), the provisioning node (the
+        # precedence — the provisioned identity first, the synthetic
+        # path the unchanged fallback with the failed attempt recorded
+        # in provisioned_attempt, never hidden — and the operator
+        # file's in-memory reader), and the settings field that points
+        # at the operator's engagement-scoped identity file. Re-pin:
+        # scripts/refreeze_manifest_umdr69.py; regression proof:
+        # tests/test_umdr69_provisioned_identity.py.
+        | {"src/webpent/shared/identity_acquisition.py",
+           "src/webpent/shared/identity_provisioning.py",
+           "src/webpent/config/settings.py"}
         # UM-DR-60 round 8 (2026-12-11, the owner's decision): a declared
         # re-pin of a file this manifest already carried — the SBOM
         # adjudicator's audit gained --no-deps (the input is the

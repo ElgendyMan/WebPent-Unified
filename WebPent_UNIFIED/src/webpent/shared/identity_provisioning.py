@@ -11,6 +11,7 @@ import string
 from collections.abc import Callable, Mapping
 from datetime import datetime, timedelta, timezone
 from enum import StrEnum
+from pathlib import Path
 from typing import Any
 from urllib.parse import urlparse
 
@@ -493,17 +494,170 @@ def _acquire_synthetic_identity(state: dict[str, Any]) -> dict[str, Any] | None:
     return output
 
 
+# ---------------------------------------------------------------------------
+# UM-DR-69: the operator-provisioned legal identity (login-only)
+# ---------------------------------------------------------------------------
+def _read_authorized_identity() -> dict[str, str] | None:
+    """The operator's engagement-scoped legal identity, read from the
+    operator's own file IN MEMORY ONLY.
+
+    The file's values live for the login request and are dropped —
+    never logged, never returned into serialized state, never sealed
+    into a record (only the fact that the channel is CONFIGURED is
+    report-safe). ``None`` = the channel is off, unreadable, or
+    incomplete: a blind campaign stays blind rather than guessing.
+    """
+    settings = get_settings()
+    path = str(getattr(settings, "authorized_identity_file", "") or "").strip()
+    if not path:
+        return None
+    try:
+        import json as _json
+
+        data = _json.loads(Path(path).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    if not isinstance(data, Mapping):
+        return None
+    username = str(data.get("username") or data.get("email") or "").strip()
+    password = str(data.get("password") or "")
+    if not username or not password:
+        return None
+    return {"username": username, "password": password}
+
+
+def _acquire_provisioned_identity(
+    state: dict[str, Any], credentials: Mapping[str, str]
+) -> tuple[dict[str, Any] | None, dict[str, Any] | None]:
+    """UM-DR-69: log the operator's legal identity in through the
+    application's OWN login function (generic discovery; zero-knowledge
+    intact) and seal the session exactly like the synthetic path.
+
+    Returns ``(delta, blocked_record)``: the node's delta when the
+    application accepted the login, else ``(None, record)`` — the record
+    (paths, field names, status codes and the named cause only, never a
+    credential value) so the caller can fall back to the synthetic path
+    WITHOUT hiding that the provisioned attempt happened.
+    """
+    from webpent.shared.http import make_safe_httpx_client
+    from webpent.shared.identity_acquisition import (
+        PROVISIONED_IDENTITY_LABEL,
+        SCHEMA,
+        STATUS_ACQUIRED,
+        acquire_provisioned_identity,
+    )
+
+    def _blocked_record(cause: str, evidence: dict[str, Any]) -> dict[str, Any]:
+        record: dict[str, Any] = {**evidence, "schema": SCHEMA}
+        record["status"] = "BLOCKED"
+        record["cause"] = cause
+        return {
+            "identity_provisioning_status": IdentityProvisioningStatus.BLOCKED.value,
+            "identity_acquisition": record,
+            "errors": [f"identity_acquisition:{cause}"],
+        }
+
+    crawled = state.get("crawled_data")
+    if not isinstance(crawled, Mapping):
+        return None, None
+    target_url = _declared_target_url(state)
+    try:
+        result = acquire_provisioned_identity(
+            target_url=target_url,
+            crawled_data=dict(crawled),
+            credentials=dict(credentials),
+            client_factory=make_safe_httpx_client,
+        )
+    except (AttributeError, KeyError, OSError, RuntimeError, TypeError, ValueError) as exc:
+        return None, _blocked_record(
+            f"acquisition_error:{type(exc).__name__}", {"schema": SCHEMA, "target_url": target_url}
+        )
+    record: dict[str, Any] = {**result.evidence, "schema": SCHEMA}
+    record["status"] = result.status
+    record["cause"] = result.cause
+    session = result.session
+    if result.status != STATUS_ACQUIRED or session is None:
+        return None, _blocked_record(str(result.cause), result.evidence)
+    output: dict[str, Any] = {
+        "identity_provisioning_status": IdentityProvisioningStatus.VERIFIED.value,
+        "identity_acquisition": record,
+    }
+    if session.headers:
+        output["session_headers"] = dict(session.headers)
+    if session.cookies:
+        output["session_cookies"] = dict(session.cookies)
+    # the same sealed worker-vault binding as the synthetic path, with
+    # the report-safe provisioned label — never the operator's username.
+    from urllib.parse import urlsplit
+
+    from webpent.auth.reauth_vault import (
+        bound_session_vault_key,
+        seal_bound_session,
+    )
+
+    engagement_id = str(state.get("engagement_id") or "").strip()
+    client_id = str(state.get("client_id") or "").strip()
+    thread_id = str(state.get("thread_id") or "").strip()
+    vault_key = (
+        bound_session_vault_key(client_id, engagement_id)
+        if client_id and engagement_id
+        else thread_id
+    )
+    parsed_origin = urlsplit(target_url)
+    origin_port = (
+        parsed_origin.port
+        or (443 if parsed_origin.scheme == "https" else 80))
+    origin = f"{parsed_origin.scheme}://{parsed_origin.hostname}:{origin_port}"
+    sealed = seal_bound_session(
+        vault_key,
+        engagement_id=engagement_id,
+        client_id=client_id,
+        origin=origin,
+        headers=dict(session.headers or {}),
+        cookies=dict(session.cookies or {}),
+        identity_ref=PROVISIONED_IDENTITY_LABEL,
+    )
+    record["session_vault_binding"] = {
+        "vault_key": vault_key,
+        "engagement_id": engagement_id,
+        "client_id": client_id,
+        "origin": origin,
+        "acquired_at": sealed.acquired_at if sealed else 0.0,
+        "not_after": sealed.not_after if sealed else 0.0,
+        "sealed": sealed is not None,
+    }
+    return output, None
+
+
 def identity_provisioning_node(state: dict[str, Any]) -> dict[str, Any]:
     """Run optional bounded provisioning for crawler-discovered signup forms.
 
     This node consumes only report-safe form metadata and a live agent injected
     through ``RuntimeContext``. Missing settings, scope, agent, or malformed form
     input never falls through to a submission; they produce an explicit result.
+
+    UM-DR-69 precedence: the OPERATOR-PROVISIONED legal identity (its file
+    channel configured) is tried first — it is the engagement's authorized
+    identity; the synthetic path remains the fallback exactly as before, and
+    a failed provisioned attempt is carried in the returned record's
+    ``provisioned_attempt`` (paths, status codes and the named cause only),
+    never silently dropped.
     """
     settings = get_settings()
+    provisioned_blocked: dict[str, Any] | None = None
+    authorized = _read_authorized_identity()
+    if authorized is not None:
+        delta, provisioned_blocked = _acquire_provisioned_identity(
+            state, authorized)
+        if delta is not None:
+            return delta
     if getattr(settings, "synthetic_identity_acquisition_enabled", False):
         acquired = _acquire_synthetic_identity(state)
         if acquired is not None:
+            if provisioned_blocked is not None and isinstance(
+                    acquired.get("identity_acquisition"), dict):
+                acquired["identity_acquisition"]["provisioned_attempt"] = (
+                    provisioned_blocked.get("identity_acquisition"))
             return acquired
     if not getattr(settings, "identity_provisioning_enabled", False):
         return {"identity_provisioning_status": IdentityProvisioningStatus.DISABLED.value}
