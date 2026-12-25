@@ -1,0 +1,43 @@
+{
+  "window": "UM-DR-69 \u2014 the operator-provisioned legal identity window",
+  "opened": "2026-12-25",
+  "closed": "2026-12-25",
+  "residual": "the gap the umdr68-era batteries measured first-hand: the blind campaign on a no-registration application is BLOCKED at registration_endpoint_not_discovered and never tests behind the authentication wall",
+  "heads": {
+    "wp1": {
+      "sha": "cf01276",
+      "ci": "CI 279 (run id 51758825652) completed success on the WP head",
+      "battery": "battery 66 (id 51758875363, workflow_dispatch) success: juiceshop 16/0 210.71s vs battery 65's 16/0 268.36s (57.650s faster) \u2014 zero result regressions (webgoat/dvwa 0/0 unchanged); the provisioned channel is OFF in the battery (no authorized_identity_file), so the battery measures the unchanged default path"
+    }
+  },
+  "declared_thaws_same_commit": [
+    "src/webpent/shared/identity_acquisition.py",
+    "src/webpent/shared/identity_provisioning.py",
+    "src/webpent/config/settings.py"
+  ],
+  "measured": {
+    "wall_before": [
+      "BLOCKED",
+      "registration_endpoint_not_discovered"
+    ],
+    "wall_after": [
+      "ACQUIRED",
+      "provisioned_legal_login"
+    ],
+    "wall_after_session_reached": true,
+    "wall_after_no_registration_request": true,
+    "fallback_unchanged": true,
+    "fallback_attempt_recorded": true,
+    "no_login_blocks_unchanged": true,
+    "scope_blocks_before_any_request": true
+  },
+  "new_tests": 12,
+  "the_law_unchanged": "the operator's credentials live only for the login request \u2014 never logged, never state, never sealed in a record; zero-knowledge intact; the synthetic path is the unchanged fallback",
+  "carried_forward": [
+    "behind-the-wall COVERAGE \u2014 the api_issue transformer formed 0 candidates from the 46/49 recorded injection points on WebGoat/DVWA: the family transformers must form candidates from form-based (non-JSON-API) authenticated surfaces",
+    "the battery wiring \u2014 passing the labs' legal identities through WEBPENT_AUTHORIZED_IDENTITY_FILE in the umdr49 workflow is the operator's deployment decision",
+    "the external chain anchor (umdr60 residual 2, needs an authorized target)",
+    "blind_template_injection (needs a browser channel)"
+  ],
+  "read_from": "authenticated GitHub API (gh53/gh62) + the local gates (LOCAL_GATES_EXIT=0), 2026-12-25"
+}

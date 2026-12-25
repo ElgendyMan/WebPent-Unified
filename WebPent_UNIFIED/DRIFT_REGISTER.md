@@ -3537,3 +3537,39 @@ behind-the-wall COVERAGE (form-based authenticated surfaces) is the
 next named gap; and the battery wiring (passing the labs' legal
 identities through WEBPENT_AUTHORIZED_IDENTITY_FILE in the umdr49
 workflow) is the operator's deployment decision.
+
+
+## UM-DR-69 — close entry (2026-12-25)
+
+**The window closes on a green CI and a green battery.** WP-1 head
+`cf01276`: CI 279 (run id 51758825652) completed success on the WP head; battery 66 (id 51758875363, workflow_dispatch) success: juiceshop 16/0 210.71s vs battery 65's 16/0 268.36s (57.650s faster) — zero result regressions (webgoat/dvwa 0/0 unchanged); the provisioned channel is OFF in the battery (no authorized_identity_file), so the battery measures the unchanged default path.
+
+**The candidate closed, measured:** the gap the umdr68-era batteries
+measured first-hand (both no-registration labs BLOCKED at
+registration_endpoint_not_discovered, never behind the wall, while the
+labs' own legal logins sat unused). After: `acquire_provisioned_identity`
+logs the operator's identity in through the application's OWN login
+function — the matrix's wall shape went BLOCKED -> ACQUIRED, the session
+reached the protected probe (True), and
+NO registration request was made
+(True); the synthetic
+fallback is unchanged (True) with the failed
+provisioned attempt recorded (True);
+the honest refusals are unchanged. 12 new tests; three
+declared thaws same-commit re-pinned; DR-009 regen 1344 -> 1345 (pin 31
+unchanged).
+
+**The law that does NOT change:** the operator's credentials live only for the login request — never logged, never state, never sealed in a record; zero-knowledge intact; the synthetic path is the unchanged fallback
+
+**The window's deliverables:**
+deliverables/umdr69/PROVISIONED_IDENTITY_EVIDENCE.md,
+EVIDENCE/provisioned_identity_matrix.{json,md}, CLOSE_EVIDENCE.json,
+STATUS.md, RESUME.md, PROGRAM_STATE.md.
+
+**Carried forward:** behind-the-wall COVERAGE (the api_issue transformer
+formed 0 candidates from the 46/49 recorded injection points on
+WebGoat/DVWA — the family transformers must form candidates from
+form-based authenticated surfaces); the battery wiring
+(WEBPENT_AUTHORIZED_IDENTITY_FILE in the umdr49 workflow — the
+operator's deployment decision); the external chain anchor (umdr60
+residual 2); blind_template_injection.
