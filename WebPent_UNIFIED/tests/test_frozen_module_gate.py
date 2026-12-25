@@ -1905,6 +1905,20 @@ def test_baseline_disagrees_only_on_documented_unfreeze_paths() -> None:
         | {"src/webpent/shared/identity_acquisition.py",
            "src/webpent/shared/identity_provisioning.py",
            "src/webpent/config/settings.py"}
+        # UM-DR-70 (2026-12-25): the general form bridge behind the wall
+        # — ONE NEW trust-chain file pinned by
+        # scripts/refreeze_manifest_umdr70.py: the pure bridge module (a
+        # function of the crawl's recorded form surfaces and the
+        # candidate-supply ledger; a transient api_issue-shaped carrier
+        # per authenticated form surface handed to the UNCHANGED
+        # transformer; only the transformer's derived Pending candidates
+        # join the range). Scope completion, NOT a thaw (never frozen
+        # before). The window's ONE declared thaw
+        # (src/webpent/agents/validator/agent.py — the bridge's wiring
+        # in validator_node) was re-pinned in the same commit; its
+        # baseline drift is already carried by the sets above. Proof:
+        # tests/test_umdr70_form_surface_bridge.py.
+        | {"src/webpent/agents/validator/form_surface_bridge.py"}
         # UM-DR-60 round 8 (2026-12-11, the owner's decision): a declared
         # re-pin of a file this manifest already carried — the SBOM
         # adjudicator's audit gained --no-deps (the input is the

@@ -134,7 +134,7 @@
     "evidence_revision": "9cf2b306a82dac7d664e5eac0197589419fd8ecc",
     "recovery_baseline": "1968f63c2076b1b804537f91cd5cfa01c3eee0bb",
     "package_version": "0.59.0",
-    "manifest_digest": "2bcce5627849d351324de95372bfdd25c9428095fcbe36ce41a99684d3db5ee8",
+    "manifest_digest": "f846ff434f6101d25d2a0842a08a0948375fcf5b3eec44240d05c3a5ea114325",
     "build_date": "2026-12-13T13:11:49.915343+00:00",
     "publication": {
       "release_tag": "v0.59.0",
@@ -170,7 +170,7 @@
       "coverage_percent": 78.33
     },
     "note": "UMDR42 correction (2026-11-19): source/tested/evidence revisions previously pointed at upstream-only shas (fe92f178..., then 9802cd22 at UMDR38-1 FINAL) that never existed in this branch's history \u2014 test_umdr38_1_acceptance has been red since UMDR38-1 because of it. Repointed at 277b1a5 (UMDR41 final code state, verified by this branch). recovery_baseline 1968f63 unchanged (resolves).",
-    "manifest_digest_note": "UM-DR-69 (2026-12-25): declared thaw + same-commit re-pin of three PINNED files (the operator-provisioned legal-identity channel: identity_acquisition.py's login-only acquisition, identity_provisioning.py's node precedence + honest fallback record, settings.py's authorized_identity_file field \u2014 the umdr68-era batteries measured the no-registration apps BLOCKED at registration_endpoint_not_discovered, never behind the wall) \u2014 re-pinned in the same code commit; no other BUILD_INFO field moves.",
+    "manifest_digest_note": "UM-DR-70 (2026-12-25): declared thaw + same-commit re-pin of ONE PINNED file (src/webpent/agents/validator/agent.py \u2014 the general form bridge's wiring in validator_node beside the existing derivation block; battery 66 measured 46/49 recorded injection points and zero candidates on the form-based labs) and ONE NEW PIN (src/webpent/agents/validator/form_surface_bridge.py \u2014 the pure bridge module); api_class_transformer.py and candidate_supply.py NOT touched (the transformer stays a pure function on the ledger and receives the new candidates as it receives the existing ones) \u2014 re-pinned in the same code commit; no other BUILD_INFO field moves.",
     "source_revision_note": "UM-DR-50 W3 re-bind: the definitive battery re-ran on a CLEAN tree at 8d2032d (tree_clean=TRUE, run_tests_with_evidence) after the law-4 history correction; the binding now lives on the branch ancestry (3daf15d remains declared in DRIFT_REGISTER as the superseded-tip lineage, not an orphan-hidden commit).",
     "accounting_semantics": {
       "accounting_consistent": "1 iff collected == executed + deselected (the legacy v2 terminal equation of scripts/run_tests_with_evidence.py::parse_accounting). 0 is NOT a failed run: 'executed' counts the pytest summary's outcome kinds, which include collection-phase reports besides the item outcomes.",

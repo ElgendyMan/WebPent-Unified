@@ -63,6 +63,14 @@ def main() -> int:
     # UM-DR-55: the single counting point starts empty — one campaign's
     # supply, measured from this campaign's own traffic.
     candidate_supply.reset()
+    # UM-DR-70: the form bridge's own counting point starts empty beside it
+    # (counts and named reasons only — never a path, a field or a value).
+    try:
+        from webpent.agents.validator import form_surface_bridge
+    except ImportError:  # a pre-70 tree: nothing to measure, nothing to crash
+        form_surface_bridge = None
+    if form_surface_bridge is not None:
+        form_surface_bridge.reset()
     requests_before = outbound_request_count()
     summary = run_unified_hunt(
         url=args.url, mode="standard",
@@ -80,6 +88,10 @@ def main() -> int:
     # count is a function of the request sequence and the recorded
     # evidence, never of a clock).
     supply = candidate_supply.snapshot()
+    # UM-DR-70: the bridge's snapshot in the same process (the same L8 law).
+    form_bridge = (
+        form_surface_bridge.snapshot() if form_surface_bridge is not None else None
+    )
     tool_verdicts = list(supply.get("tool_verdicts") or [])
     candidates = dict(supply.get("candidates") or {})
     # UM-DR-57 (W1): what the application's own registration function
@@ -99,7 +111,7 @@ def main() -> int:
     requests_used = summary.get("requests_used")
     phase_costs = summary.get("phase_costs")
     record = {
-        "schema": "umdr49-real-campaign/1.3.0",
+        "schema": "umdr49-real-campaign/1.4.0",
         "app": args.app,
         "target_url": args.url,
         "run": args.run,
@@ -121,6 +133,8 @@ def main() -> int:
         "supply": supply,
         # UM-DR-57: the identity-acquisition record (schema 1.3.0)
         "identity_acquisition": identity_acquisition,
+        # UM-DR-70: the form bridge's own measurement (schema 1.4.0)
+        "form_surface_bridge": form_bridge,
         "candidates_with_injection_points": candidates.get("with_injection_points", 0),
         "injection_points_recorded": supply.get("injection_points_recorded", 0),
         "tool_invocations": dict(supply.get("tool_invocations") or {}),
@@ -169,6 +183,13 @@ def main() -> int:
           f"injection_points={record['injection_points_recorded']} "
           f"tool_invocations={record['tool_invocations']} "
           f"verdicts={len(tool_verdicts)}")
+    if isinstance(form_bridge, dict):
+        _fb_reasons = form_bridge.get("reasons") or {}
+        print(f"[real] form_surface_bridge (UM-DR-70): "
+              f"surfaces={form_bridge.get('surfaces', 0)} "
+              f"carriers={form_bridge.get('carriers', 0)} "
+              f"sqli={form_bridge.get('sqli', 0)} xss={form_bridge.get('xss', 0)} "
+              f"reasons={_fb_reasons}")
     if isinstance(identity_acquisition, dict):
         print(f"[real] identity_acquisition (UM-DR-57): "
               f"status={identity_acquisition.get('status')} "

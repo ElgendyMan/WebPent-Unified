@@ -4282,6 +4282,59 @@ def validator_node(state: PentestState) -> dict:
             session_cookies = None
     else:
         session_cookies = None
+    # UM-DR-70 (the general form bridge — deliverables/umdr70/, the opening
+    # entry in DRIFT_REGISTER.md): the surfaces the selectors never hand to
+    # the transformer are the crawl's recorded HTML forms. The bridge forms a
+    # transient carrier per authenticated form surface and hands it to the
+    # SAME transformer by the SAME rules; only the transformer's output —
+    # derived Pending candidates carrying (url, param, method, request_data)
+    # — joins the range and enters the SAME sqlmap/dalfox lanes below, with
+    # their closed confirmation law. The campaign's session reaches the
+    # bridge as a boolean only (no value): a blind campaign holds no session
+    # and forms nothing — the 0/0 battery 66 measured on the form-based labs
+    # stands. Fail-soft like the derivation block above.
+    try:
+        from webpent.agents.validator.form_surface_bridge import (
+            bridge_form_surfaces as _bridge_form_surfaces,
+        )
+
+        _bridged = _bridge_form_surfaces(
+            state.get("crawled_data"),
+            findings,
+            campaign_has_session=bool(session_cookies)
+            or bool(_threadable_session_headers(state.get("session_headers"))),
+        )
+        if _bridged.candidates:
+            findings = [*findings, *_bridged.candidates]
+        _outcomes: dict[str, int] = {}
+        if _bridged.pass_reason:
+            _outcomes[_bridged.pass_reason] = _bridged.recorded_surfaces
+        for _surface in _bridged.surfaces:
+            _outcomes[_surface.outcome] = _outcomes.get(_surface.outcome, 0) + 1
+        logger.info(
+            "form_surface_bridge (UM-DR-70): %d form surface(s) recorded, "
+            "%d carrier(s), %d candidate(s) joined (%d sqli, %d xss); outcomes=%s",
+            _bridged.recorded_surfaces,
+            len(_bridged.carriers),
+            len(_bridged.candidates),
+            _bridged.sqli_count,
+            _bridged.xss_count,
+            _outcomes,
+        )
+    except (
+        AttributeError,
+        ImportError,
+        LookupError,
+        TypeError,
+        ValueError,
+    ) as _bridge_exc:
+        # Measurement-free fail-soft: the bridge must never break validation
+        # — without it the pre-window behavior stands (no candidate is ever
+        # formed from a form surface).
+        logger.warning(
+            "form_surface_bridge unavailable (non-fatal, pre-window behavior stands): %s",
+            _bridge_exc,
+        )
     # V9 P0-B HOTFIX: read credentials + the engagement target URL so
     # _validate_with_tool can attempt ONE re-login if it finds the
     # session dead mid-scan. Mirrors exactly what auth_node reads.
