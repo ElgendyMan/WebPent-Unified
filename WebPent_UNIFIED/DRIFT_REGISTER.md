@@ -3425,3 +3425,49 @@ pre-existing waivers + 1 pillow new waiver; zero BLOCK); the contract
 suites on the bumped dependency set: **840 passed, 0 failed**; the
 window's wiring suite 13/13; build-info honesty PASS. pyproject.toml,
 uv.lock and the allowlist are NOT frozen — no re-pin needed.
+
+
+## UM-DR-68 — close entry (2026-12-24)
+
+**The window closes on green evidence.** WP-1 head `de33472`: battery 62 (id 51279053861) success: juiceshop 16/0 268.387s vs battery 61's 16/0 269.045s (0.658s faster); the job-log scan clean (every guard counter 0).
+On that head CI 276 FAILED at the Dependency CVE gate — three advisories published 2026-12-18..23 (pypdf, transformers, pillow); none from this window's code (the g08-inventory job success, the tests job red at the CVE step) — and the gate's own preferred path was taken
+(fix-first):
+
+- pypdf 6.21.4 -> 7.2.0 — CLOSED (CVE-2026-150312);
+- transformers 5.15.0 -> 5.25.0 — CLOSED, unlocked through sentence-transformers 6.1.0 -> 6.3.0 (CVE-2026-145808);
+- pillow 13.0.0 — WAIVED (scripts/quality/cve_allowlist.json): no fix version, the only 13.x on PyPI, a pure transitive entry with no direct import anywhere (CVE-2026-137940);
+
+Fix head `b51ecea`: **CI 277 (run id 51281566778) completed success (jobs: g08-inventory success, tests success)**; the Nightly lab canary run 43 (id 51540998276) success;
+battery 63 (id 51282135136, schedule at 2026-12-23T08:02:56Z) success (job real-ground success): juiceshop 16/0 206.489s; battery 64 (id 51541414003, schedule at 2026-12-24T08:02:15Z) success (job real-ground success): juiceshop 16/0 259.631s. Result claims: battery 62 vs 61: juiceshop 16/0 = 16/0 (zero result regressions, 0.658s faster); on the fix head battery 63 juiceshop 16/0 206.489s and battery 64 juiceshop 16/0 259.631s — zero result regressions across every battery of the window (62, 63, 64 all juiceshop 16/0).
+
+**The candidate closed, measured:** the umdr67 close's named brain-path
+candidate — an advisory model wired into the loop's step. Before the
+window `ResearchControlLoop.step` accepted an `llm_selection_hint`
+nobody produced (the advisory never consulted, 0 hints). After:
+`AdvisorySelectionBridge` reads the loop's bounded context projection at
+the campaign's Stage 1 and proposes ONE hint — consulted at every decision (3 hints proposed, 3 honored on the measured campaign), while the executed selections stayed identical (3 = 3). ADVISORY ONLY:
+the loop honors the hint solely within its own adaptive order; the
+executed experiment still comes from the deterministic selector. The
+live campaign was measured on the deterministic-mock default (no client
+configured — injecting one is a deployment decision); the REAL_API path
+is covered by the tests through an injected fake client. 13 new tests; 82 across the adjacent suites.
+
+**The credential episode (stated plainly):** the stored PAT was rejected
+— 401 "Bad credentials" on every authenticated call on 2026-12-23/24 —
+so the close was first read through the PUBLIC channel and held as a
+patch; on 2026-12-25 a valid token was provided, the two pending
+metric reads were taken first-hand (both UNCHANGED: juiceshop 16/0),
+the close documents were regenerated with the complete evidence, and
+the close was published through the ritual in the same session. The
+public-channel read pattern (scripts/gh_pub.py) stays the fallback for
+any future credential loss.
+
+**The window's deliverables:**
+deliverables/umdr68/ADVISORY_BRIDGE_WIRING_EVIDENCE.md,
+EVIDENCE/advisory_bridge_wiring_matrix.{json,md}, CLOSE_EVIDENCE.json,
+STATUS.md, RESUME.md, PROGRAM_STATE.md.
+
+**Carried forward:** the external chain anchor (umdr60 residual 2,
+needs an authorized target); blind_template_injection (needs a browser
+channel); activating a real provider at the wiring point (the bridge is
+wired; injecting a client is a deployment decision).

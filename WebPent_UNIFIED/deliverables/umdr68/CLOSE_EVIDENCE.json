@@ -1,0 +1,78 @@
+{
+  "window": "UM-DR-68 \u2014 the advisory bridge wiring window",
+  "opened": "2026-12-23",
+  "closed": "2026-12-24",
+  "residual": "the umdr67 close's named candidate: wiring an actual model into the loop's advisory step (the projection is the bounded context; a brain-path decision)",
+  "heads": {
+    "wp1": {
+      "sha": "de33472",
+      "ci": "CI 276 FAILED at the Dependency CVE gate \u2014 three advisories published 2026-12-18..23 (pypdf, transformers, pillow); none from this window's code (the g08-inventory job success, the tests job red at the CVE step)",
+      "battery": "battery 62 (id 51279053861) success: juiceshop 16/0 268.387s vs battery 61's 16/0 269.045s (0.658s faster); the job-log scan clean (every guard counter 0)"
+    },
+    "fix": {
+      "sha": "b51ecea",
+      "ci": "CI 277 (run id 51281566778) completed success (jobs: g08-inventory success, tests success)",
+      "ci_jobs": {
+        "run_id": 51281566778,
+        "run_number": 277,
+        "jobs": [
+          {
+            "name": "g08-inventory",
+            "id": 158410292319,
+            "conclusion": "success"
+          },
+          {
+            "name": "tests",
+            "id": 158410292713,
+            "conclusion": "success"
+          }
+        ]
+      },
+      "ci_jobs_note": null,
+      "nightly": "the Nightly lab canary run 43 (id 51540998276) success",
+      "batteries": "battery 63 (id 51282135136, schedule at 2026-12-23T08:02:56Z) success (job real-ground success): juiceshop 16/0 206.489s; battery 64 (id 51541414003, schedule at 2026-12-24T08:02:15Z) success (job real-ground success): juiceshop 16/0 259.631s"
+    }
+  },
+  "result_regressions": "battery 62 vs 61: juiceshop 16/0 = 16/0 (zero result regressions, 0.658s faster); on the fix head battery 63 juiceshop 16/0 206.489s and battery 64 juiceshop 16/0 259.631s \u2014 zero result regressions across every battery of the window (62, 63, 64 all juiceshop 16/0)",
+  "pending_first_hand": [],
+  "dependency_fix_first": [
+    {
+      "cve": "CVE-2026-150312",
+      "line": "pypdf 6.21.4 -> 7.2.0 \u2014 CLOSED"
+    },
+    {
+      "cve": "CVE-2026-145808",
+      "line": "transformers 5.15.0 -> 5.25.0 \u2014 CLOSED, unlocked through sentence-transformers 6.1.0 -> 6.3.0"
+    },
+    {
+      "cve": "CVE-2026-137940",
+      "line": "pillow 13.0.0 \u2014 WAIVED (scripts/quality/cve_allowlist.json): no fix version, the only 13.x on PyPI, a pure transitive entry with no direct import anywhere"
+    }
+  ],
+  "declared_thaws_same_commit": [
+    "src/webpent/production/autonomous_validation_v1.py"
+  ],
+  "new_pinned_module": "src/webpent/production/advisory_selection_bridge.py (a NEW manifest entry; its ONE broad handler registered in the broad-exceptions gate)",
+  "version": "v0.59.0 (unchanged; dependency bumps only)",
+  "measured": {
+    "matrix_decisions": 3,
+    "before_advisory_consulted": false,
+    "after_advisory_consulted": true,
+    "after_hints_proposed": 3,
+    "after_hints_honored": 3,
+    "executed_selections_before_equals_after": "3 = 3",
+    "new_tests": 13,
+    "adjacent_suites_together": 82
+  },
+  "the_law_unchanged": "the hint is ADVISORY ONLY \u2014 step honors it solely within its own adaptive order over the one experiment ledger; the executed experiment still comes from the deterministic selector",
+  "carried_forward": [
+    "UM-DR-60 residual 2 \u2014 a first real chain anchor on an authorized external target (needs an authorized target)",
+    "blind_template_injection \u2014 needs a browser channel",
+    "activating a real provider at the wiring point (the bridge is wired; injecting a client is a deployment decision)"
+  ],
+  "read_from": {
+    "wp_head": "authenticated GitHub API on 2026-12-23 (first-hand; saved under download/umdr68)",
+    "fix_head": "run conclusions, nightly and CI jobs: the public anonymous GitHub API (cache finalised 2026-12-24T21:43:22Z; the stored PAT was rejected 401 on 2026-12-23/24); the batteries' job logs (the metric lines) were read with the RESTORED token on 2026-12-25 (gh53 joblog)"
+  },
+  "close_commit": "gates-verified locally; the rejected-PAT blocker (2026-12-23/24) was RESOLVED on 2026-12-25 when a valid token was provided; the ritual push follows this regeneration in the same session. The patch copy stays under download/umdr68/CLOSE_PATCH/ as the recovery artifact."
+}
