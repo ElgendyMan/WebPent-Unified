@@ -1,0 +1,733 @@
+{
+ "schema": "umdr70-behind-the-wall-coverage-matrix/1.0.0",
+ "window": "UM-DR-70",
+ "environment": {
+  "source_head": "ed8b0410e2e341929734bd48a7f4cecddea40daa",
+  "tested_head": "ed8b0410e2e341929734bd48a7f4cecddea40daa",
+  "note": "WP-1 head ed8b041 (pushed via the ritual); WP-2 added no code",
+  "lab": "WebGoat v2026.4 jar (sha256 846dd1d60692558fcab42627e561db2dd22d49fed1eeac68b6cbea088bf13e00) on http://127.0.0.1:8080 — NOT the battery image (v2026.5 by digest)",
+  "jdk": "Temurin 25.0.5.1+2",
+  "python": "project .venv",
+  "tools": "sqlmap 1.10.11 + dalfox 3.3.0 on PATH (both UNINVOKED: 0 calls)",
+  "crawler": "katana absent locally -> bounded HTTP fallback",
+  "date_utc": "2026-12-25"
+ },
+ "lab_identity_first_hand": {
+  "register_status": 302,
+  "form_login_code_and_probe": [
+   302,
+   404
+  ],
+  "identity_file_deleted": true,
+  "caveat": "the probe path returned 404 (a wrong probe path) — the lab identity's validity is NOT independently confirmed; WebGoat redirects (302) on success AND on failure"
+ },
+ "battery_66_reference": {
+  "run_id": 51758875363,
+  "head_sha": "cf01276",
+  "conclusion": "success",
+  "artifact": {
+   "id": 17838051857,
+   "bytes": 359716,
+   "sha256": "6be371eb43acaf7aca6732332a8cd7ad299b72f4a91dbe6afec294772d830ed5"
+  },
+  "rows": {
+   "juiceshop": {
+    "record": "run_files/juiceshop_run1.json",
+    "sha256": "de76f69280ee7bffbae7e1a274f6ab7bfdf6b80be1e7ef005b8910d4677b1785",
+    "findings_total": 16,
+    "findings_confirmed": 0,
+    "injection_points_recorded": 69,
+    "candidates_with_injection_points": 5,
+    "tool_invocations": {
+     "sqlmap": 7,
+     "dalfox": 3
+    },
+    "tool_verdicts_pending": 10,
+    "tool_verdicts_failure": {
+     "tool_no_marker": 9,
+     "auth_required": 1
+    },
+    "identity_status": "CREATED",
+    "identity_cause": null,
+    "bridge_surfaces": null,
+    "bridge_carriers": null,
+    "bridge_reasons": null,
+    "elapsed_s": 210.71,
+    "measured_at_utc": "2026-12-25T09:01:47.453550+00:00"
+   },
+   "webgoat": {
+    "record": "run_files/webgoat_run1.json",
+    "sha256": "906cc97e8614512f044609e3bd96ed2508600718138cdffd8901ecf3fe050dcb",
+    "findings_total": 0,
+    "findings_confirmed": 0,
+    "injection_points_recorded": 46,
+    "candidates_with_injection_points": 0,
+    "tool_invocations": {
+     "sqlmap": 0,
+     "dalfox": 0
+    },
+    "tool_verdicts_pending": 0,
+    "tool_verdicts_failure": {},
+    "identity_status": "BLOCKED",
+    "identity_cause": "registration_endpoint_not_discovered",
+    "bridge_surfaces": null,
+    "bridge_carriers": null,
+    "bridge_reasons": null,
+    "elapsed_s": 4.236,
+    "measured_at_utc": "2026-12-25T09:01:52.108372+00:00"
+   },
+   "dvwa": {
+    "record": "run_files/dvwa_run1.json",
+    "sha256": "8ec3cdc62bfea117d59eb2797be6f67127168a851be732cbbbf153dcba29ef2b",
+    "findings_total": 0,
+    "findings_confirmed": 0,
+    "injection_points_recorded": 49,
+    "candidates_with_injection_points": 0,
+    "tool_invocations": {
+     "sqlmap": 0,
+     "dalfox": 0
+    },
+    "tool_verdicts_pending": 0,
+    "tool_verdicts_failure": {},
+    "identity_status": "BLOCKED",
+    "identity_cause": "registration_endpoint_not_discovered",
+    "bridge_surfaces": null,
+    "bridge_carriers": null,
+    "bridge_reasons": null,
+    "elapsed_s": 4.315,
+    "measured_at_utc": "2026-12-25T09:01:56.704518+00:00"
+   }
+  },
+  "read": "re-read first-hand from the artifact on 2026-12-27",
+  "webgoat": "46 recorded injection points -> 0 candidates",
+  "dvwa": "49 recorded injection points -> 0 candidates",
+  "juiceshop": "16/0",
+  "channel": "OFF"
+ },
+ "rows": [
+  {
+   "row": "off",
+   "channel_69": "OFF (no identity file)",
+   "record": "off/webgoat_run70.json",
+   "campaign_rc": 0,
+   "elapsed_s": 5.193,
+   "measured_at_utc": "2026-12-25T12:38:04.564388+00:00",
+   "identity_label": "synthetic-account",
+   "identity_status": "BLOCKED",
+   "identity_cause": "registration_endpoint_not_discovered",
+   "provisioned_status": null,
+   "provisioned_cause": null,
+   "provisioned_login_candidates": 0,
+   "injection_points_recorded": 46,
+   "observations_recorded": 198,
+   "candidates_with_injection_points": 0,
+   "candidates_without_injection_point": 0,
+   "form_surface_bridge": {
+    "schema": "umdr70-form-surface-bridge/1.0.0",
+    "window": "UM-DR-70",
+    "passes": 1,
+    "surfaces": 0,
+    "carriers": 0,
+    "sqli": 0,
+    "xss": 0,
+    "merged_bullets": 0,
+    "reasons": {
+     "no_form_surface_recorded": 1
+    },
+    "bound": 6,
+    "transformer_bound": 3,
+    "determinism": "every count is a function of the recorded form surfaces and the ledger (L8) — never of a clock"
+   },
+   "tool_invocations": {
+    "sqlmap": 0,
+    "dalfox": 0
+   },
+   "tool_verdicts": [],
+   "findings_total": 0,
+   "findings_confirmed": 0,
+   "secret_hits": 0,
+   "files_scanned": null
+  },
+  {
+   "row": "on",
+   "channel_69": "lit for the single request — temporary identity file, deleted",
+   "record": "on/webgoat_run70.json",
+   "campaign_rc": 0,
+   "elapsed_s": 5.179,
+   "measured_at_utc": "2026-12-25T12:38:10.052694+00:00",
+   "identity_label": "synthetic-account",
+   "identity_status": "BLOCKED",
+   "identity_cause": "registration_endpoint_not_discovered",
+   "provisioned_status": "BLOCKED",
+   "provisioned_cause": "login_endpoint_not_discovered",
+   "provisioned_login_candidates": 0,
+   "injection_points_recorded": 46,
+   "observations_recorded": 198,
+   "candidates_with_injection_points": 0,
+   "candidates_without_injection_point": 0,
+   "form_surface_bridge": {
+    "schema": "umdr70-form-surface-bridge/1.0.0",
+    "window": "UM-DR-70",
+    "passes": 1,
+    "surfaces": 0,
+    "carriers": 0,
+    "sqli": 0,
+    "xss": 0,
+    "merged_bullets": 0,
+    "reasons": {
+     "no_form_surface_recorded": 1
+    },
+    "bound": 6,
+    "transformer_bound": 3,
+    "determinism": "every count is a function of the recorded form surfaces and the ledger (L8) — never of a clock"
+   },
+   "tool_invocations": {
+    "sqlmap": 0,
+    "dalfox": 0
+   },
+   "tool_verdicts": [],
+   "findings_total": 0,
+   "findings_confirmed": 0,
+   "secret_hits": 0,
+   "files_scanned": null
+  },
+  {
+   "row": "wrong",
+   "channel_69": "lit for the single request — temporary identity file, deleted, WRONG password",
+   "record": "wrong/webgoat_run70.json",
+   "campaign_rc": 0,
+   "elapsed_s": 5.074,
+   "measured_at_utc": "2026-12-25T12:38:15.378135+00:00",
+   "identity_label": "synthetic-account",
+   "identity_status": "BLOCKED",
+   "identity_cause": "registration_endpoint_not_discovered",
+   "provisioned_status": "BLOCKED",
+   "provisioned_cause": "login_endpoint_not_discovered",
+   "provisioned_login_candidates": 0,
+   "injection_points_recorded": 46,
+   "observations_recorded": 198,
+   "candidates_with_injection_points": 0,
+   "candidates_without_injection_point": 0,
+   "form_surface_bridge": {
+    "schema": "umdr70-form-surface-bridge/1.0.0",
+    "window": "UM-DR-70",
+    "passes": 1,
+    "surfaces": 0,
+    "carriers": 0,
+    "sqli": 0,
+    "xss": 0,
+    "merged_bullets": 0,
+    "reasons": {
+     "no_form_surface_recorded": 1
+    },
+    "bound": 6,
+    "transformer_bound": 3,
+    "determinism": "every count is a function of the recorded form surfaces and the ledger (L8) — never of a clock"
+   },
+   "tool_invocations": {
+    "sqlmap": 0,
+    "dalfox": 0
+   },
+   "tool_verdicts": [],
+   "findings_total": 0,
+   "findings_confirmed": 0,
+   "secret_hits": 0,
+   "files_scanned": null
+  }
+ ],
+ "before_after": {
+  "before": "0 candidates (battery 66; the local off row: 46 points -> 0 candidates)",
+  "after": "46 points -> 0 candidates",
+  "met": false,
+  "named_gap": "provisioned_attempt BLOCKED: login_endpoint_not_discovered (login candidates discovered: 0)",
+  "second_order_reading_unmeasured": "_login speaks JSON (src/webpent/shared/identity_acquisition.py:799-805) while the lab's login is form-encoded (the B2.1 adapter's own contract)",
+  "dvwa": "not runnable locally (no PHP/MariaDB/docker) — named, not measured"
+ },
+ "ci_wp_head_281": {
+  "run_id": 51785820035,
+  "run_number": 281,
+  "event": "push",
+  "head_sha": "ed8b0410e2e341929734bd48a7f4cecddea40daa",
+  "conclusion": "success",
+  "created_at": "2026-12-25T12:34:15Z",
+  "jobs": [
+   {
+    "id": 160095573471,
+    "name": "g08-inventory",
+    "conclusion": "success",
+    "steps": 6
+   },
+   {
+    "id": 160095573857,
+    "name": "tests",
+    "conclusion": "success",
+    "steps": 27
+   }
+  ],
+  "read": "first-hand from the API on 2026-12-27 (gh62.py run/jobs)",
+  "note": "tests: static gates, CVE gate, secret scan, full regression suite, build-info honesty — all steps success"
+ },
+ "battery_67": {
+  "run_id": 51786768861,
+  "event": "workflow_dispatch",
+  "head_sha": "ed8b0410e2e341929734bd48a7f4cecddea40daa",
+  "job_id": 160098604584,
+  "conclusion": "success",
+  "artifact": {
+   "id": 17849581080,
+   "name": "umdr53-real-ground-evidence",
+   "bytes": 360275,
+   "sha256": "43c297756c7fb3a048fd034f3f6127741fe7381078840b3846a45f9546928639"
+  },
+  "rows": {
+   "juiceshop": {
+    "record": "run_files/juiceshop_run1.json",
+    "sha256": "c027a569e13572380e789837fd9677c3d954d7c22dc205692eeb94f68127149f",
+    "findings_total": 16,
+    "findings_confirmed": 0,
+    "injection_points_recorded": 69,
+    "candidates_with_injection_points": 5,
+    "tool_invocations": {
+     "sqlmap": 7,
+     "dalfox": 3
+    },
+    "tool_verdicts_pending": 10,
+    "tool_verdicts_failure": {
+     "tool_no_marker": 9,
+     "auth_required": 1
+    },
+    "identity_status": "CREATED",
+    "identity_cause": null,
+    "bridge_surfaces": 0,
+    "bridge_carriers": 0,
+    "bridge_reasons": {
+     "no_form_surface_recorded": 1
+    },
+    "elapsed_s": 338.352,
+    "measured_at_utc": "2026-12-25T12:49:41.110944+00:00"
+   },
+   "webgoat": {
+    "record": "run_files/webgoat_run1.json",
+    "sha256": "971fecbb96e6e193e73d83c361c7834d9aa7ea1aa6b45f133ee9143b4969c3c3",
+    "findings_total": 0,
+    "findings_confirmed": 0,
+    "injection_points_recorded": 46,
+    "candidates_with_injection_points": 0,
+    "tool_invocations": {
+     "sqlmap": 0,
+     "dalfox": 0
+    },
+    "tool_verdicts_pending": 0,
+    "tool_verdicts_failure": {},
+    "identity_status": "BLOCKED",
+    "identity_cause": "registration_endpoint_not_discovered",
+    "bridge_surfaces": 0,
+    "bridge_carriers": 0,
+    "bridge_reasons": {
+     "no_form_surface_recorded": 1
+    },
+    "elapsed_s": 5.662,
+    "measured_at_utc": "2026-12-25T12:49:47.303762+00:00"
+   },
+   "dvwa": {
+    "record": "run_files/dvwa_run1.json",
+    "sha256": "89d5ae2ccb9271f7dcca966062ba75096141e42c1f96e3216e0d99652a393ede",
+    "findings_total": 0,
+    "findings_confirmed": 0,
+    "injection_points_recorded": 49,
+    "candidates_with_injection_points": 0,
+    "tool_invocations": {
+     "sqlmap": 0,
+     "dalfox": 0
+    },
+    "tool_verdicts_pending": 0,
+    "tool_verdicts_failure": {},
+    "identity_status": "BLOCKED",
+    "identity_cause": "registration_endpoint_not_discovered",
+    "bridge_surfaces": 2,
+    "bridge_carriers": 0,
+    "bridge_reasons": {
+     "no_authenticated_campaign_session": 1
+    },
+    "elapsed_s": 5.744,
+    "measured_at_utc": "2026-12-25T12:49:53.418305+00:00"
+   }
+  },
+  "read": "the artifact downloaded and read first-hand on 2026-12-27 (gh62.py artifact_dl)"
+ },
+ "raw_evidence_manifest": [
+  {
+   "file": "off/webgoat_run70.json",
+   "bytes": 3638,
+   "sha256": "3756de70d875754974dad5d7846d6f7a30b2cd4316aa38360c34aeb4f9336fa9"
+  },
+  {
+   "file": "on/webgoat_run70.json",
+   "bytes": 4154,
+   "sha256": "39aafe62e85ab964cecd47de1576625213283a9810d9fa2b8ef38493256d3958"
+  },
+  {
+   "file": "wrong/webgoat_run70.json",
+   "bytes": 4154,
+   "sha256": "e37c4b966416ec31fc59fe873ea617a324ed1c5a5a977eac45a2f0b015450ba5"
+  }
+ ],
+ "battery_68_69": {
+  "68": {
+   "run_id": 51918600071,
+   "event": "schedule",
+   "created_at": "2026-12-26T07:57:56Z",
+   "job_id": 160520266710,
+   "conclusion": "success",
+   "artifact": {
+    "id": 17900558845,
+    "bytes": 360250,
+    "sha256": "b34fb147121d27b8355e2edd80e9966ff338d21d422d62dd59c7966579383ed1"
+   },
+   "rows": {
+    "juiceshop": {
+     "record": "run_files/juiceshop_run1.json",
+     "sha256": "6abac909dff09d561714573ee9135897c81e4bd9c9849e77705ea50738035643",
+     "findings_total": 16,
+     "findings_confirmed": 0,
+     "injection_points_recorded": 69,
+     "candidates_with_injection_points": 5,
+     "tool_invocations": {
+      "sqlmap": 7,
+      "dalfox": 3
+     },
+     "tool_verdicts_pending": 10,
+     "tool_verdicts_failure": {
+      "auth_required": 1,
+      "tool_no_marker": 9
+     },
+     "identity_status": "CREATED",
+     "identity_cause": null,
+     "bridge_surfaces": 0,
+     "bridge_carriers": 0,
+     "bridge_reasons": {
+      "no_form_surface_recorded": 1
+     },
+     "elapsed_s": 237.199,
+     "measured_at_utc": "2026-12-26T08:03:51.915923+00:00"
+    },
+    "webgoat": {
+     "record": "run_files/webgoat_run1.json",
+     "sha256": "232bc3e2b718270a189dd3832c633354f0abe66e88098db155cf7925f0855d8d",
+     "findings_total": 0,
+     "findings_confirmed": 0,
+     "injection_points_recorded": 46,
+     "candidates_with_injection_points": 0,
+     "tool_invocations": {
+      "sqlmap": 0,
+      "dalfox": 0
+     },
+     "tool_verdicts_pending": 0,
+     "tool_verdicts_failure": {},
+     "identity_status": "BLOCKED",
+     "identity_cause": "registration_endpoint_not_discovered",
+     "bridge_surfaces": 0,
+     "bridge_carriers": 0,
+     "bridge_reasons": {
+      "no_form_surface_recorded": 1
+     },
+     "elapsed_s": 4.568,
+     "measured_at_utc": "2026-12-26T08:03:56.814006+00:00"
+    },
+    "dvwa": {
+     "record": "run_files/dvwa_run1.json",
+     "sha256": "a5c10b08e3ab9b4244c002a59908112189f3f7848f5d0b2d7bcf47f8a23f8f0a",
+     "findings_total": 0,
+     "findings_confirmed": 0,
+     "injection_points_recorded": 49,
+     "candidates_with_injection_points": 0,
+     "tool_invocations": {
+      "sqlmap": 0,
+      "dalfox": 0
+     },
+     "tool_verdicts_pending": 0,
+     "tool_verdicts_failure": {},
+     "identity_status": "BLOCKED",
+     "identity_cause": "registration_endpoint_not_discovered",
+     "bridge_surfaces": 2,
+     "bridge_carriers": 0,
+     "bridge_reasons": {
+      "no_authenticated_campaign_session": 1
+     },
+     "elapsed_s": 4.687,
+     "measured_at_utc": "2026-12-26T08:04:01.711874+00:00"
+    }
+   },
+   "read": "the artifact downloaded and read first-hand on 2026-12-27"
+  },
+  "69": {
+   "run_id": 52078239872,
+   "event": "schedule",
+   "created_at": "2026-12-27T07:58:32Z",
+   "job_id": 161028585392,
+   "conclusion": "success",
+   "artifact": {
+    "id": 17963802117,
+    "bytes": 359836,
+    "sha256": "041e94546ae3da22cd28bb9cf13732b4ffa6abccf8219c74558605dde2199c12"
+   },
+   "rows": {
+    "juiceshop": {
+     "record": "run_files/juiceshop_run1.json",
+     "sha256": "21fbe9621633b5e93094eb38800e2aa91fa5f30c0adb055dddf45574e4e4dde4",
+     "findings_total": 16,
+     "findings_confirmed": 0,
+     "injection_points_recorded": 69,
+     "candidates_with_injection_points": 5,
+     "tool_invocations": {
+      "sqlmap": 7,
+      "dalfox": 3
+     },
+     "tool_verdicts_pending": 10,
+     "tool_verdicts_failure": {
+      "tool_no_marker": 9,
+      "auth_required": 1
+     },
+     "identity_status": "CREATED",
+     "identity_cause": null,
+     "bridge_surfaces": 0,
+     "bridge_carriers": 0,
+     "bridge_reasons": {
+      "no_form_surface_recorded": 1
+     },
+     "elapsed_s": 249.91,
+     "measured_at_utc": "2026-12-27T08:04:31.462753+00:00"
+    },
+    "webgoat": {
+     "record": "run_files/webgoat_run1.json",
+     "sha256": "751f9d7a0ead8c5335400d6518821cba9e841d9061d1f0a8cd16e9a0b7863489",
+     "findings_total": 0,
+     "findings_confirmed": 0,
+     "injection_points_recorded": 46,
+     "candidates_with_injection_points": 0,
+     "tool_invocations": {
+      "sqlmap": 0,
+      "dalfox": 0
+     },
+     "tool_verdicts_pending": 0,
+     "tool_verdicts_failure": {},
+     "identity_status": "BLOCKED",
+     "identity_cause": "registration_endpoint_not_discovered",
+     "bridge_surfaces": 0,
+     "bridge_carriers": 0,
+     "bridge_reasons": {
+      "no_form_surface_recorded": 1
+     },
+     "elapsed_s": 5.367,
+     "measured_at_utc": "2026-12-27T08:04:37.226042+00:00"
+    },
+    "dvwa": {
+     "record": "run_files/dvwa_run1.json",
+     "sha256": "12a05d10838830aa041533b9dbf1532c6dd72679ff7d7cad4d2f53f46f01b3fc",
+     "findings_total": 0,
+     "findings_confirmed": 0,
+     "injection_points_recorded": 49,
+     "candidates_with_injection_points": 0,
+     "tool_invocations": {
+      "sqlmap": 0,
+      "dalfox": 0
+     },
+     "tool_verdicts_pending": 0,
+     "tool_verdicts_failure": {},
+     "identity_status": "BLOCKED",
+     "identity_cause": "registration_endpoint_not_discovered",
+     "bridge_surfaces": 2,
+     "bridge_carriers": 0,
+     "bridge_reasons": {
+      "no_authenticated_campaign_session": 1
+     },
+     "elapsed_s": 5.522,
+     "measured_at_utc": "2026-12-27T08:04:43.008610+00:00"
+    }
+   },
+   "read": "the artifact downloaded and read first-hand on 2026-12-27"
+  }
+ },
+ "job_log_identity_material_scan": {
+  "scanner": "scripts/umdr70_joblog_scan.py",
+  "patterns": [
+   "password_like_assignment",
+   "identity_file_path",
+   "session_cookie_value",
+   "bearer_token_value",
+   "jwt",
+   "github_pat"
+  ],
+  "logs": {
+   "b67": {
+    "job_id": 160098604584,
+    "lines": 1918,
+    "masked_lines": 6,
+    "hits": 0
+   },
+   "b68": {
+    "job_id": 160520266710,
+    "lines": 1915,
+    "masked_lines": 6,
+    "hits": 0
+   },
+   "b69": {
+    "job_id": 161028585392,
+    "lines": 1811,
+    "masked_lines": 6,
+    "hits": 0
+   },
+   "ci281_tests": {
+    "job_id": 160095573857,
+    "lines": 6002,
+    "masked_lines": 3,
+    "hits": 0
+   },
+   "ci281_g08": {
+    "job_id": 160095573471,
+    "lines": 617,
+    "masked_lines": 3,
+    "hits": 0
+   }
+  },
+  "masked_note": "the masked lines are GitHub's own redactions (checkout extraheader, github-token, token) and the workflow's own mask commands — no identity material"
+ },
+ "b2_1_authwall_67": {
+  "schema": "umdr53-authwall/1.0.0",
+  "measured_at_utc": "2026-12-25T12:49:54.821140+00:00",
+  "base_url": "http://127.0.0.1:8080",
+  "authorization": "legal workflow only — the lab's own registration + login features; no wall bypass",
+  "login_workflow": "registered+logged_in",
+  "wall_enforced": true,
+  "coverage": {
+   "anonymous": {
+    "probed": 4,
+    "denied": 4,
+    "served": 0
+   },
+   "authenticated": {
+    "probed": 4,
+    "served": 3,
+    "denied": 1,
+    "lesson_paths_enumerated": 0
+   }
+  },
+  "b2_1_verdict": "VERIFIED (behind the wall measured with the lab's own legal session)",
+  "requests": [
+   {
+    "phase": "anonymous_probe",
+    "method": "GET",
+    "url": "http://127.0.0.1:8080/WebGoat/start.mvc",
+    "status": 200,
+    "final_url": "http://127.0.0.1:8080/WebGoat/login",
+    "body_length": 1929,
+    "cookies_used": [],
+    "set_cookie_names": []
+   },
+   {
+    "phase": "anonymous_probe",
+    "method": "GET",
+    "url": "http://127.0.0.1:8080/WebGoat/welcome.mvc",
+    "status": 200,
+    "final_url": "http://127.0.0.1:8080/WebGoat/login",
+    "body_length": 1929,
+    "cookies_used": [],
+    "set_cookie_names": []
+   },
+   {
+    "phase": "anonymous_probe",
+    "method": "GET",
+    "url": "http://127.0.0.1:8080/WebGoat/service/lessonmenu.mvc",
+    "status": 200,
+    "final_url": "http://127.0.0.1:8080/WebGoat/login",
+    "body_length": 1929,
+    "cookies_used": [],
+    "set_cookie_names": []
+   },
+   {
+    "phase": "anonymous_probe",
+    "method": "GET",
+    "url": "http://127.0.0.1:8080/WebGoat/service/lessonoverview.mvc/",
+    "status": 200,
+    "final_url": "http://127.0.0.1:8080/WebGoat/login",
+    "body_length": 1929,
+    "cookies_used": [],
+    "set_cookie_names": []
+   },
+   {
+    "phase": "register",
+    "method": "POST",
+    "url": "http://127.0.0.1:8080/WebGoat/register.mvc",
+    "status": 200,
+    "final_url": "http://127.0.0.1:8080/WebGoat/start.mvc?username=umdr53-scout-1921a6c0#lesson/WebGoatIntroduction.lesson",
+    "body_length": 17258,
+    "cookies_used": [],
+    "set_cookie_names": [
+     "JSESSIONID"
+    ]
+   },
+   {
+    "phase": "login",
+    "method": "POST",
+    "url": "http://127.0.0.1:8080/WebGoat/login",
+    "status": 200,
+    "final_url": "http://127.0.0.1:8080/WebGoat/start.mvc?username=umdr53-scout-1921a6c0#lesson/WebGoatIntroduction.lesson",
+    "body_length": 17258,
+    "cookies_used": [],
+    "set_cookie_names": []
+   },
+   {
+    "phase": "authenticated_probe",
+    "method": "GET",
+    "url": "http://127.0.0.1:8080/WebGoat/start.mvc",
+    "status": 200,
+    "final_url": "http://127.0.0.1:8080/WebGoat/start.mvc",
+    "body_length": 17258,
+    "cookies_used": [
+     "JSESSIONID"
+    ],
+    "set_cookie_names": []
+   },
+   {
+    "phase": "authenticated_probe",
+    "method": "GET",
+    "url": "http://127.0.0.1:8080/WebGoat/welcome.mvc",
+    "status": 200,
+    "final_url": "http://127.0.0.1:8080/WebGoat/start.mvc?username=umdr53-scout-1921a6c0#lesson/WebGoatIntroduction.lesson",
+    "body_length": 17258,
+    "cookies_used": [
+     "JSESSIONID"
+    ],
+    "set_cookie_names": []
+   },
+   {
+    "phase": "authenticated_probe",
+    "method": "GET",
+    "url": "http://127.0.0.1:8080/WebGoat/service/lessonmenu.mvc",
+    "status": 200,
+    "final_url": "http://127.0.0.1:8080/WebGoat/service/lessonmenu.mvc",
+    "body_length": 9602,
+    "cookies_used": [
+     "JSESSIONID"
+    ],
+    "set_cookie_names": []
+   },
+   {
+    "phase": "authenticated_probe",
+    "method": "GET",
+    "url": "http://127.0.0.1:8080/WebGoat/service/lessonoverview.mvc/",
+    "status": 404,
+    "final_url": "http://127.0.0.1:8080/WebGoat/service/lessonoverview.mvc/",
+    "body_length": 13938,
+    "cookies_used": [
+     "JSESSIONID"
+    ],
+    "set_cookie_names": []
+   }
+  ],
+  "lesson_paths_sample": [],
+  "measured_by": "scripts/umdr53_w2_webgoat_authwall.py",
+  "elapsed_s": 1.023,
+  "username_shape": "umdr53-scout-<hex>"
+ }
+}

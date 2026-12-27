@@ -1,0 +1,77 @@
+{
+ "window": "UM-DR-70",
+ "date": "2026-12-25 (closed); CI and battery readings first-hand 2026-12-27",
+ "status": "CLOSED — the register entry is appended; the docs-only close push follows via the ritual and its CI run is read from the API after the push",
+ "source_head": "ed8b0410e2e341929734bd48a7f4cecddea40daa",
+ "tested_head": "ed8b0410e2e341929734bd48a7f4cecddea40daa",
+ "environment": {
+  "note": "WP-1 head ed8b041 (pushed via the ritual); WP-2 added no code; the close is docs-only",
+  "lab": "WebGoat v2026.4 jar (sha256 846dd1d60692558fcab42627e561db2dd22d49fed1eeac68b6cbea088bf13e00) on http://127.0.0.1:8080 — NOT the battery image (v2026.5 by digest)",
+  "jdk": "Temurin 25.0.5.1+2",
+  "python": "project .venv",
+  "tools": "sqlmap 1.10.11 + dalfox 3.3.0 on PATH (both UNINVOKED in the WP-2 rows: 0 calls)",
+  "crawler": "katana absent locally -> bounded HTTP fallback",
+  "date_utc": "WP-2 measured 2026-12-25T12:37:58Z; artifacts read 2026-12-27",
+  "environment_restored": "sandbox recycled mid-window: repo restored from the public remote, frozen manifest re-verified (671 MATCH), venv rebuilt with uv sync"
+ },
+ "raw_evidence_manifest": [
+  {
+   "file": "run_files/off/webgoat_run70.json",
+   "bytes": 3638,
+   "sha256": "3756de70d875754974dad5d7846d6f7a30b2cd4316aa38360c34aeb4f9336fa9"
+  },
+  {
+   "file": "run_files/on/webgoat_run70.json",
+   "bytes": 4154,
+   "sha256": "39aafe62e85ab964cecd47de1576625213283a9810d9fa2b8ef38493256d3958"
+  },
+  {
+   "file": "run_files/wrong/webgoat_run70.json",
+   "bytes": 4154,
+   "sha256": "e37c4b966416ec31fc59fe873ea617a324ed1c5a5a977eac45a2f0b015450ba5"
+  },
+  {
+   "file": "run_files/summary.json",
+   "bytes": 10854,
+   "sha256": "5b054da45ddaf43034d0d9552f8d1034a5a60df790779e56641fe9f5ff40f645"
+  }
+ ],
+ "gates": {
+  "G1_measured_candidates_behind_the_wall": {
+   "status": "GAP_NAMED (0 -> 0)",
+   "before_after": {
+    "before": "0 candidates (battery 66; the local off row: 46 points -> 0 candidates)",
+    "after": "46 points -> 0 candidates",
+    "met": false,
+    "named_gap": "provisioned_attempt BLOCKED: login_endpoint_not_discovered (login candidates discovered: 0)",
+    "second_order_reading_unmeasured": "_login speaks JSON (src/webpent/shared/identity_acquisition.py:799-805) while the lab's login is form-encoded (the B2.1 adapter's own contract)",
+    "dvwa": "not runnable locally (no PHP/MariaDB/docker) — named, not measured; the battery row shows the bridge's own reason there (surfaces 2 -> no_authenticated_campaign_session)"
+   }
+  },
+  "G2_zero_application_knowledge": "met (no lab/app/parameter literal in the bridge; 23 tests in ed8b041; the battery's zero-knowledge gate step success)",
+  "G3_default_off_and_secrets_law": "met (default authorized_identity_file=\"\"; identity-material hits 0 in every record, matrix, trace and job log; the temporary identity file deleted; the battery channel OFF — webgoat/dvwa 0/0 on batteries 66/67/68/69)",
+  "G4_zero_regressions": {
+   "met": true,
+   "battery_67_vs_66": "juiceshop 16/0 vs 16/0; webgoat 46->0 vs 46->0; dvwa 49->0 vs 49->0; 10 verdicts, all Pending and det=False (9 tool_no_marker + 1 auth_required); the juiceshop campaign elapsed 338.352 s vs 210.710 s (slower by 127.642 s — runner load)",
+   "scheduled_68_69": "identical rows on the same head (2026-12-26 and 2026-12-27) — zero regressions across every battery of the window",
+   "evidence": "EVIDENCE/battery_rows.json (run ids, artifact ids, per-record sha256)"
+  },
+  "G5_ci_green_on_wp_and_close_head": {
+   "wp_head": "CI #281 (run 51785820035, event push) conclusion success — g08-inventory and tests (27 steps) both success, read first-hand 2026-12-27",
+   "close_head": "the docs-only close push follows via the ritual; its CI run is read from the API to its conclusion before the window is reported closed (RESUME.md names it as the next session's first step)"
+  },
+  "G6_ritual": "WP-1 done (re-pin + new pin in the same commit, DR-009 1345->1350 pin 31 unchanged, manifest_digest re-bound, local gates EXIT=0, push ritual PASS); the close push follows the same ritual",
+  "G7_deliverables": "complete set written (this file + BEHIND_THE_WALL_COVERAGE_EVIDENCE.md + EVIDENCE/* + STATUS.md + RESUME.md + PROGRAM_STATE.md + run_files/*); the register entry is appended"
+ },
+ "v0.59.0": "stands — no new release",
+ "battery_67_rows": "read first-hand from the artifact 17849581080: {\"juiceshop\": {\"findings_total\": 16, \"findings_confirmed\": 0, \"injection_points_recorded\": 69, \"candidates_with_injection_points\": 5, \"tool_invocations\": {\"sqlmap\": 7, \"dalfox\": 3}, \"bridge_reasons\": {\"no_form_surface_recorded\": 1}}, \"webgoat\": {\"findings_total\": 0, \"findings_confirmed\": 0, \"injection_points_recorded\": 46, \"candidates_with_injection_points\": 0, \"tool_invocations\": {\"sqlmap\": 0, \"dalfox\": 0}, \"bridge_reasons\": {\"no_form_surface_recorded\": 1}}, \"dvwa\": {\"findings_total\": 0, \"findings_confirmed\": 0, \"injection_points_recorded\": 49, \"candidates_with_injection_points\": 0, \"tool_invocations\": {\"sqlmap\": 0, \"dalfox\": 0}, \"bridge_reasons\": {\"no_authenticated_campaign_session\": 1}}}",
+ "job_log_scan": "0 identity-material hits in b67 (1918 lines), b68 (1915), b69 (1811), CI 281 tests (6002) and g08 (617); the masked lines are GitHub's own redactions (scripts/umdr70_joblog_scan.py)",
+ "b2_1_authwall_67": "wall_enforced true; anonymous 4 probed/4 denied; authenticated 4 probed/3 served; verdict VERIFIED (behind the wall measured with the lab's own legal session) (the lab's own legal session; the B2.1 adapter, not the engine channel)",
+ "candidates_to_71": [
+  "the provisioned login on form-based labs — endpoint discovery + form encoding (this window's measured gap)",
+  "the external chain anchor (umdr60 residual 2, an authorized target)",
+  "blind_template_injection (a browser channel)",
+  "the battery-wiring decision (the owner's)",
+  "open form surfaces with no session"
+ ]
+}

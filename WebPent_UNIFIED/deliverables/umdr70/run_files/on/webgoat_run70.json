@@ -1,0 +1,173 @@
+{
+ "schema": "umdr49-real-campaign/1.4.0",
+ "app": "webgoat",
+ "target_url": "http://127.0.0.1:8080",
+ "run": 70,
+ "campaign_id": "umdr49-webgoat-run70-501cbd",
+ "lanes": "ON",
+ "llm": "OFF",
+ "zero_prior_knowledge": true,
+ "measured_at_utc": "2026-12-25T12:38:10.052694+00:00",
+ "elapsed_s": 5.179,
+ "findings_total": 0,
+ "findings_confirmed": 0,
+ "requests_outbound": 93,
+ "requests_used": 93,
+ "phase_costs": {
+  "schema": "umdr54-phase-costs/1.0.0",
+  "armed": true,
+  "phases": {
+   "network": {
+    "requests": 93,
+    "duration_s": 2.755
+   },
+   "validator": {
+    "requests": 0,
+    "duration_s": 0.0
+   },
+   "replay": {
+    "requests": 0,
+    "duration_s": 0.0
+   },
+   "compute": {
+    "requests": 0,
+    "duration_s": 0.211
+   }
+  },
+  "requests_used": 93,
+  "compute_isolation_violations": 0,
+  "determinism": "requests are a function of the request sequence (L8); durations are auxiliary and may overlap"
+ },
+ "supply": {
+  "schema": "umdr55-candidate-supply/1.0.0",
+  "exchanges_observed": 93,
+  "exchanges_outside_target": 0,
+  "injection_points_recorded": 46,
+  "observations_recorded": 198,
+  "by_location": {
+   "query": 40,
+   "body": 158,
+   "cookie": 0,
+   "header": 0,
+   "path": 0
+  },
+  "by_source": {
+   "exposed_by_app": 40,
+   "request_body": 6
+  },
+  "reflections_recorded": 0,
+  "unacknowledged_observations": 0,
+  "excluded_fields_recorded": 152,
+  "candidates": {
+   "seen": 0,
+   "with_injection_points": 0,
+   "without_injection_point": 0
+  },
+  "tool_invocations": {
+   "sqlmap": 0,
+   "dalfox": 0
+  },
+  "tool_verdicts": [],
+  "determinism": "every count is a function of the request sequence and the recorded evidence (L8) \u2014 never of a clock"
+ },
+ "identity_acquisition": {
+  "schema": "umdr69-identity-acquisition/1.1.0",
+  "target_url": "http://127.0.0.1:8080",
+  "identity_label": "synthetic-account",
+  "identity_domain": "example.invalid",
+  "discovery": {
+   "endpoints_scanned": 0,
+   "registration_candidates": [],
+   "login_candidates": [],
+   "identity_candidates": []
+  },
+  "registration": {
+   "attempts": []
+  },
+  "login": {},
+  "verification": {},
+  "requests": {
+   "registration": 0,
+   "login": 0,
+   "verification": 0
+  },
+  "status": "BLOCKED",
+  "cause": "registration_endpoint_not_discovered",
+  "provisioned_attempt": {
+   "schema": "umdr69-identity-acquisition/1.1.0",
+   "target_url": "http://127.0.0.1:8080",
+   "identity_label": "authorized-identity",
+   "discovery": {
+    "endpoints_scanned": 0,
+    "login_candidates": [],
+    "identity_candidates": []
+   },
+   "registration": {
+    "attempts": []
+   },
+   "login": {},
+   "verification": {},
+   "requests": {
+    "registration": 0,
+    "login": 0,
+    "verification": 0
+   },
+   "status": "BLOCKED",
+   "cause": "login_endpoint_not_discovered"
+  }
+ },
+ "form_surface_bridge": {
+  "schema": "umdr70-form-surface-bridge/1.0.0",
+  "window": "UM-DR-70",
+  "passes": 1,
+  "surfaces": 0,
+  "carriers": 0,
+  "sqli": 0,
+  "xss": 0,
+  "merged_bullets": 0,
+  "reasons": {
+   "no_form_surface_recorded": 1
+  },
+  "bound": 6,
+  "transformer_bound": 3,
+  "determinism": "every count is a function of the recorded form surfaces and the ledger (L8) \u2014 never of a clock"
+ },
+ "candidates_with_injection_points": 0,
+ "injection_points_recorded": 46,
+ "tool_invocations": {
+  "sqlmap": 0,
+  "dalfox": 0
+ },
+ "tool_verdicts": [],
+ "field_economics": {
+  "requests_outbound": 93,
+  "confirmed_total": 0,
+  "requests_per_confirmed": null,
+  "per_family": []
+ },
+ "confirmed_detail": [],
+ "findings_detail": [],
+ "summary_keys": {
+  "url": "http://127.0.0.1:8080",
+  "mode": "standard",
+  "authorization": "umdr49-owner-approved-local-lab",
+  "time_budget_s": 3600,
+  "request_budget": 1000,
+  "llm_budget_usd": 5.0,
+  "max_hypotheses": 12,
+  "recursion_limit": 260,
+  "engine": "unified_hunt",
+  "graph_invoked": true,
+  "elapsed_s": 3.9,
+  "requests_used": 93,
+  "llm_calls": 0,
+  "llm_tokens_used": 0,
+  "thread_id": "5839a200-d356-41c3-b9f6-7fb747a08c51",
+  "engagement_id": "umdr49-webgoat-run70-501cbd",
+  "findings_total": 0,
+  "findings_confirmed": 0,
+  "dynamic_step_budget": 50,
+  "consulted_lessons": true,
+  "detector_results": 0
+ }
+}
