@@ -1,7 +1,7 @@
 {
  "window": "UM-DR-70",
  "date": "2026-12-25 (closed); CI and battery readings first-hand 2026-12-27",
- "status": "CLOSED — the register entry is appended; the docs-only close push follows via the ritual and its CI run is read from the API after the push",
+ "status": "CLOSED — the register entry and this addendum are appended; the close-head CI (#282) read green after the docs-only push; the addendum's own head is read from the API after its push",
  "source_head": "ed8b0410e2e341929734bd48a7f4cecddea40daa",
  "tested_head": "ed8b0410e2e341929734bd48a7f4cecddea40daa",
  "environment": {
@@ -54,14 +54,15 @@
    "met": true,
    "battery_67_vs_66": "juiceshop 16/0 vs 16/0; webgoat 46->0 vs 46->0; dvwa 49->0 vs 49->0; 10 verdicts, all Pending and det=False (9 tool_no_marker + 1 auth_required); the juiceshop campaign elapsed 338.352 s vs 210.710 s (slower by 127.642 s — runner load)",
    "scheduled_68_69": "identical rows on the same head (2026-12-26 and 2026-12-27) — zero regressions across every battery of the window",
-   "evidence": "EVIDENCE/battery_rows.json (run ids, artifact ids, per-record sha256)"
+   "evidence": "EVIDENCE/battery_rows.json (run ids, artifact ids, per-record sha256)",
+   "close_head_70_71_72": "The scheduled batteries on the close head 57b829f — #70 (run 52261963696, 2026-12-28), #71 (run 52486220460, 2026-12-29), #72 (run 52715065191, 2026-12-30) — success, their artifacts downloaded and read first-hand: juiceshop 16/0 (69 points → 5 candidates; sqlmap 7 + dalfox 3; 10 verdicts all Pending and det=False: 9 tool_no_marker + 1 auth_required), webgoat 46 → 0, dvwa 49 → 0 — identical to batteries 66–69; job-log identity-material scan 0 hits (1910/1824/1915 lines, 6 masked each); B2.1 authwall VERIFIED (anonymous 4/4 denied, authenticated 3/4 served). Zero regressions across every battery of the window on both heads."
   },
   "G5_ci_green_on_wp_and_close_head": {
    "wp_head": "CI #281 (run 51785820035, event push) conclusion success — g08-inventory and tests (27 steps) both success, read first-hand 2026-12-27",
-   "close_head": "the docs-only close push follows via the ritual; its CI run is read from the API to its conclusion before the window is reported closed (RESUME.md names it as the next session's first step)"
+   "close_head": "CI #282 (run 52168797283, event push, head 57b829f — the docs-only close): **success** — tests (job 161318753666) and g08-inventory (job 161318754000) both success; read first-hand to the conclusion on 2026-12-30 (the close commit cannot carry its own head's reading)."
   },
   "G6_ritual": "WP-1 done (re-pin + new pin in the same commit, DR-009 1345->1350 pin 31 unchanged, manifest_digest re-bound, local gates EXIT=0, push ritual PASS); the close push follows the same ritual",
-  "G7_deliverables": "complete set written (this file + BEHIND_THE_WALL_COVERAGE_EVIDENCE.md + EVIDENCE/* + STATUS.md + RESUME.md + PROGRAM_STATE.md + run_files/*); the register entry is appended"
+  "G7_deliverables": "complete set written (this file + BEHIND_THE_WALL_COVERAGE_EVIDENCE.md + EVIDENCE/* + STATUS.md + RESUME.md + PROGRAM_STATE.md + run_files/*); the register entry is appended; the addendum (2026-12-30) completes the raw manifest with run_files/summary.json, records the close-head CI and batteries 70-72, and states the WP-3 per-lab effect with the owner's response PENDING"
  },
  "v0.59.0": "stands — no new release",
  "battery_67_rows": "read first-hand from the artifact 17849581080: {\"juiceshop\": {\"findings_total\": 16, \"findings_confirmed\": 0, \"injection_points_recorded\": 69, \"candidates_with_injection_points\": 5, \"tool_invocations\": {\"sqlmap\": 7, \"dalfox\": 3}, \"bridge_reasons\": {\"no_form_surface_recorded\": 1}}, \"webgoat\": {\"findings_total\": 0, \"findings_confirmed\": 0, \"injection_points_recorded\": 46, \"candidates_with_injection_points\": 0, \"tool_invocations\": {\"sqlmap\": 0, \"dalfox\": 0}, \"bridge_reasons\": {\"no_form_surface_recorded\": 1}}, \"dvwa\": {\"findings_total\": 0, \"findings_confirmed\": 0, \"injection_points_recorded\": 49, \"candidates_with_injection_points\": 0, \"tool_invocations\": {\"sqlmap\": 0, \"dalfox\": 0}, \"bridge_reasons\": {\"no_authenticated_campaign_session\": 1}}}",
@@ -73,5 +74,39 @@
   "blind_template_injection (a browser channel)",
   "the battery-wiring decision (the owner's)",
   "open form surfaces with no session"
- ]
+ ],
+ "close_head": "57b829fd1ed69f79319f9a69fbe9cbb75dd360ee",
+ "close_head_ci_282": {
+  "run_id": 52168797283,
+  "run_number": 282,
+  "event": "push",
+  "head_sha": "57b829fd1ed69f79319f9a69fbe9cbb75dd360ee",
+  "conclusion": "success",
+  "created_at": "2026-12-27T20:43:48Z",
+  "updated_at": "2026-12-27T21:18:23Z",
+  "jobs": [
+   {
+    "id": 161318753666,
+    "name": "tests",
+    "conclusion": "success"
+   },
+   {
+    "id": 161318754000,
+    "name": "g08-inventory",
+    "conclusion": "success"
+   }
+  ],
+  "read": "first-hand to the conclusion on 2026-12-30"
+ },
+ "addendum_2026_12_30": {
+  "ci_close_head": "CI #282 (run 52168797283, event push, head 57b829f — the docs-only close): **success** — tests (job 161318753666) and g08-inventory (job 161318754000) both success; read first-hand to the conclusion on 2026-12-30 (the close commit cannot carry its own head's reading).",
+  "batteries_close_head": "The scheduled batteries on the close head 57b829f — #70 (run 52261963696, 2026-12-28), #71 (run 52486220460, 2026-12-29), #72 (run 52715065191, 2026-12-30) — success, their artifacts downloaded and read first-hand: juiceshop 16/0 (69 points → 5 candidates; sqlmap 7 + dalfox 3; 10 verdicts all Pending and det=False: 9 tool_no_marker + 1 auth_required), webgoat 46 → 0, dvwa 49 → 0 — identical to batteries 66–69; job-log identity-material scan 0 hits (1910/1824/1915 lines, 6 masked each); B2.1 authwall VERIFIED (anonymous 4/4 denied, authenticated 3/4 served). Zero regressions across every battery of the window on both heads.",
+  "raw_manifest_completed": "run_files/summary.json sha256 5b054da45ddaf43034d0d9552f8d1034a5a60df790779e56641fe9f5ff40f645",
+  "wp3_owner_response": "PENDING — recorded in the register when given",
+  "precision_notes_opening_entry": [
+   "battery 66 juiceshop: '6 api_issue candidates' = supply.candidates.seen=6 (5 with injection points + 1 without); candidates_with_injection_points=5",
+   "the 10 verdicts: all det=False; precisely 9 tool_no_marker + 1 auth_required (not every one tool_no_marker)",
+   "the matrix generator is scripts/umdr70_close_final2.py (the opening's scripts/umdr70_matrix.py was never written)"
+  ]
+ }
 }
