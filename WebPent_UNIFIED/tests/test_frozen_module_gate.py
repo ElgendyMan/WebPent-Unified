@@ -1919,6 +1919,21 @@ def test_baseline_disagrees_only_on_documented_unfreeze_paths() -> None:
         # baseline drift is already carried by the sets above. Proof:
         # tests/test_umdr70_form_surface_bridge.py.
         | {"src/webpent/agents/validator/form_surface_bridge.py"}
+        # UM-DR-71 (2026-12-30): the provisioned login opens the wall —
+        # THREE declared thaws re-pinned in the same commit by
+        # scripts/refreeze_manifest_umdr71.py:
+        # src/webpent/shared/http_discovery.py (the recorded form gains
+        # its own field types + enctype, additively — the entry above
+        # already carries its baseline drift from the UM-DR-48 thaw);
+        # src/webpent/shared/identity_acquisition.py and
+        # src/webpent/shared/identity_provisioning.py (the provisioned
+        # path's endpoint discovery + form encoding and the operator's
+        # optional login_endpoint declaration — both carried by the
+        # UM-DR-69 set above). The synthetic path and the JSON login are
+        # unchanged. Proof: tests/test_umdr71_login_discovery.py.
+        | {"src/webpent/shared/http_discovery.py",
+           "src/webpent/shared/identity_acquisition.py",
+           "src/webpent/shared/identity_provisioning.py"}
         # UM-DR-60 round 8 (2026-12-11, the owner's decision): a declared
         # re-pin of a file this manifest already carried — the SBOM
         # adjudicator's audit gained --no-deps (the input is the

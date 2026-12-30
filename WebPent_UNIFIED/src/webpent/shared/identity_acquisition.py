@@ -40,13 +40,17 @@ import secrets
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from typing import Any
-from urllib.parse import urlsplit
+from urllib.parse import urljoin, urlsplit
 
 #: The evidence record's schema stamp (it travels inside campaign records).
 #: 1.1.0 (UM-DR-69): the operator-provisioned legal-identity channel joins
 #: the record (``channel`` names which path produced it; the synthetic
 #: path keeps its own shape unchanged).
-SCHEMA = "umdr69-identity-acquisition/1.1.0"
+#: 1.2.0 (UM-DR-71): the provisioned login's endpoint discovery and encoding
+#: join the record additively — the candidate sources (the recorded forms
+#: and the operator's declaration), the encoding each attempt used and
+#: why, and the named rejections where a rule did not apply.
+SCHEMA = "umdr69-identity-acquisition/1.2.0"
 
 #: The record's honest statuses.
 STATUS_CREATED = "CREATED"
@@ -181,6 +185,20 @@ MAX_LOGIN_CANDIDATES = 3
 MAX_VERIFY_PATHS = 3
 MAX_ADAPTIVE_ROUNDS = 2
 REQUEST_TIMEOUT = 15.0
+#: UM-DR-71: the recorded forms the login-endpoint discovery reads (the
+#: bridge's own cap mirrored — one bounded read of the record).
+MAX_LOGIN_FORMS = 100
+#: UM-DR-71: the encodings a login attempt may speak. The form case is the
+#: HTML default (``enctype`` absent or ``application/x-www-form-urlencoded``);
+#: the JSON case is the existing path, unchanged. Anything else is refused
+#: by name (``login_form_encoding_unsupported``).
+LOGIN_ENCODING_FORM = "application/x-www-form-urlencoded"
+LOGIN_ENCODING_JSON = "application/json"
+_SUPPORTED_LOGIN_ENCODINGS = {
+    "",  # a form without an ``enctype`` attribute — the HTML default is form-encoded
+    "application/x-www-form-urlencoded",
+    "application/x-www-form-urlencoded; charset=utf-8",
+}
 #: The synthetic identity's domain (RFC 2606 reserved — never routable).
 SYNTHETIC_DOMAIN = "example.invalid"
 #: The evidence label of the synthetic account (its address is never recorded).
@@ -300,6 +318,189 @@ def discover_identity_surface(
         "login": login[:MAX_LOGIN_CANDIDATES],
         "identity": (identity + collections)[:MAX_VERIFY_PATHS],
     }
+
+
+# ---------------------------------------------------------------------------
+# UM-DR-71 — the provisioned login's endpoint discovery + encoding
+# ---------------------------------------------------------------------------
+@dataclass(frozen=True)
+class LoginCandidate:
+    """One login endpoint candidate with the encoding the record dictates.
+
+    A pure function's output: everything below is read from the crawl's own
+    record (or the operator's explicit declaration — the operator's
+    knowledge, recorded as a source, never hidden). No value of a
+    credential, no session material and no application-specific literal
+    ever enters this object.
+    """
+
+    url: str
+    encoding: str
+    source: str
+    form_recorded: bool
+    #: the form's own field names mapped by their recorded input types:
+    #: the password-typed field carries the password, the text-typed
+    #: field the username (``{}`` when no form structure was recorded).
+    credential_fields: tuple[tuple[str, str], ...] = ()
+    #: the named reason this candidate's structure could not be used,
+    #: recorded where a rule did not apply ("" when every rule applied).
+    refusal: str = ""
+
+
+def _declared_login_url(
+    declared: str, target_url: str
+) -> str:
+    """The operator's declared login endpoint as an absolute same-origin
+    URL (the operator's knowledge; a relative declaration resolves
+    against the declared target). An empty declaration declares nothing."""
+    declared = str(declared or "").strip()
+    if not declared:
+        return ""
+    try:
+        parts = urlsplit(declared)
+        if parts.scheme in ("http", "https") and parts.netloc:
+            return declared
+        return urljoin(target_url, declared)
+    except ValueError:
+        return ""
+
+
+def discover_provisioned_login_candidates(
+    crawled_data: Mapping[str, Any] | None,
+    target_url: str,
+    declared_endpoint: str = "",
+) -> list[LoginCandidate]:
+    """Login endpoint candidates for the PROVISIONED attempt — a pure
+    function of the crawl's recorded surfaces and the operator's optional
+    declaration (UM-DR-71; zero application knowledge).
+
+    Sources, in order:
+
+    * the operator's explicit declaration (``declared_endpoint`` — the
+      identity file's optional ``login_endpoint`` field; the operator's
+      knowledge, recorded as ``operator_declaration``), first;
+    * every recorded form that carries a password-TYPED field with a
+      valid absolute same-origin action (``recorded_form``), ordered
+      structurally: the password field, then a separate text-typed field,
+      then the declared method/encoding;
+    * the legacy endpoint-marker candidates (``endpoint_marker`` — the
+      JSON-speaking path exactly as it was), last.
+
+    The encoding follows the record (the window's rule (b)): a form
+    recorded ``application/x-www-form-urlencoded`` — or without an
+    ``enctype`` — is sent as a form; the legacy marker candidates keep
+    the existing JSON encoding; an unsupported recorded encoding refuses
+    the candidate by name (``login_form_encoding_unsupported``); the
+    declared endpoint with no recorded form takes the form-encoded
+    default with the reason recorded (``login_form_not_recorded``).
+    """
+    surface = discover_identity_surface(crawled_data, target_url)
+    candidates: list[LoginCandidate] = []
+
+    # 1 — the operator's declaration (the operator's knowledge, first).
+    declared_url = _declared_login_url(declared_endpoint, target_url)
+    if declared_url and _same_origin(declared_url, target_url):
+        candidates.append(LoginCandidate(
+            url=declared_url,
+            encoding=LOGIN_ENCODING_FORM,
+            source="operator_declaration",
+            form_recorded=False,
+            refusal="login_form_not_recorded",
+        ))
+
+    # 2 — the recorded forms carrying a password-typed field.
+    forms = (
+        crawled_data.get("forms")
+        if isinstance(crawled_data, Mapping)
+        else None
+    )
+    records: list[dict[str, Any]] = [
+        item for item in (forms or [])[:MAX_LOGIN_FORMS]
+        if isinstance(item, Mapping)
+    ] if isinstance(forms, (list, tuple)) else []
+
+    def _form_key(item: Mapping[str, Any]) -> tuple[int, int, int]:
+        """The structural ordering: a password-typed field (required by
+        the filter), then a separate text-typed field, then a POST
+        method and a declared encoding — never a name or a literal."""
+        types = item.get("field_types")
+        types = types if isinstance(types, Mapping) else {}
+        kinds = [str(kind or "").lower() for kind in types.values()]
+        text_fields = sum(1 for kind in kinds if kind == "text")
+        method = str(item.get("method") or "GET").upper()
+        enctype = str(item.get("enctype") or "").strip().lower()
+        return (-text_fields, 0 if method == "POST" else 1, 0 if enctype else 1)
+
+    seen_urls: set[str] = set()
+    for form in sorted(records, key=_form_key):
+        action = str(form.get("action") or form.get("url") or "").strip()
+        if not action:
+            continue
+        if not _is_absolute_url(action):
+            source_url = str(form.get("source_url") or "").strip()
+            if not _is_absolute_url(source_url):
+                continue
+            action = urljoin(source_url, action)
+        if not _same_origin(action, target_url):
+            continue
+        parts = _segments(action)
+        if not parts or _is_unsafe(parts):
+            continue
+        if action in seen_urls:
+            continue
+        types = form.get("field_types")
+        types = types if isinstance(types, Mapping) else {}
+        password_fields = sorted(
+            name for name, kind in types.items()
+            if str(kind or "").lower() == "password"
+        )
+        if not password_fields:
+            continue  # not a login surface — the structural rule
+        seen_urls.add(action)
+        text_fields = sorted(
+            name for name, kind in types.items()
+            if str(kind or "").lower() in ("text", "email")
+        )
+        credential_fields = tuple(
+            [(password_fields[0], "password")]
+            + ([(text_fields[0], "identity")] if text_fields else [])
+        )
+        enctype = str(form.get("enctype") or "").strip().lower()
+        if enctype in _SUPPORTED_LOGIN_ENCODINGS:
+            encoding = LOGIN_ENCODING_FORM
+            refusal = ""
+        else:
+            encoding = ""
+            refusal = "login_form_encoding_unsupported"
+        candidates.append(LoginCandidate(
+            url=action,
+            encoding=encoding,
+            source="recorded_form",
+            form_recorded=True,
+            credential_fields=credential_fields,
+            refusal=refusal,
+        ))
+
+    # 3 — the legacy endpoint-marker candidates (the JSON path, unchanged).
+    for url in surface["login"]:
+        if url in seen_urls:
+            continue
+        candidates.append(LoginCandidate(
+            url=url,
+            encoding=LOGIN_ENCODING_JSON,
+            source="endpoint_marker",
+            form_recorded=False,
+            refusal="login_form_not_recorded",
+        ))
+    return candidates[:MAX_LOGIN_CANDIDATES]
+
+
+def _is_absolute_url(url: str) -> bool:
+    try:
+        parts = urlsplit(str(url or ""))
+    except ValueError:
+        return False
+    return parts.scheme in ("http", "https") and bool(parts.netloc)
 
 
 # ---------------------------------------------------------------------------
@@ -557,6 +758,21 @@ def acquire_provisioned_identity(
     generic semantic vocabulary, is the only function that ever
     receives them.
 
+    UM-DR-71 (the measured gap of window 70's ``on`` row) teaches the
+    channel the door and the language: the login endpoint candidates
+    come from the RECORDED surfaces — every form carrying a
+    password-TYPED field with a valid action — or from the operator's
+    optional ``login_endpoint`` declaration in the identity file (the
+    operator's knowledge, recorded as a source, never hidden) — and the
+    attempt speaks the encoding the record dictates: a form recorded
+    ``application/x-www-form-urlencoded`` (or without an ``enctype``)
+    is sent as a form in the form's OWN field names (the password-typed
+    field carries the password, the text-typed field the username);
+    the existing JSON path stays for the endpoints that speak JSON.
+    Every rule refusal is named (``login_endpoint_not_discovered``,
+    ``login_form_not_recorded``, ``login_endpoint_unreachable``,
+    ``login_form_encoding_unsupported``).
+
     The laws are unchanged: zero-knowledge (no application-specific
     path, field name, token key or header scheme is encoded here), the
     engagement's declared target host only, bounded budgets, and
@@ -584,26 +800,77 @@ def acquire_provisioned_identity(
     if not username or not password:
         return _blocked("provisioned_identity_incomplete", evidence)
 
+    # UM-DR-71: the provisioned login's endpoint candidates — the recorded
+    # surfaces (a form carrying a password-TYPED field), the operator's
+    # optional declaration (the identity file's login_endpoint), and the
+    # legacy endpoint-marker path. A pure function of the record.
+    declared = str(credentials.get("login_endpoint") or "").strip()
+    login_candidates = discover_provisioned_login_candidates(
+        crawled_data, target_url, declared_endpoint=declared,
+    )
     surface = discover_identity_surface(crawled_data, target_url)
     scanned = len(crawled_data.get("endpoints") or []) if isinstance(crawled_data, Mapping) else 0
     evidence["discovery"] = {
         "endpoints_scanned": scanned,
         "login_candidates": [_relative(url) for url in surface["login"]],
         "identity_candidates": [_relative(url) for url in surface["identity"]],
+        # 1.2.0 additive fields: the provisioned attempt's own candidates
+        # with their source and the encoding the record dictates.
+        "provisioned_login_candidates": [
+            {
+                "path": _relative(c.url),
+                "source": c.source,
+                "encoding": c.encoding or None,
+                "form_recorded": c.form_recorded,
+                "refusal": c.refusal or None,
+            }
+            for c in login_candidates
+        ],
     }
-    if not surface["login"]:
+    if not login_candidates:
         return _blocked("login_endpoint_not_discovered", evidence)
 
     # only the application's own login function ever receives the
     # operator's credentials — exactly like the synthetic path's login.
+    # UM-DR-71 rule (b): the encoding follows the record — the form's own
+    # field names (mapped by their recorded input types) when a form was
+    # recorded, the generic vocabulary otherwise; a refused encoding never
+    # sends the credentials anywhere (login_form_encoding_unsupported).
     body: dict[str, str] = dict.fromkeys(IDENTITY_FIELD_NAMES, username)
     body[PASSWORD_FIELD_NAME] = password
     session_answer: dict[str, Any] | None = None
-    for candidate in surface["login"][:MAX_LOGIN_CANDIDATES]:
-        answer = _login(client_factory, candidate, body, evidence)
+    login_attempts: list[dict[str, Any]] = []
+    for candidate in login_candidates:
+        if candidate.refusal == "login_form_encoding_unsupported":
+            evidence["login"] = {
+                "path": _relative(candidate.url),
+                "outcome": "login_form_encoding_unsupported",
+                "candidate_source": candidate.source,
+            }
+            login_attempts.append(dict(evidence["login"]))
+            continue
+        if candidate.credential_fields:
+            payload = {
+                field: (password if role == "password" else username)
+                for field, role in candidate.credential_fields
+            }
+        else:
+            payload = dict(body)
+        answer = _login(
+            client_factory, candidate.url, payload, evidence,
+            encoding=candidate.encoding,
+            source=candidate.source,
+            form_recorded=candidate.form_recorded,
+        )
+        login_attempts.append(dict(evidence["login"]))
         if answer:
             session_answer = answer
             break
+    # 1.2.0: every candidate's own outcome, in tried order — the full
+    # honest record (evidence["login"] keeps the LAST attempt's shape,
+    # the pre-window field it was).
+    if login_attempts:
+        evidence["login_attempts"] = login_attempts
     if session_answer is None:
         cause = str(evidence["login"].get("outcome") or "login_no_session_artifact")
         return _blocked(f"provisioned_login_failed:{cause}", evidence)
@@ -792,30 +1059,95 @@ def _login(
     url: str,
     body: dict[str, str],
     evidence: dict[str, Any],
+    *,
+    encoding: str = LOGIN_ENCODING_JSON,
+    source: str = "",
+    form_recorded: bool = False,
 ) -> dict[str, Any] | None:
-    payload = {name: body[name] for name in IDENTITY_FIELD_NAMES if name in body}
-    payload[PASSWORD_FIELD_NAME] = body[PASSWORD_FIELD_NAME]
+    """Log in through one candidate. UM-DR-71 rule (b): the encoding
+    follows the record — the form case sends the payload as
+    ``application/x-www-form-urlencoded`` (the form's own field names,
+    already mapped by their recorded input types by the caller), and the
+    JSON case is the existing path byte-for-byte (the endpoints that
+    speak JSON). The outcome names itself honestly in both.
+    """
     try:
-        response = _send(
-            client_factory,
-            "post",
-            url,
-            json=payload,
-            headers={"Content-Type": "application/json"},
-        )
+        if encoding == LOGIN_ENCODING_FORM:
+            response = _send(
+                client_factory,
+                "post",
+                url,
+                data=dict(body),
+                headers={"Content-Type": LOGIN_ENCODING_FORM},
+            )
+            payload = dict(body)
+        else:
+            payload = {name: body[name] for name in IDENTITY_FIELD_NAMES if name in body}
+            if PASSWORD_FIELD_NAME not in payload:
+                payload[PASSWORD_FIELD_NAME] = body[PASSWORD_FIELD_NAME]
+            response = _send(
+                client_factory,
+                "post",
+                url,
+                json=payload,
+                headers={"Content-Type": "application/json"},
+            )
     except Exception as exc:  # noqa: BLE001 — the transport's refusal is an outcome
-        outcome = f"login_transport_error:{type(exc).__name__}"
-        evidence["login"] = {"path": _relative(url), "outcome": outcome}
+        # a candidate the transport cannot even reach is unreachable by name
+        # (the window's own vocabulary); the transport's own class rides
+        # beside it, never replacing it.
+        outcome = "login_endpoint_unreachable"
+        evidence["login"] = {
+            "path": _relative(url),
+            "outcome": outcome,
+            "transport_error": type(exc).__name__,
+        }
         return None
     evidence["requests"]["login"] += 1
     status = int(response.status_code)
-    artifact = find_session_artifact(response) if status in (200, 201) else None
-    evidence["login"] = {
+    if encoding == LOGIN_ENCODING_FORM:
+        # UM-DR-71: the form's own answer conventions (the PRG pattern — a
+        # structural fact of form logins, never application knowledge). A
+        # redirect BACK to the form's own action path re-presents the form:
+        # the login was refused, named with the answer's own status. A
+        # redirect elsewhere — or a 2xx answer — may carry the session; the
+        # artifact is read from the answer (a cookie it set, a token it
+        # named) and then measured on the protected probe by the UNCHANGED
+        # verification law (the check is not weakened: the probe decides).
+        if 300 <= status < 400:
+            location = str(response.headers.get("location") or "")
+            loc_path = urlsplit(urljoin(url, location)).path.rstrip("/") or "/"
+            own_path = urlsplit(url).path.rstrip("/") or "/"
+            if location and loc_path == own_path:
+                artifact = None
+                outcome = f"login_refused_{status}"
+            else:
+                artifact = find_session_artifact(response)
+                outcome = "session_issued" if artifact else f"login_refused_{status}"
+        else:
+            artifact = find_session_artifact(response) if status in (200, 201) else None
+            outcome = "session_issued" if artifact else f"login_refused_{status}"
+    else:
+        artifact = find_session_artifact(response) if status in (200, 201) else None
+        outcome = "session_issued" if artifact else f"login_refused_{status}"
+    record: dict[str, Any] = {
         "path": _relative(url),
         "status": status,
-        "outcome": "session_issued" if artifact else f"login_refused_{status}",
+        "outcome": outcome,
         "field_names": sorted(payload),
     }
+    if encoding == LOGIN_ENCODING_FORM or source:
+        # UM-DR-71: only the provisioned path (a source, or the form case)
+        # records the encoding evidence — the synthetic JSON path's record
+        # keeps its exact pre-window shape (the fallback regression guard).
+        record["encoding"] = encoding
+        record["encoding_reason"] = (
+            "recorded_form_enctype"
+            if form_recorded
+            else ("operator_declared_form_default" if source == "operator_declaration" else "")
+        )
+        record["candidate_source"] = source or None
+    evidence["login"] = record
     return artifact
 
 
@@ -942,6 +1274,7 @@ __all__ = [
     "acquire_provisioned_identity",
     "acquire_synthetic_identity",
     "discover_identity_surface",
+    "discover_provisioned_login_candidates",
     "find_session_artifact",
 ]
 

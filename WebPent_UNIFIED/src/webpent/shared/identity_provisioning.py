@@ -523,7 +523,17 @@ def _read_authorized_identity() -> dict[str, str] | None:
     password = str(data.get("password") or "")
     if not username or not password:
         return None
-    return {"username": username, "password": password}
+    # UM-DR-71 (declared thaw 3, named in the register before this code):
+    # the operator's OPTIONAL declaration of the login endpoint — the
+    # operator's own knowledge of the engagement's target, read in memory
+    # only like the credentials and recorded as a SOURCE in the record
+    # (never hidden, never persisted). Anything that is not a string
+    # declares nothing (a blind campaign stays blind).
+    declared = str(data.get("login_endpoint") or "").strip()
+    output = {"username": username, "password": password}
+    if declared:
+        output["login_endpoint"] = declared
+    return output
 
 
 def _acquire_provisioned_identity(

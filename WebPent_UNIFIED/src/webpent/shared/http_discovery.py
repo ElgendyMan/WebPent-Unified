@@ -153,6 +153,14 @@ class _SurfaceParser(HTMLParser):
                 "action": attributes.get("action", ""),
                 "method": (attributes.get("method") or "GET").upper(),
                 "data": {},
+                # UM-DR-71 (declared thaw 1, named in the register BEFORE
+                # this code): the form's own structural facts, additively —
+                # each input's declared type (the parser already reads it
+                # to redact password values) and the form's declared
+                # encoding. Pure record enrichment: every existing reader of
+                # action/method/data is untouched.
+                "field_types": {},
+                "enctype": attributes.get("enctype", ""),
             }
         elif tag in {"input", "button"} and self._form is not None:
             name = attributes.get("name")
@@ -162,6 +170,8 @@ class _SurfaceParser(HTMLParser):
                 # password fields remain useful as a parameter signal.
                 value = "" if input_type == "password" else attributes.get("value", "")
                 self._form["data"][name] = value
+                if len(self._form["field_types"]) < 64:
+                    self._form["field_types"][name] = input_type[:32]
         elif tag == "textarea" and self._form is not None:
             name = attributes.get("name")
             if name:
@@ -831,6 +841,21 @@ def discover_http_surface(
                     "data": data,
                     "source_url": current,
                 }
+                # UM-DR-71 (declared thaw 1): carry the form's own structural
+                # facts into the recorded surface — the field types the
+                # parser already read (bounded, names only) and the declared
+                # encoding. Additive keys: every existing reader is untouched
+                # (a form recorded by an older reader simply carries no
+                # ``field_types`` and is not a login candidate — honest).
+                field_types = form.get("field_types")
+                if isinstance(field_types, dict) and field_types:
+                    record["field_types"] = {
+                        str(name)[:200]: str(kind)[:32]
+                        for name, kind in list(field_types.items())[:64]
+                    }
+                enctype = str(form.get("enctype") or "").strip()
+                if enctype:
+                    record["enctype"] = enctype[:256]
                 if record not in forms:
                     forms.append(record)
                 if method == "GET":

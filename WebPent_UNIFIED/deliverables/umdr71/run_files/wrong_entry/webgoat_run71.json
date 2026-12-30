@@ -1,0 +1,278 @@
+{
+ "schema": "umdr49-real-campaign/1.4.0",
+ "app": "webgoat",
+ "target_url": "http://127.0.0.1:8080/WebGoat",
+ "run": 71,
+ "campaign_id": "umdr49-webgoat-run71-85a455",
+ "lanes": "ON",
+ "llm": "OFF",
+ "zero_prior_knowledge": true,
+ "measured_at_utc": "2026-12-30T20:57:06.833239+00:00",
+ "elapsed_s": 6.574,
+ "findings_total": 1,
+ "findings_confirmed": 0,
+ "requests_outbound": 211,
+ "requests_used": 211,
+ "phase_costs": {
+  "schema": "umdr54-phase-costs/1.0.0",
+  "armed": true,
+  "phases": {
+   "network": {
+    "requests": 211,
+    "duration_s": 1.937
+   },
+   "validator": {
+    "requests": 0,
+    "duration_s": 0.006
+   },
+   "replay": {
+    "requests": 0,
+    "duration_s": 0.0
+   },
+   "compute": {
+    "requests": 0,
+    "duration_s": 0.404
+   }
+  },
+  "requests_used": 211,
+  "compute_isolation_violations": 0,
+  "determinism": "requests are a function of the request sequence (L8); durations are auxiliary and may overlap"
+ },
+ "supply": {
+  "schema": "umdr55-candidate-supply/1.0.0",
+  "exchanges_observed": 160,
+  "exchanges_outside_target": 0,
+  "injection_points_recorded": 61,
+  "observations_recorded": 230,
+  "by_location": {
+   "query": 39,
+   "body": 177,
+   "cookie": 14,
+   "header": 0,
+   "path": 0
+  },
+  "by_source": {
+   "exposed_by_app": 39,
+   "request_body": 22
+  },
+  "reflections_recorded": 2,
+  "unacknowledged_observations": 0,
+  "excluded_fields_recorded": 155,
+  "candidates": {
+   "seen": 0,
+   "with_injection_points": 0,
+   "without_injection_point": 0
+  },
+  "tool_invocations": {
+   "sqlmap": 0,
+   "dalfox": 0
+  },
+  "tool_verdicts": [],
+  "determinism": "every count is a function of the request sequence and the recorded evidence (L8) \u2014 never of a clock"
+ },
+ "identity_acquisition": {
+  "schema": "umdr69-identity-acquisition/1.2.0",
+  "target_url": "http://127.0.0.1:8080/WebGoat",
+  "identity_label": "synthetic-account",
+  "identity_domain": "example.invalid",
+  "discovery": {
+   "endpoints_scanned": 10,
+   "registration_candidates": [
+    "/WebGoat/registration"
+   ],
+   "login_candidates": [
+    "/WebGoat/login"
+   ],
+   "identity_candidates": []
+  },
+  "registration": {
+   "attempts": [
+    {
+     "path": "/WebGoat/registration",
+     "status": 302,
+     "outcome": "registration_refused_302",
+     "field_names": [
+      "confirmPassword",
+      "confirm_password",
+      "email",
+      "matchingPassword",
+      "password",
+      "password2",
+      "passwordConfirmation",
+      "passwordRepeat",
+      "password_repeat",
+      "repeatPassword",
+      "repeatedPassword",
+      "username"
+     ]
+    }
+   ]
+  },
+  "login": {},
+  "verification": {},
+  "requests": {
+   "registration": 1,
+   "login": 0,
+   "verification": 0
+  },
+  "status": "BLOCKED",
+  "cause": "registration_refused_302",
+  "provisioned_attempt": {
+   "schema": "umdr69-identity-acquisition/1.2.0",
+   "target_url": "http://127.0.0.1:8080/WebGoat",
+   "identity_label": "authorized-identity",
+   "discovery": {
+    "endpoints_scanned": 10,
+    "login_candidates": [
+     "/WebGoat/login"
+    ],
+    "identity_candidates": [],
+    "provisioned_login_candidates": [
+     {
+      "path": "/WebGoat/login",
+      "source": "operator_declaration",
+      "encoding": "application/x-www-form-urlencoded",
+      "form_recorded": false,
+      "refusal": "login_form_not_recorded"
+     },
+     {
+      "path": "/WebGoat/login",
+      "source": "recorded_form",
+      "encoding": "application/x-www-form-urlencoded",
+      "form_recorded": true,
+      "refusal": null
+     },
+     {
+      "path": "/WebGoat/register.mvc",
+      "source": "recorded_form",
+      "encoding": "application/x-www-form-urlencoded",
+      "form_recorded": true,
+      "refusal": null
+     }
+    ]
+   },
+   "registration": {
+    "attempts": []
+   },
+   "login": {
+    "path": "/WebGoat/register.mvc",
+    "status": 200,
+    "outcome": "login_refused_200",
+    "field_names": [
+     "matchingPassword",
+     "username"
+    ],
+    "encoding": "application/x-www-form-urlencoded",
+    "encoding_reason": "recorded_form_enctype",
+    "candidate_source": "recorded_form"
+   },
+   "verification": {},
+   "requests": {
+    "registration": 0,
+    "login": 3,
+    "verification": 0
+   },
+   "login_attempts": [
+    {
+     "path": "/WebGoat/login",
+     "status": 302,
+     "outcome": "login_refused_302",
+     "field_names": [
+      "email",
+      "password",
+      "username"
+     ],
+     "encoding": "application/x-www-form-urlencoded",
+     "encoding_reason": "operator_declared_form_default",
+     "candidate_source": "operator_declaration"
+    },
+    {
+     "path": "/WebGoat/login",
+     "status": 302,
+     "outcome": "login_refused_302",
+     "field_names": [
+      "password",
+      "username"
+     ],
+     "encoding": "application/x-www-form-urlencoded",
+     "encoding_reason": "recorded_form_enctype",
+     "candidate_source": "recorded_form"
+    },
+    {
+     "path": "/WebGoat/register.mvc",
+     "status": 200,
+     "outcome": "login_refused_200",
+     "field_names": [
+      "matchingPassword",
+      "username"
+     ],
+     "encoding": "application/x-www-form-urlencoded",
+     "encoding_reason": "recorded_form_enctype",
+     "candidate_source": "recorded_form"
+    }
+   ],
+   "status": "BLOCKED",
+   "cause": "provisioned_login_failed:login_refused_200"
+  }
+ },
+ "form_surface_bridge": {
+  "schema": "umdr70-form-surface-bridge/1.0.0",
+  "window": "UM-DR-70",
+  "passes": 1,
+  "surfaces": 2,
+  "carriers": 0,
+  "sqli": 0,
+  "xss": 0,
+  "merged_bullets": 0,
+  "reasons": {
+   "no_authenticated_campaign_session": 1
+  },
+  "bound": 6,
+  "transformer_bound": 3,
+  "determinism": "every count is a function of the recorded form surfaces and the ledger (L8) \u2014 never of a clock"
+ },
+ "candidates_with_injection_points": 0,
+ "injection_points_recorded": 61,
+ "tool_invocations": {
+  "sqlmap": 0,
+  "dalfox": 0
+ },
+ "tool_verdicts": [],
+ "field_economics": {
+  "requests_outbound": 211,
+  "confirmed_total": 0,
+  "requests_per_confirmed": null,
+  "per_family": []
+ },
+ "confirmed_detail": [],
+ "findings_detail": [
+  {
+   "vuln_class": "race_condition",
+   "url": "http://127.0.0.1:8080/WebGoat/register.mvc",
+   "confidence_level": "Needs Human Review"
+  }
+ ],
+ "summary_keys": {
+  "url": "http://127.0.0.1:8080/WebGoat",
+  "mode": "standard",
+  "authorization": "umdr49-owner-approved-local-lab",
+  "time_budget_s": 3600,
+  "request_budget": 1000,
+  "llm_budget_usd": 5.0,
+  "max_hypotheses": 12,
+  "recursion_limit": 260,
+  "engine": "unified_hunt",
+  "graph_invoked": true,
+  "elapsed_s": 3.5,
+  "requests_used": 211,
+  "llm_calls": 0,
+  "llm_tokens_used": 0,
+  "thread_id": "162a7b0d-b09f-41bd-a2ec-60e64970e0bc",
+  "engagement_id": "umdr49-webgoat-run71-85a455",
+  "findings_total": 1,
+  "findings_confirmed": 0,
+  "dynamic_step_budget": 62,
+  "consulted_lessons": true,
+  "detector_results": 0
+ }
+}

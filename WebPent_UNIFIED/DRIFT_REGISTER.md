@@ -3719,3 +3719,106 @@ The scheduled batteries on the close head 57b829f — #70 (run 52261963696, 2026
 **Precision notes on the opening entry (pushed, unchangeable):** battery 66's juiceshop "6 api_issue candidates" is `supply.candidates.seen=6` (5 with injection points + 1 without; `candidates_with_injection_points=5`); the 10 derived verdicts are all `det=False` and precisely 9 `tool_no_marker` + 1 `auth_required` (the opening's "every verdict tool_no_marker" over-reads one); the matrix generator is `scripts/umdr70_close_final2.py` (the opening's `scripts/umdr70_matrix.py` was never written).
 
 **The laws held:** the transformer, the ledger and the battery workflow untouched; every derived candidate `Pending`; the secrets law in every record and job log (0 hits on 67–72 and both CI heads); default OFF; no test weakening, no hand-written numbers, no allowlist widening; v0.59.0 stands. The addendum's own CI run is read from the API after its push. Candidates to window 71 unchanged (named in the close entry).
+
+## UM-DR-71 — the provisioned login opens the wall (2026-12-30, opening entry)
+
+**Phase 0 — read first-hand from the API at the opening (before any
+writing):** `main` HEAD `172b9566545df06cfc54376eb539ef802786bc54` (read first-hand 2026-12-30; the docs-only close addendum of UM-DR-70) — the expected inherited baseline. CI #283 (id 52822123716, event push, head 172b956 — the window-70 close addendum): `completed success`, read to its conclusion on 2026-12-30 before any writing — both jobs success (`tests` id 163510252817 with every step green, `g08-inventory` id 163510253378). The prompt's inherited baseline ("CI #283 ... reported green and NOT yet read first-hand") is now read. The battery rows on the close head 57b829f
+(#70/#71/#72, read from their artifacts 2026-12-30): juiceshop 16/0,
+webgoat 46 → 0, dvwa 49 → 0 — the inherited baseline; the job-log
+identity scan 0 hits; B2.1 authwall VERIFIED. Release v0.59.0 stands.
+
+**The gap this window closes (the measured inheritance of UM-DR-70, the
+`on` row of its matrix):** the provisioned attempt is BLOCKED
+`login_endpoint_not_discovered` — the blind crawl record carries no
+login endpoint the channel recognises, so the wall never opens and the
+0 → N target was not met; the second-order reading (unmeasured):
+`_login` sends `json=payload` (Content-Type: application/json,
+identity_acquisition.py:799-805) while the lab's login is form-encoded.
+The bridge (`form_surface_bridge.py`), the provisioned channel
+(`acquire_provisioned_identity`), the pure transformer and the
+deterministic lanes all exist — the missing piece is reaching the right
+login endpoint in the right encoding.
+
+**The owner's window decision, transferred verbatim:**
+
+UM-DR-71 نافذة **فتح الجدار بالدخول المزوَّد**: الهوية القانونية التي وفّرتها نافذة 69 تصل الجلسة، لكنها تقف أمام جدار لأنها لا تعرف نقطة الدخول ولا تُرسل بالترميز الذي يفهمه المعمل. النافذة تُغلق هذه الفجوة **بقواعد بنيوية عامة** على المسجل لا بمعرفة تطبيقية: (أ) **اكتشاف مرشّح نقطة الدخول** من الأسطح المسجَّلة (نموذج يحمل حقل كلمة سر `type=password` مع `action` و`method`) — أو من تصريح صريح في ملف الهوية الذي يقدّمه المشغّل (معرفة المشغّل، لا معرفة الكود)؛ (ب) **ترميز محاولة الدخول** بحسب ما سجّله النموذج: `application/x-www-form-urlencoded` حين يكون النموذج كذلك، ومسار JSON القائم كما هو للنقاط التي تتحدث JSON؛ (ج) لكل حالة سبب مسمّى صادق حين لا تنطبق. **قوانين لا تُساوَم:** صفر معرفة تطبيقية (لا حرفية معامل/تطبيق/معمل في الكود)، الدوال نقية على المسجل، المسار الحتمي وحده سلطة التأكيد، الأصل لا يُعدَّل ولا يُعاد وسمه، الافتراضي OFF لا يتغير، وقانون الأسرار في كل صف.
+
+**The owner's battery-wiring decision (given this time, on the WP-3 brief
+of window 70 — recorded verbatim, dated 2026-12-30, carried into WP-3):**
+
+> fix-first (الموصى به): خلّي نافذة 71 تبني اكتشاف الدخول + الترميز أولًا، ولما القياس يطلّع مرشّحين > 0 خلف الجدار، توصّل بشكل opt-in يدوي مش في المجدول.
+> ده قراري في البطارية
+
+**The declared thaws (named BEFORE any code — protocol 53; each is
+re-pinned in the SAME commit and the manifest re-frozen, 671 → 672):**
+
+1. `src/webpent/shared/http_discovery.py` — the recorded form gains its
+   own structural facts, additively: `field_types` (each input's own
+   declared type — the parser already reads it to redact password
+   values) and `enctype` (the form's declared encoding). The bridge's
+   and the ledger's readers of `action`/`method`/`data` are untouched.
+2. `src/webpent/shared/identity_acquisition.py` — the PROVISIONED path
+   alone: the login-endpoint candidate discovery (a pure function of
+   the recorded surfaces + the operator's optional declaration) and the
+   login attempt's encoding per the recorded form; the synthetic path
+   and the JSON login stay byte-for-byte unchanged (the fallback shape
+   is the regression guard); the record's SCHEMA 1.1.0 → 1.2.0
+   (additive evidence fields only: the candidate sources, the encoding
+   used and why, the named rejections).
+3. `src/webpent/shared/identity_provisioning.py` — the operator's
+   identity file may carry the optional `login_endpoint` declaration
+   (the operator's knowledge, read in memory only, recorded as a SOURCE
+   never hidden); it is passed into the acquisition.
+
+NOT touched: `form_surface_bridge.py`, `api_class_transformer.py`,
+`candidate_supply.py` (the transformer stays a pure function on the
+ledger), the battery workflow (the wiring stays the owner's decision —
+the fix-first order recorded above), and the synthetic identity path.
+
+**The structural rules, each with its named rejection recorded where it
+does not apply (the window's own vocabulary):** a login candidate is a
+recorded form carrying a password-TYPED field with a valid absolute
+same-origin action (`login_endpoint_not_discovered` when none exists —
+the name stands), ordered structurally (the password field, then a
+separate text-typed field, then the declared method/enctype); the
+operator's explicit declaration joins the candidates first (recorded as
+`operator_declaration`); the encoding follows the record —
+`application/x-www-form-urlencoded` or a form without an `enctype` is
+sent as a form (the form's own field names: the password-typed field
+carries the password, the text-typed field the username), the existing
+JSON path stays for the endpoints that speak JSON (the legacy
+marker-discovered candidates), and an unsupported encoding is refused
+by name (`login_form_encoding_unsupported`); a declared endpoint with
+no recorded form gets the form-encoded default with the reason
+recorded (never hidden); an unreachable endpoint is
+`login_endpoint_unreachable`; a login whose form structure was never
+recorded on the endpoint-marker path is `login_form_not_recorded`.
+
+**Environment (restored after a recycling, before any code):** the
+clone re-taken from the public remote at `172b956`; the venv rebuilt
+(`uv sync --no-install-project --extra dev`); the ritual/gates/reader
+scripts recreated from the register's own commands; the local lab
+re-provisioned — WebGoat v2026.4 jar (sha256
+846dd1d60692558fcab42627e561db2dd22d49fed1eeac68b6cbea088bf13e00,
+byte-verified) on JDK Temurin 25.0.5.1+2, healthy at
+http://127.0.0.1:8080/WebGoat/actuator/health; sqlmap 1.10.11 and
+dalfox 3.3.0 to be placed on PATH for the campaign rows (both remain
+the deterministic lanes' own tools — the confirmation law is closed and
+unchanged). A first-hand probe of the local lab before any code: the
+bare root `http://127.0.0.1:8080` answers 404 (the battery's own
+campaign URL — the crawl there records 0 endpoints and 0 forms), while
+the lab's entrypoint `http://127.0.0.1:8080/WebGoat` records 10
+endpoints and 2 forms (the login form with `username`+`password` and
+the registration form) — the measurement URL is an operator input, and
+the matrix will name both shapes honestly.
+
+**Announced at the opening:** the next battery number and CI number are
+read from the API at their dispatch (~73 and ~284 are expectations,
+never numbers); **the battery stays OFF the provisioned channel — no
+exception** (webgoat/dvwa 0/0 as they are); the deliverables are
+`deliverables/umdr71/BEHIND_THE_WALL_LOGIN_EVIDENCE.md` +
+`EVIDENCE/provisioned_login_matrix.{json,md}` + `CLOSE_EVIDENCE.json`
++ `STATUS.md` + `RESUME.md` + `PROGRAM_STATE.md`, every claim bound to
+a first-hand read or a local measurement; the candidates carried to
+window 72 are named in the close entry.
