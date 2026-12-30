@@ -1,0 +1,412 @@
+{
+ "schema": "umdr71-provisioned-login-matrix/1.0.0",
+ "window": "UM-DR-71",
+ "environment": {
+  "wp_head": "214ac45",
+  "lab": "WebGoat v2026.4 jar (sha256 846dd1d60692558fcab42627e561db2dd22d49fed1eeac68b6cbea088bf13e00) on http://127.0.0.1:8080",
+  "jdk": "Temurin 25.0.5.1+2",
+  "tools": "sqlmap 1.10.11 + dalfox 3.3.0 on PATH",
+  "date_utc": "2026-12-30",
+  "campaign": "scripts/umdr49_real_campaign.py --app webgoat (the battery's own command, LLM off)"
+ },
+ "rows": {
+  "off": {
+   "record": "run_files/off/webgoat_run71.json",
+   "sha256": "b49917aa6e864808e17d5f66e505c8470e79988ed4dce34b51f2b9758368af8a",
+   "url": "http://127.0.0.1:8080",
+   "channel_69": "OFF (no identity file)",
+   "identity_status": "BLOCKED",
+   "identity_cause": "registration_endpoint_not_discovered",
+   "provisioned_status": null,
+   "provisioned_cause": null,
+   "provisioned_attempts": [],
+   "login": {
+    "path": null,
+    "status": null,
+    "outcome": null,
+    "encoding": null,
+    "encoding_reason": null,
+    "candidate_source": null
+   },
+   "injection_points_recorded": 46,
+   "candidates_with_injection_points": 0,
+   "findings_total": 0,
+   "findings_confirmed": 0,
+   "tool_invocations": {
+    "sqlmap": 0,
+    "dalfox": 0
+   },
+   "tool_verdicts": [],
+   "form_surface_bridge": {
+    "surfaces": 0,
+    "carriers": 0,
+    "sqli": 0,
+    "xss": 0,
+    "reasons": {
+     "no_form_surface_recorded": 1
+    }
+   },
+   "requests_outbound": 93,
+   "elapsed_s": 7.414,
+   "measured_at_utc": "2026-12-30T20:53:35.105770+00:00"
+  },
+  "off_entry": {
+   "record": "run_files/off_entry/webgoat_run71.json",
+   "sha256": "f5e3cbd16e11ab1ada54bf7de4cb1ae1346723b7ba267371a908ee1a5eb78d78",
+   "url": "http://127.0.0.1:8080/WebGoat",
+   "channel_69": "OFF (no identity file)",
+   "identity_status": "BLOCKED",
+   "identity_cause": "registration_refused_302",
+   "provisioned_status": null,
+   "provisioned_cause": null,
+   "provisioned_attempts": [],
+   "login": {
+    "path": null,
+    "status": null,
+    "outcome": null,
+    "encoding": null,
+    "encoding_reason": null,
+    "candidate_source": null
+   },
+   "injection_points_recorded": 60,
+   "candidates_with_injection_points": 0,
+   "findings_total": 1,
+   "findings_confirmed": 0,
+   "tool_invocations": {
+    "sqlmap": 0,
+    "dalfox": 0
+   },
+   "tool_verdicts": [],
+   "form_surface_bridge": {
+    "surfaces": 2,
+    "carriers": 0,
+    "sqli": 0,
+    "xss": 0,
+    "reasons": {
+     "no_authenticated_campaign_session": 1
+    }
+   },
+   "requests_outbound": 208,
+   "elapsed_s": 6.881,
+   "measured_at_utc": "2026-12-30T20:55:51.496113+00:00"
+  },
+  "on": {
+   "record": "run_files/on/webgoat_run71.json",
+   "sha256": "9252fc3001dd7472a89ccf65469b65174433c74f33115c62d68ec26c9fa782a4",
+   "url": "http://127.0.0.1:8080",
+   "channel_69": "lit — temporary identity file with the declared login_endpoint, deleted",
+   "identity_status": "ACQUIRED",
+   "identity_cause": "provisioned_legal_login",
+   "provisioned_status": null,
+   "provisioned_cause": null,
+   "provisioned_attempts": [],
+   "login": {
+    "path": "/WebGoat/login",
+    "status": 302,
+    "outcome": "session_issued",
+    "encoding": "application/x-www-form-urlencoded",
+    "encoding_reason": "operator_declared_form_default",
+    "candidate_source": "operator_declaration"
+   },
+   "injection_points_recorded": 48,
+   "candidates_with_injection_points": 0,
+   "findings_total": 0,
+   "findings_confirmed": 0,
+   "tool_invocations": {
+    "sqlmap": 0,
+    "dalfox": 0
+   },
+   "tool_verdicts": [],
+   "form_surface_bridge": {
+    "surfaces": 0,
+    "carriers": 0,
+    "sqli": 0,
+    "xss": 0,
+    "reasons": {
+     "no_form_surface_recorded": 1
+    }
+   },
+   "requests_outbound": 98,
+   "elapsed_s": 7.466,
+   "measured_at_utc": "2026-12-30T20:55:36.667986+00:00"
+  },
+  "on_entry": {
+   "record": "run_files/on_entry/webgoat_run71.json",
+   "sha256": "df73d4ee94b11bdf648bdfc274afff099ff5e6913481d9f9a6cb9c6b380af4c4",
+   "url": "http://127.0.0.1:8080/WebGoat",
+   "channel_69": "lit — temporary identity file with the declared login_endpoint, deleted",
+   "identity_status": "ACQUIRED",
+   "identity_cause": "provisioned_legal_login",
+   "provisioned_status": null,
+   "provisioned_cause": null,
+   "provisioned_attempts": [],
+   "login": {
+    "path": "/WebGoat/login",
+    "status": 302,
+    "outcome": "session_issued",
+    "encoding": "application/x-www-form-urlencoded",
+    "encoding_reason": "operator_declared_form_default",
+    "candidate_source": "operator_declaration"
+   },
+   "injection_points_recorded": 50,
+   "candidates_with_injection_points": 2,
+   "findings_total": 7,
+   "findings_confirmed": 0,
+   "tool_invocations": {
+    "sqlmap": 2,
+    "dalfox": 0
+   },
+   "tool_verdicts": [
+    {
+     "url": "http://127.0.0.1:8080/WebGoat/login",
+     "param": "username",
+     "conf": "Pending",
+     "reason": "tool_no_marker"
+    },
+    {
+     "url": "http://127.0.0.1:8080/WebGoat/login",
+     "param": "email",
+     "conf": "Pending",
+     "reason": "tool_no_marker"
+    }
+   ],
+   "form_surface_bridge": {
+    "surfaces": 2,
+    "carriers": 2,
+    "sqli": 5,
+    "xss": 1,
+    "reasons": {
+     "candidates": 2
+    }
+   },
+   "requests_outbound": 220,
+   "elapsed_s": 87.976,
+   "measured_at_utc": "2026-12-30T20:55:03.429215+00:00"
+  },
+  "wrong": {
+   "record": "run_files/wrong/webgoat_run71.json",
+   "sha256": "755347163b53e742e36bff6dfe2ef59419d9331f2f5a44a2a09bfdb61cb5e7e3",
+   "url": "http://127.0.0.1:8080",
+   "channel_69": "lit — temporary identity file, WRONG password, deleted",
+   "identity_status": "BLOCKED",
+   "identity_cause": "registration_endpoint_not_discovered",
+   "provisioned_status": "BLOCKED",
+   "provisioned_cause": "provisioned_login_failed:login_refused_302",
+   "provisioned_attempts": [
+    {
+     "path": "/WebGoat/login",
+     "status": 302,
+     "outcome": "login_refused_302",
+     "candidate_source": "operator_declaration",
+     "encoding": "application/x-www-form-urlencoded"
+    }
+   ],
+   "login": {
+    "path": null,
+    "status": null,
+    "outcome": null,
+    "encoding": null,
+    "encoding_reason": null,
+    "candidate_source": null
+   },
+   "injection_points_recorded": 48,
+   "candidates_with_injection_points": 0,
+   "findings_total": 0,
+   "findings_confirmed": 0,
+   "tool_invocations": {
+    "sqlmap": 0,
+    "dalfox": 0
+   },
+   "tool_verdicts": [],
+   "form_surface_bridge": {
+    "surfaces": 0,
+    "carriers": 0,
+    "sqli": 0,
+    "xss": 0,
+    "reasons": {
+     "no_form_surface_recorded": 1
+    }
+   },
+   "requests_outbound": 94,
+   "elapsed_s": 7.361,
+   "measured_at_utc": "2026-12-30T20:56:59.911100+00:00"
+  },
+  "wrong_entry": {
+   "record": "run_files/wrong_entry/webgoat_run71.json",
+   "sha256": "df2ba7a40e83e83927b9179ab3e081d2fb6de550e9cae14828b5a18e79421f71",
+   "url": "http://127.0.0.1:8080/WebGoat",
+   "channel_69": "lit — temporary identity file, WRONG password, deleted",
+   "identity_status": "BLOCKED",
+   "identity_cause": "registration_refused_302",
+   "provisioned_status": "BLOCKED",
+   "provisioned_cause": "provisioned_login_failed:login_refused_200",
+   "provisioned_attempts": [
+    {
+     "path": "/WebGoat/login",
+     "status": 302,
+     "outcome": "login_refused_302",
+     "candidate_source": "operator_declaration",
+     "encoding": "application/x-www-form-urlencoded"
+    },
+    {
+     "path": "/WebGoat/login",
+     "status": 302,
+     "outcome": "login_refused_302",
+     "candidate_source": "recorded_form",
+     "encoding": "application/x-www-form-urlencoded"
+    },
+    {
+     "path": "/WebGoat/register.mvc",
+     "status": 200,
+     "outcome": "login_refused_200",
+     "candidate_source": "recorded_form",
+     "encoding": "application/x-www-form-urlencoded"
+    }
+   ],
+   "login": {
+    "path": null,
+    "status": null,
+    "outcome": null,
+    "encoding": null,
+    "encoding_reason": null,
+    "candidate_source": null
+   },
+   "injection_points_recorded": 61,
+   "candidates_with_injection_points": 0,
+   "findings_total": 1,
+   "findings_confirmed": 0,
+   "tool_invocations": {
+    "sqlmap": 0,
+    "dalfox": 0
+   },
+   "tool_verdicts": [],
+   "form_surface_bridge": {
+    "surfaces": 2,
+    "carriers": 0,
+    "sqli": 0,
+    "xss": 0,
+    "reasons": {
+     "no_authenticated_campaign_session": 1
+    }
+   },
+   "requests_outbound": 211,
+   "elapsed_s": 6.574,
+   "measured_at_utc": "2026-12-30T20:57:06.833239+00:00"
+  }
+ },
+ "before_after": {
+  "before": "0 candidates (battery 72 webgoat: 46 points → 0; the local off_entry row: 2 recorded surfaces → 0 candidates, no session)",
+  "after": "on_entry: 50 points → 2 candidates (the bridge carried 2 surfaces, 2 carriers; sqlmap invoked 2×, every verdict Pending)",
+  "met": true,
+  "named_gap_next": "the behind-the-wall lesson surfaces remain unreached by the crawl: the lab's authenticated landing answers a JSON 404 (the crawl's dead end) — the recorded surfaces are the door's own login form; carrying the crawl behind the wall (a browser channel or the lesson-menu surface) is window 72's named candidate"
+ },
+ "raw_evidence_manifest": [
+  {
+   "file": "run_files/off/webgoat_run71.json",
+   "bytes": 3639,
+   "sha256": "b49917aa6e864808e17d5f66e505c8470e79988ed4dce34b51f2b9758368af8a"
+  },
+  {
+   "file": "run_files/on/webgoat_run71.json",
+   "bytes": 4568,
+   "sha256": "9252fc3001dd7472a89ccf65469b65174433c74f33115c62d68ec26c9fa782a4"
+  },
+  {
+   "file": "run_files/wrong/webgoat_run71.json",
+   "bytes": 5116,
+   "sha256": "755347163b53e742e36bff6dfe2ef59419d9331f2f5a44a2a09bfdb61cb5e7e3"
+  },
+  {
+   "file": "run_files/off_entry/webgoat_run71.json",
+   "bytes": 4295,
+   "sha256": "f5e3cbd16e11ab1ada54bf7de4cb1ae1346723b7ba267371a908ee1a5eb78d78"
+  },
+  {
+   "file": "run_files/on_entry/webgoat_run71.json",
+   "bytes": 8133,
+   "sha256": "df73d4ee94b11bdf648bdfc274afff099ff5e6913481d9f9a6cb9c6b380af4c4"
+  },
+  {
+   "file": "run_files/wrong_entry/webgoat_run71.json",
+   "bytes": 6808,
+   "sha256": "df2ba7a40e83e83927b9179ab3e081d2fb6de550e9cae14828b5a18e79421f71"
+  }
+ ],
+ "ci_wp_head_284": {
+  "run_id": 52844489624,
+  "run_number": 284,
+  "event": "push",
+  "head": "214ac45",
+  "conclusion": "success",
+  "created_at": "2026-12-30T21:33:49Z",
+  "updated_at": "2026-12-30T22:07:32Z",
+  "jobs": "read from the API after the push (tests + g08-inventory)",
+  "read": "first-hand from the API to its conclusion (2026-12-30)"
+ },
+ "battery": {
+  "run_number": 73,
+  "run_id": 52849843615,
+  "event": "workflow_dispatch",
+  "head": "214ac45",
+  "conclusion": "success",
+  "artifact_id": 18281874727,
+  "artifact_sha256": "a83fdae20e9ad65021a97334627e7521a2e55a64db7584855c7d5de80d91901a",
+  "artifact_bytes": 360195,
+  "rows": {
+   "juiceshop": {
+    "findings_total": 16,
+    "findings_confirmed": 0,
+    "injection_points_recorded": 69,
+    "candidates_with_injection_points": 5,
+    "tool_invocations": {
+     "sqlmap": 7,
+     "dalfox": 3
+    },
+    "tool_verdicts_pending": 10,
+    "identity_status": "CREATED",
+    "identity_cause": null,
+    "bridge_reasons": {
+     "no_form_surface_recorded": 1
+    },
+    "elapsed_s": 264.16,
+    "measured_at": "2026-12-30T22:14:42"
+   },
+   "webgoat": {
+    "findings_total": 0,
+    "findings_confirmed": 0,
+    "injection_points_recorded": 46,
+    "candidates_with_injection_points": 0,
+    "tool_invocations": {
+     "sqlmap": 0,
+     "dalfox": 0
+    },
+    "tool_verdicts_pending": 0,
+    "identity_status": "BLOCKED",
+    "identity_cause": "registration_endpoint_not_discovered",
+    "bridge_reasons": {
+     "no_form_surface_recorded": 1
+    },
+    "elapsed_s": 5.113,
+    "measured_at": "2026-12-30T22:14:47"
+   },
+   "dvwa": {
+    "findings_total": 0,
+    "findings_confirmed": 0,
+    "injection_points_recorded": 49,
+    "candidates_with_injection_points": 0,
+    "tool_invocations": {
+     "sqlmap": 0,
+     "dalfox": 0
+    },
+    "tool_verdicts_pending": 0,
+    "identity_status": "BLOCKED",
+    "identity_cause": "registration_endpoint_not_discovered",
+    "bridge_reasons": {
+     "no_authenticated_campaign_session": 1
+    },
+    "elapsed_s": 5.169,
+    "measured_at": "2026-12-30T22:14:53"
+   }
+  }
+ }
+}

@@ -1,0 +1,128 @@
+{
+ "window": "UM-DR-71",
+ "date": "2026-12-30 (closed)",
+ "status": "CLOSED — the register entry is appended; the docs-only close push follows via the ritual and its CI run is read from the API after the push",
+ "source_head": "214ac45",
+ "tested_head": "214ac45",
+ "raw_evidence_manifest": [
+  {
+   "file": "run_files/off/webgoat_run71.json",
+   "bytes": 3639,
+   "sha256": "b49917aa6e864808e17d5f66e505c8470e79988ed4dce34b51f2b9758368af8a"
+  },
+  {
+   "file": "run_files/on/webgoat_run71.json",
+   "bytes": 4568,
+   "sha256": "9252fc3001dd7472a89ccf65469b65174433c74f33115c62d68ec26c9fa782a4"
+  },
+  {
+   "file": "run_files/wrong/webgoat_run71.json",
+   "bytes": 5116,
+   "sha256": "755347163b53e742e36bff6dfe2ef59419d9331f2f5a44a2a09bfdb61cb5e7e3"
+  },
+  {
+   "file": "run_files/off_entry/webgoat_run71.json",
+   "bytes": 4295,
+   "sha256": "f5e3cbd16e11ab1ada54bf7de4cb1ae1346723b7ba267371a908ee1a5eb78d78"
+  },
+  {
+   "file": "run_files/on_entry/webgoat_run71.json",
+   "bytes": 8133,
+   "sha256": "df73d4ee94b11bdf648bdfc274afff099ff5e6913481d9f9a6cb9c6b380af4c4"
+  },
+  {
+   "file": "run_files/wrong_entry/webgoat_run71.json",
+   "bytes": 6808,
+   "sha256": "df2ba7a40e83e83927b9179ab3e081d2fb6de550e9cae14828b5a18e79421f71"
+  }
+ ],
+ "gates": {
+  "G1_measured_candidates_behind_the_wall": {
+   "status": "MET (0 -> 2)",
+   "before_after": {
+    "before": "0 candidates (battery 72 webgoat 46 points -> 0; the local off_entry: 2 surfaces -> 0, no session)",
+    "after": "on_entry: 50 points -> 2 candidates; sqlmap 2x; every verdict Pending tool_no_marker",
+    "met": true,
+    "named_gap_next": "the behind-the-wall lesson surfaces unreached by the crawl (the authenticated landing answers a JSON 404)",
+    "dvwa": "not runnable locally — named, not measured"
+   }
+  },
+  "G2_zero_application_knowledge": "met (no lab/app/parameter literal in the new code; the structural rules only; the operator's declaration is the operator's own knowledge recorded as a source; 22 tests)",
+  "G3_default_off_and_secrets_law": "met (default authorized_identity_file=\"\"; identity-material hits 0 in every campaign record and log; the temporary identity file deleted; the battery channel OFF)",
+  "G4_zero_regressions": {
+   "met": true,
+   "battery": {
+    "run_number": 73,
+    "run_id": 52849843615,
+    "event": "workflow_dispatch",
+    "head": "214ac45",
+    "conclusion": "success",
+    "artifact_id": 18281874727,
+    "artifact_sha256": "a83fdae20e9ad65021a97334627e7521a2e55a64db7584855c7d5de80d91901a",
+    "artifact_bytes": 360195,
+    "rows": {
+     "juiceshop": {
+      "findings_total": 16,
+      "findings_confirmed": 0,
+      "injection_points_recorded": 69,
+      "candidates_with_injection_points": 5,
+      "tool_invocations": {
+       "sqlmap": 7,
+       "dalfox": 3
+      },
+      "tool_verdicts_pending": 10,
+      "identity_status": "CREATED",
+      "identity_cause": null,
+      "bridge_reasons": {
+       "no_form_surface_recorded": 1
+      },
+      "elapsed_s": 264.16,
+      "measured_at": "2026-12-30T22:14:42"
+     },
+     "webgoat": {
+      "findings_total": 0,
+      "findings_confirmed": 0,
+      "injection_points_recorded": 46,
+      "candidates_with_injection_points": 0,
+      "tool_invocations": {
+       "sqlmap": 0,
+       "dalfox": 0
+      },
+      "tool_verdicts_pending": 0,
+      "identity_status": "BLOCKED",
+      "identity_cause": "registration_endpoint_not_discovered",
+      "bridge_reasons": {
+       "no_form_surface_recorded": 1
+      },
+      "elapsed_s": 5.113,
+      "measured_at": "2026-12-30T22:14:47"
+     },
+     "dvwa": {
+      "findings_total": 0,
+      "findings_confirmed": 0,
+      "injection_points_recorded": 49,
+      "candidates_with_injection_points": 0,
+      "tool_invocations": {
+       "sqlmap": 0,
+       "dalfox": 0
+      },
+      "tool_verdicts_pending": 0,
+      "identity_status": "BLOCKED",
+      "identity_cause": "registration_endpoint_not_discovered",
+      "bridge_reasons": {
+       "no_authenticated_campaign_session": 1
+      },
+      "elapsed_s": 5.169,
+      "measured_at": "2026-12-30T22:14:53"
+     }
+    }
+   },
+   "synthetic_path": "byte-for-byte unchanged (tested: the fallback record keeps its exact pre-window shape; the 69/57 suites green)"
+  },
+  "G5_ci_green": "CI #284 (run 52844489624) success on the WP head 214ac45, read first-hand to its conclusion; the close head's run is read after the docs-only push",
+  "G6_ritual": "three declared thaws re-pinned in the SAME commit (refreeze_manifest_umdr71.py; 671 MATCH); DR-009 1350 -> 1350 (+15/-15 line shifts; pin 31 unchanged); BUILD_INFO manifest_digest re-bound; local gates EXIT=0; the FULL wing locally 10896 passed / 0 failed",
+  "G7_deliverables": "the complete set written; the close entry appended (append-only)"
+ },
+ "v0.59.0": "stands — no new release",
+ "owner_battery_decision": "recorded verbatim in the register (fix-first; opt-in manual wiring once candidates > 0 — the condition met this window; the wiring itself is window 72's carried candidate, nothing wired now)"
+}
