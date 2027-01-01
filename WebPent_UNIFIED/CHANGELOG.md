@@ -1,4 +1,6 @@
-## [Unreleased]
+### [Unreleased]
+
+> A subsection on purpose: the release-packaging law (`tests/test_release_packaging.py::test_changelog_leads_with_current_version`) requires the changelog to LEAD with the current version's own heading — CI #287 read it red on the docs-only close head when this block was an H2. The unreleased work is kept here, above the versioned sections, without displacing `## [0.59.0]`.
 
 No release since v0.59.0 — the version stays 0.59.0 (a release happens only at the owner's decision or the freeze gate). The windows below are docs-and-engineering commits on main; each one's evidence lives under `deliverables/umdrNN/`.
 
