@@ -334,7 +334,8 @@ def test_campaign_record_carries_requests_used_and_phase_costs(
     # (form_surface_bridge); the 54 contract
     # (requests_used + phase_costs at the record's top level) is unchanged
     # and still asserted below.
-    assert record["schema"] == "umdr49-real-campaign/1.4.0"
+    # UM-DR-72: the record widened to 1.5.0 (the entrypoint field, additive)
+    assert record["schema"] == "umdr49-real-campaign/1.5.0"
     assert record["requests_used"] == 7
     assert record["phase_costs"]["requests_used"] == 7
     assert record["phase_costs"]["phases"]["network"]["requests"] == 5

@@ -56,13 +56,46 @@
 #   - the diagnosis masks a credential printed in a log line (WebGoat
 #     prints its generated admin password at boot: `Password for Admin:
 #     …`) and records the health URL's status code from the host
+#
+# UM-DR-72 — the opt-in MANUAL wiring (never in the schedule). WP-1: a
+# `workflow_dispatch` boolean input `use_authorized_identity` (default
+# false, read from no other source) gates a SECOND job, `authorized-ground`,
+# that runs under the `umdr72-authorized-identity` environment (required
+# reviewer — the account-side setting). Its dedicated provisioning step is
+# the ONLY place the secret `WEBPENT_AUTHORIZED_IDENTITY_FILE` is read: it
+# writes a temporary 0600 file on the runner OUTSIDE the tree (never a
+# command argument, never printed), the campaign step ALONE receives the
+# path, and the file is deleted in `if: always()` — even when anything
+# before it failed. An empty secret is refused closed BY NAME before
+# anything is sent. The identity reaches the WebGoat campaign only (the
+# lab it belongs to — the campaign's own engagement target); juiceshop and
+# dvwa run blind in the same run. The workflow has no `pull_request`
+# trigger at all. The scheduled job `real-ground` never references the
+# secret: the cron `"0 2 * * *"` stays verbatim and blind — a structural
+# test (tests/test_umdr72_opt_in_wiring.py) parses this file and fails on
+# any leak path. WP-2: the WebGoat link is corrected from the bare root
+# (404 — the cause of UM-DR-71's `on` row) to the lab's own entry
+# `http://127.0.0.1:8080/WebGoat` — a deployment setting, not engine code;
+# juiceshop and dvwa keep their own entry points.
 name: umdr49-real-ground-battery
 on:
   schedule:
     - cron: "0 2 * * *"
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      use_authorized_identity:
+        description: >-
+          UM-DR-72: the opt-in MANUAL wiring. true = the authorized
+          identity secret (WEBPENT_AUTHORIZED_IDENTITY_FILE) is read for
+          the WebGoat campaign alone, under the protected environment.
+          false = the blind battery exactly as the schedule runs it.
+          Never set by the schedule.
+        type: boolean
+        default: false
 jobs:
   real-ground:
+    # the scheduled/blind path — never the identity (UM-DR-72)
+    if: github.event_name != 'workflow_dispatch' || inputs.use_authorized_identity != true
     runs-on: ubuntu-latest
     timeout-minutes: 120
     defaults:
@@ -291,7 +324,7 @@ jobs:
           uv sync --frozen --extra dev
           {
             uv run --no-sync --extra dev python scripts/umdr49_real_campaign.py --app juiceshop --url http://127.0.0.1:3000 --run 1 --out deliverables/umdr53/run_files
-            uv run --no-sync --extra dev python scripts/umdr49_real_campaign.py --app webgoat --url http://127.0.0.1:8080 --run 1 --out deliverables/umdr53/run_files
+            uv run --no-sync --extra dev python scripts/umdr49_real_campaign.py --app webgoat --url http://127.0.0.1:8080/WebGoat --run 1 --out deliverables/umdr53/run_files
             uv run --no-sync --extra dev python scripts/umdr49_real_campaign.py --app dvwa --url http://127.0.0.1 --run 1 --out deliverables/umdr53/run_files
           } 2>&1 | tee deliverables/umdr53/pipeline/campaigns.txt
 
@@ -311,7 +344,12 @@ jobs:
             | tee deliverables/umdr53/pipeline/webgoat_authwall.txt
 
       - name: Zero-knowledge gate (no app literals in engine code)
-        run: uv run --no-sync --extra dev python scripts/umdr49_zero_knowledge_gate.py | tee deliverables/umdr53/pipeline/zero_knowledge_gate.txt
+        # UM-DR-72 fix-first: `pipefail` — the gate's exit code was masked by
+        # the tee pipe (batteries 66–75 carried the VIOLATION line while the
+        # step passed); a red gate is red again.
+        run: |
+          set -o pipefail
+          uv run --no-sync --extra dev python scripts/umdr49_zero_knowledge_gate.py | tee deliverables/umdr53/pipeline/zero_knowledge_gate.txt
 
       - name: Upload the raw evidence (always — a failure is evidence too)
         if: always()
@@ -319,4 +357,224 @@ jobs:
         with:
           name: umdr53-real-ground-evidence
           path: WebPent_UNIFIED/deliverables/umdr53/
+          if-no-files-found: error
+
+  authorized-ground:
+    # UM-DR-72: the opt-in MANUAL wiring — chosen by a human dispatch with
+    # the explicit input; never reached by the schedule. The environment
+    # carries the required reviewer (an account-side setting): the run waits
+    # for the approval before any step here starts.
+    if: github.event_name == 'workflow_dispatch' && inputs.use_authorized_identity == true
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    environment:
+      name: umdr72-authorized-identity
+    defaults:
+      run:
+        working-directory: WebPent_UNIFIED
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86 # v5
+        with: { python-version: "3.12" }
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with: { node-version: "22" }
+
+      - name: Preflight — docker, compose, disk and every pinned digest (by name)
+        run: |
+          mkdir -p deliverables/umdr72/pipeline
+          {
+            date -u
+            docker version --format 'docker server {{.Server.Version}}'
+            docker compose version
+            df -h / | tail -n 1
+          } | tee deliverables/umdr72/pipeline/preflight.txt
+          # 1. the pins file and the compose agree (offline guard)
+          python3 scripts/umdr53_verify_lab_pins.py --offline | tee -a deliverables/umdr72/pipeline/preflight.txt
+          # 2. every reference resolves in its registry and the fetched
+          #    bytes hash to the pin (network, no docker needed)
+          python3 scripts/umdr53_verify_lab_pins.py | tee -a deliverables/umdr72/pipeline/preflight.txt
+          # 3. the runner can actually pull each one — named on failure
+          failed=0
+          for ref in $(grep -oE 'image: \S+' deploy/umdr49/docker-compose.yml | awk '{print $2}'); do
+            if docker pull -q "$ref" >> deliverables/umdr72/pipeline/preflight.txt 2>&1; then
+              echo "pull OK: $ref" | tee -a deliverables/umdr72/pipeline/preflight.txt
+            else
+              echo "pull FAILED: $ref" | tee -a deliverables/umdr72/pipeline/preflight.txt
+              failed=1
+            fi
+          done
+          test "$failed" -eq 0
+
+      - name: Bring up the labs (pinned digests)
+        run: |
+          deploy/umdr49/ensure_env.sh
+          docker compose -f deploy/umdr49/docker-compose.yml up -d --wait --wait-timeout 300 \
+            2>&1 | tee deliverables/umdr72/pipeline/bringup.txt
+          docker compose -f deploy/umdr49/docker-compose.yml ps --format '{{.Service}} {{.Status}}' \
+            | tee deliverables/umdr72/pipeline/bringup_ps.txt
+          not_healthy=$(grep -vc '(healthy)' deliverables/umdr72/pipeline/bringup_ps.txt || true)
+          test "$not_healthy" -eq 0
+
+      - name: Smoke — the bring-up proof
+        run: |
+          {
+            curl -sf http://127.0.0.1:3000/ > /dev/null && echo "juiceshop OK"
+            curl -sf http://127.0.0.1:8080/WebGoat/ > /dev/null && echo "webgoat OK"
+            curl -sf http://127.0.0.1/login.php > /dev/null && echo "dvwa OK"
+          } | tee deliverables/umdr72/pipeline/smoke.txt
+
+      - name: Provision the DVWA database (the lab's own setup.php)
+        run: |
+          jar=$(mktemp); body=$(mktemp); trap 'rm -f "$jar" "$body"' EXIT
+          ready=0
+          for i in $(seq 1 60); do
+            if docker logs umdr49-dvwa-db 2>&1 | grep -q "init process done. Ready for start up." \
+               && docker exec umdr49-dvwa-db sh -c \
+                  'mariadb -u"$MYSQL_USER" -p"$MYSQL_PASSWORD" -N -e "SELECT 1"' >/dev/null 2>&1; then
+              ready=1; break
+            fi
+            sleep 2
+          done
+          test "$ready" -eq 1 || {
+            echo "dvwa-db: the real server never answered (init still running, or failed)"
+            docker logs --tail 15 umdr49-dvwa-db 2>&1 \
+              | sed -E 's/(password|passwd|secret|token)([a-z ]*)([:=])[[:space:]]*[^ ]*/\1\2\3 ***/Ig'
+            exit 1
+          }
+          page=$(curl -s -c "$jar" -w '\nGET_setup_code=%{http_code}' http://127.0.0.1/setup.php)
+          get_code=${page##*GET_setup_code=}; page=${page%%$'\n'GET_setup_code=*}
+          token=$(printf '%s' "$page" | sed -nE "s/.*name='user_token' value='([a-f0-9]+)'.*/\1/p" | head -n1)
+          test -n "$token" || {
+            echo "setup.php: no CSRF token found (GET code ${get_code:-?}, page $(printf '%s' "$page" | wc -c) bytes)"
+            printf '%s\n' "$page" | head -c 800
+            exit 1
+          }
+          code=$(curl -s -b "$jar" -o "$body" -w '%{http_code}' \
+            --data-urlencode "create_db=Create / Reset Database" \
+            --data-urlencode "user_token=$token" \
+            http://127.0.0.1/setup.php)
+          sleep 5
+          after=$(curl -s -b "$jar" http://127.0.0.1/setup.php)
+          printf 'messages after create_db:\n%s\n' \
+            "$(printf '%s' "$after" | grep -oE "(Could not [^<]{0,160}|Database has been [^<]{0,80}|table was created[^<]{0,60}|Database Error #[^<]{0,160}|CSRF token[^<]{0,80}|Data (could not be )?inserted[^<]{0,80})" | head -8)"
+          users=$(docker exec umdr49-dvwa-db sh -c \
+            'mariadb -u"$MYSQL_USER" -p"$MYSQL_PASSWORD" -N -e "SELECT COUNT(*) FROM dvwa.users"' 2>&1 | tail -n1 || true)
+          tables=$(docker exec umdr49-dvwa-db sh -c \
+            'mariadb -u"$MYSQL_USER" -p"$MYSQL_PASSWORD" -N -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=\"dvwa\""' 2>&1 | tail -n1 || true)
+          printf 'create_db POST -> HTTP %s\ndvwa.users rows: %s\ndvwa tables: %s\n' "$code" "$users" "$tables" \
+            | tee deliverables/umdr72/pipeline/dvwa_provision.txt
+          case "$users" in
+            ''|*[!0-9]*) echo "provisioning did not produce seed rows: $users"; exit 1;;
+          esac
+          test "$users" -ge 5
+
+      - name: Install the field validation tools (sqlmap + dalfox, version-pinned)
+        run: |
+          uv venv /tmp/validation-tools
+          uv pip install --python /tmp/validation-tools/bin/python --no-cache sqlmap==1.10.11
+          sudo ln -sf /tmp/validation-tools/bin/sqlmap /usr/local/bin/sqlmap
+          sqlmap --version
+          DALFOX_VERSION="3.3.0"
+          DALFOX_ASSET="dalfox-v${DALFOX_VERSION}-linux-x86_64.tar.gz"
+          curl -fsSL -o "/tmp/${DALFOX_ASSET}" "https://github.com/hahwul/dalfox/releases/download/v${DALFOX_VERSION}/${DALFOX_ASSET}"
+          curl -fsSL -o "/tmp/${DALFOX_ASSET}.sha256" "https://github.com/hahwul/dalfox/releases/download/v${DALFOX_VERSION}/${DALFOX_ASSET}.sha256"
+          (cd /tmp && sha256sum -c "${DALFOX_ASSET}.sha256")
+          mkdir -p /tmp/dalfox-extract
+          tar -xzf "/tmp/${DALFOX_ASSET}" -C /tmp/dalfox-extract
+          DALFOX_BIN="$(find /tmp/dalfox-extract -type f -name dalfox -perm -u+x | head -n1)"
+          test -n "${DALFOX_BIN}"
+          sudo install -m 0755 "${DALFOX_BIN}" /usr/local/bin/dalfox
+          dalfox --version
+          { echo "sqlmap: $(sqlmap --version 2>&1 | head -n1)"
+            echo "dalfox: $(dalfox --version 2>&1 | tail -n1)"
+          } | tee deliverables/umdr72/pipeline/validation_tools.txt
+
+      # UM-DR-72 WP-1 — the ONLY step on the runner that reads the secret.
+      # The secret is written to a temporary 0600 file OUTSIDE the tree, never
+      # echoed, never a command argument, never an artifact; the file's PATH
+      # is the only thing handed on (to the campaign step alone). An empty
+      # or absent secret is refused closed BY NAME before anything is sent:
+      # the authorized row cannot be measured without it — nothing is
+      # invented, nothing is patched, the refusal is the evidence.
+      - name: Provision the authorized identity (temporary 0600 file — the only reader of the secret)
+        id: identity
+        shell: bash
+        env:
+          AUTHORIZED_IDENTITY: ${{ secrets.WEBPENT_AUTHORIZED_IDENTITY_FILE }}
+        run: |
+          mkdir -p deliverables/umdr72/pipeline
+          if [ -z "${AUTHORIZED_IDENTITY}" ]; then
+            printf '%s\n' "identity_channel: REFUSED secret_not_provisioned — WEBPENT_AUTHORIZED_IDENTITY_FILE is empty or absent on this repository/environment; nothing was written, nothing was sent" \
+              | tee deliverables/umdr72/pipeline/identity_channel.txt
+            exit 1
+          fi
+          umask 077
+          f="$(mktemp /tmp/umdr72-identity.XXXXXXXX)"
+          chmod 600 "$f"
+          printf '%s' "${AUTHORIZED_IDENTITY}" > "$f"
+          unset AUTHORIZED_IDENTITY
+          test -s "$f"
+          test "$(stat -c %a "$f")" = "600"
+          echo "identity_file=$f" >> "$GITHUB_OUTPUT"
+          printf '%s\n' "identity_channel: CONFIGURED — a temporary file with mode 600 written outside the tree; its content never printed, never uploaded; the path alone reaches the campaign step; deleted in the always step" \
+            | tee deliverables/umdr72/pipeline/identity_channel.txt
+
+      # the identity reaches the WebGoat campaign ALONE — the lab the secret
+      # belongs to (the campaign's own engagement target; the engine's
+      # same-origin law binds the login to that host). The two other labs
+      # run blind in the same run with the variable removed: the before/after
+      # per lab on the same head.
+      - name: Authorized campaigns (WebGoat with the identity; juiceshop + dvwa blind in the same run)
+        env:
+          WEBPENT_AUTHORIZED_IDENTITY_FILE: ${{ steps.identity.outputs.identity_file }}
+          LLM_ENABLED: "false"
+          WEBPENT_SYNTHETIC_IDENTITY_ACQUISITION_ENABLED: "true"
+        run: |
+          test -n "$WEBPENT_AUTHORIZED_IDENTITY_FILE"
+          test -s "$WEBPENT_AUTHORIZED_IDENTITY_FILE"
+          uv sync --frozen --extra dev
+          {
+            uv run --no-sync --extra dev python scripts/umdr49_real_campaign.py --app webgoat --url http://127.0.0.1:8080/WebGoat --run 72 --out deliverables/umdr72/run_files/authorized
+            env -u WEBPENT_AUTHORIZED_IDENTITY_FILE uv run --no-sync --extra dev python scripts/umdr49_real_campaign.py --app juiceshop --url http://127.0.0.1:3000 --run 72 --out deliverables/umdr72/run_files/authorized
+            env -u WEBPENT_AUTHORIZED_IDENTITY_FILE uv run --no-sync --extra dev python scripts/umdr49_real_campaign.py --app dvwa --url http://127.0.0.1 --run 72 --out deliverables/umdr72/run_files/authorized
+          } 2>&1 | tee deliverables/umdr72/pipeline/campaigns.txt
+
+      - name: Always — delete the temporary identity file (even when anything before it failed)
+        if: always()
+        shell: bash
+        env:
+          IDENTITY_FILE: ${{ steps.identity.outputs.identity_file }}
+        run: |
+          mkdir -p deliverables/umdr72/pipeline
+          if [ -n "${IDENTITY_FILE}" ]; then
+            rm -f "${IDENTITY_FILE}"
+            if [ -e "${IDENTITY_FILE}" ]; then
+              printf '%s\n' "identity_channel: FAILED — the temporary identity file still exists after rm" | tee -a deliverables/umdr72/pipeline/identity_channel.txt
+              exit 1
+            fi
+            printf '%s\n' "identity_channel: the temporary identity file deleted in the always step (exists after rm: no)" | tee -a deliverables/umdr72/pipeline/identity_channel.txt
+          else
+            printf '%s\n' "identity_channel: nothing was written — the channel was refused before any file existed" | tee -a deliverables/umdr72/pipeline/identity_channel.txt
+          fi
+
+      - name: B2.1 — behind-the-wall coverage (WebGoat, the lab's own legal login)
+        env:
+          LLM_ENABLED: "false"
+        run: |
+          uv run --no-sync --extra dev python scripts/umdr53_w2_webgoat_authwall.py \
+            --url http://127.0.0.1:8080 \
+            --out deliverables/umdr72/run_files 2>&1 \
+            | tee deliverables/umdr72/pipeline/webgoat_authwall.txt
+
+      - name: Zero-knowledge gate (no app literals in engine code)
+        run: |
+          set -o pipefail
+          uv run --no-sync --extra dev python scripts/umdr49_zero_knowledge_gate.py | tee deliverables/umdr72/pipeline/zero_knowledge_gate.txt
+
+      - name: Upload the raw evidence (always — a failure is evidence too)
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: umdr72-opt-in-evidence
+          path: WebPent_UNIFIED/deliverables/umdr72/
           if-no-files-found: error

@@ -549,7 +549,8 @@ def test_campaign_record_carries_the_bridge_measurement(tmp_path, monkeypatch) -
                                       "--run", "7", "--out", str(tmp_path)])
     assert mod.main() == 0
     record = json.loads((tmp_path / "wall_run7.json").read_text())
-    assert record["schema"] == "umdr49-real-campaign/1.4.0"
+    # UM-DR-72: the record widened to 1.5.0 (the entrypoint field, additive)
+    assert record["schema"] == "umdr49-real-campaign/1.5.0"
     bridge = record["form_surface_bridge"]
     assert bridge["schema"] == fb.SCHEMA
     assert bridge["passes"] == 1

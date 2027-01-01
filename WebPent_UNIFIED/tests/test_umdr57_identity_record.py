@@ -122,8 +122,9 @@ def test_campaign_record_exports_the_acquisition_record(tmp_path, monkeypatch) -
         tmp_path, monkeypatch,
         {"findings_detail": [], "identity_acquisition": dict(RECORD)},
     )
-    # UM-DR-70 widened the record to 1.4.0 (form_surface_bridge)
-    assert record["schema"] == "umdr49-real-campaign/1.4.0"
+    # UM-DR-70 widened the record to 1.4.0 (form_surface_bridge);
+    # UM-DR-72 widened it to 1.5.0 (the entrypoint field, additive)
+    assert record["schema"] == "umdr49-real-campaign/1.5.0"
     assert record["identity_acquisition"] == RECORD
 
 

@@ -3843,3 +3843,179 @@ The decision's first limb is this window's WP-1; its condition (candidates > 0 b
 **Candidates carried to window 72 (named):** (1) the battery wiring per the owner's recorded decision — an opt-in MANUAL dispatch (a workflow_dispatch input + the identity secret), never in the scheduler; (2) the crawl behind the wall — the lesson surfaces (the lab's authenticated landing's JSON 404 dead end); (3) the external chain anchor — umdr60 residual 2, needing an authorized target; (4) blind_template_injection — needing a browser channel. The window's own `RESUME.md` writes the next session's law, first step and the candidates.
 
 **Deliverables:** `deliverables/umdr71/BEHIND_THE_WALL_LOGIN_EVIDENCE.md` (with the WP-3 decision verbatim — nothing wired), `EVIDENCE/provisioned_login_matrix.{json,md}`, the six raw campaign records `run_files/{off,on,wrong,off_entry,on_entry,wrong_entry}/webgoat_run71.json`, `CLOSE_EVIDENCE.json`, `STATUS.md`, `RESUME.md`, `PROGRAM_STATE.md`.
+
+## UM-DR-72 — the opt-in manual wiring (2027-01-02, opening entry)
+
+**Phase 0 — read first-hand from the API at the opening (before any
+writing):** `main` HEAD `67eacefa2e041eab89b051593fd2b477be0d16c8` (read
+2027-01-02; the docs-only close of UM-DR-71 — the expected inherited
+baseline). CI #285 (id 52851958477, event push, head 67eacef — the close
+commit's own head): `completed success`, read to its conclusion before any
+writing — both jobs success (`tests` id 163611565210 with every step green
+including the dependency CVE gate, `g08-inventory` id 163611564743). The
+prompt's inherited reading ("CI #285 reported green — read first at the
+opening") is now read. The batteries on the head (read first-hand from their
+downloaded evidence artifacts): #74 (schedule, run 52934214033, 2026-12-31,
+artifact 18316949176) and #75 (schedule, run 53116549213, 2027-01-01,
+artifact 18392567178), plus the dispatch #73 on the WP head 214ac45
+(re-read): juiceshop 16/0 (69 points → 5 candidates; sqlmap 7 + dalfox 3;
+10 verdicts all Pending — 9 `tool_no_marker` + 1
+`session_threaded_server_rejected`), webgoat 46 → 0 (BLOCKED
+`registration_endpoint_not_discovered`; the bridge's
+`no_form_surface_recorded` at the bare root), dvwa 49 → 0 (the bridge's
+surfaces 2 → `no_authenticated_campaign_session`) — identical rows across
+73/74/75: zero regressions, the scheduled battery OFF the channel. The
+independent review's reference ("battery #74, run 52934214033: WebGoat did
+not produce Endpoints because the entry point was not right") is now a
+first-hand reading (the same run id, the same 46 → 0 row). Release v0.59.0
+stands.
+
+**A constraint measured at the opening (the credential, read first-hand):**
+the pasted fine-grained PAT maps to `ElgendyMan` (id 197675467) with
+`admin: true` on the repository, BUT `GET /actions/secrets` and
+`PUT /environments/umdr72-authorized-identity` answer **403 "Resource not
+accessible by personal access token"**, while `GET /environments` answers
+200 with `total_count: 0`. Consequence, named and never patched: the
+protected environment (the required reviewer) and the repository or
+environment secret `WEBPENT_AUTHORIZED_IDENTITY_FILE` can only be created by
+an owner credential carrying the Secrets and Environments write permissions.
+The window builds the wiring to the letter, measures every row that does
+not need the two account-side settings, and records the authorized battery
+row as BLOCKED until the owner provisions them — nothing is wired in the
+scheduler, no secret value is invented, written or printed.
+
+**The gap this window closes (the measured inheritance of UM-DR-71 — its
+matrix):** the provisioned identity ACQUIRES the session at the operator's
+declared endpoint form-encoded (on_entry: 50 points → 2 candidates, every
+verdict Pending), while the battery's own link shape (the bare root
+`http://127.0.0.1:8080`, answering 404) records 0 surfaces → 0 candidates
+even with the session (`on`). The reading: the wiring alone is worth
+nothing and the entry point alone is worth nothing — the two together are
+the window. A first-hand probe on the PINNED lab build (v2026.5, its jar
+layer fetched from the registry by its pinned digest): the regular default
+demo account logs in through the lab's own form (`/WebGoat/login`
+form-encoded → 302 to `welcome.mvc` with the session cookie; a wrong
+password → 302 back to the form's own `?error`) — the credential values
+were read in memory from the pinned build's own source and never printed.
+
+**The owner's window decision, transferred verbatim:**
+
+UM-DR-72 نافذة **التوصيل المُختار من الطرفين**: تُوصِّل الهوية القانونية بالبطارية **تشغيلًا يدويًا مُختارًا فقط** (`workflow_dispatch` بمدخل صريح، لا في cron أبدًا)، بكل سياج الأسرار (ملف مؤقت 0600 يُحذف في `always()`، نطاق مربوط بمعمل المعمل، لا تمرير لأي `pull_request`، حماية بيئة بمراجع إلزامي)، **وتُربط نقطة الدخول بإعداد الحملة** بحيث يبدأ الزحف حيث الأسطح فعلًا (تصريح المشغّل أو إعداد النشر — لا حرفية تطبيق في `src/`). ثم تُقاس البطارية الموصولة يدويًا مقابل المجدولة العمياء: **الهدف المسمّى مرشّحون > 0 خلف الجدار في البطارية نفسها**، وكل مشتق Pending يمرّ عبر مساره الحتمي كما هو. **قوانين لا تُساوَم:** الافتراضي OFF لا يتغير، المجدول يبقى أعمى، قانون الأسرار في كل صف وكل سجل مهمة، صفر معرفة تطبيقية في الكود، الأصل لا يُعدَّل ولا يُعاد وسمه، ولا اختبار يُضعَّف.
+
+**The owner's standing decision, recorded verbatim in the register of UM-DR-71
+and carried as the window's law:** "fix-first؛ توصيل opt-in يدوي بعد قياس > 0 —
+والقياس حققها" — the wiring is authorized as a CHOSEN MANUAL run only, never
+in the scheduler; a standing consent that needs no renewal; whatever is not
+explicitly authorized stays unwired.
+
+**The declared thaw (named BEFORE any code — protocol 53; re-pinned in the
+SAME commit, the manifest re-frozen; entries 671 → 671, a re-pin of an
+already-pinned path):**
+
+1. `src/webpent/shared/identity_provisioning.py` — the operator's identity
+   file may carry the OPTIONAL `entrypoint` declaration (the operator's
+   declared entry point of the engagement: the place the crawl starts). A
+   dedicated reader hands that string ALONE to the campaign setup — read in
+   memory only like the credentials, never a credential value returned,
+   never persisted, never logged.
+
+NOT touched: `form_surface_bridge.py`, `api_class_transformer.py`,
+`candidate_supply.py` (the transformer stays a pure function on the ledger —
+the window fixes the INPUTS, not the logic), `identity_acquisition.py` (the
+provisioned login path is UM-DR-71's, unchanged), the deterministic lanes and
+the ledger.
+
+**The structural rule (zero application knowledge — no app/lab/parameter
+literal under `src/`):** the crawl starts from the DECLARED entry point and
+records what it finds. The source is recorded, never hidden: the operator's
+declaration in the identity file (`operator_declaration`, first) else the
+battery's own deployment configuration — the campaign's `--url`
+(`deployment_config`). Every case where it does not apply is refused by
+name: a declaration that is not an absolute or resolvable http(s) URL is
+`entrypoint_invalid`; a declaration whose origin differs from the
+deployment target's own origin is `entrypoint_origin_mismatch` — the crawl
+and the identity never leave the engagement's declared target; a campaign
+without an identity file is the unchanged blind baseline (`deployment_config`
+alone). The campaign record's SCHEMA 1.4.0 → 1.5.0 (additive: the effective
+entry point, its source, the deployment URL and the named refusal).
+
+**The battery's deployment configuration (the window's explicit order —
+WP-2):** the WebGoat link in `.github/workflows/umdr49_real_battery.yml` is
+corrected from the bare root `http://127.0.0.1:8080` (404 — the cause of
+UM-DR-71's `on` row) to the lab's actual entry `http://127.0.0.1:8080/WebGoat`
+— a deployment setting, not engine code; juiceshop and dvwa keep their own
+entry points. The form bridge, the transformer and the supply ledger are
+not touched (the 671 pins hold except the one declared re-pin).
+
+**WP-1 — the opt-in wiring, by the letter:** `workflow_dispatch` carries one
+boolean input `use_authorized_identity` (default `false`, read from no other
+source); the cron `"0 2 * * *"` stays verbatim and the scheduled path's job
+never carries the identity (the secret is referenced by the opt-in job
+alone — a structural test parses the workflow and fails on any leak path);
+the secret `WEBPENT_AUTHORIZED_IDENTITY_FILE` is read ONLY by a dedicated
+provisioning step (never written into the tree, never passed as a command
+argument, never printed) into a temporary file on the runner with mode 0600,
+exported to the campaign step ALONE, deleted in `if: always()` even when
+anything before it failed; the opt-in job runs under `environment:
+umdr72-authorized-identity` (required reviewer — an account-side setting the
+owner's credential must create; see the constraint above) and the workflow
+has no `pull_request` trigger at all; the identity is bound to the lab by
+the campaign's own engagement target (the `--url` of the WebGoat lab) and the
+engine's same-origin law (`identity_acquisition.py` — the declared host
+only); an empty secret is refused closed by name before anything is sent.
+
+**Announced at the opening:** the next battery and CI numbers are read from
+the API at their dispatch (the latest run number read first-hand is #75 —
+expectations only, never numbers); the scheduled battery stays OFF the
+channel — no exception; the deliverables are `deliverables/umdr72/
+OPT_IN_WIRING_EVIDENCE.md` + `EVIDENCE/opt_in_battery_matrix.{json,md}` +
+`CLOSE_EVIDENCE.json` + `STATUS.md` + `RESUME.md` + `PROGRAM_STATE.md`, every
+claim bound to a first-hand read or a local measurement; the candidates
+carried to window 73 are named in the close entry.
+
+**Environment (restored after a recycling, before any code):** the clone
+re-taken from the public remote at `67eacef`; the venv rebuilt (`uv sync
+--no-install-project --extra dev`); the reader/gates/push scripts
+recreated; the pinned WebGoat v2026.5 jar fetched from the registry by its
+pinned digest (the amd64 manifest's jar layer) and run on JDK 25 locally,
+healthy at http://127.0.0.1:8080/WebGoat/actuator/health — the same build
+the battery's compose pins.
+
+## UM-DR-72 — the opening's fix-first addendum (2027-01-02; the red measured, declared before the fix)
+
+**The red, measured first-hand:** the local gate replica ran
+`scripts/umdr49_zero_knowledge_gate.py` on the inherited head 67eacef and it
+answered VIOLATIONS — `src/webpent/shared/identity_acquisition.py: 'WebGoat/'`:
+the UM-DR-69 narrative docstring ("NO public self-registration (WebGoat/DVWA
+in the labs)", introduced by `cf01276`) named two of the labs inside `src/`.
+The battery carried the same line in its own evidence since battery 66 (the
+artifacts' `pipeline/zero_knowledge_gate.txt` of b66, b67, b68, b71, b72, b73,
+b74 and b75 all record the VIOLATION) while every one of those steps and jobs
+PASSED — the gate's exit code was masked by the `| tee` pipe (no
+`pipefail`): a gate that could not fail. CI never saw it: the zero-knowledge
+gate runs only in the battery workflow.
+
+**The fix-first (declared here before the code — the standing law):**
+
+1. the SECOND declared thaw — `src/webpent/shared/identity_acquisition.py`, a
+   DOCSTRING alone (the sentence now names no application; no code path
+   changes), re-pinned in the same commit (`scripts/refreeze_manifest_umdr72.py`,
+   671 → 671 entries); DR-009 1351 → 1351 (+0/−0, the unapproved pin 31
+   unchanged); the gate answers CLEAN on the fixed tree (24 forbidden
+   literals across 1177 files).
+2. the battery workflow's two zero-knowledge steps (the scheduled job's and
+   the opt-in job's) now run under `set -o pipefail` — a red gate is red
+   again. The scheduled job's campaigns, its cron literal and every other
+   step are untouched; this step's exit code is the scheduled path's only
+   change besides WP-2's WebGoat link.
+
+**The stale accounting the honesty gate named (measured):** `suite_count`
+10717 lags the collected reality (10935) by 218 (> 200) — the window's 29 new
+contract tests crossed the margin the inherited record left (189). The WP-c
+re-freeze follows the full-suite evidence run on the clean committed tip, by
+the standing 0.59.0 convention (`Update project to v0.59.0 UM-DR-72 window:
+BUILD_INFO re-freeze, WP-c …`): the record's own accounting, the durable
+evidence under `deliverables/umdr72/`, no hand-written number.
+
+The batteries after this push carry the first honest CLEAN gate output; the
+masked history stays recorded here, never erased.

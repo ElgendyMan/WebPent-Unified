@@ -746,7 +746,7 @@ def acquire_provisioned_identity(
 
     UM-DR-69 closes a gap the battery measured first-hand (2026-12-25,
     batteries 63/64 job logs): a blind campaign on an application with
-    NO public self-registration (WebGoat/DVWA in the labs) is BLOCKED
+    NO public self-registration (two of the battery's labs) is BLOCKED
     at ``registration_endpoint_not_discovered`` and never tests behind
     the authentication wall, while the operator's legal identity —
     created through the lab's own features — sits unused. This channel

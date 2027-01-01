@@ -362,7 +362,8 @@ def test_campaign_record_carries_supply_and_verdicts(tmp_path, monkeypatch) -> N
     record = json.loads((tmp_path / "lab_run9.json").read_text())
     # UM-DR-57 widened the record to 1.3.0 (identity_acquisition) and
     # UM-DR-70 to 1.4.0 (form_surface_bridge)
-    assert record["schema"] == "umdr49-real-campaign/1.4.0"
+    # UM-DR-72: the record widened to 1.5.0 (the entrypoint field, additive)
+    assert record["schema"] == "umdr49-real-campaign/1.5.0"
     assert record["tool_invocations"] == {"sqlmap": 1, "dalfox": 0}
     assert record["tool_verdicts"][0]["finding_id"] == "f1"
     assert record["supply"]["schema"] == cs.SCHEMA

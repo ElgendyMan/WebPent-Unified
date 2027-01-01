@@ -1934,6 +1934,20 @@ def test_baseline_disagrees_only_on_documented_unfreeze_paths() -> None:
         | {"src/webpent/shared/http_discovery.py",
            "src/webpent/shared/identity_acquisition.py",
            "src/webpent/shared/identity_provisioning.py"}
+        # UM-DR-72 (2027-01-02): the opt-in manual wiring — TWO declared
+        # thaws re-pinned in the same commit by
+        # scripts/refreeze_manifest_umdr72.py:
+        # src/webpent/shared/identity_provisioning.py (the operator's
+        # optional entrypoint declaration — the dedicated reader returns
+        # that string alone, never a credential) and
+        # src/webpent/shared/identity_acquisition.py (a DOCSTRING alone —
+        # the UM-DR-69 narrative named two labs, which the zero-knowledge
+        # gate forbids under src/; the violation was masked by the
+        # battery's tee pipe since battery 66) — both files already carry
+        # the UM-DR-69/71 drift above. Proof: tests/test_umdr72_entrypoint.py
+        # and scripts/umdr49_zero_knowledge_gate.py (CLEAN).
+        | {"src/webpent/shared/identity_provisioning.py",
+           "src/webpent/shared/identity_acquisition.py"}
         # UM-DR-60 round 8 (2026-12-11, the owner's decision): a declared
         # re-pin of a file this manifest already carried — the SBOM
         # adjudicator's audit gained --no-deps (the input is the

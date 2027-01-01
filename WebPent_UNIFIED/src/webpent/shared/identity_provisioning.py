@@ -536,6 +536,38 @@ def _read_authorized_identity() -> dict[str, str] | None:
     return output
 
 
+# ---------------------------------------------------------------------------
+# UM-DR-72: the operator's declared entry point (where the crawl starts)
+# ---------------------------------------------------------------------------
+def read_declared_entrypoint() -> str:
+    """The operator's OPTIONAL ``entrypoint`` declaration from the same
+    identity file — read IN MEMORY ONLY (UM-DR-72; the declared thaw).
+
+    Returns the declared string ALONE — never a credential value, never
+    anything persisted, logged or sealed. ``""`` = the channel is off, the
+    file is unreadable, or nothing is declared (the campaign stays on its
+    deployment configuration). The structural rule that applies the
+    declaration — same origin as the deployment target, the source recorded
+    — lives in the campaign setup, not here.
+    """
+    settings = get_settings()
+    path = str(getattr(settings, "authorized_identity_file", "") or "").strip()
+    if not path:
+        return ""
+    try:
+        import json as _json
+
+        data = _json.loads(Path(path).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return ""
+    if not isinstance(data, Mapping):
+        return ""
+    # anything that is not a string declares nothing (the deployment
+    # configuration stands) — a number is not an entry point
+    declared = data.get("entrypoint")
+    return declared.strip() if isinstance(declared, str) else ""
+
+
 def _acquire_provisioned_identity(
     state: dict[str, Any], credentials: Mapping[str, str]
 ) -> tuple[dict[str, Any] | None, dict[str, Any] | None]:
@@ -746,6 +778,7 @@ __all__ = [
     "IdentityProvisioningAgent",
     "identity_provisioning_node",
     "project_signup_form_events",
+    "read_declared_entrypoint",
     "IdentityProvisioningStatus",
     "IdentityRecord",
     "IdentityRequest",

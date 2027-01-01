@@ -20,6 +20,7 @@ import time
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
+from urllib.parse import urljoin, urlsplit
 
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "src"))
@@ -34,6 +35,64 @@ def _confirmed_by_class(confirmed: list) -> dict:
         key = str(f.get("vuln_class") or "unknown")
         out[key] = out.get(key, 0) + 1
     return out
+
+
+def _resolve_entrypoint(deployment_url: str, declared: str) -> dict:
+    """UM-DR-72 — the structural entry-point rule (zero application
+    knowledge): the crawl starts from the DECLARED entry point and records
+    what it finds.
+
+    Sources, in order: the operator's declaration in the identity file
+    (``operator_declaration`` — the operator's knowledge of where the
+    engagement's surfaces actually are), else the battery's own deployment
+    configuration — this campaign's ``--url`` (``deployment_config``). A
+    relative declaration resolves against the deployment URL. Every case
+    where the declaration does not apply is refused BY NAME and the crawl
+    starts where the deployment configuration says: a declaration that is
+    not a resolvable http(s) URL is ``entrypoint_invalid``; a declaration
+    whose origin differs from the deployment target's own origin is
+    ``entrypoint_origin_mismatch`` — the crawl and the identity never leave
+    the engagement's declared target. The effective URL, its source, the
+    deployment URL and the refusal are returned for the record (never
+    hidden).
+    """
+    record: dict = {
+        "url": deployment_url,
+        "source": "deployment_config",
+        "deployment_url": deployment_url,
+        "refusal": None,
+    }
+    if not declared:
+        return record
+    try:
+        resolved = (
+            declared if declared.lower().startswith(("http://", "https://"))
+            else urljoin(deployment_url, declared))
+        parts = urlsplit(resolved)
+        base = urlsplit(deployment_url)
+        if parts.scheme not in ("http", "https") or not parts.netloc:
+            record["refusal"] = "entrypoint_invalid"
+            return record
+        if (parts.scheme, parts.hostname, parts.port) != (
+                base.scheme, base.hostname, base.port):
+            record["refusal"] = "entrypoint_origin_mismatch"
+            return record
+    except ValueError:
+        record["refusal"] = "entrypoint_invalid"
+        return record
+    record["url"] = resolved
+    record["source"] = "operator_declaration"
+    return record
+
+
+def _declared_entrypoint() -> str:
+    """The operator's optional entry-point declaration (UM-DR-72) — the
+    dedicated reader returns that string alone, never a credential."""
+    try:
+        from webpent.shared.identity_provisioning import read_declared_entrypoint
+    except ImportError:  # a pre-72 tree: nothing is declared, nothing changes
+        return ""
+    return read_declared_entrypoint()
 
 
 def main() -> int:
@@ -56,6 +115,12 @@ def main() -> int:
     campaign_id = (f"umdr49-{args.app}-run{args.run}-"
                    f"{uuid.uuid4().hex[:6]}")
     started_mono = time.monotonic()
+    # UM-DR-72: where the crawl starts — the operator's declaration (the
+    # identity file's optional entrypoint, when the channel is configured)
+    # else this campaign's own --url (the deployment configuration); every
+    # non-applicable case refused by name and recorded.
+    entrypoint = _resolve_entrypoint(args.url, _declared_entrypoint())
+    target_url = entrypoint["url"]
 
     from webpent.cli.unified_hunt import run_unified_hunt
     from webpent.shared import candidate_supply
@@ -73,7 +138,7 @@ def main() -> int:
         form_surface_bridge.reset()
     requests_before = outbound_request_count()
     summary = run_unified_hunt(
-        url=args.url, mode="standard",
+        url=target_url, mode="standard",
         authorization="umdr49-owner-approved-local-lab",
         engagement_id=campaign_id,
         auto_approve=True, no_llm=not args.llm_on, progress=False,
@@ -111,9 +176,12 @@ def main() -> int:
     requests_used = summary.get("requests_used")
     phase_costs = summary.get("phase_costs")
     record = {
-        "schema": "umdr49-real-campaign/1.4.0",
+        "schema": "umdr49-real-campaign/1.5.0",
         "app": args.app,
-        "target_url": args.url,
+        # UM-DR-72: the effective entry point the crawl started from, and
+        # the record of where it came from (never hidden).
+        "target_url": target_url,
+        "entrypoint": entrypoint,
         "run": args.run,
         "campaign_id": campaign_id,
         "lanes": "OFF" if args.lanes_off else "ON",
@@ -174,6 +242,8 @@ def main() -> int:
     path = out / f"{args.app}_run{args.run}.json"
     path.write_text(json.dumps(record, indent=1, default=str))
     print(f"[real] {args.app}/run{args.run}: "
+          f"entrypoint_source={entrypoint['source']} "
+          f"refusal={entrypoint['refusal']} "
           f"findings={record['findings_total']} "
           f"confirmed={record['findings_confirmed']} "
           f"elapsed={record['elapsed_s']}s -> {path.name}")
