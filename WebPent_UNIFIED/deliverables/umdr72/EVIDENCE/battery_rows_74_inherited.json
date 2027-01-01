@@ -1,0 +1,166 @@
+{
+ "battery": 74,
+ "artifact_dir": "battery72_art/b74/umdr53-real-ground-evidence",
+ "rows": {
+  "juiceshop": {
+   "record": "run_files/juiceshop_run1.json",
+   "sha256": "1b35e7f247372d2a6c236d81a0fed3cfb9fe3bf318dc88cec3633536da5b796a",
+   "schema": "umdr49-real-campaign/1.4.0",
+   "app": "juiceshop",
+   "target_url": "http://127.0.0.1:3000",
+   "run": 1,
+   "campaign_id": "umdr49-juiceshop-run1-d7ab21",
+   "lanes": "ON",
+   "llm": "OFF",
+   "measured_at_utc": "2026-12-31T08:54:57.650001+00:00",
+   "elapsed_s": 253.038,
+   "findings_total": 16,
+   "findings_confirmed": 0,
+   "injection_points_recorded": 69,
+   "candidates_with_injection_points": 5,
+   "supply_candidates": {
+    "seen": 6,
+    "with_injection_points": 5,
+    "without_injection_point": 1
+   },
+   "tool_invocations": {
+    "sqlmap": 7,
+    "dalfox": 3
+   },
+   "tool_verdicts_total": 10,
+   "tool_verdicts_pending": 10,
+   "tool_verdicts_pending_causes": {
+    "tool_no_marker": 9,
+    "session_threaded_server_rejected": 1
+   },
+   "tool_verdicts_confirmed": 0,
+   "tool_verdicts_derived": 10,
+   "verdict_urls": [
+    "dalfox GET http://127.0.0.1:3000/api/Challenges/?key=nftMintChallenge key",
+    "dalfox POST http://127.0.0.1:3000/api/Users email",
+    "dalfox POST http://127.0.0.1:3000/api/Users username",
+    "sqlmap GET http://127.0.0.1:3000/api/Challenges/?key=nftMintChallenge key",
+    "sqlmap POST http://127.0.0.1:3000/api/Challenges/?key=nftMintChallenge status",
+    "sqlmap POST http://127.0.0.1:3000/api/Feedbacks status",
+    "sqlmap POST http://127.0.0.1:3000/api/Recycles status",
+    "sqlmap POST http://127.0.0.1:3000/api/Users email",
+    "sqlmap POST http://127.0.0.1:3000/api/Users passwordRepeat",
+    "sqlmap POST http://127.0.0.1:3000/api/Users username"
+   ],
+   "identity_status": "CREATED",
+   "identity_cause": null,
+   "identity_target_url": "http://127.0.0.1:3000",
+   "identity_login": {
+    "path": "/rest/user/login",
+    "status": 200,
+    "outcome": "session_issued",
+    "field_names": [
+     "email",
+     "password",
+     "username"
+    ],
+    "artifact_kind": "json_key",
+    "artifact_key": "authentication.token"
+   },
+   "bridge_schema": "umdr70-form-surface-bridge/1.0.0",
+   "bridge_surfaces": 0,
+   "bridge_carriers": 0,
+   "bridge_reasons": {
+    "no_form_surface_recorded": 1
+   },
+   "bridge_merged_bullets": 0,
+   "bridge_sqli": 0,
+   "bridge_xss": 0
+  },
+  "webgoat": {
+   "record": "run_files/webgoat_run1.json",
+   "sha256": "f0eb661fb5b726c837950de112337b549d935c04a75aa843ce4e03402d896a35",
+   "schema": "umdr49-real-campaign/1.4.0",
+   "app": "webgoat",
+   "target_url": "http://127.0.0.1:8080",
+   "run": 1,
+   "campaign_id": "umdr49-webgoat-run1-c3720f",
+   "lanes": "ON",
+   "llm": "OFF",
+   "measured_at_utc": "2026-12-31T08:55:03.247837+00:00",
+   "elapsed_s": 5.0,
+   "findings_total": 0,
+   "findings_confirmed": 0,
+   "injection_points_recorded": 46,
+   "candidates_with_injection_points": 0,
+   "supply_candidates": {
+    "seen": 0,
+    "with_injection_points": 0,
+    "without_injection_point": 0
+   },
+   "tool_invocations": {
+    "sqlmap": 0,
+    "dalfox": 0
+   },
+   "tool_verdicts_total": 0,
+   "tool_verdicts_pending": 0,
+   "tool_verdicts_pending_causes": {},
+   "tool_verdicts_confirmed": 0,
+   "tool_verdicts_derived": 0,
+   "verdict_urls": [],
+   "identity_status": "BLOCKED",
+   "identity_cause": "registration_endpoint_not_discovered",
+   "identity_target_url": "http://127.0.0.1:8080",
+   "identity_login": {},
+   "bridge_schema": "umdr70-form-surface-bridge/1.0.0",
+   "bridge_surfaces": 0,
+   "bridge_carriers": 0,
+   "bridge_reasons": {
+    "no_form_surface_recorded": 1
+   },
+   "bridge_merged_bullets": 0,
+   "bridge_sqli": 0,
+   "bridge_xss": 0
+  },
+  "dvwa": {
+   "record": "run_files/dvwa_run1.json",
+   "sha256": "96669e04943569fcf3580c7974926fad003cc878a5a47c4d0e145e360c478708",
+   "schema": "umdr49-real-campaign/1.4.0",
+   "app": "dvwa",
+   "target_url": "http://127.0.0.1",
+   "run": 1,
+   "campaign_id": "umdr49-dvwa-run1-41db3a",
+   "lanes": "ON",
+   "llm": "OFF",
+   "measured_at_utc": "2026-12-31T08:55:08.726599+00:00",
+   "elapsed_s": 5.111,
+   "findings_total": 0,
+   "findings_confirmed": 0,
+   "injection_points_recorded": 49,
+   "candidates_with_injection_points": 0,
+   "supply_candidates": {
+    "seen": 0,
+    "with_injection_points": 0,
+    "without_injection_point": 0
+   },
+   "tool_invocations": {
+    "sqlmap": 0,
+    "dalfox": 0
+   },
+   "tool_verdicts_total": 0,
+   "tool_verdicts_pending": 0,
+   "tool_verdicts_pending_causes": {},
+   "tool_verdicts_confirmed": 0,
+   "tool_verdicts_derived": 0,
+   "verdict_urls": [],
+   "identity_status": "BLOCKED",
+   "identity_cause": "registration_endpoint_not_discovered",
+   "identity_target_url": "http://127.0.0.1",
+   "identity_login": {},
+   "bridge_schema": "umdr70-form-surface-bridge/1.0.0",
+   "bridge_surfaces": 2,
+   "bridge_carriers": 0,
+   "bridge_reasons": {
+    "no_authenticated_campaign_session": 1
+   },
+   "bridge_merged_bullets": 0,
+   "bridge_sqli": 0,
+   "bridge_xss": 0
+  }
+ }
+}

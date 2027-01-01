@@ -1,0 +1,6 @@
+# STATUS — UM-DR-72 (2027-01-01)
+
+WP-1 (the opt-in manual wiring) and WP-2 (the declared entry point) built, pushed and CI-verified: CI #286 success on `e011be6` (both jobs, read first-hand). The fix-firsts: the zero-knowledge gate had been masked by the battery's tee pipe since battery 66 (a docstring literal) — now CLEAN and red-capable; six calendar-expired fixtures fixed; the BUILD_INFO accounting re-frozen from the full-suite evidence record (10935 / 10925 / 1 — the re-bind gate itself). Measured: battery #76 (the blind path on the new head) juiceshop 16/0, webgoat 60 → 0 at the lab's door, dvwa 49 → 0; battery #77 (the opt-in dispatch) REFUSED `secret_not_provisioned` by design — the environment's required reviewer and the secret could not be created by the pasted PAT (403 first-hand). The 0 → N target met locally on the pinned v2026.5 build at both sources (50 → 2, every verdict Pending) — NOT in the battery: the gap is named, not patched. v0.59.0 stands — no new release.
+
+## The close (2027-01-01)
+The close commit is docs-only; its CI run is read from the API at the addendum or the next session's opening. The scheduled battery on the pushed head is read at the next opening; the owner's two steps to light the authorized row are in `CLOSE_EVIDENCE.json`.

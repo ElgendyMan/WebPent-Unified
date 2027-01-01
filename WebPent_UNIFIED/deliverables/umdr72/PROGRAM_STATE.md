@@ -1,0 +1,6 @@
+# PROGRAM STATE — UM-DR-72 (closed, 2027-01-01)
+
+Release v0.59.0 stands (no new release). Baseline window-71 close head 67eacef; pushed head `e011be6` (CI #286 success). The opt-in manual wiring is built and structurally tested: a `workflow_dispatch` boolean input, a protected-environment job, a temporary 0600 identity file deleted in `always()`, an empty secret refused closed by name — never the schedule. The crawl starts from the declared entry point (the operator's or the deployment configuration; refusals named); the battery's WebGoat link corrected to the lab's door. The authorized battery row is BLOCKED (`secret_not_provisioned`) until the owner provisions the environment reviewer + the secret (the PAT could not — 403 first-hand); the 0 → N target is met locally on the pinned build (50 → 2 at both sources, every verdict Pending). Fix-firsts: the masked zero-knowledge gate (red-capable and CLEAN since #76), six calendar-expired fixtures, the BUILD_INFO accounting. The blind battery: juiceshop 16/0, webgoat 60 → 0 (the door), dvwa 49 → 0 — the scheduled battery stays OFF.
+
+## The close (2027-01-01)
+The close commit is docs-only; its CI run is read from the API at the addendum or the next session's opening. The scheduled battery on the pushed head is read at the next opening.

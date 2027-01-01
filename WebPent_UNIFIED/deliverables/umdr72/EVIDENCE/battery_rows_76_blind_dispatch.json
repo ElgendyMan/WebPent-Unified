@@ -1,0 +1,230 @@
+{
+ "battery": "76",
+ "artifact_dir": "battery72_art/b76/umdr53-real-ground-evidence",
+ "pattern": "run_files/{lab}_run1.json",
+ "entrypoint": {
+  "juiceshop": {
+   "url": "http://127.0.0.1:3000",
+   "source": "deployment_config",
+   "deployment_url": "http://127.0.0.1:3000",
+   "refusal": null
+  },
+  "webgoat": {
+   "url": "http://127.0.0.1:8080/WebGoat",
+   "source": "deployment_config",
+   "deployment_url": "http://127.0.0.1:8080/WebGoat",
+   "refusal": null
+  },
+  "dvwa": {
+   "url": "http://127.0.0.1",
+   "source": "deployment_config",
+   "deployment_url": "http://127.0.0.1",
+   "refusal": null
+  }
+ },
+ "rows": {
+  "juiceshop": {
+   "record": "run_files/juiceshop_run1.json",
+   "sha256": "07e3533ee34b840aa268c9abf49c159935d31d2562643f658783af864fd087b0",
+   "schema": "umdr49-real-campaign/1.5.0",
+   "app": "juiceshop",
+   "target_url": "http://127.0.0.1:3000",
+   "run": 1,
+   "campaign_id": "umdr49-juiceshop-run1-ca9484",
+   "entrypoint": {
+    "url": "http://127.0.0.1:3000",
+    "source": "deployment_config",
+    "deployment_url": "http://127.0.0.1:3000",
+    "refusal": null
+   },
+   "provisioned_attempt": null,
+   "login_attempts": null,
+   "verification": {
+    "probes": [
+     {
+      "path": "/rest/user/whoami",
+      "anonymous_status": 200,
+      "outcome": "not_a_protected_probe"
+     },
+     {
+      "path": "/api/Users",
+      "anonymous_status": 401,
+      "session_status": 200,
+      "transport": "authorization_bearer",
+      "outcome": "session_reached"
+     }
+    ],
+    "transport": "authorization_bearer"
+   },
+   "lanes": "ON",
+   "llm": "OFF",
+   "measured_at_utc": "2027-01-01T18:59:46.170714+00:00",
+   "elapsed_s": 280.855,
+   "findings_total": 16,
+   "findings_confirmed": 0,
+   "injection_points_recorded": 69,
+   "candidates_with_injection_points": 5,
+   "supply_candidates": {
+    "seen": 6,
+    "with_injection_points": 5,
+    "without_injection_point": 1
+   },
+   "tool_invocations": {
+    "sqlmap": 7,
+    "dalfox": 3
+   },
+   "tool_verdicts_total": 10,
+   "tool_verdicts_pending": 10,
+   "tool_verdicts_pending_causes": {
+    "tool_no_marker": 9,
+    "session_threaded_server_rejected": 1
+   },
+   "tool_verdicts_confirmed": 0,
+   "tool_verdicts_derived": 10,
+   "verdict_urls": [
+    "dalfox GET http://127.0.0.1:3000/api/Challenges/?key=nftMintChallenge key",
+    "dalfox POST http://127.0.0.1:3000/api/Users email",
+    "dalfox POST http://127.0.0.1:3000/api/Users username",
+    "sqlmap GET http://127.0.0.1:3000/api/Challenges/?key=nftMintChallenge key",
+    "sqlmap POST http://127.0.0.1:3000/api/Challenges/?key=nftMintChallenge status",
+    "sqlmap POST http://127.0.0.1:3000/api/Feedbacks status",
+    "sqlmap POST http://127.0.0.1:3000/api/Recycles status",
+    "sqlmap POST http://127.0.0.1:3000/api/Users email",
+    "sqlmap POST http://127.0.0.1:3000/api/Users passwordRepeat",
+    "sqlmap POST http://127.0.0.1:3000/api/Users username"
+   ],
+   "identity_status": "CREATED",
+   "identity_cause": null,
+   "identity_target_url": "http://127.0.0.1:3000",
+   "identity_login": {
+    "path": "/rest/user/login",
+    "status": 200,
+    "outcome": "session_issued",
+    "field_names": [
+     "email",
+     "password",
+     "username"
+    ],
+    "artifact_kind": "json_key",
+    "artifact_key": "authentication.token"
+   },
+   "bridge_schema": "umdr70-form-surface-bridge/1.0.0",
+   "bridge_surfaces": 0,
+   "bridge_carriers": 0,
+   "bridge_reasons": {
+    "no_form_surface_recorded": 1
+   },
+   "bridge_merged_bullets": 0,
+   "bridge_sqli": 0,
+   "bridge_xss": 0
+  },
+  "webgoat": {
+   "record": "run_files/webgoat_run1.json",
+   "sha256": "bb08ebd45cac10c2711c1364b7f8f8252900b61cd776ebfc1a2bb21008848465",
+   "schema": "umdr49-real-campaign/1.5.0",
+   "app": "webgoat",
+   "target_url": "http://127.0.0.1:8080/WebGoat",
+   "run": 1,
+   "campaign_id": "umdr49-webgoat-run1-abef5e",
+   "entrypoint": {
+    "url": "http://127.0.0.1:8080/WebGoat",
+    "source": "deployment_config",
+    "deployment_url": "http://127.0.0.1:8080/WebGoat",
+    "refusal": null
+   },
+   "provisioned_attempt": null,
+   "login_attempts": null,
+   "verification": {},
+   "lanes": "ON",
+   "llm": "OFF",
+   "measured_at_utc": "2027-01-01T18:59:52.248321+00:00",
+   "elapsed_s": 5.614,
+   "findings_total": 1,
+   "findings_confirmed": 0,
+   "injection_points_recorded": 60,
+   "candidates_with_injection_points": 0,
+   "supply_candidates": {
+    "seen": 0,
+    "with_injection_points": 0,
+    "without_injection_point": 0
+   },
+   "tool_invocations": {
+    "sqlmap": 0,
+    "dalfox": 0
+   },
+   "tool_verdicts_total": 0,
+   "tool_verdicts_pending": 0,
+   "tool_verdicts_pending_causes": {},
+   "tool_verdicts_confirmed": 0,
+   "tool_verdicts_derived": 0,
+   "verdict_urls": [],
+   "identity_status": "BLOCKED",
+   "identity_cause": "registration_refused_302",
+   "identity_target_url": "http://127.0.0.1:8080/WebGoat",
+   "identity_login": {},
+   "bridge_schema": "umdr70-form-surface-bridge/1.0.0",
+   "bridge_surfaces": 2,
+   "bridge_carriers": 0,
+   "bridge_reasons": {
+    "no_authenticated_campaign_session": 1
+   },
+   "bridge_merged_bullets": 0,
+   "bridge_sqli": 0,
+   "bridge_xss": 0
+  },
+  "dvwa": {
+   "record": "run_files/dvwa_run1.json",
+   "sha256": "22bb173ed31fa5cbf42fe04152f0fb759078877abe4c0d3fee0d750d7b081cde",
+   "schema": "umdr49-real-campaign/1.5.0",
+   "app": "dvwa",
+   "target_url": "http://127.0.0.1",
+   "run": 1,
+   "campaign_id": "umdr49-dvwa-run1-bbdcec",
+   "entrypoint": {
+    "url": "http://127.0.0.1",
+    "source": "deployment_config",
+    "deployment_url": "http://127.0.0.1",
+    "refusal": null
+   },
+   "provisioned_attempt": null,
+   "login_attempts": null,
+   "verification": {},
+   "lanes": "ON",
+   "llm": "OFF",
+   "measured_at_utc": "2027-01-01T18:59:58.458206+00:00",
+   "elapsed_s": 5.844,
+   "findings_total": 0,
+   "findings_confirmed": 0,
+   "injection_points_recorded": 49,
+   "candidates_with_injection_points": 0,
+   "supply_candidates": {
+    "seen": 0,
+    "with_injection_points": 0,
+    "without_injection_point": 0
+   },
+   "tool_invocations": {
+    "sqlmap": 0,
+    "dalfox": 0
+   },
+   "tool_verdicts_total": 0,
+   "tool_verdicts_pending": 0,
+   "tool_verdicts_pending_causes": {},
+   "tool_verdicts_confirmed": 0,
+   "tool_verdicts_derived": 0,
+   "verdict_urls": [],
+   "identity_status": "BLOCKED",
+   "identity_cause": "registration_endpoint_not_discovered",
+   "identity_target_url": "http://127.0.0.1",
+   "identity_login": {},
+   "bridge_schema": "umdr70-form-surface-bridge/1.0.0",
+   "bridge_surfaces": 2,
+   "bridge_carriers": 0,
+   "bridge_reasons": {
+    "no_authenticated_campaign_session": 1
+   },
+   "bridge_merged_bullets": 0,
+   "bridge_sqli": 0,
+   "bridge_xss": 0
+  }
+ }
+}

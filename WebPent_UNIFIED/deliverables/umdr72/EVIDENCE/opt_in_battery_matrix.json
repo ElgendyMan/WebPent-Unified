@@ -1,0 +1,637 @@
+{
+ "window": "UM-DR-72",
+ "date": "2027-01-01",
+ "push_head": "e011be6683396db4d9bcada82619c855737ff026",
+ "commits": [
+  "0aa6079",
+  "c832d5b",
+  "e011be6"
+ ],
+ "owner_decision_verbatim": "UM-DR-72 نافذة **التوصيل المُختار من الطرفين**: تُوصِّل الهوية القانونية بالبطارية **تشغيلًا يدويًا مُختارًا فقط** (`workflow_dispatch` بمدخل صريح، لا في cron أبدًا)، بكل سياج الأسرار (ملف مؤقت 0600 يُحذف في `always()`، نطاق مربوط بمعمل المعمل، لا تمرير لأي `pull_request`، حماية بيئة بمراجع إلزامي)، **وتُربط نقطة الدخول بإعداد الحملة** بحيث يبدأ الزحف حيث الأسطح فعلًا (تصريح المشغّل أو إعداد النشر — لا حرفية تطبيق في `src/`). ثم تُقاس البطارية الموصولة يدويًا مقابل المجدولة العمياء: **الهدف المسمّى مرشّحون > 0 خلف الجدار في البطارية نفسها**، وكل مشتق Pending يمرّ عبر مساره الحتمي كما هو. **قوانين لا تُساوَم:** الافتراضي OFF لا يتغير، المجدول يبقى أعمى، قانون الأسرار في كل صف وكل سجل مهمة، صفر معرفة تطبيقية في الكود، الأصل لا يُعدَّل ولا يُعاد وسمه، ولا اختبار يُضعَّف.",
+ "target": "candidates > 0 on WebGoat behind the wall IN THE BATTERY (a manual opt-in run) — named MET or NAMED",
+ "local_measurement_on_the_pinned_build": {
+  "lab": "WebGoat v2026.5 — the pinned image's jar layer fetched by its pinned digest, run on JDK 25 locally",
+  "identity": "the lab's own default demo account (values read in memory from the build's source, never printed)",
+  "command": "scripts/umdr49_real_campaign.py --app webgoat --run 72 (LLM off; sqlmap 1.10.11 + dalfox 3.3.0 on PATH)",
+  "rows": {
+   "off": {
+    "target_url": "http://127.0.0.1:8080",
+    "schema": "umdr49-real-campaign/1.5.0",
+    "entrypoint": {
+     "url": "http://127.0.0.1:8080",
+     "source": "deployment_config",
+     "deployment_url": "http://127.0.0.1:8080",
+     "refusal": null
+    },
+    "findings_total": 0,
+    "findings_confirmed": 0,
+    "injection_points_recorded": 46,
+    "candidates_with_injection_points": 0,
+    "tool_invocations": {
+     "sqlmap": 0,
+     "dalfox": 0
+    },
+    "tool_verdicts_total": 0,
+    "tool_verdicts_pending": 0,
+    "tool_verdicts_pending_causes": {},
+    "identity_status": "BLOCKED",
+    "identity_cause": "registration_endpoint_not_discovered",
+    "bridge_surfaces": 0,
+    "bridge_carriers": 0,
+    "bridge_reasons": {
+     "no_form_surface_recorded": 1
+    },
+    "elapsed_s": 6.725,
+    "measured_at_utc": "2027-01-01T17:16:54.327369+00:00",
+    "sha256": "1c348c14b03bbe439a0c2463cfcc1abac21a1de1bd1f5bbcdaccb6b82ba4f859"
+   },
+   "off_entry": {
+    "target_url": "http://127.0.0.1:8080/WebGoat",
+    "schema": "umdr49-real-campaign/1.5.0",
+    "entrypoint": {
+     "url": "http://127.0.0.1:8080/WebGoat",
+     "source": "deployment_config",
+     "deployment_url": "http://127.0.0.1:8080/WebGoat",
+     "refusal": null
+    },
+    "findings_total": 1,
+    "findings_confirmed": 0,
+    "injection_points_recorded": 60,
+    "candidates_with_injection_points": 0,
+    "tool_invocations": {
+     "sqlmap": 0,
+     "dalfox": 0
+    },
+    "tool_verdicts_total": 0,
+    "tool_verdicts_pending": 0,
+    "tool_verdicts_pending_causes": {},
+    "identity_status": "BLOCKED",
+    "identity_cause": "registration_refused_302",
+    "bridge_surfaces": 2,
+    "bridge_carriers": 0,
+    "bridge_reasons": {
+     "no_authenticated_campaign_session": 1
+    },
+    "elapsed_s": 6.323,
+    "measured_at_utc": "2027-01-01T17:17:00.938781+00:00",
+    "sha256": "8d52af1c368d65cae3d84aae76ad078026dfb92b5c5c8522e91ee160718b5cda"
+   },
+   "on_deployment": {
+    "target_url": "http://127.0.0.1:8080/WebGoat",
+    "schema": "umdr49-real-campaign/1.5.0",
+    "entrypoint": {
+     "url": "http://127.0.0.1:8080/WebGoat",
+     "source": "deployment_config",
+     "deployment_url": "http://127.0.0.1:8080/WebGoat",
+     "refusal": null
+    },
+    "findings_total": 7,
+    "findings_confirmed": 0,
+    "injection_points_recorded": 50,
+    "candidates_with_injection_points": 2,
+    "tool_invocations": {
+     "sqlmap": 2,
+     "dalfox": 0
+    },
+    "tool_verdicts_total": 2,
+    "tool_verdicts_pending": 2,
+    "tool_verdicts_pending_causes": {
+     "tool_no_marker": 2
+    },
+    "identity_status": "ACQUIRED",
+    "identity_cause": "provisioned_legal_login",
+    "bridge_surfaces": 2,
+    "bridge_carriers": 2,
+    "bridge_reasons": {
+     "candidates": 2
+    },
+    "elapsed_s": 87.371,
+    "measured_at_utc": "2027-01-01T17:18:28.607843+00:00",
+    "sha256": "8c624fe7b702d12e38def93c20c2816291148c9e6d69226c699c27acc4ba59fd"
+   },
+   "on_entry": {
+    "target_url": "http://127.0.0.1:8080/WebGoat",
+    "schema": "umdr49-real-campaign/1.5.0",
+    "entrypoint": {
+     "url": "http://127.0.0.1:8080/WebGoat",
+     "source": "operator_declaration",
+     "deployment_url": "http://127.0.0.1:8080",
+     "refusal": null
+    },
+    "findings_total": 7,
+    "findings_confirmed": 0,
+    "injection_points_recorded": 50,
+    "candidates_with_injection_points": 2,
+    "tool_invocations": {
+     "sqlmap": 2,
+     "dalfox": 0
+    },
+    "tool_verdicts_total": 2,
+    "tool_verdicts_pending": 2,
+    "tool_verdicts_pending_causes": {
+     "tool_no_marker": 2
+    },
+    "identity_status": "ACQUIRED",
+    "identity_cause": "provisioned_legal_login",
+    "bridge_surfaces": 2,
+    "bridge_carriers": 2,
+    "bridge_reasons": {
+     "candidates": 2
+    },
+    "elapsed_s": 67.53,
+    "measured_at_utc": "2027-01-01T17:19:36.443805+00:00",
+    "sha256": "ce790542b6d29d0b55603a4c4185bfd2e48d5b9a4821a0cae45b85f54cd51cfc"
+   },
+   "wrong_entry": {
+    "target_url": "http://127.0.0.1:8080/WebGoat",
+    "schema": "umdr49-real-campaign/1.5.0",
+    "entrypoint": {
+     "url": "http://127.0.0.1:8080/WebGoat",
+     "source": "operator_declaration",
+     "deployment_url": "http://127.0.0.1:8080",
+     "refusal": null
+    },
+    "findings_total": 1,
+    "findings_confirmed": 0,
+    "injection_points_recorded": 61,
+    "candidates_with_injection_points": 0,
+    "tool_invocations": {
+     "sqlmap": 0,
+     "dalfox": 0
+    },
+    "tool_verdicts_total": 0,
+    "tool_verdicts_pending": 0,
+    "tool_verdicts_pending_causes": {},
+    "identity_status": "BLOCKED",
+    "identity_cause": "registration_refused_302",
+    "bridge_surfaces": 2,
+    "bridge_carriers": 0,
+    "bridge_reasons": {
+     "no_authenticated_campaign_session": 1
+    },
+    "elapsed_s": 5.339,
+    "measured_at_utc": "2027-01-01T17:19:42.101500+00:00",
+    "sha256": "becb6e0e1f5c482f6a28c4b76baaeb4bdd440d1d7202fc8fe4c590902776a7c6"
+   },
+   "mismatch": {
+    "target_url": "http://127.0.0.1:8080/WebGoat",
+    "schema": "umdr49-real-campaign/1.5.0",
+    "entrypoint": {
+     "url": "http://127.0.0.1:8080/WebGoat",
+     "source": "deployment_config",
+     "deployment_url": "http://127.0.0.1:8080/WebGoat",
+     "refusal": "entrypoint_origin_mismatch"
+    },
+    "findings_total": 7,
+    "findings_confirmed": 0,
+    "injection_points_recorded": 50,
+    "candidates_with_injection_points": 2,
+    "tool_invocations": {
+     "sqlmap": 2,
+     "dalfox": 0
+    },
+    "tool_verdicts_total": 2,
+    "tool_verdicts_pending": 2,
+    "tool_verdicts_pending_causes": {
+     "tool_no_marker": 2
+    },
+    "identity_status": "ACQUIRED",
+    "identity_cause": "provisioned_legal_login",
+    "bridge_surfaces": 2,
+    "bridge_carriers": 2,
+    "bridge_reasons": {
+     "candidates": 2
+    },
+    "elapsed_s": 65.009,
+    "measured_at_utc": "2027-01-01T17:20:47.407546+00:00",
+    "sha256": "ab1d27a3c9d114bc2df07a5132a26a2b66db88c97b4323dbb76b7e3943404a41"
+   }
+  }
+ },
+ "battery_inherited_on_67eacef": {
+  "74": {
+   "juiceshop": {
+    "target_url": "http://127.0.0.1:3000",
+    "injection_points_recorded": 69,
+    "candidates_with_injection_points": 5,
+    "identity_cause": null,
+    "bridge_reasons": {
+     "no_form_surface_recorded": 1
+    }
+   },
+   "webgoat": {
+    "target_url": "http://127.0.0.1:8080",
+    "injection_points_recorded": 46,
+    "candidates_with_injection_points": 0,
+    "identity_cause": "registration_endpoint_not_discovered",
+    "bridge_reasons": {
+     "no_form_surface_recorded": 1
+    }
+   },
+   "dvwa": {
+    "target_url": "http://127.0.0.1",
+    "injection_points_recorded": 49,
+    "candidates_with_injection_points": 0,
+    "identity_cause": "registration_endpoint_not_discovered",
+    "bridge_reasons": {
+     "no_authenticated_campaign_session": 1
+    }
+   }
+  },
+  "75": {
+   "juiceshop": {
+    "target_url": "http://127.0.0.1:3000",
+    "injection_points_recorded": 69,
+    "candidates_with_injection_points": 5,
+    "identity_cause": null,
+    "bridge_reasons": {
+     "no_form_surface_recorded": 1
+    }
+   },
+   "webgoat": {
+    "target_url": "http://127.0.0.1:8080",
+    "injection_points_recorded": 46,
+    "candidates_with_injection_points": 0,
+    "identity_cause": "registration_endpoint_not_discovered",
+    "bridge_reasons": {
+     "no_form_surface_recorded": 1
+    }
+   },
+   "dvwa": {
+    "target_url": "http://127.0.0.1",
+    "injection_points_recorded": 49,
+    "candidates_with_injection_points": 0,
+    "identity_cause": "registration_endpoint_not_discovered",
+    "bridge_reasons": {
+     "no_authenticated_campaign_session": 1
+    }
+   }
+  }
+ },
+ "battery_76_blind_dispatch_false": {
+  "run_number": 76,
+  "run_id": 53183659453,
+  "event": "workflow_dispatch",
+  "inputs": {
+   "use_authorized_identity": false
+  },
+  "head": "e011be6",
+  "created_at": "2027-01-01T18:53:11Z",
+  "completed_at": "2027-01-01T19:00:04Z",
+  "conclusion": "success",
+  "jobs": {
+   "real-ground": {
+    "id": 164692870809,
+    "conclusion": "success",
+    "steps": 14,
+    "non_success_steps": 0
+   },
+   "authorized-ground": {
+    "id": 164692872158,
+    "conclusion": "skipped"
+   }
+  },
+  "artifact": {
+   "id": 18418807953,
+   "name": "umdr53-real-ground-evidence",
+   "bytes": 360577,
+   "sha256": "aebbdb136a7122edf48c6fefeae33fa2f6db108cf8910f338be61c1dbcd83c91",
+   "digest_api": "sha256:aebbdb136a7122edf48c6fefeae33fa2f6db108cf8910f338be61c1dbcd83c91"
+  },
+  "rows": {
+   "juiceshop": {
+    "target_url": "http://127.0.0.1:3000",
+    "schema": "umdr49-real-campaign/1.5.0",
+    "entrypoint": {
+     "url": "http://127.0.0.1:3000",
+     "source": "deployment_config",
+     "deployment_url": "http://127.0.0.1:3000",
+     "refusal": null
+    },
+    "findings_total": 16,
+    "findings_confirmed": 0,
+    "injection_points_recorded": 69,
+    "candidates_with_injection_points": 5,
+    "tool_invocations": {
+     "sqlmap": 7,
+     "dalfox": 3
+    },
+    "tool_verdicts_total": 10,
+    "tool_verdicts_pending": 10,
+    "tool_verdicts_pending_causes": {
+     "tool_no_marker": 9,
+     "session_threaded_server_rejected": 1
+    },
+    "identity_status": "CREATED",
+    "identity_cause": null,
+    "bridge_surfaces": 0,
+    "bridge_carriers": 0,
+    "bridge_reasons": {
+     "no_form_surface_recorded": 1
+    },
+    "elapsed_s": 280.855,
+    "measured_at_utc": "2027-01-01T18:59:46.170714+00:00",
+    "sha256": "07e3533ee34b840aa268c9abf49c159935d31d2562643f658783af864fd087b0"
+   },
+   "webgoat": {
+    "target_url": "http://127.0.0.1:8080/WebGoat",
+    "schema": "umdr49-real-campaign/1.5.0",
+    "entrypoint": {
+     "url": "http://127.0.0.1:8080/WebGoat",
+     "source": "deployment_config",
+     "deployment_url": "http://127.0.0.1:8080/WebGoat",
+     "refusal": null
+    },
+    "findings_total": 1,
+    "findings_confirmed": 0,
+    "injection_points_recorded": 60,
+    "candidates_with_injection_points": 0,
+    "tool_invocations": {
+     "sqlmap": 0,
+     "dalfox": 0
+    },
+    "tool_verdicts_total": 0,
+    "tool_verdicts_pending": 0,
+    "tool_verdicts_pending_causes": {},
+    "identity_status": "BLOCKED",
+    "identity_cause": "registration_refused_302",
+    "bridge_surfaces": 2,
+    "bridge_carriers": 0,
+    "bridge_reasons": {
+     "no_authenticated_campaign_session": 1
+    },
+    "elapsed_s": 5.614,
+    "measured_at_utc": "2027-01-01T18:59:52.248321+00:00",
+    "sha256": "bb08ebd45cac10c2711c1364b7f8f8252900b61cd776ebfc1a2bb21008848465"
+   },
+   "dvwa": {
+    "target_url": "http://127.0.0.1",
+    "schema": "umdr49-real-campaign/1.5.0",
+    "entrypoint": {
+     "url": "http://127.0.0.1",
+     "source": "deployment_config",
+     "deployment_url": "http://127.0.0.1",
+     "refusal": null
+    },
+    "findings_total": 0,
+    "findings_confirmed": 0,
+    "injection_points_recorded": 49,
+    "candidates_with_injection_points": 0,
+    "tool_invocations": {
+     "sqlmap": 0,
+     "dalfox": 0
+    },
+    "tool_verdicts_total": 0,
+    "tool_verdicts_pending": 0,
+    "tool_verdicts_pending_causes": {},
+    "identity_status": "BLOCKED",
+    "identity_cause": "registration_endpoint_not_discovered",
+    "bridge_surfaces": 2,
+    "bridge_carriers": 0,
+    "bridge_reasons": {
+     "no_authenticated_campaign_session": 1
+    },
+    "elapsed_s": 5.844,
+    "measured_at_utc": "2027-01-01T18:59:58.458206+00:00",
+    "sha256": "22bb173ed31fa5cbf42fe04152f0fb759078877abe4c0d3fee0d750d7b081cde"
+   }
+  },
+  "zero_knowledge_gate": "zero-knowledge gate: CLEAN (24 forbidden literals checked across src/webpent, 1177 files)",
+  "b2_1_authwall_verdict": "VERIFIED (wall_enforced true)"
+ },
+ "battery_77_authorized_dispatch_true": {
+  "run_number": 77,
+  "run_id": 53184543989,
+  "event": "workflow_dispatch",
+  "inputs": {
+   "use_authorized_identity": true
+  },
+  "head": "e011be6",
+  "created_at": "2027-01-01T19:00:40Z",
+  "completed_at": "2027-01-01T19:02:55Z",
+  "conclusion": "failure",
+  "jobs": {
+   "authorized-ground": {
+    "id": 164695685282,
+    "conclusion": "failure",
+    "steps": {
+     "1-9": "success (checkout, preflight, bring-up, smoke, dvwa provision, tools)",
+     "10 Provision the authorized identity": "failure — REFUSED secret_not_provisioned (the designed refusal)",
+     "11 Authorized campaigns": "skipped",
+     "12 Always — delete the temporary identity file": "success — nothing was written",
+     "13 B2.1 / 14 Zero-knowledge gate": "skipped",
+     "15 Upload the raw evidence": "success"
+    }
+   },
+   "real-ground": {
+    "id": 164695686734,
+    "conclusion": "skipped"
+   }
+  },
+  "artifact": {
+   "id": 18418514077,
+   "name": "umdr72-opt-in-evidence",
+   "bytes": 15767,
+   "sha256": "c52c6ebedf3022c60d9d8001ea2f32607cef9697bca605368e53861c3d7e0e74",
+   "digest_api": "sha256:c52c6ebedf3022c60d9d8001ea2f32607cef9697bca605368e53861c3d7e0e74"
+  },
+  "identity_channel": [
+   "identity_channel: REFUSED secret_not_provisioned — WEBPENT_AUTHORIZED_IDENTITY_FILE is empty or absent on this repository/environment; nothing was written, nothing was sent",
+   "identity_channel: nothing was written — the channel was refused before any file existed"
+  ],
+  "target_met": false,
+  "named_gap": "secret_not_provisioned — the authorized battery row is BLOCKED until the owner provisions the environment's required reviewer and the secret (the PAT could not: 403 first-hand)"
+ },
+ "environment": {
+  "name": "umdr72-authorized-identity",
+  "id": 32896063036,
+  "read_before_the_run": "GET /environments -> total_count 0 (2027-01-02, at the opening)",
+  "read_after_the_run": "protection_rules: [], deployment_branch_policy: null — auto-created by run #77, UNPROTECTED",
+  "credential_constraint": "GET /actions/secrets -> 403 'Resource not accessible by personal access token'; PUT /environments/umdr72-authorized-identity -> 403 (the same message) — read first-hand at the opening"
+ },
+ "joblog_scan": {
+  "b76_real-ground.log": {
+   "lines": 1860,
+   "masked": 6,
+   "hits": 0
+  },
+  "b77_authorized-ground.log": {
+   "lines": 483,
+   "masked": 5,
+   "hits": 0
+  },
+  "pipeline_evidence_files": {
+   "identity_channel.txt": 2,
+   "smoke.txt": 3,
+   "preflight.txt": 14,
+   "bringup.txt": 28,
+   "bringup_ps.txt": 4,
+   "dvwa_provision.txt": 3,
+   "validation_tools.txt": 2,
+   "hits": 0
+  },
+  "patterns": "scripts/umdr70_joblog_scan.py: password_like_assignment, identity_file_path, session_cookie_value, bearer_token_value, jwt, github_pat",
+  "masked_note": "the masked lines are GitHub's own redactions (the Actions token, the checkout extraheader, the masking sed pattern itself)"
+ },
+ "local_rows_secrets_scan": {
+  "username_string_hits_in_every_record_and_log": 0,
+  "password_string_note": "the pinned lab's default demo value coincides with the product's lowercase name; its occurrences in the records are the legitimate `app`/`campaign_id`/`engagement_id` fields and the campaign's own log lines — a value-context scan (identity/login/verification subtrees, cookie values) found 0; the record carries field NAMES and the cookie NAME only (the session is sealed in the vault)"
+ },
+ "ci": {
+  "run_number": 286,
+  "run_id": 53183627567,
+  "event": "push",
+  "head": "e011be6",
+  "status": "completed",
+  "conclusion": "success",
+  "created_at": "2027-01-01T18:52:55Z",
+  "tests_completed_at": "2027-01-01T19:17:57Z",
+  "jobs": {
+   "g08-inventory": {
+    "id": 164692766446,
+    "conclusion": "success",
+    "completed_at": "2027-01-01T18:54:31Z"
+   },
+   "tests": {
+    "id": 164692766746,
+    "conclusion": "success",
+    "steps": 39,
+    "non_success_steps": 0,
+    "completed_at": "2027-01-01T19:17:57Z"
+   }
+  },
+  "artifacts": {
+   "sbom-cyclonedx": 18419617301,
+   "full-suite-evidence": 18419338691
+  },
+  "read": "read first-hand to its conclusion on 2027-01-02 (UTC 2027-01-01T19:18Z)"
+ },
+ "suite": {
+  "collected": 10935,
+  "started": 10935,
+  "passed": 10925,
+  "failed": 1,
+  "failed_test": "tests/test_umdr24_release_gate_compliance.py::test_build_info_suite_count_coherent_with_collected_reality (the re-bind gate itself — satisfied by the WP-c commit e011be6; CI #286 green)",
+  "skipped": 6,
+  "xfailed": 3,
+  "coverage_percent": 78.53,
+  "coverage_floor": 72,
+  "lockfile_sha256_prefix": "5837acf0b59f",
+  "tree_clean": true,
+  "source_commit": "c832d5bab5aa",
+  "first_run_at_0aa6079": "10919 passed / 7 failed: the re-bind gate + six calendar-expired manifest fixtures (fixed in c832d5b)"
+ },
+ "local_gates": {
+  "exit": 0,
+  "gates": 19,
+  "ruff_ratchet": "8123 = 8123",
+  "dead_code": "148 <= 149",
+  "frozen_manifest": "OK (671 entries, all MATCH)",
+  "build_info_honesty": "PASS after the WP-c re-freeze",
+  "zero_knowledge": "CLEAN (24 forbidden literals, 1177 files)",
+  "deps_cve_gate": "PASS (no allowlist change)",
+  "secret_scan": "0 detections (no allowlist change)"
+ },
+ "raw_evidence_manifest": [
+  {
+   "file": "EVIDENCE/authorized_refusal_77/bringup_ps.txt",
+   "bytes": 128,
+   "sha256": "1942208d1e185d67df402e9f4e0eaaae11a39f43ffdefd4de0b96375e44ea468"
+  },
+  {
+   "file": "EVIDENCE/authorized_refusal_77/identity_channel.txt",
+   "bytes": 265,
+   "sha256": "fe5a5ff906d186e57a1071e2e263c8be42665840446d61b57d261ca7c2230457"
+  },
+  {
+   "file": "EVIDENCE/authorized_refusal_77/preflight.txt",
+   "bytes": 1264,
+   "sha256": "f4546e596a7558be77052908563b81a9b6537018cd73c9d3792f5cd913c93e3b"
+  },
+  {
+   "file": "EVIDENCE/authorized_refusal_77/smoke.txt",
+   "bytes": 32,
+   "sha256": "ebb4e3f73055fd033fd90bae4f9a6284b38bcbede3ee5a13f5a848ff9fe1a249"
+  },
+  {
+   "file": "EVIDENCE/battery_rows_74_inherited.json",
+   "bytes": 5036,
+   "sha256": "0735d9d10c4649be878da731d6605d2b06f707b543542f7b15d7fa0031bf228c"
+  },
+  {
+   "file": "EVIDENCE/battery_rows_75_inherited.json",
+   "bytes": 5038,
+   "sha256": "3840b611b33010c7f3b5a80e2371836b94d6941393356ae06a43f35b9c253649"
+  },
+  {
+   "file": "EVIDENCE/battery_rows_76_blind_dispatch.json",
+   "bytes": 6691,
+   "sha256": "bb385d0026bb3f7afa2ad9d21f034b152d96e412cd9b2e8ccf82bd67dc3ee175"
+  },
+  {
+   "file": "EVIDENCE/blind_76/campaigns.txt",
+   "bytes": 83836,
+   "sha256": "5dc03e0f1e88376e66a6db8edf663b26f53df99ada4ce23cc3545e0f8e35a35b"
+  },
+  {
+   "file": "EVIDENCE/blind_76/webgoat_authwall.json",
+   "bytes": 3767,
+   "sha256": "f69d489f9e6459e9852b0fda92cea1a9298031d29d206b48628340abcd9d8e3c"
+  },
+  {
+   "file": "EVIDENCE/blind_76/webgoat_run1_battery76.json",
+   "bytes": 4458,
+   "sha256": "bb08ebd45cac10c2711c1364b7f8f8252900b61cd776ebfc1a2bb21008848465"
+  },
+  {
+   "file": "EVIDENCE/blind_76/zero_knowledge_gate.txt",
+   "bytes": 90,
+   "sha256": "bed3428197b2729addbe2888fe849ac0ce624f97133d9007b6be1bc61115bd61"
+  },
+  {
+   "file": "EVIDENCE/opt_in_battery_matrix.json",
+   "bytes": 21673,
+   "sha256": "cdf91cc28814374ff6589f0ca7f434189aeab8bcea344be66d78641525f95c20"
+  },
+  {
+   "file": "EVIDENCE/opt_in_battery_matrix.md",
+   "bytes": 5219,
+   "sha256": "9217a432e4165635f11919b6bec850e03f7aaa66fcdf2f2e1edaed157bd801b7"
+  },
+  {
+   "file": "FULL_SUITE_EVIDENCE.json",
+   "bytes": 2445,
+   "sha256": "0be159a50664281898fc9cbd0ce86830c402d6f416b3e05e0828508778631d91"
+  },
+  {
+   "file": "run_files/local/mismatch/webgoat_run72.json",
+   "bytes": 8675,
+   "sha256": "ab1d27a3c9d114bc2df07a5132a26a2b66db88c97b4323dbb76b7e3943404a41"
+  },
+  {
+   "file": "run_files/local/off/webgoat_run72.json",
+   "bytes": 3790,
+   "sha256": "1c348c14b03bbe439a0c2463cfcc1abac21a1de1bd1f5bbcdaccb6b82ba4f859"
+  },
+  {
+   "file": "run_files/local/off_entry/webgoat_run72.json",
+   "bytes": 4463,
+   "sha256": "8d52af1c368d65cae3d84aae76ad078026dfb92b5c5c8522e91ee160718b5cda"
+  },
+  {
+   "file": "run_files/local/on_deployment/webgoat_run72.json",
+   "bytes": 8650,
+   "sha256": "8c624fe7b702d12e38def93c20c2816291148c9e6d69226c699c27acc4ba59fd"
+  },
+  {
+   "file": "run_files/local/on_entry/webgoat_run72.json",
+   "bytes": 8645,
+   "sha256": "ce790542b6d29d0b55603a4c4185bfd2e48d5b9a4821a0cae45b85f54cd51cfc"
+  },
+  {
+   "file": "run_files/local/wrong_entry/webgoat_run72.json",
+   "bytes": 6970,
+   "sha256": "becb6e0e1f5c482f6a28c4b76baaeb4bdd440d1d7202fc8fe4c590902776a7c6"
+  }
+ ]
+}
