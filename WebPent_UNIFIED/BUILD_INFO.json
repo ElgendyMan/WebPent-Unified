@@ -1,6 +1,6 @@
 {
   "build_name": "WebPent v15.2 (unified)",
-  "build_date": "2026-12-13T13:11:49.915343+00:00",
+  "build_date": "2027-01-01T18:42:47.186748+00:00",
   "version_identity_contract": {
     "note": "UM-DR-32 \u00a73.4 \u2014 every identity field below is UNAMBIGUOUS. The single-source-of-truth for the package version is pyproject.toml + CHANGELOG.md. build_name is the legacy v-lineage delivery label, kept for lineage only.",
     "historical_merge_baseline": "0.34.0 (the UNIFIED merge line, 2026-11-02 \u2014 historical record, NOT the current version)",
@@ -40,7 +40,7 @@
     ],
     "window": "0.58.0 release line: UM-DR-60 the research-autonomy wiring window \u2014 the adaptive engine (select_adaptive, partition_safe_parallel, ExperimentLedger) and the composite chain engine (CompositeChainLedger, plan_chain_execution) govern the official scheduler path (ResearchControlLoop inside ModernOrchestrator and run_autonomous_validation_campaign): one experiment ledger written by the lawful feedback port and read by the selection, the evidence-driven selection with the Repeat Guard hard in step(), safe parallelism for independent plans only, the per-step chain adjudication by CausalGuard with four measured halt reasons, competing hypotheses through the existing ladders and the multi-principal gate enforced at the selection itself"
   },
-  "git_head": "9cf2b306a82dac7d664e5eac0197589419fd8ecc",
+  "git_head": "c832d5bab5aa353ae173b6ddd0fcfb95d00d59c3",
   "units_closed": [
     "C1a",
     "C1b",
@@ -102,9 +102,9 @@
     "authority": "cqa_v2.guarded_causal_evaluate / CausalGuard remains the SOLE confirmation authority; ProofBundle generation and replay verification remain mandatory; negative controls unchanged",
     "m10": "CLOSED \u2014 independent holdout BLOCKED_EXTERNAL_DEPENDENCY (unchanged; UM-DR-32 evaluation is a controlled local engineering evaluation, NOT independent validation)"
   },
-  "suite_evidence": "current-run full-suite evidence on this branch tip: UM-DR-61 WP-c re-freeze at 9cf2b306a82d (tree_clean=TRUE, scripts/run_tests_with_evidence.py) \u2014 10717 collected / 10717 started / 10708 passed / 0 failed (v3 started_items, invariants_all_true); the lock the suite ran on: sha256 4a6e3d7b1902 \u2014 the owner's-decision composition (orjson out of the resolution, meteorjson[orjson] in); accounting_consistent per the \u00a76 contract",
+  "suite_evidence": "current-run full-suite evidence on this branch tip: UM-DR-72 WP-c re-freeze at c832d5bab5aa (tree_clean=TRUE, scripts/run_tests_with_evidence.py) \u2014 10935 collected / 10935 started / 10925 passed / 1 failed / 6 skipped / 3 xfailed (v3 started_items, invariants_all_true, cross-check all_agree); the lock the suite ran on: sha256 5837acf0b59f; accounting_consistent per the \u00a76 contract",
   "package_version": "0.59.0",
-  "suite_count": 10717,
+  "suite_count": 10935,
   "umdr34": {
     "window": "UM-DR-34 scope authority, safe egress & execution governance",
     "version": "0.40.0",
@@ -129,13 +129,13 @@
   },
   "provenance": {
     "schema": "umdr36-1-provenance-v1",
-    "source_revision": "9cf2b306a82dac7d664e5eac0197589419fd8ecc",
-    "tested_revision": "9cf2b306a82dac7d664e5eac0197589419fd8ecc",
-    "evidence_revision": "9cf2b306a82dac7d664e5eac0197589419fd8ecc",
+    "source_revision": "c832d5bab5aa353ae173b6ddd0fcfb95d00d59c3",
+    "tested_revision": "c832d5bab5aa353ae173b6ddd0fcfb95d00d59c3",
+    "evidence_revision": "c832d5bab5aa353ae173b6ddd0fcfb95d00d59c3",
     "recovery_baseline": "1968f63c2076b1b804537f91cd5cfa01c3eee0bb",
     "package_version": "0.59.0",
     "manifest_digest": "d80f05a1bdb21c77331f2285f3d70002092864c0c3c5d6f9e502706b626f95eb",
-    "build_date": "2026-12-13T13:11:49.915343+00:00",
+    "build_date": "2027-01-01T18:42:47.186748+00:00",
     "publication": {
       "release_tag": "v0.59.0",
       "package_version": "0.59.0",
@@ -148,29 +148,29 @@
       "published": true
     },
     "test_accounting": {
-      "passed": 10708,
-      "failed": 0,
+      "collected": 10935,
+      "executed": 10935,
+      "passed": 10925,
+      "failed": 1,
       "skipped": 6,
       "xfailed": 3,
       "xpassed": 0,
-      "deselected": 0,
       "errors": 0,
-      "collected": 10717,
-      "executed": 10717,
+      "deselected": 0,
       "accounting_consistent": 1,
       "summary_found": 1
     },
     "evidence": {
       "runner": "scripts/run_tests_with_evidence.py",
       "current_run_record": ".webpent-evidence/FULL_SUITE_EVIDENCE.json",
-      "durable_release_record": "deliverables/umdr61/FULL_SUITE_EVIDENCE.json",
+      "durable_release_record": "deliverables/umdr72/FULL_SUITE_EVIDENCE.json",
       "schema": "full-suite-evidence/v3",
       "tree_clean_at_test_start": true,
-      "lockfile_sha256": "4a6e3d7b190272a4a98b8db1368552ac7aa40f90aecc9699d1f53127cc74d929",
-      "coverage_percent": 78.33
+      "lockfile_sha256": "5837acf0b59f3d2aa479ebdea25b70e33dc539593278159acb5e94300e5a9855",
+      "coverage_percent": 78.53
     },
     "note": "UMDR42 correction (2026-11-19): source/tested/evidence revisions previously pointed at upstream-only shas (fe92f178..., then 9802cd22 at UMDR38-1 FINAL) that never existed in this branch's history \u2014 test_umdr38_1_acceptance has been red since UMDR38-1 because of it. Repointed at 277b1a5 (UMDR41 final code state, verified by this branch). recovery_baseline 1968f63 unchanged (resolves).",
-    "manifest_digest_note": "UM-DR-72 (2027-01-02): declared thaw + same-commit re-pin of ONE PINNED file (the opt-in manual wiring: identity_provisioning.py reads the operator's optional entrypoint declaration in memory only and hands that string alone to the campaign setup \u2014 the crawl starts where the surfaces are: window 71's on-row measured the session ACQUIRED at the battery's bare-root URL recording 0 surfaces -> 0 candidates) and identity_acquisition.py (a DOCSTRING alone \u2014 the UM-DR-69 narrative named two labs, which the zero-knowledge gate forbids under src/; the violation was masked by the battery's tee pipe since battery 66) \u2014 re-pinned in the same code commit; no other BUILD_INFO field moves.",
+    "manifest_digest_note": "UM-DR-72 (2027-01-02): declared thaw + same-commit re-pin of TWO PINNED files in the WP commit (the opt-in manual wiring: identity_provisioning.py reads the operator's optional entrypoint declaration in memory only and hands that string alone to the campaign setup \u2014 the crawl starts where the surfaces are: window 71's on-row measured the session ACQUIRED at the battery's bare-root URL recording 0 surfaces -> 0 candidates; identity_acquisition.py a DOCSTRING alone \u2014 the UM-DR-69 narrative named two labs, which the zero-knowledge gate forbids under src/, masked by the battery's tee pipe since battery 66) \u2014 re-pinned in the same code commit; this WP-c re-freeze moves the record only (671 entries; the manifest itself is not moved by it).",
     "source_revision_note": "UM-DR-50 W3 re-bind: the definitive battery re-ran on a CLEAN tree at 8d2032d (tree_clean=TRUE, run_tests_with_evidence) after the law-4 history correction; the binding now lives on the branch ancestry (3daf15d remains declared in DRIFT_REGISTER as the superseded-tip lineage, not an orphan-hidden commit).",
     "accounting_semantics": {
       "accounting_consistent": "1 iff collected == executed + deselected (the legacy v2 terminal equation of scripts/run_tests_with_evidence.py::parse_accounting). 0 is NOT a failed run: 'executed' counts the pytest summary's outcome kinds, which include collection-phase reports besides the item outcomes.",

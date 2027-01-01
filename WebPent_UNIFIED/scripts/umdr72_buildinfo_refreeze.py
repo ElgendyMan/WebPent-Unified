@@ -127,9 +127,6 @@ BI.write_text(json.dumps(bi, indent=2) + "\n", encoding="utf-8")
 for dest_dir in (ROOT / "deliverables" / "umdr72", ROOT.parent / "deliverables" / "umdr72"):
     dest_dir.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(EV, dest_dir / "FULL_SUITE_EVIDENCE.json")
-    txt = EV.with_suffix(".txt")
-    if txt.is_file():
-        shutil.copyfile(txt, dest_dir / "FULL_SUITE_EVIDENCE.txt")
 
 # the honesty gate's durable-record pointer: umdr72, then umdr61
 gate = ROOT / "scripts" / "check_build_info_honesty.py"
@@ -142,12 +139,18 @@ old_latest = text[
 new_latest = (
     "# UM-DR-72 (2027-01-02): the durable record follows the LATEST window —\n"
     f"# umdr72 (the full-suite run on a clean tree at {COMMIT[:12]}, {v3['collected_items']}\n"
-    f"# collected / {started} started / {passed} passed / 0 failed; no failed test),\n"
-    "# then umdr61.\n"
+    f"# collected / {started} started / {passed} passed / "
+    f"{v3['outcomes']['failed']} failed — the re-bind gate itself "
+    "(test_build_info_suite_count_coherent_with_collected_reality),\n"
+    "# satisfied by this WP-c re-freeze), then umdr61.\n"
     '_LATEST_CLOSURE = ((ROOT.parent if _PUB_LAYOUT else ROOT) / "deliverables"\n'
     '                   / "umdr72" / "FULL_SUITE_EVIDENCE.json")\n'
     '_LATEST_CLOSURE_FALLBACK = ((ROOT.parent if _PUB_LAYOUT else ROOT) / "deliverables"\n'
     '                            / "umdr61" / "FULL_SUITE_EVIDENCE.json")\n'
+    "_CLOSURE_EVIDENCE = (_LATEST_CLOSURE if _LATEST_CLOSURE.is_file() else (\n"
+    "    _LATEST_CLOSURE_FALLBACK if _LATEST_CLOSURE_FALLBACK.is_file() else (\n"
+    '        (ROOT.parent if _PUB_LAYOUT else ROOT) / "deliverables"\n'
+    '        / "umdr42_closure" / "FULL_SUITE_EVIDENCE.json")))\n'
 )
 text = text.replace(old_latest, new_latest)
 gate.write_text(text, encoding="utf-8")
