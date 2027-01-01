@@ -27,14 +27,35 @@ from webpent.models.authorization import (
     sign_manifest_document,
 )
 
+
+def _validity_window() -> tuple[str, str]:
+    """A validity window that always brackets the test's own clock.
+
+    UM-DR-72 fix-first (2027-01-02): the fixture's hardcoded window
+    2026-01-01 .. 2027-01-01 silently expired on the calendar — six
+    tests went red on 2027-01-01 with no code change (the full-suite
+    evidence run measured it: ``manifest BB-2026-777 expired at
+    2027-01-01T00:00:00+00:00``). A "valid manifest" fixture must be
+    valid when the test runs; the engine's own wall-clock validity law
+    (the feature under test) is untouched, and so is every assertion.
+    """
+    now = datetime.now(timezone.utc)
+    return (
+        (now - timedelta(days=1)).isoformat(),
+        (now + timedelta(days=1)).isoformat(),
+    )
+
+
+_NOT_BEFORE, _EXPIRES_AT = _validity_window()
+
 FIELDS = {
     "client_id": "acme-corp",
     "engagement_id": "eng-2026-001",
     "operator": "ops@example.corp",
     "authorization_reference": "BB-2026-777",
     "authorized_origins": ["https://lab.example"],
-    "not_before": "2026-01-01T00:00:00+00:00",
-    "expires_at": "2027-01-01T00:00:00+00:00",
+    "not_before": _NOT_BEFORE,
+    "expires_at": _EXPIRES_AT,
 }
 
 
