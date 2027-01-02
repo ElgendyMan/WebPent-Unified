@@ -4045,3 +4045,101 @@ Pushed head `e011be6` (the WP commit `0aa6079`, the fixture fix `c832d5b`, the B
 **CI #287 (run 53187423454, event push) on the docs-only close head `eddf6a3`: completed — FAILURE, read first-hand to its conclusion.** `g08-inventory` (job 164704764602) success; `tests` (job 164704764287) failure — 10925 passed / 1 failed / 6 skipped / 3 xfailed in the full regression suite (20:07): `tests/test_release_packaging.py::test_changelog_leads_with_current_version` — the `[Unreleased]` H2 heading the close commit had added ABOVE `## [0.59.0]` displaced the current version's heading, which the release-packaging law requires the changelog to lead with. A docs-only red, fixed first and declared here: the block is now an `### [Unreleased]` subsection above the versioned sections (with its reason written in it); the three release-packaging tests green locally; the window's content of the block is unchanged. No test was touched or weakened. This addendum's own CI run is read at the next session's opening.
 
 **The completions:** the raw-evidence manifests in `EVIDENCE/opt_in_battery_matrix.json` and `CLOSE_EVIDENCE.json` are corrected — a file cannot carry its own digest, so the two matrix files are excluded (18 entries, every sha256 re-verified against the files). The identity-material scan of the CI tests job log (`ci287_tests.log`, 6429 lines): 0 hits on every pattern (the masked lines are GitHub's own redactions). The scheduled battery on the pushed head had not yet run when this addendum was written (the cron's next run is ~2027-01-02T09:00Z) — it is read at the next opening, as the law says. v0.59.0 stands — no new release; the owner is reminded to rotate the PAT pasted into the chat.
+
+## UM-DR-73 — the complete experience loop (2027-01-02, opening entry)
+
+**Phase 0 — read first-hand from the API at the opening (before any
+writing; 2027-01-02 06:3x UTC):** `main` HEAD
+`378b344ad3ec7a14d955ed3a7048eb97b7379d56` (the UM-DR-72 close addendum —
+the expected inherited baseline; no deviation). CI #288 (run 53190842761,
+event push, head 378b344 — the close-addendum head): `completed success`,
+read to its conclusion at the opening — both jobs success (`tests`
+164715598860 with all 39 steps green, `g08-inventory` 164715598465). The
+prompt's reference reading ("CI #288 reported success — the live reading is
+the reckoning") is now read. The battery dispatches on the pushed heads
+read from the API: #76 (run 53183659453, dispatch false — the blind path)
+and #77 (run 53184543989, dispatch true — the designed refusal); **no opt-in
+dispatch exists after #77** (`runs 5 workflow_dispatch`: #76, #77, #73, #67,
+#66) — the scheduled battery for 2027-01-02 had not yet run at the opening
+(it is read when it appears). The environment
+`umdr72-authorized-identity` (id 32896063036) read at the opening:
+`protection_rules: []`, `deployment_branch_policy: null` — unchanged; the
+owner's two steps are pending. The workflow rails read raw at the opening:
+the cron `"0 2 * * *"` verbatim; the trigger set `schedule` +
+`workflow_dispatch` only (no `pull_request`); the input
+`use_authorized_identity` boolean default false; the scheduled job
+`real-ground` carries zero secret references and zero identity references;
+the opt-in job `authorized-ground` under `environment:
+umdr72-authorized-identity` with exactly one `secrets.` reader (the
+provisioning step), `mktemp` outside the tree, `chmod 600`, deletion in
+`if: always()`, the refusal `secret_not_provisioned` — no deviation. Release
+v0.59.0 stands.
+
+**The gap this window closes (the measured inheritance of UM-DR-72):** F1 —
+the provisioned identity is unmeasured in the battery (#77 refused closed by
+name `secret_not_provisioned`; the environment `protection_rules []`; the
+owner's three-step debt pending; the pasted PAT answered 403 on the Secrets
+and Environments permissions); F2 — the programme does not remember its
+campaigns (the evidence is scattered across the register, `deliverables/`,
+CI and battery runs: no reproducible ledger, no retrieval of the first
+campaign, no harvest with named deltas); F3 — no operational memory for the
+next campaign (every opening rebuilds the picture by hand); F4 — the
+external anchor umdr60 residual 2 needs a declared target. The judgement of
+73 on F1 is explicit: WP-1 measures a new opt-in run if one exists; if none
+exists or it refuses again by the same name, the debt stays named on the
+owner — no cosmetic waiting, no test weakening, no trick opening the
+channel; the loop is built in both cases.
+
+**The owner's window decision, transferred verbatim:**
+
+UM-DR-73 نافذة **حلقة الخبرة الكاملة**: تبنى **سجل حملات دائمًا** (`CAMPAIGN_LEDGER.json`) من مصادر أولية حصرًا — السجل الرئيسي append-only، و`deliverables/umdr*/`، وتشغيلات CI والبطارية عبر واجهة `scripts/gh62.py` — فوق **لقطة مدخلات مجمّدة** تُحفظ دليلًا مرفوعًا؛ وتعيد بناء **أول حملة مقيسة** من أدلتها المحفوظة (**الاسترجاع قراءة أدلة لا إعادة تشغيل لأي شيء**)؛ وتُنتج **حصاد آخر حملة** بفروق أول→آخر لكل هدف مربوطة بأسبابها المسمّاة من السجل؛ وتُصيغ **ذاكرة تشغيلية** (`CAMPAIGN_MEMORY.json`) بعقد استهلاك موثق تُقرأ حرفيًا في افتتاح 74؛ وتحكم **المرساة الخارجية umdr60 residual 2** حكمًا مقيسًا بلا ثالث؛ وتقيس **الهوية المزوَّدة** إن وفّرها المالك وإلا سجّلت الدين مسمّى كما هو. **قوانين لا تُساوَم:** الـledger والحصاد والذاكرة دوال نقية على لقطة مجمّدة تُنفَّذ مرتين بنفس الناتج بايت-ببايت؛ صفر معرفة تطبيقية في `src/` (لا أسماء معاملات ولا endpoints ولا عتبات حرفية — كل شيء من مدخلات اللقطة والأدلة)؛ كل رقم معلن له سلسلة تتبعه أو يكون `null` باسمه؛ كل درس له دليل (DR أو deliverable) أو لا يُكتب؛ المجدول يبقى أعمى؛ الأسرار كما هي بلا أي قيمة مطبوعة أو مخزّنة؛ الأصل لا يُعدَّل ولا يُعاد وسمه؛ ولا اختبار يُضعَّف.
+
+**The owner's standing decision, recorded verbatim in the register of UM-DR-71
+and carried unchanged:** "fix-first؛ توصيل opt-in يدوي بعد قياس > 0 —
+والقياس حققها" — the wiring is a chosen manual run only, never in the
+scheduler; the secrets come from the owner's console alone; whatever is not
+explicitly authorized stays unwired.
+
+**The declared thaws — none expected (named BEFORE any code, protocol 53):**
+this window touches no frozen file: the generators, their tests and the
+deliverables live in `scripts/`, `tests/` and `deliverables/umdr73/` alone;
+the campaign record's SCHEMA stays 1.5.0; the form bridge, the transformer,
+the supply ledger and CausalGuard are not touched. A later touch of a frozen
+file is a declared thaw re-pinned in the same commit
+(`scripts/refreeze_manifest_umdr73.py`), never silent.
+
+**The unit of the campaign (the master plan, verbatim in spirit):** a
+campaign = a UM-DR window opened in the register + its battery runs and CI
+runs; "confined to the client": every retrieval is local — the tree's own
+evidence and the reading interface `scripts/gh62.py` only; after the frozen
+input snapshot is captured, the generators read NO network at all.
+Retrieval is the READING of evidence — nothing is ever re-run to be
+retrieved. The first campaign is determined by measurement (the first UM-DR
+window opened in the register + the first battery run readable from the API
+and the evidence), never by memory; `deliverables/umdr60/FIELD_CAMPAIGN_
+RECORDS/` is a candidate source for the oldest field records (verified, not
+assumed). The lessons carry {id, lesson, evidence (DR or deliverable), the
+later decision fed}; a lesson without evidence is not written. Three
+numbers are defined verbatim and measured, never targeted: `retrieval_index`
+(the fields rebuilt from primary sources ÷ the required fields × 100),
+`closure_index` (the lessons that fed a later recorded decision ÷ all
+lessons × 100), `traceability_ratio` (the published numbers with a quoted
+source ÷ all published numbers × 100 — 100% required for published numbers).
+A number without a traceability chain is `null` by name — never estimated.
+
+**Announced at the opening:** the next battery and CI numbers are read from
+the API at their dispatch (the latest read first-hand: battery #77, CI #288
+— expectations only, never numbers); **the scheduled battery stays OFF the
+channel — no exception**; the deliverables are `deliverables/umdr73/
+OPENING.md` + `OWNER_ACTIONS.md` + `inputs/` + `CAMPAIGN_LEDGER.json` +
+`RETRIEVAL_RULES.md` + `HARVEST.json` + `HARVEST_SUMMARY.md` +
+`CAMPAIGN_MEMORY.json` + `MEMORY_CONTRACT.md` + `WP1..WP5_EVIDENCE.md` +
+`CLOSE_EVIDENCE.json` + `STATUS.md` + `RESUME.md` + `PROGRAM_STATE.md`, every
+claim bound to a first-hand read or a measurement; the candidates carried to
+window 74 are named in the close entry.
+
+**Environment (restored after a recycling, before any code):** the clone
+re-taken from the public remote at `378b344`; the venv rebuilt (`uv sync
+--no-install-project --extra dev`); the reader/gates/push scripts survived
+in `/home/z/my-project/scripts/`; the pinned-jar lab is not needed by this
+window (no campaign is re-run — retrieval reads evidence only).
