@@ -1,6 +1,6 @@
 # UM-DR-73 — HARVEST SUMMARY (the last campaign against the first, every number with its chain)
 
-- ledger: `deliverables/umdr73/CAMPAIGN_LEDGER.json` sha256 `173af7903729d80e…`; register snapshot sha256 `fce5c14a94ee236f…`
+- ledger: `deliverables/umdr73/CAMPAIGN_LEDGER.json` sha256 `75343797ddd9e581…`; register snapshot sha256 `fce5c14a94ee236f…`
 - first campaign: window 10; first battery run #1; first primary record deliverables/umdr49/run_files/webgoat_run1.json
 - closure_index = 100.0 (verified lessons with a verified later decision ÷ written lessons × 100)
 - traceability_ratio = 100.0 (155 numeric leaves published; 0 nulled before publishing as untraceable)

@@ -1,6 +1,6 @@
 # WP3_EVIDENCE — the harvest: the last campaign against the first
 
-- `HARVEST.json` (schema `umdr73_harvest_v1`) from the ledger `deliverables/umdr73/CAMPAIGN_LEDGER.json` sha256 `173af7903729d80e…`; targets ['dvwa', 'juiceshop', 'webgoat'] (read from the rows' own lab values).
+- `HARVEST.json` (schema `umdr73_harvest_v1`) from the ledger `deliverables/umdr73/CAMPAIGN_LEDGER.json` sha256 `75343797ddd9e581…`; targets ['dvwa', 'juiceshop', 'webgoat'] (read from the rows' own lab values).
 - **traceability_ratio = 100.0** (155 numeric leaves published, 0 nulled before publishing as untraceable) — the fail-closed post-pass turned every unchained number into null by name; none had to be.
 - **closure_index = 100.0** (verified lessons with a verified later decision ÷ written lessons × 100) — 6 lessons written, each with verified evidence (register line quoted and/or deliverable sha256) and a verified later decision; rejected: 0.
 - The deltas per target with their causes and the measured series/change points: HARVEST_SUMMARY.md (every number with its chain). A change the register does not explain in a quotable sentence stays `cause_unbound`/`no_declared_cause_binding_for_target` — the cause is quoted, never invented (the juiceshop findings rise 6 → 7 → 11 → 16 across batteries 11 → 20 → 21 → 27 is measured as a series; no register sentence names it, so it carries no cause).

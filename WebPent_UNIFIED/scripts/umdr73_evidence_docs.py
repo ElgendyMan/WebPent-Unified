@@ -9,14 +9,11 @@ from __future__ import annotations
 
 import hashlib
 import json
-import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 D73 = REPO / "deliverables/umdr73"
 INPUTS = D73 / "inputs"
-sys.path.insert(0, str(REPO / "scripts"))
-import umdr70_joblog_scan as scan  # noqa: E402
 
 
 def _j(path: Path) -> dict:
@@ -51,9 +48,18 @@ def main() -> int:
     )
     dispatches = [r for r in battery if r["event"] == "workflow_dispatch"]
     last_dispatch = dispatches[-1] if dispatches else None
-    scans = {}
-    for log in sorted((D73 / "EVIDENCE").glob("joblog_*.log")):
-        scans[log.name] = scan.scan(log)
+    # the job-log scans are a DECLARED measurement (inputs/declared_measurements.json):
+    # the raw logs are not tracked (the evidence-allowlist law — no allowlist widening here)
+    declared = _j(INPUTS / "declared_measurements.json")
+    scans = {
+        name: {
+            "lines": v["lines"],
+            "masked_marker_lines": v["masked_marker_lines"],
+            "hits": v["hits"],
+            "sha256": v["sha256"],
+        }
+        for name, v in declared["joblog_scan"]["logs"].items()
+    }
     ci288 = next((r for r in runs if r["run_number"] == 288 and r["name"] == "WebPent CI"), None)
     heads = D73 / "OPENING.md"
     identity = memory["pending_debts"]["identity"]
@@ -158,8 +164,8 @@ The PAT pasted into the chat must be rotated from the provider's console. It is 
 - The rails, read raw at the opening: the cron `"0 2 * * *"` verbatim; no `pull_request`; the input `use_authorized_identity` boolean default `false`; `real-ground` zero secret/identity references; `authorized-ground` under `environment: umdr72-authorized-identity`; the provisioning step `mktemp` outside the tree + `chmod 600` + `stat` asserted; deletion in `if: always()`; the refusal `secret_not_provisioned` — no deviation.
 - The dispatches (inputs/api_runs.json): {_runs(dispatches)} — **none after #{first_no}** → the named refusal `opt_in_not_dispatched`; the debt stays on the owner (OWNER_ACTIONS.md §1).
 - The environment (inputs/api_environment.json): `{[e["name"] for e in env.get("environments", [])]}` protection_rules `{rules}` — unchanged since run #77 created it; owner step 1 is pending.
-- The job-log identity scan (`scripts/umdr70_joblog_scan.py`) on the evidence logs of this directory:
-{chr(10).join(f"  - `{n}`: {s['lines']} lines, masked {s['masked_marker_lines']} (GitHub's own redactions), hits {sum(s['counts'].values())}" for n, s in scans.items()) or "  (no log staged)"}
+- The job-log identity scan (`scripts/umdr70_joblog_scan.py`) on the two opt-in-era job logs (a declared measurement, `inputs/declared_measurements.json`; the raw logs are not tracked — the evidence-allowlist law admits tracked logs only through its allowlist and this window widens none — the logs are in the session's download copy):
+{chr(10).join(f"  - `{n}` (sha256 `{s['sha256'][:16]}…`): {s['lines']} lines, masked {s['masked_marker_lines']} (GitHub's own redactions), hits {s['hits']}" for n, s in scans.items())}
 - The first authorized dispatch #{first_no}: conclusion `{identity["first_authorized_dispatch"]["conclusion"]}` — the designed refusal (UM-DR-72's evidence `deliverables/umdr72/EVIDENCE/authorized_refusal_77/`).
 - Nothing was dispatched by this window: a dispatch needs the owner's secret and the environment reviewer — the executor never reads, writes or prints a secret value, never bypasses the refusal, and never "fixes" a correct closed refusal.
 - The scheduled battery stays blind: the next scheduled run is read at the next opening; the cron's path never carries the identity (the structural test `tests/test_umdr72_opt_in_wiring.py` holds).
