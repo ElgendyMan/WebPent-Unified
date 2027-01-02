@@ -232,10 +232,6 @@ def main(argv: list[str]) -> int:
         "candidates_carried_to_74": cands["candidates"],
         "token_rotation_reminder": "the PAT pasted into the chat must be rotated by the owner from the provider's console (standing reminder)",
     }
-    (D73 / "CLOSE_EVIDENCE.json").write_text(
-        json.dumps(close, indent=1, ensure_ascii=False, sort_keys=True) + "\n", encoding="utf-8"
-    )
-
     fs = close["full_suite"]
     status = f"""# STATUS — UM-DR-73 ({today})
 
@@ -285,8 +281,8 @@ The close commit is docs-only; its CI run and the scheduled battery on the pushe
 - القراءات الأولية (المصدر + النتيجة الحرفية): main = 378b344 (GET /repos + /commits/main)؛ CI #288 على 378b344 = success إلى نهايتها (المهمتان، 39/39 خطوة)؛ تشغيلات dispatch: #66/#67/#73/#76/#77 — لا تشغيل مُختار بعد #77؛ البيئة umdr72-authorized-identity: protection_rules []؛ القضبان خامًا كما هي (cron "0 2 * * *"، لا pull_request، input false، المهمة المجدولة بلا سرّ، ملف 0600 خارج الشجرة، حذف في always())؛ السجل: لقطة sha256 {tree["register_sha256"][:16]}… ({tree["register_lines"]} سطرًا)
 - حُكم WP-1 (الهوية المزوَّدة): `{identity["verdict"]}` — لا dispatch بعد #{first_no}؛ الأدلة: {", ".join(f"{k}: 0 إصابات" for k in scan_hits)}؛ الدين الثلاثي معلّق على المالك (OWNER_ACTIONS.md)
 - أرقام الحلقة: retrieval_index = {ledger["retrieval_index"]["value"]} ({ledger["retrieval_index"]["definition"]}) | closure_index = {harvest["closure_index"]["value"]} ({harvest["closure_index"]["definition"]}) | traceability_ratio = {harvest["traceability"]["value"]} ({harvest["traceability"]["definition"]})
-- أول حملة: نافذة {ledger["first_campaign"]["first_window_in_register"]["number"]} ({ledger["first_campaign"]["first_window_in_register"]["opening_date"]})؛ أول بطارية #{ledger["first_campaign"]["first_battery_run"]["run_number"]} ({ledger["first_campaign"]["first_battery_run"]["conclusion"]})؛ أول سجل {ledger["first_campaign"]["first_primary_record"]["file"]} | آخر حملة: نافذة {harvest["last_campaign"]["number"]} — الفروق المسمّاة لكل هدف: {json.dumps({t: {f: v["deltas"][f]["delta"] for f in ("findings_total", "injection_points_recorded", "candidates_with_injection_points")} for t, v in harvest_t.items()}, ensure_ascii=False)}؛ سلسلة التغيّرات: {json.dumps(series, ensure_ascii=False)}
-- الدروس المجمّعة: {len(harvest["lessons"])} درسًا — كلها بأدلة: {json.dumps([{{"id": L["id"], "closed": L["closed"], "window": L["later_decision"]["window"]}} for L in close["lessons"]], ensure_ascii=False)}
+- أول حملة: نافذة {ledger["first_campaign"]["first_window_in_register"]["number"]} ({ledger["first_campaign"]["first_window_in_register"]["opening_date"]})؛ أول بطارية #{ledger["first_campaign"]["first_battery_run"]["run_number"]} ({ledger["first_campaign"]["first_battery_run"]["conclusion"]})؛ أول سجل {ledger["first_campaign"]["first_primary_record"]["file"]} | آخر حملة: نافذة {harvest["last_campaign"]["window"]} — الفروق المسمّاة لكل هدف: {json.dumps({t: {f: v["deltas"][f]["delta"] for f in ("findings_total", "injection_points_recorded", "candidates_with_injection_points")} for t, v in harvest_t.items()}, ensure_ascii=False)}؛ سلسلة التغيّرات: {json.dumps(series, ensure_ascii=False)}
+- الدروس المجمّعة: {len(harvest["lessons"])} درسًا — كلها بأدلة: {json.dumps([{"id": L["id"], "closed": L["closed"], "window": L["later_decision_window"]} for L in close["lessons"]], ensure_ascii=False)}
 - حُكم residual 2: `{anchor["verdict"]}` — "{anchor["anchor"]["definition_verbatim"]}"
 - الديون المعلّقة على المالك: دَين الهوية الثلاثي (مراجع البيئة + سرّ WEBPENT_AUTHORIZED_IDENTITY_FILE + dispatch مُختار والموافقة — أبدًا في المجدول) | residual 2: هدف خارجي مصرّح | التوكن: التدوير من وحدة تحكم المزوّد — لا يُطبع ولا يُنسخ
 - البوابات: EXIT=0 — الجناح الكامل بأرقام الأداة: جُمعت {fs["collected"]} / بدأت {fs["started"]} / نجحت {fs["passed"]} / فشلت {fs["failed"]} ({", ".join(fs["failed_tests"]) or "لا شيء"}) / skip {fs["skipped"]} / xfail {fs["xfailed"]} + التغطية {fs["coverage"]["percent_covered"]}% (حد {fs["coverage"]["floor_percent"]}%)
@@ -301,7 +297,7 @@ The close commit is docs-only; its CI run and the scheduled battery on the pushe
 
 Pushed WP head `{close["wp_head"][:7]}` (feat(umdr73): WP-1..WP-5 — the frozen input snapshot, the campaign ledger, the harvest, the operational memory, the anchor's verdict; pushed with the close via the ritual); the close entry itself is docs-only.
 
-**The identity debt (WP-1), judged bila thaniya:** `{identity["verdict"]}` — the dispatches read from the API (#66/#67/#73/#76/#77), none after #{first_no}; the environment `umdr72-authorized-identity` protection_rules {identity["environment_protection_rules"]}; the job-log identity scan 0 hits on the staged logs ({", ".join(f"{k} {v} hits" for k, v in scan_hits)}); the rails raw and unchanged. Nothing dispatched, nothing bypassed; the three owner steps in OWNER_ACTIONS.md verbatim from RESUME 72.
+**The identity debt (WP-1), judged bila thaniya:** `{identity["verdict"]}` — the dispatches read from the API (#66/#67/#73/#76/#77), none after #{first_no}; the environment `umdr72-authorized-identity` protection_rules {identity["environment_protection_rules"]}; the job-log identity scan 0 hits on the staged logs ({", ".join(f"{k} {v} hits" for k, v in scan_hits.items())}); the rails raw and unchanged. Nothing dispatched, nothing bypassed; the three owner steps in OWNER_ACTIONS.md verbatim from RESUME 72.
 
 **The loop (WP-2..WP-4), measured:** the frozen input snapshot captured {meta["captured_at_utc"]} through `scripts/gh62.py` — {meta["runs_total"]} runs across the workflows, the environment, the repository, the register snapshot (sha256 {tree["register_sha256"][:16]}…), {len(_j(INPUTS / "manifest.json")["entries"])} files in the manifest which never lists itself; after it the generators read no network. `CAMPAIGN_LEDGER.json` (umdr73_ledger_v1): 44 windows, {ledger["totals"]["runs"]} runs ({ledger["totals"]["battery_runs"]} battery), {ledger["totals"]["primary_records"]} primary records, {ledger["totals"]["derived_rows"]} derived rows (never tagged primary); every run attributed by head_mention / earliest_head_mention / time_window / head_unattributed; **retrieval_index {ledger["retrieval_index"]["value"]}** ({ledger["retrieval_index"]["fields_rebuilt"]}/{ledger["retrieval_index"]["fields_required"]} — the early windows carry no runs; null by name). **The first campaign measured:** window {ledger["first_campaign"]["first_window_in_register"]["number"]} ({ledger["first_campaign"]["first_window_in_register"]["opening_date"]}), battery run #{ledger["first_campaign"]["first_battery_run"]["run_number"]} ({ledger["first_campaign"]["first_battery_run"]["created_at"]}, {ledger["first_campaign"]["first_battery_run"]["conclusion"]}), the first record `{ledger["first_campaign"]["first_primary_record"]["file"]}` ({ledger["first_campaign"]["first_primary_record"]["measured_at_utc"]}). `HARVEST.json` + `HARVEST_SUMMARY.md`: first → last per target with deltas and the measured series ({json.dumps(series, ensure_ascii=False)}); the declared causes verified against the register snapshot (bound lines quoted; the register names no cause for the juiceshop rise, so none is written); {len(harvest["lessons"])} lessons each with verified evidence and a verified later decision — **closure_index {harvest["closure_index"]["value"]}**; **traceability_ratio {harvest["traceability"]["value"]}** ({harvest["traceability"]["numeric_leaves_published"]} numeric leaves, {harvest["traceability"]["numbers_nulled_before_publishing"]} nulled by the fail-closed post-pass). `CAMPAIGN_MEMORY.json` (umdr73_memory_v1) + `MEMORY_CONTRACT.md`: the consumer 74 reads it first and RE-MEASURES the baseline live; `memory_absent` named; the three-kind law enforced. Purity: the generators regenerate byte-for-byte (35 tests).
 
@@ -325,6 +321,23 @@ Pushed WP head `{close["wp_head"][:7]}` (feat(umdr73): WP-1..WP-5 — the frozen
     if marker in cl and "UM-DR-73 (2027-01-02): the complete experience loop" not in cl:
         cl = cl.replace(marker, line + marker, 1)
         CHANGELOG.write_text(cl, encoding="utf-8")
+    # the raw manifest is computed LAST (every document already written), the
+    # rule unchanged: a file never carries its own digest
+    raw = []
+    for p in sorted(D73.rglob("*")):
+        if (
+            p.is_file()
+            and p.name != "CLOSE_EVIDENCE.json"
+            and not p.name.startswith("FULL_SUITE_EVIDENCE")
+        ):
+            raw.append(
+                {"file": str(p.relative_to(D73)), "bytes": p.stat().st_size, "sha256": _sha(p)}
+            )
+    close["raw_evidence_manifest"] = raw
+    (D73 / "CLOSE_EVIDENCE.json").write_text(
+        json.dumps(close, indent=1, ensure_ascii=False, sort_keys=True) + "\n",
+        encoding="utf-8",
+    )
     print(
         "close written: CLOSE_EVIDENCE.json, STATUS.md, RESUME.md, PROGRAM_STATE.md, OWNER_REPORT.md, the register close entry, the CHANGELOG line"
     )
