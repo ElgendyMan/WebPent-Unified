@@ -24,6 +24,9 @@ REPO = Path(__file__).resolve().parents[1]
 INPUTS = REPO / "deliverables/umdr73/inputs"
 OUT = REPO / "deliverables/umdr73/CAMPAIGN_LEDGER.json"
 SCHEMA = "umdr73_ledger_v1"
+# the measuring window's own number and directory: the ledger never reads its
+# own output area as evidence (a window's close evidence is not its history)
+OWN_WINDOW = int(re.match(r"umdr(\d+)_", Path(__file__).name).group(1))
 BATTERY_WORKFLOW_NAME = "umdr49-real-ground-battery"  # workflow NAMES read from the snapshot's runs (not application knowledge)
 CI_WORKFLOW_NAME = "WebPent CI"
 CAMPAIGN_SCHEMA_PREFIX = "umdr49-real-campaign/"  # the campaign record schema family
@@ -299,6 +302,8 @@ def _row_from_record(
 def primary_records(deliverables: Path) -> list[dict]:
     records: list[dict] = []
     for path in sorted(deliverables.rglob("*.json")):
+        if OUT.parent in path.parents:
+            continue
         try:
             d = json.loads(path.read_text(encoding="utf-8"))
         except (OSError, ValueError):
@@ -437,6 +442,8 @@ def _derived_adapter(path: Path, d: dict) -> list[dict]:
 def derived_rows(deliverables: Path) -> list[dict]:
     rows: list[dict] = []
     for path in sorted(deliverables.rglob("*.json")):
+        if OUT.parent in path.parents:
+            continue
         try:
             d = json.loads(path.read_text(encoding="utf-8"))
         except (OSError, ValueError):
@@ -475,6 +482,10 @@ def declared_thaws(window_numbers: list[int]) -> dict[int, list[dict]]:
 
 
 def close_evidence_gaps(deliverables: Path, n: int) -> dict:
+    if n == OWN_WINDOW:
+        return _null(
+            "own_window_not_measured_in_own_ledger (its close evidence follows the ledger)"
+        )
     path = deliverables / f"umdr{n}" / "CLOSE_EVIDENCE.json"
     if not path.is_file():
         return _null("deliverable_absent:CLOSE_EVIDENCE.json")
@@ -586,7 +597,9 @@ def build() -> dict:
             or _null("no_refreeze_script_for_window (no declared thaw recorded by a script)"),
             "docs_only_commits": w["docs_only_mentions"] or _null("no_docs_only_mention_in_block"),
             "deliverable_dirs": sorted(
-                str(p.relative_to(REPO)) for p in deliverables.glob(f"umdr{n}*") if p.is_dir()
+                str(p.relative_to(REPO))
+                for p in deliverables.glob(f"umdr{n}*")
+                if p.is_dir() and p != OUT.parent
             )
             or _null("deliverable_absent"),
         }

@@ -5,6 +5,6 @@
 - `named_lessons`: 6 (ids: tee_masked_gate, calendar_expired_fixture, changelog_leads_with_version, bare_root_404, prg_redirect_back, named_refusal_in_production); closed: 6.
 - `pending_debts`: identity `opt_in_not_dispatched` (no opt-in dispatch after #77; the environment protection_rules `[]`; the three owner steps verbatim from RESUME 72); the anchor `anchor_no_declared_target`; the window-74 candidates (4 declared).
 - `measurement_commands`: the live re-measurement commands (the API first; the rebuild order ledger → harvest → anchor → memory).
-- The indices carried with their definitions: retrieval_index 50.52, closure_index 100.0, traceability_ratio 100.0.
+- The indices carried with their definitions: retrieval_index 50.35, closure_index 100.0, traceability_ratio 100.0.
 - Untouched: the campaign record's SCHEMA 1.5.0, `form_surface_bridge.py`, `api_class_transformer.py`, `candidate_supply.py`, CausalGuard — this window's whole footprint is `deliverables/umdr73/`, the four generators, their tests and the docs.
 - Window 74's readiness announced WITHOUT opening it: the plan text verbatim — "ثم 74 = A0 (توحيد الأكوان المتوازية، تقليص طقس التجميد، كتابة بروتوكول الإثبات، قياس خط الأساس — وستقرأ ذاكرة هذه النافذة أولًا)"; its memory is read literally at its opening, then the baseline is re-measured live.
