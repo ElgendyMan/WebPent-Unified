@@ -1,0 +1,678 @@
+{
+ "closure_index": {
+  "definition": "verified lessons with a verified later decision ÷ written lessons × 100",
+  "value": 100.0
+ },
+ "definitions": {
+  "cause": "a declared binding VERIFIED against the register snapshot (the line quoted) — an unbound phrase is null by name",
+  "closure_index": "verified lessons with a verified later decision ÷ verified lessons × 100",
+  "delta": "last - first; null by name when a side is null",
+  "first_row": "the earliest battery row for the target by (battery run number, measured_at) — a primary record attributed by its measured_at inside a run interval, or a derived row committed by a window from its own first-hand read",
+  "last_row": "the latest battery row for the target by the same key",
+  "lesson": "{id, lesson, evidence (register line and/or deliverable, verified), later decision (verified)} — an unverified lesson is not written",
+  "traceability_ratio": "numeric leaves carrying a traceability chain ÷ all numeric leaves found × 100 (an unchained number becomes null by name before the ratio is computed)"
+ },
+ "first_campaign": {
+  "field_records_dirs": [
+   "deliverables/umdr52/FIELD_CAMPAIGN_RECORDS",
+   "deliverables/umdr53/FIELD_CAMPAIGN_RECORDS",
+   "deliverables/umdr54/FIELD_CAMPAIGN_RECORDS",
+   "deliverables/umdr55/FIELD_CAMPAIGN_RECORDS",
+   "deliverables/umdr55/FIELD_CAMPAIGN_RECORDS/battery_run21/FIELD_CAMPAIGN_RECORDS",
+   "deliverables/umdr56/FIELD_CAMPAIGN_RECORDS",
+   "deliverables/umdr57/FIELD_CAMPAIGN_RECORDS",
+   "deliverables/umdr58/FIELD_CAMPAIGN_RECORDS",
+   "deliverables/umdr59/FIELD_CAMPAIGN_RECORDS",
+   "deliverables/umdr60/FIELD_CAMPAIGN_RECORDS"
+  ],
+  "first_battery_run": {
+   "conclusion": "failure",
+   "created_at": "2026-11-27T10:19:31Z",
+   "event": "schedule",
+   "head": "9cd0f07",
+   "id": 45981128276,
+   "run_number": 1,
+   "source": "inputs/api_runs.json (the earliest battery-workflow run readable)"
+  },
+  "first_primary_record": {
+   "battery_run": {
+    "null_reason": "no_battery_run_interval_contains_measured_at (a local measurement or an unreadable run)"
+   },
+   "file": "deliverables/umdr49/run_files/webgoat_run1.json",
+   "lab": "webgoat",
+   "measured_at_utc": "2026-11-25T16:20:44.958409+00:00",
+   "schema": "umdr49-real-campaign/1.0.0",
+   "sha256": "3d6b1a62f68361b00a9cf26ed8bdbd8be06cb5e6806d95d2ff1ed231501d1fd9",
+   "source": "the tree (the earliest campaign record file by its own measured_at)"
+  },
+  "first_window_in_register": {
+   "number": 10,
+   "opening_date": "2026-11-05",
+   "source": "register_snapshot.md (the first UM-DR heading)",
+   "title": "## UM-DR-10 — M1-B EVIDENCE INTEGRITY WINDOW (2026-11-05): LLM charter enforcement, Tool-Confirmed proof requirement, chain/oauth negative controls"
+  }
+ },
+ "generated_by": "scripts/umdr73_harvest.py — a pure function of CAMPAIGN_LEDGER.json + inputs + the tree (no network, no clock)",
+ "last_campaign": {
+  "source": "ledger.windows[-1]",
+  "title": "## UM-DR-73 — the complete experience loop (2027-01-02, opening entry)",
+  "window": 73
+ },
+ "ledger_sha256": {
+  "file": "deliverables/umdr73/CAMPAIGN_LEDGER.json",
+  "sha256": "173af7903729d80eee2866ad563a8074e05aa59d964ae6e9e374815cbcdf34e6"
+ },
+ "lessons": [
+  {
+   "closed": true,
+   "evidence": {
+    "deliverable": {
+     "bytes": 90,
+     "file": "deliverables/umdr72/EVIDENCE/blind_76/zero_knowledge_gate.txt",
+     "sha256": "bed3428197b2729addbe2888fe849ac0ce624f97133d9007b6be1bc61115bd61"
+    },
+    "register_match": {
+     "file": "deliverables/umdr73/inputs/register_snapshot.md",
+     "line_number": 3994,
+     "occurrences": 1,
+     "quote": "PASSED — the gate's exit code was masked by the `| tee` pipe (no",
+     "sha256": "fce5c14a94ee236fd3d3614495933694f7c641e5ba0c06780a3e8225884310bf"
+    }
+   },
+   "id": "tee_masked_gate",
+   "later_decision": {
+    "decision": "the docstring thawed (a declared re-pin) and both gate steps run under pipefail — the gate CLEAN and red-capable since battery 76",
+    "evidence": {
+     "register_match": {
+      "file": "deliverables/umdr73/inputs/register_snapshot.md",
+      "line_number": 4007,
+      "occurrences": 2,
+      "quote": "the opt-in job's) now run under `set -o pipefail` — a red gate is red",
+      "sha256": "fce5c14a94ee236fd3d3614495933694f7c641e5ba0c06780a3e8225884310bf"
+     }
+    },
+    "window": 72
+   },
+   "lesson": "a gate piped through tee cannot fail: the zero-knowledge gate's VIOLATION line was carried in the battery's own evidence since battery 66 while every step passed"
+  },
+  {
+   "closed": true,
+   "evidence": {
+    "register_match": {
+     "file": "deliverables/umdr73/inputs/register_snapshot.md",
+     "line_number": 4023,
+     "occurrences": 1,
+     "quote": "**The second red the evidence run measured (2027-01-02, fix-first declared here before the fix):** the full suite ran with evidence on the clean WP tip `0aa6079` (`scripts/run_tests_with_evidence.py`: 10935 collected / 10935 started / 10919 passed / 7 failed / 6 skipped / 3 xfailed; tree_clean=TRUE; coverage 78.51% against the 72% floor) and the seven failures name themselves: ONE is the re-bind g",
+     "sha256": "fce5c14a94ee236fd3d3614495933694f7c641e5ba0c06780a3e8225884310bf"
+    }
+   },
+   "id": "calendar_expired_fixture",
+   "later_decision": {
+    "decision": "the valid-manifest fixture brackets the test clock; assertions untouched (c832d5b)",
+    "evidence": {
+     "register_match": {
+      "file": "deliverables/umdr73/inputs/register_snapshot.md",
+      "line_number": 4033,
+      "occurrences": 1,
+      "quote": "**The three fix-firsts, each declared in the register before the code:** (1) the masked zero-knowledge gate — the UM-DR-69 docstring named two labs inside `src/` and the battery carried the VIOLATION line since b66 while the step passed (the tee pipe): the second declared thaw (a DOCSTRING alone) + `set -o pipefail` on both gate steps — CLEAN since #76; (2) six calendar-expired manifest fixtures (",
+      "sha256": "fce5c14a94ee236fd3d3614495933694f7c641e5ba0c06780a3e8225884310bf"
+     }
+    },
+    "window": 72
+   },
+   "lesson": "a fixture with a hardcoded validity window expires on the calendar: six manifest tests went red on 2027-01-01 with no code change"
+  },
+  {
+   "closed": true,
+   "evidence": {
+    "register_match": {
+     "file": "deliverables/umdr73/inputs/register_snapshot.md",
+     "line_number": 4045,
+     "occurrences": 1,
+     "quote": "**CI #287 (run 53187423454, event push) on the docs-only close head `eddf6a3`: completed — FAILURE, read first-hand to its conclusion.** `g08-inventory` (job 164704764602) success; `tests` (job 164704764287) failure — 10925 passed / 1 failed / 6 skipped / 3 xfailed in the full regression suite (20:07): `tests/test_release_packaging.py::test_changelog_leads_with_current_version` — the `[Unreleased]",
+     "sha256": "fce5c14a94ee236fd3d3614495933694f7c641e5ba0c06780a3e8225884310bf"
+    }
+   },
+   "id": "changelog_leads_with_version",
+   "later_decision": {
+    "decision": "the unreleased block is an H3 subsection above the versioned sections (378b344)",
+    "evidence": {
+     "register_match": {
+      "file": "deliverables/umdr73/inputs/register_snapshot.md",
+      "line_number": 4045,
+      "occurrences": 1,
+      "quote": "**CI #287 (run 53187423454, event push) on the docs-only close head `eddf6a3`: completed — FAILURE, read first-hand to its conclusion.** `g08-inventory` (job 164704764602) success; `tests` (job 164704764287) failure — 10925 passed / 1 failed / 6 skipped / 3 xfailed in the full regression suite (20:07): `tests/test_release_packaging.py::test_changelog_leads_with_current_version` — the `[Unreleased]",
+      "sha256": "fce5c14a94ee236fd3d3614495933694f7c641e5ba0c06780a3e8225884310bf"
+     }
+    },
+    "window": 72
+   },
+   "lesson": "the changelog must lead with the current version's heading: an [Unreleased] H2 above it turned CI red on a docs-only head"
+  },
+  {
+   "closed": true,
+   "evidence": {
+    "register_match": {
+     "file": "deliverables/umdr73/inputs/register_snapshot.md",
+     "line_number": 3891,
+     "occurrences": 1,
+     "quote": "`http://127.0.0.1:8080`, answering 404) records 0 surfaces → 0 candidates",
+     "sha256": "fce5c14a94ee236fd3d3614495933694f7c641e5ba0c06780a3e8225884310bf"
+    }
+   },
+   "id": "bare_root_404",
+   "later_decision": {
+    "decision": "WP-2: the battery's link corrected to the lab's door and the declared entry point recorded with its source",
+    "evidence": {
+     "register_match": {
+      "file": "deliverables/umdr73/inputs/register_snapshot.md",
+      "line_number": 4029,
+      "occurrences": 1,
+      "quote": "**CI and batteries (read first-hand from the API and the downloaded artifacts):** CI #286 (run 53183627567, event push) on `e011be6`: **success** — read to its conclusion (both jobs: `tests` 164692766746 with all 39 steps green, `g08-inventory` 164692766446). Battery #76 (run 53183659453, workflow_dispatch with `use_authorized_identity=false` — the cron's own job chosen by hand; the number read fr",
+      "sha256": "fce5c14a94ee236fd3d3614495933694f7c641e5ba0c06780a3e8225884310bf"
+     }
+    },
+    "window": 72
+   },
+   "lesson": "a crawl from a 404 bare root records no surfaces: the session is acquired and nothing is found"
+  },
+  {
+   "closed": true,
+   "evidence": {
+    "register_match": {
+     "file": "deliverables/umdr73/inputs/register_snapshot.md",
+     "line_number": 3830,
+     "occurrences": 1,
+     "quote": "**Measured behind the wall (first-hand, the battery's own campaign command, the local WebGoat v2026.4 jar):** six rows — `off` (the battery's own URL: the unchanged baseline, 46 points → 0 candidates, `no_form_surface_recorded`, BLOCKED `registration_endpoint_not_discovered`), `on` (the same URL with the channel lit: the session **ACQUIRED** through the operator's declared endpoint form-encoded — ",
+     "sha256": "fce5c14a94ee236fd3d3614495933694f7c641e5ba0c06780a3e8225884310bf"
+    }
+   },
+   "id": "prg_redirect_back",
+   "later_decision": {
+    "decision": "the provisioned channel carried into the opt-in wiring's measurement: the operator's declared entry point lifted the crawl and the session was ACQUIRED through the same form-encoded login",
+    "evidence": {
+     "deliverable": {
+      "bytes": 8645,
+      "file": "deliverables/umdr72/run_files/local/on_entry/webgoat_run72.json",
+      "sha256": "ce790542b6d29d0b55603a4c4185bfd2e48d5b9a4821a0cae45b85f54cd51cfc"
+     },
+     "register_match": {
+      "file": "deliverables/umdr73/inputs/register_snapshot.md",
+      "line_number": 4031,
+      "occurrences": 1,
+      "quote": "**The named target and the named gap:** candidates > 0 on WebGoat behind the wall IN THE BATTERY — **not met; named, not patched**: the authorized row is BLOCKED at `secret_not_provisioned` because the two account-side settings the wiring requires — the environment's required reviewer and the secret `WEBPENT_AUTHORIZED_IDENTITY_FILE` — could not be created by the pasted PAT (`GET /actions/secrets`",
+      "sha256": "fce5c14a94ee236fd3d3614495933694f7c641e5ba0c06780a3e8225884310bf"
+     }
+    },
+    "window": 72
+   },
+   "lesson": "a redirect back to the form's own action path re-presents the form: a named refusal, never a guessed session (the PRG conventions measured in UM-DR-71)"
+  },
+  {
+   "closed": true,
+   "evidence": {
+    "deliverable": {
+     "bytes": 265,
+     "file": "deliverables/umdr72/EVIDENCE/authorized_refusal_77/identity_channel.txt",
+     "sha256": "fe5a5ff906d186e57a1071e2e263c8be42665840446d61b57d261ca7c2230457"
+    },
+    "register_match": {
+     "file": "deliverables/umdr73/inputs/register_snapshot.md",
+     "line_number": 4031,
+     "occurrences": 1,
+     "quote": "**The named target and the named gap:** candidates > 0 on WebGoat behind the wall IN THE BATTERY — **not met; named, not patched**: the authorized row is BLOCKED at `secret_not_provisioned` because the two account-side settings the wiring requires — the environment's required reviewer and the secret `WEBPENT_AUTHORIZED_IDENTITY_FILE` — could not be created by the pasted PAT (`GET /actions/secrets`",
+     "sha256": "fce5c14a94ee236fd3d3614495933694f7c641e5ba0c06780a3e8225884310bf"
+    }
+   },
+   "id": "named_refusal_in_production",
+   "later_decision": {
+    "decision": "UM-DR-73 WP-1: no opt-in dispatch after #77 — the debt stays named on the owner; no cosmetic waiting, no trick",
+    "evidence": {
+     "register_match": {
+      "file": "deliverables/umdr73/inputs/register_snapshot.md",
+      "line_number": 4089,
+      "occurrences": 1,
+      "quote": "exists or it refuses again by the same name, the debt stays named on the",
+      "sha256": "fce5c14a94ee236fd3d3614495933694f7c641e5ba0c06780a3e8225884310bf"
+     }
+    },
+    "window": 73
+   },
+   "lesson": "the battery refuses closed by name when the secret is absent (secret_not_provisioned): nothing written, nothing sent — a proven rail, not a promise"
+  }
+ ],
+ "lessons_rejected": {
+  "null_reason": "no_rejected_lesson"
+ },
+ "register_sha256": "fce5c14a94ee236fd3d3614495933694f7c641e5ba0c06780a3e8225884310bf",
+ "schema": "umdr73_harvest_v1",
+ "targets": {
+  "dvwa": {
+   "battery_rows": 34,
+   "causes": [
+    {
+     "cause": "the form bridge carries the lab's two recorded surfaces but a blind campaign forms nothing: no_authenticated_campaign_session (UM-DR-70's named reason).",
+     "fields": [
+      "candidates_with_injection_points",
+      "bridge_reasons"
+     ],
+     "id": "blind_no_session",
+     "register_match": {
+      "file": "deliverables/umdr73/inputs/register_snapshot.md",
+      "line_number": 3647,
+      "occurrences": 7,
+      "quote": "operator's (`no_authenticated_campaign_session`: a blind campaign on a",
+      "sha256": "fce5c14a94ee236fd3d3614495933694f7c641e5ba0c06780a3e8225884310bf"
+     },
+     "register_phrase": "no_authenticated_campaign_session",
+     "status": "bound"
+    }
+   ],
+   "deltas": {
+    "candidates_with_injection_points": {
+     "delta": {
+      "null_reason": "delta_unavailable (a side is null by name)"
+     },
+     "first": {
+      "null_reason": "field_absent_in_record"
+     },
+     "last": 0
+    },
+    "findings_confirmed": {
+     "delta": 0,
+     "first": 0,
+     "last": 0
+    },
+    "findings_total": {
+     "delta": 0,
+     "first": 0,
+     "last": 0
+    },
+    "injection_points_recorded": {
+     "delta": {
+      "null_reason": "delta_unavailable (a side is null by name)"
+     },
+     "first": {
+      "null_reason": "field_absent_in_record"
+     },
+     "last": 49
+    }
+   },
+   "first": {
+    "battery_run_number": 11,
+    "bridge_reasons": {
+     "null_reason": "field_absent_in_record"
+    },
+    "candidates_with_injection_points": {
+     "null_reason": "field_absent_in_record"
+    },
+    "elapsed_s": 8.394,
+    "findings_confirmed": 0,
+    "findings_total": 0,
+    "identity_cause": {
+     "null_reason": "field_absent_in_record"
+    },
+    "identity_status": {
+     "null_reason": "field_absent_in_record"
+    },
+    "injection_points_recorded": {
+     "null_reason": "field_absent_in_record"
+    },
+    "source": {
+     "file": "deliverables/umdr53/FIELD_CAMPAIGN_RECORDS/pipeline_green/run_files/dvwa_run1.json",
+     "kind": "primary_record",
+     "record_schema": "umdr49-real-campaign/1.0.0",
+     "sha256": "5536ed6fecf87db934b05f05a7860c88c63618e34f742403c6b9dc74dce7b7af"
+    }
+   },
+   "last": {
+    "battery_run_number": 76,
+    "bridge_reasons": {
+     "no_authenticated_campaign_session": 1
+    },
+    "candidates_with_injection_points": 0,
+    "elapsed_s": 5.844,
+    "findings_confirmed": 0,
+    "findings_total": 0,
+    "identity_cause": "registration_endpoint_not_discovered",
+    "identity_status": "BLOCKED",
+    "injection_points_recorded": 49,
+    "source": {
+     "battery_run_number": 76,
+     "file": "deliverables/umdr72/EVIDENCE/battery_rows_76_blind_dispatch.json",
+     "kind": "derived",
+     "schema": "battery_rows_file",
+     "sha256": "bb385d0026bb3f7afa2ad9d21f034b152d96e412cd9b2e8ccf82bd67dc3ee175"
+    }
+   },
+   "local_rows": 0,
+   "row_reasons_last": {
+    "bridge_reasons": {
+     "no_authenticated_campaign_session": 1
+    },
+    "identity_cause": "registration_endpoint_not_discovered"
+   },
+   "rows_total": 34,
+   "series": {
+    "candidates_with_injection_points": {
+     "change_points": [
+      {
+       "battery_run": 21,
+       "value": 0,
+       "window": 54
+      }
+     ],
+     "points": 25
+    },
+    "findings_total": {
+     "change_points": [
+      {
+       "battery_run": 11,
+       "value": 0,
+       "window": 54
+      }
+     ],
+     "points": 34
+    }
+   }
+  },
+  "juiceshop": {
+   "battery_rows": 35,
+   "causes": {
+    "null_reason": "no_declared_cause_binding_for_target"
+   },
+   "deltas": {
+    "candidates_with_injection_points": {
+     "delta": {
+      "null_reason": "delta_unavailable (a side is null by name)"
+     },
+     "first": {
+      "null_reason": "field_absent_in_record"
+     },
+     "last": 5
+    },
+    "findings_confirmed": {
+     "delta": 0,
+     "first": 0,
+     "last": 0
+    },
+    "findings_total": {
+     "delta": 10,
+     "first": 6,
+     "last": 16
+    },
+    "injection_points_recorded": {
+     "delta": {
+      "null_reason": "delta_unavailable (a side is null by name)"
+     },
+     "first": {
+      "null_reason": "field_absent_in_record"
+     },
+     "last": 69
+    }
+   },
+   "first": {
+    "battery_run_number": 11,
+    "bridge_reasons": {
+     "null_reason": "field_absent_in_record"
+    },
+    "candidates_with_injection_points": {
+     "null_reason": "field_absent_in_record"
+    },
+    "elapsed_s": 15.041,
+    "findings_confirmed": 0,
+    "findings_total": 6,
+    "identity_cause": {
+     "null_reason": "field_absent_in_record"
+    },
+    "identity_status": {
+     "null_reason": "field_absent_in_record"
+    },
+    "injection_points_recorded": {
+     "null_reason": "field_absent_in_record"
+    },
+    "source": {
+     "file": "deliverables/umdr53/FIELD_CAMPAIGN_RECORDS/pipeline_green/run_files/juiceshop_run1.json",
+     "kind": "primary_record",
+     "record_schema": "umdr49-real-campaign/1.0.0",
+     "sha256": "98c9725ecc8c669ccdd644089041375d6c673f7d3bab3e146f6e46820c1185cb"
+    }
+   },
+   "last": {
+    "battery_run_number": 76,
+    "bridge_reasons": {
+     "no_form_surface_recorded": 1
+    },
+    "candidates_with_injection_points": 5,
+    "elapsed_s": 280.855,
+    "findings_confirmed": 0,
+    "findings_total": 16,
+    "identity_cause": {
+     "null_reason": "field_absent_in_record"
+    },
+    "identity_status": "CREATED",
+    "injection_points_recorded": 69,
+    "source": {
+     "battery_run_number": 76,
+     "file": "deliverables/umdr72/EVIDENCE/battery_rows_76_blind_dispatch.json",
+     "kind": "derived",
+     "schema": "battery_rows_file",
+     "sha256": "bb385d0026bb3f7afa2ad9d21f034b152d96e412cd9b2e8ccf82bd67dc3ee175"
+    }
+   },
+   "local_rows": 0,
+   "row_reasons_last": {
+    "bridge_reasons": {
+     "no_form_surface_recorded": 1
+    },
+    "identity_cause": {
+     "null_reason": "field_absent_in_record"
+    }
+   },
+   "rows_total": 35,
+   "series": {
+    "candidates_with_injection_points": {
+     "change_points": [
+      {
+       "battery_run": 21,
+       "value": 4,
+       "window": 54
+      },
+      {
+       "battery_run": 27,
+       "value": 5,
+       "window": 57
+      }
+     ],
+     "points": 26
+    },
+    "findings_total": {
+     "change_points": [
+      {
+       "battery_run": 11,
+       "value": 6,
+       "window": 54
+      },
+      {
+       "battery_run": 20,
+       "value": 7,
+       "window": 54
+      },
+      {
+       "battery_run": 21,
+       "value": 11,
+       "window": 54
+      },
+      {
+       "battery_run": 27,
+       "value": 16,
+       "window": 57
+      }
+     ],
+     "points": 35
+    }
+   }
+  },
+  "webgoat": {
+   "battery_rows": 35,
+   "causes": [
+    {
+     "cause": "WP-2 of UM-DR-72 corrected the battery's link from the bare root (404) to the lab's own door: the recorded points moved 46 -> 60 and the blind refusal moved from registration_endpoint_not_discovered to registration_refused_302 (the door's form refuses the synthetic registration); candidates stay 0 (no session).",
+     "fields": [
+      "injection_points_recorded",
+      "identity_cause",
+      "bridge_reasons",
+      "findings_total"
+     ],
+     "id": "wp72_entry_point_fix",
+     "register_match": {
+      "file": "deliverables/umdr73/inputs/register_snapshot.md",
+      "line_number": 4029,
+      "occurrences": 1,
+      "quote": "**CI and batteries (read first-hand from the API and the downloaded artifacts):** CI #286 (run 53183627567, event push) on `e011be6`: **success** — read to its conclusion (both jobs: `tests` 164692766746 with all 39 steps green, `g08-inventory` 164692766446). Battery #76 (run 53183659453, workflow_dispatch with `use_authorized_identity=false` — the cron's own job chosen by hand; the number read fr",
+      "sha256": "fce5c14a94ee236fd3d3614495933694f7c641e5ba0c06780a3e8225884310bf"
+     },
+     "register_phrase": "deployment link now starts where the surfaces are",
+     "status": "bound"
+    },
+    {
+     "cause": "the blind battery at the bare root recorded no surfaces: 0 candidates (UM-DR-71's on-row reading); at the door the bridge reports no_authenticated_campaign_session — the blind row stays 0 candidates with the reason named in the row itself.",
+     "fields": [
+      "candidates_with_injection_points"
+     ],
+     "id": "bare_root_404",
+     "register_match": {
+      "file": "deliverables/umdr73/inputs/register_snapshot.md",
+      "line_number": 3891,
+      "occurrences": 1,
+      "quote": "`http://127.0.0.1:8080`, answering 404) records 0 surfaces → 0 candidates",
+      "sha256": "fce5c14a94ee236fd3d3614495933694f7c641e5ba0c06780a3e8225884310bf"
+     },
+     "register_phrase": "0 surfaces → 0 candidates",
+     "status": "bound"
+    }
+   ],
+   "deltas": {
+    "candidates_with_injection_points": {
+     "delta": {
+      "null_reason": "delta_unavailable (a side is null by name)"
+     },
+     "first": {
+      "null_reason": "field_absent_in_record"
+     },
+     "last": 0
+    },
+    "findings_confirmed": {
+     "delta": 0,
+     "first": 0,
+     "last": 0
+    },
+    "findings_total": {
+     "delta": 1,
+     "first": 0,
+     "last": 1
+    },
+    "injection_points_recorded": {
+     "delta": {
+      "null_reason": "delta_unavailable (a side is null by name)"
+     },
+     "first": {
+      "null_reason": "field_absent_in_record"
+     },
+     "last": 60
+    }
+   },
+   "first": {
+    "battery_run_number": 11,
+    "bridge_reasons": {
+     "null_reason": "field_absent_in_record"
+    },
+    "candidates_with_injection_points": {
+     "null_reason": "field_absent_in_record"
+    },
+    "elapsed_s": 5.704,
+    "findings_confirmed": 0,
+    "findings_total": 0,
+    "identity_cause": {
+     "null_reason": "field_absent_in_record"
+    },
+    "identity_status": {
+     "null_reason": "field_absent_in_record"
+    },
+    "injection_points_recorded": {
+     "null_reason": "field_absent_in_record"
+    },
+    "source": {
+     "file": "deliverables/umdr53/FIELD_CAMPAIGN_RECORDS/pipeline_green/run_files/webgoat_run1.json",
+     "kind": "primary_record",
+     "record_schema": "umdr49-real-campaign/1.0.0",
+     "sha256": "baba76dc43414798834a4deb820bf576492851d9d539d53aa933ba37539c4165"
+    }
+   },
+   "last": {
+    "battery_run_number": 76,
+    "bridge_reasons": {
+     "no_authenticated_campaign_session": 1
+    },
+    "candidates_with_injection_points": 0,
+    "elapsed_s": 5.614,
+    "findings_confirmed": 0,
+    "findings_total": 1,
+    "identity_cause": "registration_refused_302",
+    "identity_status": "BLOCKED",
+    "injection_points_recorded": 60,
+    "source": {
+     "battery_run_number": 76,
+     "file": "deliverables/umdr72/EVIDENCE/battery_rows_76_blind_dispatch.json",
+     "kind": "derived",
+     "schema": "battery_rows_file",
+     "sha256": "bb385d0026bb3f7afa2ad9d21f034b152d96e412cd9b2e8ccf82bd67dc3ee175"
+    }
+   },
+   "local_rows": 0,
+   "row_reasons_last": {
+    "bridge_reasons": {
+     "no_authenticated_campaign_session": 1
+    },
+    "identity_cause": "registration_refused_302"
+   },
+   "rows_total": 35,
+   "series": {
+    "candidates_with_injection_points": {
+     "change_points": [
+      {
+       "battery_run": 21,
+       "value": 0,
+       "window": 54
+      }
+     ],
+     "points": 26
+    },
+    "findings_total": {
+     "change_points": [
+      {
+       "battery_run": 11,
+       "value": 0,
+       "window": 54
+      },
+      {
+       "battery_run": 76,
+       "value": 1,
+       "window": 72
+      }
+     ],
+     "points": 35
+    }
+   }
+  }
+ },
+ "traceability": {
+  "definition": "numeric leaves carrying a traceability chain ÷ all numeric leaves published × 100 (an unchained number becomes null by name before the ratio is computed)",
+  "nulled_paths": {
+   "null_reason": "none"
+  },
+  "numbers_nulled_before_publishing": 0,
+  "numeric_leaves_published": 155,
+  "value": 100.0
+ }
+}

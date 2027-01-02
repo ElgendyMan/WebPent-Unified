@@ -1,0 +1,337 @@
+{
+ "baseline_per_target": {
+  "dvwa": {
+   "battery_run_number": 76,
+   "bridge_reasons": {
+    "no_authenticated_campaign_session": 1
+   },
+   "candidates_with_injection_points": 0,
+   "chain": {
+    "file": "deliverables/umdr73/HARVEST.json",
+    "kind": "harvest",
+    "path": "targets.dvwa.last",
+    "sha256": "18056a682dc5192a7b413f837f2c1b1567f62eec5d7126eb6c819a00b206ac08"
+   },
+   "findings_confirmed": 0,
+   "findings_total": 0,
+   "identity_cause": "registration_endpoint_not_discovered",
+   "identity_status": "BLOCKED",
+   "injection_points_recorded": 49,
+   "source": {
+    "battery_run_number": 76,
+    "file": "deliverables/umdr72/EVIDENCE/battery_rows_76_blind_dispatch.json",
+    "kind": "derived",
+    "schema": "battery_rows_file",
+    "sha256": "bb385d0026bb3f7afa2ad9d21f034b152d96e412cd9b2e8ccf82bd67dc3ee175"
+   }
+  },
+  "juiceshop": {
+   "battery_run_number": 76,
+   "bridge_reasons": {
+    "no_form_surface_recorded": 1
+   },
+   "candidates_with_injection_points": 5,
+   "chain": {
+    "file": "deliverables/umdr73/HARVEST.json",
+    "kind": "harvest",
+    "path": "targets.juiceshop.last",
+    "sha256": "18056a682dc5192a7b413f837f2c1b1567f62eec5d7126eb6c819a00b206ac08"
+   },
+   "findings_confirmed": 0,
+   "findings_total": 16,
+   "identity_cause": {
+    "null_reason": "field_absent_in_record"
+   },
+   "identity_status": "CREATED",
+   "injection_points_recorded": 69,
+   "source": {
+    "battery_run_number": 76,
+    "file": "deliverables/umdr72/EVIDENCE/battery_rows_76_blind_dispatch.json",
+    "kind": "derived",
+    "schema": "battery_rows_file",
+    "sha256": "bb385d0026bb3f7afa2ad9d21f034b152d96e412cd9b2e8ccf82bd67dc3ee175"
+   }
+  },
+  "webgoat": {
+   "battery_run_number": 76,
+   "bridge_reasons": {
+    "no_authenticated_campaign_session": 1
+   },
+   "candidates_with_injection_points": 0,
+   "chain": {
+    "file": "deliverables/umdr73/HARVEST.json",
+    "kind": "harvest",
+    "path": "targets.webgoat.last",
+    "sha256": "18056a682dc5192a7b413f837f2c1b1567f62eec5d7126eb6c819a00b206ac08"
+   },
+   "findings_confirmed": 0,
+   "findings_total": 1,
+   "identity_cause": "registration_refused_302",
+   "identity_status": "BLOCKED",
+   "injection_points_recorded": 60,
+   "source": {
+    "battery_run_number": 76,
+    "file": "deliverables/umdr72/EVIDENCE/battery_rows_76_blind_dispatch.json",
+    "kind": "derived",
+    "schema": "battery_rows_file",
+    "sha256": "bb385d0026bb3f7afa2ad9d21f034b152d96e412cd9b2e8ccf82bd67dc3ee175"
+   }
+  }
+ },
+ "consumer": {
+  "absent_rule": "memory_absent at the consumer — rebuild it from the ledger (the three generators, in order) and name the absence in the register",
+  "chain": {
+   "field": "window_74_plan_text_verbatim",
+   "file": "deliverables/umdr73/inputs/window74_candidates.json",
+   "kind": "declared_input",
+   "sha256": "e09c7778260f5453fe924d5e906b7fd8dc43f8505b67e5ebab349dadbc4e3da6"
+  },
+  "order": "read this memory FIRST, then RE-MEASURE the baseline live from the API; the memory is a pointer, never a measurement",
+  "window": 74
+ },
+ "generated_by": "scripts/umdr73_memory.py — a pure function of the ledger + harvest + anchor judgement + inputs (no network, no clock)",
+ "indices": {
+  "closure_index": {
+   "chain": {
+    "file": "deliverables/umdr73/HARVEST.json",
+    "kind": "harvest",
+    "path": "closure_index",
+    "sha256": "18056a682dc5192a7b413f837f2c1b1567f62eec5d7126eb6c819a00b206ac08"
+   },
+   "definition": "verified lessons with a verified later decision ÷ written lessons × 100",
+   "value": 100.0
+  },
+  "retrieval_index": {
+   "chain": {
+    "file": "deliverables/umdr73/CAMPAIGN_LEDGER.json",
+    "kind": "ledger",
+    "path": "retrieval_index",
+    "sha256": "173af7903729d80eee2866ad563a8074e05aa59d964ae6e9e374815cbcdf34e6"
+   },
+   "definition": "window fields rebuilt from primary sources ÷ window fields required × 100",
+   "value": 50.52
+  },
+  "traceability_ratio": {
+   "chain": {
+    "file": "deliverables/umdr73/HARVEST.json",
+    "kind": "harvest",
+    "path": "traceability",
+    "sha256": "18056a682dc5192a7b413f837f2c1b1567f62eec5d7126eb6c819a00b206ac08"
+   },
+   "definition": "numeric leaves carrying a traceability chain ÷ all numeric leaves published × 100 (an unchained number becomes null by name before the ratio is computed)",
+   "value": 100.0
+  }
+ },
+ "measurement_commands": {
+  "a_run_to_its_conclusion": "python3 -I /home/z/my-project/scripts/gh62.py jobs <run_id>",
+  "artifact_download": "python3 -I /home/z/my-project/scripts/gh62.py artifacts <run_id> && python3 -I /home/z/my-project/scripts/gh62.py artifact_dl <artifact_id> <name> <dest>",
+  "battery_rows": "python3 -I /home/z/my-project/scripts/umdr72_battery_rows.py <battery_number> <artifact_dir> <out.json>",
+  "head_and_runs": [
+   "python3 -I /home/z/my-project/scripts/gh62.py summary",
+   "python3 -I /home/z/my-project/scripts/gh62.py runs 10"
+  ],
+  "joblog_identity_scan": "python3 scripts/umdr70_joblog_scan.py <job.log> (0 hits required)",
+  "law": "read from the API first; never from this memory",
+  "rebuild_this_memory": "python3 scripts/umdr73_ledger.py && python3 scripts/umdr73_harvest.py && python3 scripts/umdr73_anchor.py && python3 scripts/umdr73_memory.py",
+  "regenerate_the_snapshot": "python3 scripts/umdr73_capture.py (the ONLY networked step) then rebuild in the order above"
+ },
+ "named_lessons": [
+  {
+   "chain": {
+    "file": "deliverables/umdr73/HARVEST.json",
+    "kind": "harvest",
+    "path": "lessons[0]",
+    "sha256": "18056a682dc5192a7b413f837f2c1b1567f62eec5d7126eb6c819a00b206ac08"
+   },
+   "closed": true,
+   "id": "tee_masked_gate",
+   "later_decision_window": 72,
+   "lesson": "a gate piped through tee cannot fail: the zero-knowledge gate's VIOLATION line was carried in the battery's own evidence since battery 66 while every step passed"
+  },
+  {
+   "chain": {
+    "file": "deliverables/umdr73/HARVEST.json",
+    "kind": "harvest",
+    "path": "lessons[1]",
+    "sha256": "18056a682dc5192a7b413f837f2c1b1567f62eec5d7126eb6c819a00b206ac08"
+   },
+   "closed": true,
+   "id": "calendar_expired_fixture",
+   "later_decision_window": 72,
+   "lesson": "a fixture with a hardcoded validity window expires on the calendar: six manifest tests went red on 2027-01-01 with no code change"
+  },
+  {
+   "chain": {
+    "file": "deliverables/umdr73/HARVEST.json",
+    "kind": "harvest",
+    "path": "lessons[2]",
+    "sha256": "18056a682dc5192a7b413f837f2c1b1567f62eec5d7126eb6c819a00b206ac08"
+   },
+   "closed": true,
+   "id": "changelog_leads_with_version",
+   "later_decision_window": 72,
+   "lesson": "the changelog must lead with the current version's heading: an [Unreleased] H2 above it turned CI red on a docs-only head"
+  },
+  {
+   "chain": {
+    "file": "deliverables/umdr73/HARVEST.json",
+    "kind": "harvest",
+    "path": "lessons[3]",
+    "sha256": "18056a682dc5192a7b413f837f2c1b1567f62eec5d7126eb6c819a00b206ac08"
+   },
+   "closed": true,
+   "id": "bare_root_404",
+   "later_decision_window": 72,
+   "lesson": "a crawl from a 404 bare root records no surfaces: the session is acquired and nothing is found"
+  },
+  {
+   "chain": {
+    "file": "deliverables/umdr73/HARVEST.json",
+    "kind": "harvest",
+    "path": "lessons[4]",
+    "sha256": "18056a682dc5192a7b413f837f2c1b1567f62eec5d7126eb6c819a00b206ac08"
+   },
+   "closed": true,
+   "id": "prg_redirect_back",
+   "later_decision_window": 72,
+   "lesson": "a redirect back to the form's own action path re-presents the form: a named refusal, never a guessed session (the PRG conventions measured in UM-DR-71)"
+  },
+  {
+   "chain": {
+    "file": "deliverables/umdr73/HARVEST.json",
+    "kind": "harvest",
+    "path": "lessons[5]",
+    "sha256": "18056a682dc5192a7b413f837f2c1b1567f62eec5d7126eb6c819a00b206ac08"
+   },
+   "closed": true,
+   "id": "named_refusal_in_production",
+   "later_decision_window": 73,
+   "lesson": "the battery refuses closed by name when the secret is absent (secret_not_provisioned): nothing written, nothing sent — a proven rail, not a promise"
+  }
+ ],
+ "pending_debts": {
+  "external_anchor": {
+   "chain": {
+    "file": "deliverables/umdr73/ANCHOR_JUDGEMENT.json",
+    "kind": "judgement",
+    "sha256": "1a5e1f10df419ad7b95d8967fa8c6230b6ca85ed2d11bf87808123325088791a"
+   },
+   "definition": "A first real chain anchor on an external target; every chain measurement of this window is on a loopback lab.",
+   "verdict": "anchor_no_declared_target"
+  },
+  "identity": {
+   "environment": {
+    "can_admins_bypass": true,
+    "created_at": "2027-01-01T19:00:42Z",
+    "deployment_branch_policy": {
+     "null_reason": "null_in_the_api_reading"
+    },
+    "html_url": "https://github.com/ElgendyMan/WebPent-Unified/deployments/activity_log?environments_filter=umdr72-authorized-identity",
+    "id": 32896063036,
+    "name": "umdr72-authorized-identity",
+    "node_id": "EN_kwDOVny0ys8AAAAHqMIWPA",
+    "protection_rules": [],
+    "updated_at": "2027-01-01T19:00:42Z",
+    "url": "https://api.github.com/repos/ElgendyMan/WebPent-Unified/environments/umdr72-authorized-identity"
+   },
+   "environment_protection_rules": [],
+   "first_authorized_dispatch": {
+    "chain": {
+     "field": "battery_77_authorized_dispatch_true.run_number",
+     "file": "deliverables/umdr72/EVIDENCE/opt_in_battery_matrix.json",
+     "kind": "deliverable",
+     "sha256": "cdf91cc28814374ff6589f0ca7f434189aeab8bcea344be66d78641525f95c20"
+    },
+    "conclusion": "failure",
+    "id": {
+     "null_reason": "id_absent"
+    },
+    "run_number": 77
+   },
+   "law": "the secrets come from the owner's console alone; never in the schedule; the executor never reads, writes or prints a secret value",
+   "opt_in_dispatches_after": [],
+   "owner_steps_source": {
+    "file": "deliverables/umdr72/RESUME.md",
+    "sha256": "9f538c48bc7d7b17e22e84e6dbc3d8a69b963741dd69a4d4260588de6418e6e6"
+   },
+   "owner_steps_verbatim_from_resume_72": [
+    "1. the authorized battery row — after the owner (a) adds the required reviewer to the environment `umdr72-authorized-identity` (prevent self-review OFF; deployment branches: main) and (b) sets the secret `WEBPENT_AUTHORIZED_IDENTITY_FILE` (the pinned lab's own default demo account + `login_endpoint: /WebGoat/login`): dispatch `umdr49_real_battery.yml` with `use_authorized_identity=true`, approve, read `umdr72-opt-in-evidence/run_files/authorized/*_run72.json` — the target: candidates > 0 on webgoat with identity ACQUIRED; the job-log scan 0 hits;"
+   ],
+   "verdict": "opt_in_not_dispatched"
+  },
+  "window_74_candidates": {
+   "chain": {
+    "file": "deliverables/umdr73/inputs/window74_candidates.json",
+    "kind": "declared_input",
+    "sha256": "e09c7778260f5453fe924d5e906b7fd8dc43f8505b67e5ebab349dadbc4e3da6"
+   },
+   "items": [
+    {
+     "id": "authorized_battery_row",
+     "needs": [
+      "required reviewer on umdr72-authorized-identity",
+      "the environment secret",
+      "a chosen dispatch + approval"
+     ],
+     "text": "the authorized battery row itself — after the owner (1) adds the required reviewer to the environment and (2) sets the secret WEBPENT_AUTHORIZED_IDENTITY_FILE; (3) dispatch use_authorized_identity=true + approval — opt-in manual only, never the schedule"
+    },
+    {
+     "id": "crawl_behind_the_wall",
+     "needs": [
+      "a browser channel"
+     ],
+     "text": "the crawl behind the wall — the lesson surfaces (the authenticated landing's JSON 404 dead end; a browser channel or the lesson-menu surface)"
+    },
+    {
+     "id": "external_chain_anchor",
+     "needs": [
+      "a declared external engagement target"
+     ],
+     "text": "the external chain anchor (umdr60 residual 2) — suspended anchor_no_declared_target until the owner declares an external target"
+    },
+    {
+     "id": "blind_template_injection",
+     "needs": [
+      "a browser channel"
+     ],
+     "text": "blind_template_injection (a browser channel)"
+    }
+   ]
+  }
+ },
+ "plan_text_for_74_verbatim": "ثم 74 = A0 (توحيد الأكوان المتوازية، تقليص طقس التجميد، كتابة بروتوكول الإثبات، قياس خط الأساس — وستقرأ ذاكرة هذه النافذة أولًا)",
+ "pointers": {
+  "anchor_judgement": {
+   "file": "deliverables/umdr73/ANCHOR_JUDGEMENT.json",
+   "sha256": "1a5e1f10df419ad7b95d8967fa8c6230b6ca85ed2d11bf87808123325088791a"
+  },
+  "harvest": {
+   "file": "deliverables/umdr73/HARVEST.json",
+   "sha256": "18056a682dc5192a7b413f837f2c1b1567f62eec5d7126eb6c819a00b206ac08"
+  },
+  "ledger": {
+   "file": "deliverables/umdr73/CAMPAIGN_LEDGER.json",
+   "sha256": "173af7903729d80eee2866ad563a8074e05aa59d964ae6e9e374815cbcdf34e6"
+  },
+  "snapshot_manifest": {
+   "file": "deliverables/umdr73/inputs/manifest.json",
+   "sha256": "96932869f996a22fbc9e0e0ac1629ef3aa819a971cd64a314180b8d12723304a"
+  }
+ },
+ "schema": "umdr73_memory_v1",
+ "snapshot": {
+  "battery_runs": 77,
+  "captured_at_utc": "2027-01-02T06:33:27.427633+00:00",
+  "chain": {
+   "file": "deliverables/umdr73/inputs/capture_meta.json",
+   "kind": "snapshot",
+   "sha256": "5541c8da795da14b17161b6744688feab33386830da216e4a3817a5f860941df"
+  },
+  "main_head_at_capture": "378b344ad3ec7a14d955ed3a7048eb97b7379d56",
+  "manifest": {
+   "file": "deliverables/umdr73/inputs/manifest.json",
+   "sha256": "96932869f996a22fbc9e0e0ac1629ef3aa819a971cd64a314180b8d12723304a"
+  },
+  "runs": 422
+ }
+}

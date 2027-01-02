@@ -1,0 +1,40 @@
+{
+ "schema": "umdr73_cause_bindings_v1",
+ "note": "DECLARED bindings of each named change to its cause in the register (the operator's reading at the window); the harvest generator VERIFIES every phrase against register_snapshot.md and every deliverable against the tree — an unverified binding is null by name (cause_unbound), never written as a cause. No binding is invented for a change the register does not explain.",
+ "bindings": [
+  {
+   "id": "wp72_entry_point_fix",
+   "target": "webgoat",
+   "fields": [
+    "injection_points_recorded",
+    "identity_cause",
+    "bridge_reasons",
+    "findings_total"
+   ],
+   "register_phrase": "deployment link now starts where the surfaces are",
+   "window": 72,
+   "cause": "WP-2 of UM-DR-72 corrected the battery's link from the bare root (404) to the lab's own door: the recorded points moved 46 -> 60 and the blind refusal moved from registration_endpoint_not_discovered to registration_refused_302 (the door's form refuses the synthetic registration); candidates stay 0 (no session)."
+  },
+  {
+   "id": "bare_root_404",
+   "target": "webgoat",
+   "fields": [
+    "candidates_with_injection_points"
+   ],
+   "register_phrase": "0 surfaces → 0 candidates",
+   "window": 71,
+   "cause": "the blind battery at the bare root recorded no surfaces: 0 candidates (UM-DR-71's on-row reading); at the door the bridge reports no_authenticated_campaign_session — the blind row stays 0 candidates with the reason named in the row itself."
+  },
+  {
+   "id": "blind_no_session",
+   "target": "dvwa",
+   "fields": [
+    "candidates_with_injection_points",
+    "bridge_reasons"
+   ],
+   "register_phrase": "no_authenticated_campaign_session",
+   "window": 70,
+   "cause": "the form bridge carries the lab's two recorded surfaces but a blind campaign forms nothing: no_authenticated_campaign_session (UM-DR-70's named reason)."
+  }
+ ]
+}
